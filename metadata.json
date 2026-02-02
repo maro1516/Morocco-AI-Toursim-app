@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Morocco Journey - AI Travel Guide",
+  "description": "An immersive Morocco tourism platform powered by Gemini AI, featuring smart itinerary planning, city guides, and real-time travel assistance.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

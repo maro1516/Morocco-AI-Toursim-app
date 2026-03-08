@@ -35,6 +35,7 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [selectedBookingItem, setSelectedBookingItem] = useState<any>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [activeRole, setActiveRole] = useState<User['role']>('user');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isBasketOpen, setIsBasketOpen] = useState(false);
@@ -52,9 +53,11 @@ const App: React.FC = () => {
           avatar: firebaseUser.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${firebaseUser.uid}`
         };
         setCurrentUser(user);
+        setActiveRole(user.role);
         storageService.setCurrentUser(user);
       } else {
         setCurrentUser(null);
+        setActiveRole('user');
         storageService.setCurrentUser(null);
       }
     });
@@ -75,8 +78,10 @@ const App: React.FC = () => {
   const navItems = [
     { id: 'home', label: 'Explore', icon: Compass },
     { id: 'destinations', label: 'Destinations', icon: Map },
-    { id: 'planner', label: 'Trip Planner', icon: Plane },
-    { id: 'builder', label: 'Tour Architect', icon: MapIcon },
+    ...(currentUser?.role !== 'admin' ? [
+      { id: 'planner', label: 'Trip Planner', icon: Plane },
+      { id: 'builder', label: 'Tour Architect', icon: MapIcon },
+    ] : []),
     { id: 'bazaar', label: 'Grand Bazaar', icon: ShoppingBag },
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
     ...(currentUser?.role === 'admin' ? [
@@ -199,10 +204,11 @@ const App: React.FC = () => {
             onAddToRoadmap={addToRoadmap} 
             onRemoveFromRoadmap={removeFromRoadmap} 
             onAddToReservations={addToReservations}
+            activeRole={activeRole}
           />
         );
       case 'bazaar':
-        return <BrowseStalls key="bazaar-content" onBook={setSelectedBookingItem} />;
+        return <BrowseStalls key="bazaar-content" onBook={setSelectedBookingItem} activeRole={activeRole} />;
       case 'dashboard':
         return <Dashboard key="dashboard-content" user={currentUser} />;
       case 'builder':
@@ -325,9 +331,24 @@ const App: React.FC = () => {
                         <UserIcon className="w-4 h-4" />
                         My Profile
                       </button>
+                      {currentUser.role === 'admin' && (
+                        <div className="px-4 py-2 border-t border-slate-100">
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">View As</p>
+                          <select 
+                            value={activeRole}
+                            onChange={(e) => setActiveRole(e.target.value as User['role'])}
+                            className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none focus:border-gold"
+                          >
+                            <option value="admin">Admin</option>
+                            <option value="hotel_manager">Hotel Manager</option>
+                            <option value="artisan">Artisan</option>
+                            <option value="user">User</option>
+                          </select>
+                        </div>
+                      )}
                       <button 
                         onClick={handleLogout}
-                        className="w-full px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-3"
+                        className="w-full px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-3 border-t border-slate-100"
                       >
                         <LogOut className="w-4 h-4" />
                         Sign Out

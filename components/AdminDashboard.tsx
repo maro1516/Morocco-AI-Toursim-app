@@ -39,7 +39,7 @@ export const AdminDashboard: React.FC = () => {
     setBookings(storageService.getBookings());
   };
 
-  const handleUpdateUserRole = (id: string, newRole: 'admin' | 'user' | 'artisan') => {
+  const handleUpdateUserRole = (id: string, newRole: 'admin' | 'user' | 'artisan' | 'hotel_manager') => {
     storageService.updateUser(id, { role: newRole });
     setUsers(storageService.getUsers());
   };
@@ -259,15 +259,17 @@ export const AdminDashboard: React.FC = () => {
                       <td className="px-8 py-5">
                         <select
                           value={user.role}
-                          onChange={(e) => handleUpdateUserRole(user.id, e.target.value as 'admin' | 'user' | 'artisan')}
+                          onChange={(e) => handleUpdateUserRole(user.id, e.target.value as 'admin' | 'user' | 'artisan' | 'hotel_manager')}
                           className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider outline-none cursor-pointer appearance-none ${
                             user.role === 'admin' ? 'bg-rose-50 text-rose-600' : 
                             user.role === 'artisan' ? 'bg-gold/10 text-gold' : 
+                            user.role === 'hotel_manager' ? 'bg-emerald-50 text-emerald-600' :
                             'bg-blue-50 text-blue-600'
                           }`}
                         >
                           <option value="user">USER</option>
                           <option value="artisan">ARTISAN</option>
+                          <option value="hotel_manager">HOTEL MGR</option>
                           <option value="admin">ADMIN</option>
                         </select>
                       </td>

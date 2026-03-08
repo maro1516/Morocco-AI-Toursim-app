@@ -99,7 +99,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'user' | 'artisan';
+  role: 'admin' | 'user' | 'artisan' | 'hotel_manager';
   password?: string; // Only for local mock storage
   avatar?: string;
   favorites?: string[]; // Array of product/stall/city IDs

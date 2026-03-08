@@ -2,11 +2,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { STALLS } from '../constants';
-import { Stall, Product } from '../types';
-import { Search, Filter, Star, ShoppingBag, Heart, ArrowRight, MapPin, Tag } from 'lucide-react';
+import { Stall, Product, User } from '../types';
+import { Search, Filter, Star, ShoppingBag, Heart, ArrowRight, MapPin, Tag, Plus, Edit2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 
-export const BrowseStalls: React.FC<{ onBook: (item: any) => void }> = ({ onBook }) => {
+export const BrowseStalls: React.FC<{ onBook: (item: any) => void, activeRole?: User['role'] }> = ({ onBook, activeRole = 'user' }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
@@ -36,6 +36,12 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void }> = ({ onBook
                 <p className="text-slate-600 max-w-xl">Discover the soul of Morocco through its legendary craftsmanship. Connect directly with masters of ancestral techniques.</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+                {(activeRole === 'admin' || activeRole === 'artisan') && (
+                  <button className="flex items-center justify-center gap-2 px-6 py-4 bg-emerald-50 text-emerald-600 rounded-2xl font-bold hover:bg-emerald-100 transition-all shadow-sm">
+                    <Plus className="w-5 h-5" />
+                    Add Stall
+                  </button>
+                )}
                 <div className="relative flex-1 sm:w-80">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input 
@@ -84,9 +90,19 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void }> = ({ onBook
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" 
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <div className="absolute top-6 right-6 bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl flex items-center gap-1 text-white text-xs font-bold">
-                      <Star className="w-3 h-3 fill-gold text-gold" />
-                      {stall.rating}
+                    <div className="absolute top-6 right-6 flex gap-2">
+                      {(activeRole === 'admin' || activeRole === 'artisan') && (
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); /* Handle edit */ }}
+                          className="bg-white/80 hover:bg-white backdrop-blur-md px-3 py-1.5 rounded-xl flex items-center gap-1 text-slate-700 text-xs font-bold transition-all"
+                        >
+                          <Edit2 className="w-3 h-3" /> Edit
+                        </button>
+                      )}
+                      <div className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl flex items-center gap-1 text-white text-xs font-bold">
+                        <Star className="w-3 h-3 fill-gold text-gold" />
+                        {stall.rating}
+                      </div>
                     </div>
                     <div className="absolute bottom-6 left-6 text-white">
                       <div className="flex items-center gap-2 mb-1">
@@ -177,7 +193,15 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void }> = ({ onBook
               <div className="lg:col-span-2">
                 <div className="flex justify-between items-center mb-10">
                   <h3 className="text-2xl font-bold text-slate-900">Available Masterpieces</h3>
-                  <div className="text-sm text-slate-400 font-medium">{selectedStall.products.length} Items</div>
+                  <div className="flex items-center gap-4">
+                    {(activeRole === 'admin' || activeRole === 'artisan') && (
+                      <button className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-all">
+                        <Plus className="w-4 h-4" />
+                        Add Product
+                      </button>
+                    )}
+                    <div className="text-sm text-slate-400 font-medium">{selectedStall.products.length} Items</div>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
@@ -200,12 +224,19 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void }> = ({ onBook
                         </div>
                         <div className="text-2xl font-black text-marrakech">${product.price}</div>
                       </div>
-                      <button 
-                        onClick={() => onBook({ ...product, stall: selectedStall.name })}
-                        className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gold transition-all shadow-lg shadow-slate-900/10"
-                      >
-                        <ShoppingBag className="w-5 h-5" /> Order Now
-                      </button>
+                      <div className="flex gap-2">
+                        {(activeRole === 'admin' || activeRole === 'artisan') && (
+                          <button className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-all">
+                            <Edit2 className="w-5 h-5" /> Edit
+                          </button>
+                        )}
+                        <button 
+                          onClick={() => onBook({ ...product, stall: selectedStall.name })}
+                          className="flex-[2] py-4 bg-slate-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gold transition-all shadow-lg shadow-slate-900/10"
+                        >
+                          <ShoppingBag className="w-5 h-5" /> Order Now
+                        </button>
+                      </div>
                     </motion.div>
                   ))}
                 </div>

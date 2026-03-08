@@ -8,18 +8,22 @@ import { fetchCityPlaces, fetchCityDetails, searchCities } from '../services/pla
 import { Search } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 
+import { User } from '../types';
+
 interface DestinationsProps {
   roadmap: string[];
   onAddToRoadmap: (cityId: string) => void;
   onRemoveFromRoadmap: (cityId: string) => void;
   onAddToReservations: (item: ReservationItem) => void;
+  activeRole?: User['role'];
 }
 
 export const Destinations: React.FC<DestinationsProps> = ({ 
   roadmap, 
   onAddToRoadmap, 
   onRemoveFromRoadmap,
-  onAddToReservations
+  onAddToReservations,
+  activeRole = 'user'
 }) => {
   const [selectedCity, setSelectedCity] = useState<City | null>(null);
   const [dynamicPlaces, setDynamicPlaces] = useState<Place[]>([]);
@@ -240,10 +244,18 @@ export const Destinations: React.FC<DestinationsProps> = ({
                       </p>
                     )}
                     
-                    <h4 className="text-xl font-serif font-bold text-slate-900 mb-6 flex items-center gap-2">
-                      Best Places & Hotels
-                      <Sparkles className="w-4 h-4 text-amber-500" />
-                    </h4>
+                    <div className="flex justify-between items-center mb-6">
+                      <h4 className="text-xl font-serif font-bold text-slate-900 flex items-center gap-2">
+                        Best Places & Hotels
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                      </h4>
+                      {(activeRole === 'admin' || activeRole === 'hotel_manager') && (
+                        <button className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-all">
+                          <Plus className="w-4 h-4" />
+                          Add Place
+                        </button>
+                      )}
+                    </div>
                     
                     <div className="space-y-6">
                       {loadingPlaces ? (
@@ -281,13 +293,20 @@ export const Destinations: React.FC<DestinationsProps> = ({
                               <p className="text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
                               <div className="flex justify-between items-center">
                                 <span className="font-bold text-slate-900">${place.price}</span>
-                                <button 
-                                  onClick={() => handleAddReservation(selectedCity, place)}
-                                  className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-gold transition-all"
-                                >
-                                  <ShoppingCart className="w-4 h-4" />
-                                  Reserve
-                                </button>
+                                <div className="flex gap-2">
+                                  {(activeRole === 'admin' || activeRole === 'hotel_manager') && (
+                                    <button className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-200 transition-all">
+                                      Edit
+                                    </button>
+                                  )}
+                                  <button 
+                                    onClick={() => handleAddReservation(selectedCity, place)}
+                                    className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-gold transition-all"
+                                  >
+                                    <ShoppingCart className="w-4 h-4" />
+                                    Reserve
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           </motion.div>

@@ -1,8 +1,9 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Calendar, User, CreditCard, CheckCircle, Loader2 } from 'lucide-react';
 import { storageService } from '../services/storageService';
+import { User as UserType } from '../types';
 
 interface BookingModalProps {
   item: any;
@@ -11,8 +12,17 @@ interface BookingModalProps {
 
 export const BookingModal: React.FC<BookingModalProps> = ({ item, onClose }) => {
   const [step, setStep] = useState(1);
+  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [formData, setFormData] = useState({ name: '', date: '', quantity: 1 });
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const user = storageService.getCurrentUser();
+    if (user) {
+      setCurrentUser(user);
+      setFormData(prev => ({ ...prev, name: user.name }));
+    }
+  }, []);
 
   const handleNext = () => setStep(s => s + 1);
   const handleBack = () => setStep(s => s - 1);
@@ -24,6 +34,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ item, onClose }) => 
     
     storageService.saveBooking({
       id: Math.random().toString(36).substr(2, 9),
+      userId: currentUser?.id,
       type: 'bazaar',
       itemName: item.name,
       date: formData.date || new Date().toISOString(),

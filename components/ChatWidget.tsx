@@ -1,13 +1,27 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { askMoroccoAssistant } from '../services/geminiService';
-import { Message } from '../types';
+import { Message, User } from '../types';
+import { storageService } from '../services/storageService';
 
 export const ChatWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     { id: '1', role: 'model', content: "Salam! I'm your AI guide to Morocco. Ask me anything about cities, food, or traditions!" }
   ]);
+
+  useEffect(() => {
+    const user = storageService.getCurrentUser();
+    if (user) {
+      setCurrentUser(user);
+      setMessages([{ 
+        id: '1', 
+        role: 'model', 
+        content: `Salam, ${user.name.split(' ')[0]}! I'm your AI guide to Morocco. Ask me anything about cities, food, or traditions!` 
+      }]);
+    }
+  }, [isOpen]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);

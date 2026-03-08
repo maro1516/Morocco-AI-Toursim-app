@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HERO_IMAGES } from '../constants';
+import { SmartImage } from './SmartImage';
 
 export const HeroCarousel: React.FC = () => {
   const [current, setCurrent] = useState(0);
@@ -24,7 +25,7 @@ export const HeroCarousel: React.FC = () => {
           transition={{ duration: 1.2 }}
           className="absolute inset-0"
         >
-          <img 
+          <SmartImage 
             src={HERO_IMAGES[current].url} 
             className="w-full h-full object-cover scale-105" 
             alt={HERO_IMAGES[current].title} 
@@ -49,7 +50,7 @@ export const HeroCarousel: React.FC = () => {
               {HERO_IMAGES[current].subtitle}
             </p>
             <div className="mt-12 flex gap-4 justify-center">
-              <button className="px-10 py-4 bg-red-600 hover:bg-red-700 text-white rounded-full font-bold shadow-2xl transition-all hover:scale-105">
+              <button className="px-10 py-4 bg-gold hover:bg-cedar text-white rounded-full font-bold shadow-2xl transition-all hover:scale-105">
                 Explore Now
               </button>
               <button className="px-10 py-4 glass-effect text-white rounded-full font-bold transition-all hover:bg-white/20">

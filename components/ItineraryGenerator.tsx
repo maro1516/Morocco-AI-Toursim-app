@@ -9,6 +9,7 @@ import {
   Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
+import { firestoreService } from '../services/firestoreService';
 import { User } from '../types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
@@ -109,7 +110,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!result || !currentUser) return;
     setSaveStatus('saving');
     
@@ -123,31 +124,37 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
       businessHours
     };
 
-    setTimeout(() => {
-      storageService.saveItinerary(savedItinerary);
-      storageService.saveAuditLog({
+    try {
+      await firestoreService.saveItinerary(savedItinerary);
+      await firestoreService.saveAuditLog({
         action: 'ITINERARY_SAVED',
         details: `Saved itinerary: ${result.title}`,
         userId: currentUser.id,
         status: 'success'
       });
       setSaveStatus('saved');
-    }, 1000);
+    } catch (error) {
+      console.error(error);
+      setSaveStatus('idle');
+    }
   };
 
-  const handleSendEmail = () => {
+  const handleSendEmail = async () => {
     if (!result || !currentUser) return;
     setEmailStatus('sending');
     
-    setTimeout(() => {
-      storageService.saveAuditLog({
+    try {
+      await firestoreService.saveAuditLog({
         action: 'ITINERARY_EMAILED',
         details: `Emailed itinerary: ${result.title} to ${currentUser.email}`,
         userId: currentUser.id,
         status: 'success'
       });
       setEmailStatus('sent');
-    }, 1500);
+    } catch (error) {
+      console.error(error);
+      setEmailStatus('idle');
+    }
   };
 
   const getCityWeather = (cityName: string) => {

@@ -32,6 +32,7 @@ import {
 } from 'recharts';
 import { User, Expense, TravelPolicy, VirtualCard } from '../types';
 import { firestoreService } from '../services/firestoreService';
+import { MOCK_EXPENSES, MOCK_CARDS, MOCK_POLICY } from '../services/mockDataService';
 
 interface SpendManagementProps {
   user: User;
@@ -46,30 +47,43 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'cards' | 'policy'>('overview');
 
   useEffect(() => {
-    // Mock data for demonstration
-    const mockExpenses: Expense[] = [
-      { id: '1', userId: user.id, amount: 1200, currency: 'MAD', category: 'Hotel', date: '2024-03-01', merchant: 'Riad Selouane', status: 'approved', isCompliant: true, taxAmount: 240 },
-      { id: '2', userId: user.id, amount: 450, currency: 'MAD', category: 'Transport', date: '2024-03-02', merchant: 'ONCF Train', status: 'approved', isCompliant: true, taxAmount: 90 },
-      { id: '3', userId: user.id, amount: 800, currency: 'MAD', category: 'Dining', date: '2024-03-03', merchant: 'Le Jardin', status: 'pending', isCompliant: true, taxAmount: 160 },
-      { id: '4', userId: user.id, amount: 2500, currency: 'MAD', category: 'Hotel', date: '2024-03-04', merchant: 'La Mamounia', status: 'pending', isCompliant: false, taxAmount: 500 },
-    ];
+    if (!user || user.id === 'guest') return;
 
-    const mockPolicy: TravelPolicy = {
-      id: 'p1',
-      companyId: 'c1',
-      maxHotelPricePerNight: 1500,
-      maxFlightPrice: 5000,
-      allowedCategories: ['Hotel', 'Transport', 'Dining', 'Business Supplies']
+    // Subscribe to real-time expenses
+    const unsubscribeExpenses = firestoreService.subscribeToUserExpenses(user.id, (data) => {
+      if (data.length > 0) {
+        setExpenses(data);
+      } else {
+        // Fallback to mock data if no real data exists yet
+        setExpenses(MOCK_EXPENSES.map(e => ({ ...e, userId: user.id })));
+      }
+    });
+
+    // Subscribe to real-time cards
+    const unsubscribeCards = firestoreService.subscribeToUserCards(user.id, (data) => {
+      if (data.length > 0) {
+        setCards(data);
+      } else {
+        setCards(MOCK_CARDS.map(c => ({ ...c, userId: user.id })));
+      }
+    });
+
+    // Fetch policy
+    const fetchPolicy = async () => {
+      const policyData = await firestoreService.getTravelPolicy(user.companyId || 'default');
+      if (policyData) {
+        setPolicy(policyData);
+      } else {
+        setPolicy(MOCK_POLICY);
+      }
     };
 
-    const mockCards: VirtualCard[] = [
-      { id: 'v1', userId: user.id, lastFour: '4242', expiry: '12/26', limit: 10000, spent: 3450, status: 'active' },
-      { id: 'v2', userId: user.id, lastFour: '8899', expiry: '06/25', limit: 5000, spent: 0, status: 'frozen' },
-    ];
+    fetchPolicy();
 
-    setExpenses(mockExpenses);
-    setPolicy(mockPolicy);
-    setCards(mockCards);
+    return () => {
+      unsubscribeExpenses();
+      unsubscribeCards();
+    };
   }, [user]);
 
   const runAiAnalysis = async () => {

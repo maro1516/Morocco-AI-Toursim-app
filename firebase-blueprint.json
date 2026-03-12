@@ -62,6 +62,62 @@
         "taxAmount": { "type": "number" }
       },
       "required": ["id", "userId", "amount", "currency", "category", "date", "merchant", "status"]
+    },
+    "Stall": {
+      "title": "Stall",
+      "description": "Artisan stall in the bazaar",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "owner": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "rating": { "type": "number" },
+        "products": { "type": "array", "items": { "$ref": "Product" } }
+      },
+      "required": ["id", "name", "owner", "description", "image", "rating"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Artisan product",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "image": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "name", "price", "image", "category"]
+    },
+    "TravelPolicy": {
+      "title": "Travel Policy",
+      "description": "Corporate travel policy",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "companyId": { "type": "string" },
+        "maxHotelPricePerNight": { "type": "number" },
+        "maxFlightPrice": { "type": "number" },
+        "allowedCategories": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "companyId", "maxHotelPricePerNight", "maxFlightPrice", "allowedCategories"]
+    },
+    "VirtualCard": {
+      "title": "Virtual Card",
+      "description": "Virtual payment card",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "lastFour": { "type": "string" },
+        "expiry": { "type": "string" },
+        "limit": { "type": "number" },
+        "spent": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "frozen"] }
+      },
+      "required": ["id", "userId", "lastFour", "expiry", "limit", "spent", "status"]
     }
   },
   "firestore": {
@@ -80,6 +136,18 @@
     "/expenses/{expenseId}": {
       "schema": "Expense",
       "description": "Expense records"
+    },
+    "/stalls/{stallId}": {
+      "schema": "Stall",
+      "description": "Artisan stalls"
+    },
+    "/policies/{policyId}": {
+      "schema": "TravelPolicy",
+      "description": "Travel policies"
+    },
+    "/cards/{cardId}": {
+      "schema": "VirtualCard",
+      "description": "Virtual cards"
     }
   }
 }

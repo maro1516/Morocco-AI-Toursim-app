@@ -4,7 +4,7 @@ import {
   updateDoc, getDocFromServer, onSnapshot, deleteDoc,
   Unsubscribe
 } from 'firebase/firestore';
-import { User, SavedItinerary, Booking } from '../types';
+import { User, SavedItinerary, Booking, Expense, TravelPolicy, VirtualCard, Stall, AuditLog } from '../types';
 
 export enum OperationType {
   CREATE = 'create',
@@ -198,6 +198,90 @@ export const firestoreService = {
       await updateDoc(doc(db, 'users', userId), { favorites });
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  },
+
+  // Expenses
+  saveExpense: async (expense: Expense) => {
+    const path = `expenses/${expense.id}`;
+    try {
+      await setDoc(doc(db, 'expenses', expense.id), expense);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
+  subscribeToUserExpenses: (userId: string, callback: (expenses: Expense[]) => void): Unsubscribe => {
+    const path = 'expenses';
+    const q = query(collection(db, 'expenses'), where('userId', '==', userId));
+    return onSnapshot(q, (snapshot) => {
+      const expenses = snapshot.docs.map(doc => doc.data() as Expense);
+      callback(expenses);
+    }, (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    });
+  },
+
+  // Stalls
+  saveStall: async (stall: Stall) => {
+    const path = `stalls/${stall.id}`;
+    try {
+      await setDoc(doc(db, 'stalls', stall.id), stall);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
+  subscribeToStalls: (callback: (stalls: Stall[]) => void): Unsubscribe => {
+    const path = 'stalls';
+    return onSnapshot(collection(db, 'stalls'), (snapshot) => {
+      const stalls = snapshot.docs.map(doc => doc.data() as Stall);
+      callback(stalls);
+    }, (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    });
+  },
+
+  // Policies
+  getTravelPolicy: async (companyId: string): Promise<TravelPolicy | null> => {
+    const path = `policies/${companyId}`;
+    try {
+      const docSnap = await getDoc(doc(db, 'policies', companyId));
+      if (docSnap.exists()) {
+        return docSnap.data() as TravelPolicy;
+      }
+      return null;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+      return null;
+    }
+  },
+
+  // Cards
+  subscribeToUserCards: (userId: string, callback: (cards: VirtualCard[]) => void): Unsubscribe => {
+    const path = 'cards';
+    const q = query(collection(db, 'cards'), where('userId', '==', userId));
+    return onSnapshot(q, (snapshot) => {
+      const cards = snapshot.docs.map(doc => doc.data() as VirtualCard);
+      callback(cards);
+    }, (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    });
+  },
+
+  // Audit Logs
+  saveAuditLog: async (log: Omit<AuditLog, 'id' | 'timestamp'>) => {
+    const id = Math.random().toString(36).substr(2, 9);
+    const path = `audit_logs/${id}`;
+    const fullLog = {
+      ...log,
+      id,
+      timestamp: new Date().toISOString()
+    };
+    try {
+      await setDoc(doc(db, 'audit_logs', id), fullLog);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
     }
   }
 };

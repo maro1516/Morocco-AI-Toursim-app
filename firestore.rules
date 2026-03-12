@@ -17,6 +17,15 @@ service cloud.firestore {
     // Collection: expenses
     // Fields: id, userId, amount, currency, category, date, merchant, status, isCompliant, taxAmount
     //
+    // Collection: stalls
+    // Fields: id, name, owner, description, image, rating, products
+    //
+    // Collection: policies
+    // Fields: id, companyId, maxHotelPricePerNight, maxFlightPrice, allowedCategories
+    //
+    // Collection: cards
+    // Fields: id, userId, lastFour, expiry, limit, spent, status
+    //
     // ===============================================================
 
     // ===============================================================
@@ -55,6 +64,10 @@ service cloud.firestore {
 
     function isTripPlanner() {
       return isManager() || hasRole('trip_planner');
+    }
+
+    function isArtisan() {
+      return isAdmin() || hasRole('artisan');
     }
 
     // Validation Helpers
@@ -101,6 +114,29 @@ service cloud.firestore {
              data.status in ['pending', 'approved', 'rejected'];
     }
 
+    function isValidStall(data) {
+      return data.keys().hasAll(['id', 'name', 'owner', 'description', 'image', 'rating']) &&
+             isValidString(data.name, 100) &&
+             isValidString(data.owner, 100) &&
+             isValidString(data.description, 1000) &&
+             data.rating is number && data.rating >= 0 && data.rating <= 5;
+    }
+
+    function isValidPolicy(data) {
+      return data.keys().hasAll(['id', 'companyId', 'maxHotelPricePerNight', 'maxFlightPrice', 'allowedCategories']) &&
+             data.maxHotelPricePerNight is number &&
+             data.maxFlightPrice is number &&
+             data.allowedCategories is list;
+    }
+
+    function isValidCard(data) {
+      return data.keys().hasAll(['id', 'userId', 'lastFour', 'expiry', 'limit', 'spent', 'status']) &&
+             isValidString(data.lastFour, 4) &&
+             data.limit is number &&
+             data.spent is number &&
+             data.status in ['active', 'frozen'];
+    }
+
     // ===============================================================
     // Rules
     // ===============================================================
@@ -129,6 +165,25 @@ service cloud.firestore {
       allow read: if isAuthenticated() && (request.auth.uid == resource.data.userId || hasRole('finance_manager') || isAdmin());
       allow create: if isAuthenticated() && isValidExpense(request.resource.data) && request.resource.data.userId == request.auth.uid;
       allow update: if (hasRole('finance_manager') || isAdmin()) && isValidExpense(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /stalls/{stallId} {
+      allow read: if true; // Publicly readable
+      allow create: if isArtisan() && isValidStall(request.resource.data);
+      allow update: if isArtisan() && isValidStall(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /policies/{policyId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /cards/{cardId} {
+      allow read: if isOwner(resource.data.userId) || hasRole('finance_manager') || isAdmin();
+      allow create: if isAdmin() && isValidCard(request.resource.data);
+      allow update: if (isOwner(resource.data.userId) || hasRole('finance_manager') || isAdmin()) && isValidCard(request.resource.data);
       allow delete: if isAdmin();
     }
 

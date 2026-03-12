@@ -95,6 +95,15 @@ export interface SavedItinerary extends ItineraryResponse {
   businessHours?: number;
 }
 
+export interface AuditLog {
+  id: string;
+  action: string;
+  details: string;
+  userId: string;
+  status: 'success' | 'failure';
+  timestamp: string;
+}
+
 export interface User {
   id: string;
   email: string;

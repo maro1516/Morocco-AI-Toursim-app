@@ -1,19 +1,32 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { STALLS } from '../constants';
+import { STALLS as MOCK_STALLS } from '../constants';
 import { Stall, Product, User } from '../types';
 import { Search, Filter, Star, ShoppingBag, Heart, ArrowRight, MapPin, Tag, Plus, Edit2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
+import { firestoreService } from '../services/firestoreService';
 
 export const BrowseStalls: React.FC<{ onBook: (item: any) => void, activeRole?: User['role'] }> = ({ onBook, activeRole = 'user' }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
+  const [stalls, setStalls] = useState<Stall[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = firestoreService.subscribeToStalls((data) => {
+      if (data.length > 0) {
+        setStalls(data);
+      } else {
+        setStalls(MOCK_STALLS);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   const categories = ['All', 'Carpets', 'Spices', 'Leather', 'Ceramics', 'Jewelry', 'Textiles'];
 
-  const filteredStalls = STALLS.filter(stall => {
+  const filteredStalls = stalls.filter(stall => {
     const matchesSearch = stall.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                          stall.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'All' || stall.products.some(p => p.category === selectedCategory);

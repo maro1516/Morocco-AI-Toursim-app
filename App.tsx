@@ -22,11 +22,11 @@ import { User } from './types';
 import { 
   Map, ShoppingBag, PieChart, Plane, Compass, LogOut, User as UserIcon, 
   ShieldAlert, ClipboardCheck, Map as MapIcon, Sparkles, ArrowRight, Star,
-  Menu, X as CloseIcon
+  Menu, X as CloseIcon, Share2
 } from 'lucide-react';
 import { SmartImage } from './components/SmartImage';
 
-type Tab = 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend';
+type Tab = 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'architecture';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { AdminDashboard } from './components/AdminDashboard';
@@ -40,6 +40,7 @@ import { RiadCollection } from './components/organisms/RiadCollection';
 import { SaharaTreks } from './components/organisms/SaharaTreks';
 import { CulturalEvents } from './components/organisms/CulturalEvents';
 import { FoodExperiences } from './components/organisms/FoodExperiences';
+import { ArchitectureView } from './components/ArchitectureView';
 import { MOCK_EXPENSES, MOCK_CARDS, MOCK_POLICY } from './services/mockDataService';
 import { Wallet, Camera, FileText, CalendarDays, Home, Tent, Music, UtensilsCrossed } from 'lucide-react';
 
@@ -138,6 +139,7 @@ const App: React.FC = () => {
     { id: 'spend', label: 'Spend', icon: Wallet },
     { id: 'bazaar', label: 'Grand Bazaar', icon: ShoppingBag },
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
+    { id: 'architecture', label: 'Blueprint', icon: Share2 },
     ...(currentUser?.role === 'admin' ? [
       { id: 'admin', label: 'Admin', icon: ShieldAlert },
       { id: 'audit', label: 'Audit', icon: ClipboardCheck }
@@ -328,6 +330,8 @@ const App: React.FC = () => {
             <SpendManagement user={currentUser || { id: 'guest', email: '', name: 'Guest', role: 'user' }} />
           </div>
         );
+      case 'architecture':
+        return <ArchitectureView />;
       case 'dashboard':
         return (
           <Dashboard 

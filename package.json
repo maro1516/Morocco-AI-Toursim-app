@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
+    "start": "tsx server.ts",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
@@ -25,7 +26,6 @@
     "framer-motion": "11.15.0",
     "leaflet": "^1.9.4",
     "lucide-react": "0.469.0",
-    "mermaid": "^11.13.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-leaflet": "^5.0.0",

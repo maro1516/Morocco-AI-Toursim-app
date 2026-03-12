@@ -97,11 +97,11 @@ export const Destinations: React.FC<DestinationsProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16">
-      <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
+      <div className="mb-8 md:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8">
         <div>
-          <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">Explore Destinations</h2>
-          <p className="text-slate-600 max-w-2xl">
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-slate-900 mb-3 md:mb-4">Explore Destinations</h2>
+          <p className="text-slate-600 text-sm md:text-base max-w-2xl">
             Discover the magic of Morocco. Search for any city or browse our curated list to plan your perfect journey.
           </p>
         </div>
@@ -109,10 +109,10 @@ export const Destinations: React.FC<DestinationsProps> = ({
         <form onSubmit={handleSearch} className="relative w-full md:w-96">
           <input 
             type="text" 
-            placeholder="Search cities (e.g. Agadir, Ouarzazate...)" 
+            placeholder="Search cities..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 bg-white rounded-2xl border border-slate-200 focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all shadow-sm"
+            className="w-full pl-12 pr-4 py-3 md:py-4 bg-white rounded-2xl border border-slate-200 focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all shadow-sm text-sm md:text-base"
           />
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
           {isSearching && (
@@ -121,7 +121,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
         </form>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
         {displayedCities.map((city) => {
           const isInRoadmap = roadmap.includes(city.id!);
           
@@ -205,64 +205,64 @@ export const Destinations: React.FC<DestinationsProps> = ({
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative bg-white rounded-[40px] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col"
+              className="relative bg-white md:rounded-[40px] shadow-2xl w-full max-w-4xl h-full md:h-auto md:max-h-[90vh] overflow-hidden flex flex-col"
             >
-              <div className="relative h-72 shrink-0">
+              <div className="relative h-64 md:h-72 shrink-0">
                 <SmartImage src={selectedCity.image} className="w-full h-full object-cover" alt={selectedCity.name} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <button 
                   onClick={() => setSelectedCity(null)}
-                  className="absolute top-8 right-8 p-3 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-2xl text-white transition-all"
+                  className="absolute top-4 right-4 md:top-8 md:right-8 p-2 md:p-3 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-2xl text-white transition-all"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5 md:w-6 md:h-6" />
                 </button>
-                <div className="absolute bottom-8 left-8 text-white">
-                  <h3 className="text-4xl font-serif font-bold mb-2">{selectedCity.name}</h3>
-                  <div className="flex items-center gap-4">
-                    <span className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-lg text-xs font-bold uppercase tracking-widest">
+                <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 text-white">
+                  <h3 className="text-3xl md:text-4xl font-serif font-bold mb-2">{selectedCity.name}</h3>
+                  <div className="flex items-center gap-3 md:gap-4">
+                    <span className="px-2 py-1 bg-white/20 backdrop-blur-md rounded-lg text-[10px] md:text-xs font-bold uppercase tracking-widest">
                       {selectedCity.category}
                     </span>
-                    <span className="text-white/80 text-sm flex items-center gap-1">
-                      <MapPin className="w-4 h-4" /> {selectedCity.coordinates?.lat}, {selectedCity.coordinates?.lng}
+                    <span className="text-white/80 text-[10px] md:text-sm flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4" /> {selectedCity.coordinates?.lat}, {selectedCity.coordinates?.lng}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="p-10 overflow-y-auto">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+              <div className="p-6 md:p-10 overflow-y-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
                   <div className="lg:col-span-2">
-                    <h4 className="text-xl font-serif font-bold text-slate-900 mb-4">About the City</h4>
+                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-3 md:mb-4">About the City</h4>
                     {loadingDetails ? (
                       <div className="h-20 flex items-center gap-3 text-slate-400">
                         <Loader2 className="w-4 h-4 animate-spin" />
                         <span className="text-sm">Fetching city insights...</span>
                       </div>
                     ) : (
-                      <p className="text-slate-600 leading-relaxed mb-8">
+                      <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
                         {dynamicCityDetails?.description || selectedCity.description}
                       </p>
                     )}
                     
-                    <div className="flex justify-between items-center mb-6">
-                      <h4 className="text-xl font-serif font-bold text-slate-900 flex items-center gap-2">
+                    <div className="flex justify-between items-center mb-4 md:mb-6">
+                      <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 flex items-center gap-2">
                         Best Places & Hotels
                         <Sparkles className="w-4 h-4 text-amber-500" />
                       </h4>
                       {(activeRole === 'admin' || activeRole === 'hotel_manager') && (
-                        <button className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-all">
-                          <Plus className="w-4 h-4" />
+                        <button className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] md:text-xs font-bold hover:bg-emerald-100 transition-all">
+                          <Plus className="w-3.5 h-3.5 md:w-4 md:h-4" />
                           Add Place
                         </button>
                       )}
                     </div>
                     
-                    <div className="space-y-6">
+                    <div className="space-y-4 md:space-y-6">
                       {loadingPlaces ? (
-                        <div className="flex flex-col items-center justify-center py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                          <Loader2 className="w-8 h-8 text-gold animate-spin mb-4" />
-                          <p className="text-slate-500 font-medium">Fetching real-time recommendations...</p>
-                          <p className="text-[10px] text-slate-400 mt-1">Powered by Google Search & AI</p>
+                        <div className="flex flex-col items-center justify-center py-12 md:py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                          <Loader2 className="w-6 h-6 md:w-8 md:h-8 text-gold animate-spin mb-4" />
+                          <p className="text-slate-500 text-sm font-medium">Fetching real-time recommendations...</p>
+                          <p className="text-[9px] md:text-[10px] text-slate-400 mt-1">Powered by Google Search & AI</p>
                         </div>
                       ) : dynamicPlaces.length > 0 ? (
                         dynamicPlaces.map(place => (
@@ -270,9 +270,9 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             key={place.id} 
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="flex gap-6 p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group"
+                            className="flex flex-col sm:flex-row gap-4 md:gap-6 p-4 md:p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group"
                           >
-                            <div className="w-32 h-32 shrink-0 rounded-2xl overflow-hidden">
+                            <div className="w-full sm:w-32 h-48 sm:h-32 shrink-0 rounded-2xl overflow-hidden">
                               <SmartImage 
                                 src={place.image} 
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
@@ -281,8 +281,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             </div>
                             <div className="flex-1">
                               <div className="flex justify-between items-start mb-2">
-                                <h5 className="font-bold text-slate-900">{place.name}</h5>
-                                <span className={`text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
+                                <h5 className="font-bold text-slate-900 text-sm md:text-base">{place.name}</h5>
+                                <span className={`text-[9px] md:text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
                                   place.category === 'Hotel' ? 'bg-cedar/10 text-cedar' :
                                   place.category === 'Restaurant' ? 'bg-amber-50 text-amber-600' :
                                   'bg-gold/10 text-gold'
@@ -290,20 +290,20 @@ export const Destinations: React.FC<DestinationsProps> = ({
                                   {place.category}
                                 </span>
                               </div>
-                              <p className="text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
+                              <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
                               <div className="flex justify-between items-center">
-                                <span className="font-bold text-slate-900">${place.price}</span>
+                                <span className="font-bold text-slate-900 text-sm md:text-base">${place.price}</span>
                                 <div className="flex gap-2">
                                   {(activeRole === 'admin' || activeRole === 'hotel_manager') && (
-                                    <button className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-200 transition-all">
+                                    <button className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 text-slate-600 rounded-xl text-[10px] md:text-xs font-bold hover:bg-slate-200 transition-all">
                                       Edit
                                     </button>
                                   )}
                                   <button 
                                     onClick={() => handleAddReservation(selectedCity, place)}
-                                    className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-gold transition-all"
+                                    className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white rounded-xl text-[10px] md:text-xs font-bold hover:bg-gold transition-all"
                                   >
-                                    <ShoppingCart className="w-4 h-4" />
+                                    <ShoppingCart className="w-3.5 h-3.5 md:w-4 md:h-4" />
                                     Reserve
                                   </button>
                                 </div>
@@ -313,39 +313,39 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         ))
                       ) : selectedCity.places && selectedCity.places.length > 0 ? (
                         selectedCity.places.map(place => (
-                          <div key={place.id} className="flex gap-6 p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group">
-                            <div className="w-32 h-32 shrink-0 rounded-2xl overflow-hidden">
+                          <div key={place.id} className="flex flex-col sm:flex-row gap-4 md:gap-6 p-4 md:p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group">
+                            <div className="w-full sm:w-32 h-48 sm:h-32 shrink-0 rounded-2xl overflow-hidden">
                               <SmartImage src={place.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={place.name} />
                             </div>
                             <div className="flex-1">
                               <div className="flex justify-between items-start mb-2">
-                                <h5 className="font-bold text-slate-900">{place.name}</h5>
-                                <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg uppercase tracking-wider">
+                                <h5 className="font-bold text-slate-900 text-sm md:text-base">{place.name}</h5>
+                                <span className="text-[9px] md:text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg uppercase tracking-wider">
                                   {place.category}
                                 </span>
                               </div>
-                              <p className="text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
+                              <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
                               <div className="flex justify-between items-center">
-                                <span className="font-bold text-slate-900">${place.price}</span>
+                                <span className="font-bold text-slate-900 text-sm md:text-base">${place.price}</span>
                                 <button 
                                   onClick={() => handleAddReservation(selectedCity, place)}
-                                  className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-red-600 transition-all"
+                                  className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white rounded-xl text-[10px] md:text-xs font-bold hover:bg-red-600 transition-all"
                                 >
-                                  <ShoppingCart className="w-4 h-4" />
-                                  Add to Reservations
+                                  <ShoppingCart className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                                  Reserve
                                 </button>
                               </div>
                             </div>
                           </div>
                         ))
                       ) : (
-                        <p className="text-slate-400 italic">No specific places listed yet for this city.</p>
+                        <p className="text-slate-400 italic text-sm">No specific places listed yet for this city.</p>
                       )}
                     </div>
                   </div>
 
                   <div>
-                    <h4 className="text-xl font-serif font-bold text-slate-900 mb-6">Highlights</h4>
+                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-4 md:mb-6">Highlights</h4>
                     {loadingDetails ? (
                       <div className="space-y-4">
                         {[1, 2, 3].map(i => (
@@ -353,22 +353,22 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <ul className="space-y-4">
+                      <ul className="space-y-3 md:space-y-4">
                         {(dynamicCityDetails?.highlights || selectedCity.highlights).map(h => (
-                          <li key={h} className="flex items-center gap-3 text-slate-600 text-sm">
-                            <div className="w-2 h-2 rounded-full bg-gold" />
+                          <li key={h} className="flex items-center gap-3 text-slate-600 text-xs md:text-sm">
+                            <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-gold" />
                             {h}
                           </li>
                         ))}
                       </ul>
                     )}
 
-                    <div className="mt-10 p-6 bg-gold/5 rounded-3xl border border-gold/10">
-                      <h5 className="font-bold text-cedar mb-2 flex items-center gap-2">
-                        <Calendar className="w-4 h-4" />
+                    <div className="mt-8 md:mt-10 p-5 md:p-6 bg-gold/5 rounded-3xl border border-gold/10">
+                      <h5 className="font-bold text-cedar mb-2 flex items-center gap-2 text-sm md:text-base">
+                        <Calendar className="w-3.5 h-3.5 md:w-4 md:h-4" />
                         Plan Your Visit
                       </h5>
-                      <p className="text-xs text-slate-600 leading-relaxed">
+                      <p className="text-[10px] md:text-xs text-slate-600 leading-relaxed">
                         Add this city to your roadmap to include it in your AI-generated itinerary.
                       </p>
                       <button 
@@ -377,7 +377,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             ? onRemoveFromRoadmap(selectedCity.id) 
                             : onAddToRoadmap(selectedCity.id);
                         }}
-                        className={`w-full mt-4 py-3 rounded-xl font-bold text-sm transition-all ${
+                        className={`w-full mt-4 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm transition-all ${
                           roadmap.includes(selectedCity.id)
                             ? 'bg-white text-cedar border border-cedar/20'
                             : 'bg-gold text-white shadow-lg shadow-gold/20 hover:bg-cedar'

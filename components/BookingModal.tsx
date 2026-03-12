@@ -1,9 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Calendar, User, CreditCard, CheckCircle, Loader2 } from 'lucide-react';
+import { X, Calendar, User, CreditCard, CheckCircle, Loader2, AlertTriangle } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { User as UserType } from '../types';
+import { checkBookingCompliance } from '../services/travelPolicyService';
+import { MOCK_POLICY } from '../services/mockDataService';
 
 interface BookingModalProps {
   item: any;
@@ -15,6 +17,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({ item, onClose }) => 
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [formData, setFormData] = useState({ name: '', date: '', quantity: 1 });
   const [isLoading, setIsLoading] = useState(false);
+  const [complianceResult, setComplianceResult] = useState<{ isCompliant: boolean; reason?: string } | null>(null);
+
+  useEffect(() => {
+    const result = checkBookingCompliance(
+      { price: item.price * formData.quantity, category: item.category || 'Hotel' },
+      MOCK_POLICY
+    );
+    setComplianceResult(result);
+  }, [formData.quantity, item.price, item.category]);
 
   useEffect(() => {
     const user = storageService.getCurrentUser();
@@ -151,6 +162,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({ item, onClose }) => 
                     <span>Total Amount</span>
                     <span className="text-red-600">${item.price * formData.quantity}</span>
                   </div>
+
+                  {complianceResult && !complianceResult.isCompliant && (
+                    <div className="p-4 bg-rose-50 rounded-2xl border border-rose-100 flex gap-4 text-rose-800 text-sm">
+                      <AlertTriangle className="w-6 h-6 shrink-0" />
+                      <div>
+                        <p className="font-bold">Policy Violation Detected</p>
+                        <p className="opacity-80">{complianceResult.reason}</p>
+                        <p className="mt-2 text-xs font-medium">This booking requires manager approval.</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}

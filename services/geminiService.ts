@@ -30,6 +30,10 @@ export async function generateItinerary(
     - If 'adventure-focused': prioritize trekking, desert activities, and physical challenges.
     - If 'relaxation-focused': prioritize spas, hammams, quiet Riads, and slow-paced exploration.
     - If 'culture-heavy': prioritize museums, historical sites, workshops, and deep dives into local traditions.
+    - If 'history-focused': prioritize UNESCO sites, ancient ruins, medina history, and archaeological sites.
+    - If 'art-focused': prioritize architecture, galleries, artisan workshops, and modern art scenes.
+    - If 'coastal-focused': prioritize beach towns like Essaouira and Agadir, surfing, seafood, and ocean-view Riads.
+    - If 'culinary-focused': prioritize cooking classes, food markets, street food tours, and high-end Moroccan dining.
     - If 'business': the traveler is on a business trip.`;
 
   const businessText = isBusinessTrip 

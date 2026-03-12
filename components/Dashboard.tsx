@@ -7,14 +7,19 @@ import {
 import { ANALYTICS_DATA, POPULAR_CITIES } from '../constants';
 import { 
   TrendingUp, Users, Calendar, DollarSign, Heart, Package, Clock, MapPin,
-  Bell, Share2, Award, MessageSquare, Zap, Gift, Globe
+  Bell, Share2, Award, MessageSquare, Zap, Gift, Globe, ShieldCheck, 
+  CreditCard, Briefcase, ChevronRight, ArrowUpRight
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { User as UserType, Booking, SavedItinerary } from '../types';
 import { SmartImage } from './SmartImage';
+import { MOCK_EXPENSES, MOCK_CARDS } from '../services/mockDataService';
+import { Badge } from './atoms/Badge';
 
 interface DashboardProps {
   user?: UserType | null;
+  onSignIn?: () => void;
+  onNavigate?: (tab: any) => void;
 }
 
 const NOTIFICATIONS = [
@@ -28,7 +33,7 @@ const SOCIAL_FEED = [
   { id: 2, user: 'Marcus K.', action: 'completed the', target: 'Atlas Trek', time: '3h ago', image: 'https://picsum.photos/seed/mountain/400/300' },
 ];
 
-export const Dashboard: React.FC<DashboardProps> = ({ user: propUser }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, onNavigate }) => {
   const [currentUser, setCurrentUser] = useState<UserType | null>(propUser || null);
   const [userBookings, setUserBookings] = useState<Booking[]>([]);
   const [userItineraries, setUserItineraries] = useState<SavedItinerary[]>([]);
@@ -48,10 +53,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser }) => {
   }, [propUser]);
 
   const stats = [
-    { label: 'Total Revenue', value: '$24,850', change: '+12.5%', icon: DollarSign, color: 'text-cedar' },
-    { label: 'Total Bookings', value: '1,482', change: '+8.2%', icon: Calendar, color: 'text-gold' },
-    { label: 'Active Users', value: '8,320', change: '+5.4%', icon: Users, color: 'text-slate-600' },
-    { label: 'Growth Rate', value: '24.3%', change: '+2.1%', icon: TrendingUp, color: 'text-marrakech' },
+    { label: 'Total Spend', value: `$${MOCK_EXPENSES.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`, change: '+12.5%', icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Active Bookings', value: '4', change: '+2', icon: Calendar, color: 'text-gold', bg: 'bg-gold/10' },
+    { label: 'Compliance', value: '92%', change: '+5.4%', icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Loyalty Points', value: '2,450', change: '+500', icon: Award, color: 'text-purple-600', bg: 'bg-purple-50' },
   ];
 
   if (!currentUser) {
@@ -62,6 +67,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser }) => {
         </div>
         <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">Welcome to Your Dashboard</h2>
         <p className="text-slate-600 max-w-md mx-auto mb-10">Sign in to view your personalized travel insights, bookings, and favorite Moroccan treasures.</p>
+        
+        {onSignIn && (
+          <button 
+            onClick={onSignIn}
+            className="px-8 py-4 bg-gold text-white rounded-2xl font-bold shadow-lg shadow-gold/20 hover:bg-cedar transition-all mb-12"
+          >
+            Sign In to Your Account
+          </button>
+        )}
+
         <div className="bg-white p-12 rounded-[40px] shadow-sm border border-slate-100 max-w-4xl mx-auto">
           <h3 className="text-2xl font-bold mb-8">Platform Overview</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -138,145 +153,185 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser }) => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
+            className="space-y-8"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-        <div className="lg:col-span-2 space-y-8">
-          {/* Recent Bookings */}
-          <section className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
-            <div className="flex justify-between items-center mb-8">
-              <h3 className="text-xl font-bold flex items-center gap-2">
-                <Clock className="w-5 h-5 text-gold" />
-                Recent Bookings
-              </h3>
-              <button className="text-sm font-bold text-gold hover:underline">View All</button>
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {stats.map((stat, i) => (
+                <div key={i} className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-100">
+                  <div className={`w-10 h-10 rounded-xl ${stat.bg} ${stat.color} flex items-center justify-center mb-4`}>
+                    <stat.icon className="w-5 h-5" />
+                  </div>
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">{stat.label}</p>
+                  <div className="flex items-end gap-2">
+                    <h4 className="text-2xl font-black text-slate-900">{stat.value}</h4>
+                    <span className="text-[10px] font-bold text-emerald-600 mb-1">{stat.change}</span>
+                  </div>
+                </div>
+              ))}
             </div>
-            
-            {userBookings.length > 0 ? (
-              <div className="space-y-4">
-                {userBookings.slice(0, 5).map((booking) => (
-                  <div key={booking.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-sm">
-                        {booking.type === 'bazaar' ? '🛍️' : booking.type === 'hotel' ? '🏨' : '🐪'}
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-8">
+                {/* AI Insights Card */}
+                <section className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-[40px] p-8 text-white relative overflow-hidden">
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-2 mb-6">
+                      <div className="p-2 bg-gold/20 rounded-lg">
+                        <Zap className="w-5 h-5 text-gold" />
                       </div>
-                      <div>
-                        <h4 className="font-bold text-slate-900">{booking.itemName}</h4>
-                        <p className="text-xs text-slate-500">{new Date(booking.date).toLocaleDateString()} • {booking.type}</p>
+                      <span className="text-xs font-bold uppercase tracking-widest text-gold">AI Travel Insights</span>
+                    </div>
+                    <h3 className="text-3xl font-serif font-bold mb-4">Personalized Recommendations</h3>
+                    <div className="space-y-4 mb-8">
+                      <div className="flex items-start gap-3 p-4 bg-white/5 rounded-2xl border border-white/10">
+                        <div className="w-2 h-2 rounded-full bg-gold mt-2" />
+                        <p className="text-sm text-white/80">Based on your interest in <span className="text-white font-bold">Artisan Crafts</span>, we recommend visiting the copper smiths in Fes el-Bali.</p>
+                      </div>
+                      <div className="flex items-start gap-3 p-4 bg-white/5 rounded-2xl border border-white/10">
+                        <div className="w-2 h-2 rounded-full bg-gold mt-2" />
+                        <p className="text-sm text-white/80">Weather alert: Clear skies in the <span className="text-white font-bold">High Atlas</span> next week. Perfect for your planned trek.</p>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-bold text-slate-900">${booking.amount}</p>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                        booking.status === 'confirmed' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
-                      }`}>
-                        {booking.status}
-                      </span>
+                    <button className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-bold transition-all border border-white/20">
+                      Generate New Insights
+                    </button>
+                  </div>
+                  <div className="absolute -right-20 -bottom-20 opacity-10">
+                    <Globe className="w-80 h-80" />
+                  </div>
+                </section>
+
+                {/* Next Trip Card */}
+                <section className="relative overflow-hidden bg-slate-900 rounded-[40px] p-8 text-white">
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-2 mb-6">
+                      <Badge variant="info">Upcoming Trip</Badge>
+                      <span className="text-xs text-white/60 font-medium">Mar 15 - Mar 22, 2024</span>
+                    </div>
+                    <h3 className="text-4xl font-serif font-bold mb-2">Marrakech Business Summit</h3>
+                    <p className="text-white/60 mb-8 max-w-md">Your stay at La Mamounia is confirmed. 3 meetings scheduled with local partners.</p>
+                    
+                    <div className="flex flex-wrap gap-4">
+                      <button className="px-6 py-3 bg-gold text-white rounded-2xl font-bold text-sm flex items-center gap-2 hover:bg-gold/90 transition-all">
+                        View Itinerary <ArrowUpRight className="w-4 h-4" />
+                      </button>
+                      <button className="px-6 py-3 bg-white/10 backdrop-blur-md text-white rounded-2xl font-bold text-sm hover:bg-white/20 transition-all">
+                        Manage Booking
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                <p className="text-slate-500 mb-4">No bookings yet. Start your adventure today!</p>
-                <button className="px-6 py-2 bg-gold text-white rounded-xl text-sm font-bold shadow-lg shadow-gold/20">Explore Experiences</button>
-              </div>
-            )}
-          </section>
-
-          {/* Favorites Section */}
-          <section className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
-            <div className="flex justify-between items-center mb-8">
-              <h3 className="text-xl font-bold flex items-center gap-2">
-                <Heart className="w-5 h-5 text-marrakech" />
-                Saved Favorites
-              </h3>
-            </div>
-            
-            {favoriteCities.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {favoriteCities.map((city) => (
-                  <div key={city.id} className="group relative h-48 rounded-2xl overflow-hidden cursor-pointer">
-                    <SmartImage src={city.image} alt={city.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end">
-                      <div className="flex items-center gap-2 text-white/80 text-xs mb-1">
-                        <MapPin className="w-3 h-3" />
-                        Morocco
-                      </div>
-                      <h4 className="text-xl font-bold text-white">{city.name}</h4>
-                    </div>
+                  <div className="absolute top-0 right-0 w-1/2 h-full opacity-20 pointer-events-none">
+                    <img src="https://picsum.photos/seed/marrakech/800/600" className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-l from-transparent to-slate-900" />
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                <p className="text-slate-500">You haven't saved any favorites yet.</p>
-              </div>
-            )}
-          </section>
-        </div>
+                </section>
 
-        <div className="space-y-8">
-          {/* Revenue Chart (Personalized if applicable, or platform-wide) */}
-          <div className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
-            <h3 className="text-lg font-bold mb-6">Spending Analysis</h3>
-            <div className="h-48">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={ANALYTICS_DATA}>
-                  <defs>
-                    <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#C8A25A" stopOpacity={0.1}/>
-                      <stop offset="95%" stopColor="#C8A25A" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="name" hide />
-                  <YAxis hide />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-                  />
-                  <Area type="monotone" dataKey="revenue" stroke="#C8A25A" strokeWidth={3} fillOpacity={1} fill="url(#colorRev)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="mt-6 pt-6 border-t border-slate-100">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-sm text-slate-500">Total Spent</span>
-                <span className="font-bold text-slate-900">${userBookings.reduce((sum, b) => sum + b.amount, 0)}</span>
+                {/* Recent Bookings */}
+                <section className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
+                  <div className="flex justify-between items-center mb-8">
+                    <h3 className="text-xl font-bold flex items-center gap-2">
+                      <Briefcase className="w-5 h-5 text-gold" />
+                      Recent Bookings
+                    </h3>
+                    <button onClick={() => setActiveTab('bookings')} className="text-sm font-bold text-gold hover:underline">View All</button>
+                  </div>
+                  
+                  {userBookings.length > 0 ? (
+                    <div className="space-y-4">
+                      {userBookings.slice(0, 3).map((booking) => (
+                        <div key={booking.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors">
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-sm">
+                              {booking.type === 'bazaar' ? '🛍️' : booking.type === 'hotel' ? '🏨' : '🐪'}
+                            </div>
+                            <div>
+                              <h4 className="font-bold text-slate-900">{booking.itemName}</h4>
+                              <p className="text-xs text-slate-500">{new Date(booking.date).toLocaleDateString()} • {booking.type}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-slate-900">${booking.amount}</p>
+                            <Badge variant={booking.status === 'confirmed' ? 'success' : 'warning'}>
+                              {booking.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                      <p className="text-slate-500 mb-4">No bookings yet. Start your adventure today!</p>
+                      <button 
+                        onClick={() => onNavigate?.('home')}
+                        className="px-6 py-2 bg-gold text-white rounded-xl text-sm font-bold shadow-lg shadow-gold/20"
+                      >
+                        Explore Experiences
+                      </button>
+                    </div>
+                  )}
+                </section>
               </div>
-              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-gold h-full w-[65%]" />
-              </div>
-            </div>
-          </div>
 
-          {/* Travel Profile */}
-          <div className="bg-slate-900 rounded-[32px] p-8 text-white">
-            <h3 className="text-xl font-serif font-bold mb-6">Traveler Profile</h3>
-            <div className="flex items-center gap-4 mb-8">
-              <img src={currentUser.avatar} alt={currentUser.name} className="w-16 h-16 rounded-full border-2 border-white/20" />
-              <div>
-                <h4 className="font-bold">{currentUser.name}</h4>
-                <p className="text-xs text-white/60">{currentUser.email}</p>
+              <div className="space-y-8">
+                {/* Spend Widget */}
+                <div className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
+                  <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg font-bold">Wallet Overview</h3>
+                    <CreditCard className="w-5 h-5 text-slate-400" />
+                  </div>
+                  
+                  <div className="space-y-6">
+                    {MOCK_CARDS.slice(0, 1).map(card => (
+                      <div key={card.id} className="p-4 bg-slate-900 rounded-2xl text-white">
+                        <div className="flex justify-between items-start mb-4">
+                          <div className="text-[10px] font-bold opacity-50 uppercase tracking-widest">Corporate Card</div>
+                          <div className="text-[10px] font-bold">**** {card.lastFour}</div>
+                        </div>
+                        <div className="text-xl font-bold mb-1">${(card.limit - card.spent).toLocaleString()}</div>
+                        <div className="text-[10px] opacity-50">Available Balance</div>
+                      </div>
+                    ))}
+
+                    <div className="space-y-3">
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Recent Expenses</p>
+                      {MOCK_EXPENSES.slice(0, 2).map(exp => (
+                        <div key={exp.id} className="flex justify-between items-center">
+                          <div className="text-sm font-medium text-slate-900 truncate max-w-[120px]">{exp.merchant}</div>
+                          <div className="text-sm font-bold text-slate-900">${exp.amount}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button 
+                      onClick={() => onNavigate?.('spend')}
+                      className="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold text-xs hover:bg-slate-100 transition-all flex items-center justify-center gap-2"
+                    >
+                      Go to Spend Center <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Loyalty Card */}
+                <div className="bg-gradient-to-br from-gold to-cedar p-8 rounded-[32px] text-white">
+                  <div className="flex items-center gap-3 mb-6">
+                    <Award className="w-6 h-6" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Atlas Rewards</span>
+                  </div>
+                  <h4 className="text-2xl font-serif font-bold mb-2">Gold Explorer</h4>
+                  <p className="text-xs text-white/60 mb-6">You have 2,450 points available for redemption.</p>
+                  <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden mb-2">
+                    <div className="bg-white h-full w-[85%]" />
+                  </div>
+                  <div className="flex justify-between text-[10px] font-bold">
+                    <span>85% to Platinum</span>
+                    <span>550 pts left</span>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                <span className="text-sm text-white/60">Member Since</span>
-                <span className="text-sm font-bold">Feb 2024</span>
-              </div>
-              <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                <span className="text-sm text-white/60">Loyalty Level</span>
-                <span className="text-sm font-bold text-gold">Gold Explorer</span>
-              </div>
-            </div>
-            <button className="w-full mt-8 py-3 bg-white text-slate-900 rounded-xl font-bold text-sm hover:bg-slate-100 transition-colors">
-              Edit Profile
-            </button>
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  )}
+          </motion.div>
+        )}
 
   {activeTab === 'bookings' && (
           <motion.div
@@ -329,7 +384,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser }) => {
                       <div className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest ${
                         itinerary.style === 'adventure' ? 'bg-orange-50 text-orange-600' :
                         itinerary.style === 'relaxation' ? 'bg-rose-50 text-rose-600' :
-                        itinerary.style === 'business' ? 'bg-slate-900 text-white' : 'bg-blue-50 text-blue-600'
+                        itinerary.style === 'business' ? 'bg-slate-900 text-white' :
+                        itinerary.style === 'history' ? 'bg-amber-50 text-amber-600' :
+                        itinerary.style === 'art' ? 'bg-purple-50 text-purple-600' :
+                        itinerary.style === 'coastal' ? 'bg-cyan-50 text-cyan-600' :
+                        itinerary.style === 'culinary' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'
                       }`}>
                         {itinerary.style}
                       </div>
@@ -367,7 +426,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser }) => {
                 </div>
                 <h4 className="text-xl font-bold text-slate-900 mb-2">No Roadmaps Yet</h4>
                 <p className="text-slate-500 mb-8">Generate your first AI itinerary to see it here.</p>
-                <button className="px-8 py-3 bg-gold text-white rounded-2xl font-bold shadow-lg shadow-gold/20">Plan a Trip</button>
+                <button 
+                  onClick={() => onNavigate?.('planner')}
+                  className="px-8 py-3 bg-gold text-white rounded-2xl font-bold shadow-lg shadow-gold/20"
+                >
+                  Plan a Trip
+                </button>
               </div>
             )}
           </motion.div>

@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Users, Calendar, ShieldAlert, TrendingUp, Search, Filter, 
   MoreVertical, CheckCircle2, XCircle, AlertCircle, Trash2, Edit2,
-  Download, PieChart, BarChart3, ArrowUpRight, ArrowDownRight, Plus
+  Download, PieChart, BarChart3, ArrowUpRight, ArrowDownRight, Plus,
+  ShieldCheck
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { User, Booking } from '../types';
@@ -39,9 +40,10 @@ export const AdminDashboard: React.FC = () => {
     setBookings(storageService.getBookings());
   };
 
-  const handleUpdateUserRole = (id: string, newRole: 'admin' | 'user' | 'artisan' | 'hotel_manager') => {
+  const handleUpdateUserRole = (id: string, newRole: User['role']) => {
     storageService.updateUser(id, { role: newRole });
     setUsers(storageService.getUsers());
+    alert(`Role updated to ${newRole} for user ${id}`);
   };
 
   const handleDeleteUser = (id: string) => {
@@ -257,26 +259,60 @@ export const AdminDashboard: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-8 py-5">
-                        <select
-                          value={user.role}
-                          onChange={(e) => handleUpdateUserRole(user.id, e.target.value as 'admin' | 'user' | 'artisan' | 'hotel_manager')}
-                          className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider outline-none cursor-pointer appearance-none ${
-                            user.role === 'admin' ? 'bg-rose-50 text-rose-600' : 
-                            user.role === 'artisan' ? 'bg-gold/10 text-gold' : 
-                            user.role === 'hotel_manager' ? 'bg-emerald-50 text-emerald-600' :
-                            'bg-blue-50 text-blue-600'
-                          }`}
-                        >
-                          <option value="user">USER</option>
-                          <option value="artisan">ARTISAN</option>
-                          <option value="hotel_manager">HOTEL MGR</option>
-                          <option value="admin">ADMIN</option>
-                        </select>
+                        <div className="flex items-center gap-2">
+                          <select
+                            defaultValue={user.role}
+                            id={`role-select-${user.id}`}
+                            className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider outline-none cursor-pointer ${
+                              user.role === 'admin' ? 'bg-rose-50 text-rose-600' : 
+                              user.role === 'artisan' ? 'bg-gold/10 text-gold' : 
+                              user.role === 'hotel_manager' ? 'bg-emerald-50 text-emerald-600' :
+                              'bg-blue-50 text-blue-600'
+                            }`}
+                          >
+                            <option value="user">USER</option>
+                            <option value="artisan">ARTISAN</option>
+                            <option value="hotel_manager">HOTEL MGR</option>
+                            <option value="trip_planner">TRIP PLANNER</option>
+                            <option value="agency_manager">AGENCY MGR</option>
+                            <option value="finance_manager">FINANCE MGR</option>
+                            <option value="travel_manager">TRAVEL MGR</option>
+                            <option value="admin">ADMIN</option>
+                          </select>
+                          <button 
+                            onClick={() => {
+                              const select = document.getElementById(`role-select-${user.id}`) as HTMLSelectElement;
+                              handleUpdateUserRole(user.id, select.value as any);
+                            }}
+                            className="p-1.5 bg-slate-900 text-white rounded-lg hover:bg-gold transition-all"
+                            title="Validate Role Change"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </td>
                       <td className="px-8 py-5">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                          <span className="text-sm text-slate-600">Active</span>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span className="text-sm text-slate-600">Active</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {user.email.includes('@') ? (
+                              <ShieldCheck className="w-3 h-3 text-emerald-500" />
+                            ) : (
+                              <AlertCircle className="w-3 h-3 text-amber-500" />
+                            )}
+                            <span className="text-[10px] font-bold text-slate-400 uppercase">Verified</span>
+                            {!user.email.includes('verified') && (
+                              <button 
+                                onClick={() => handleUpdateUserRole(user.id, user.role)} // Just to trigger a sync/refresh with current data
+                                className="ml-1 text-[8px] bg-slate-100 px-1 rounded hover:bg-gold hover:text-white transition-all"
+                              >
+                                Verify
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="px-8 py-5 text-sm text-slate-500">

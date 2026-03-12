@@ -90,7 +90,7 @@ export interface SavedItinerary extends ItineraryResponse {
   id: string;
   userId: string;
   createdAt: string;
-  style: 'adventure' | 'relaxation' | 'culture' | 'business';
+  style: 'adventure' | 'relaxation' | 'culture' | 'business' | 'history' | 'art' | 'coastal' | 'culinary';
   isBusinessTrip?: boolean;
   businessHours?: number;
 }
@@ -99,10 +99,43 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'user' | 'artisan' | 'hotel_manager';
+  role: 'admin' | 'user' | 'artisan' | 'hotel_manager' | 'employee' | 'finance_manager' | 'travel_manager' | 'trip_planner' | 'agency_manager';
   password?: string; // Only for local mock storage
   avatar?: string;
   favorites?: string[]; // Array of product/stall/city IDs
+  companyId?: string;
+}
+
+export interface TravelPolicy {
+  id: string;
+  companyId: string;
+  maxHotelPricePerNight: number;
+  maxFlightPrice: number;
+  allowedCategories: string[];
+}
+
+export interface Expense {
+  id: string;
+  userId: string;
+  amount: number;
+  currency: string;
+  category: string;
+  date: string;
+  merchant: string;
+  status: 'pending' | 'approved' | 'rejected';
+  isCompliant: boolean;
+  receiptUrl?: string;
+  taxAmount: number;
+}
+
+export interface VirtualCard {
+  id: string;
+  userId: string;
+  lastFour: string;
+  expiry: string;
+  limit: number;
+  spent: number;
+  status: 'active' | 'frozen';
 }
 
 export interface AuthState {
@@ -124,4 +157,50 @@ export interface Message {
   id: string;
   role: 'user' | 'model';
   content: string;
+}
+
+export interface Riad {
+  id: string;
+  name: string;
+  city: string;
+  description: string;
+  image: string;
+  price: number;
+  rating: number;
+  amenities: string[];
+  availability: 'Available' | 'Limited' | 'Booked';
+}
+
+export interface SaharaTrek {
+  id: string;
+  title: string;
+  duration: string;
+  difficulty: 'Easy' | 'Moderate' | 'Challenging';
+  price: number;
+  image: string;
+  description: string;
+  highlights: string[];
+  itinerary: { day: number; title: string; description: string }[];
+}
+
+export interface CulturalEvent {
+  id: string;
+  name: string;
+  city: string;
+  date: string;
+  description: string;
+  image: string;
+  category: 'Festival' | 'Music' | 'Art' | 'Religious';
+}
+
+export interface FoodExperience {
+  id: string;
+  title: string;
+  city: string;
+  description: string;
+  image: string;
+  price: number;
+  duration: string;
+  menuHighlights: string[];
+  type: 'Tour' | 'Class' | 'Dining';
 }

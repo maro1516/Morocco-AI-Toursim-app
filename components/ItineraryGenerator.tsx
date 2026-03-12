@@ -34,14 +34,15 @@ const MapUpdater: React.FC<{ center: [number, number], zoom: number }> = ({ cent
 
 interface ItineraryGeneratorProps {
   roadmap: string[];
+  onNavigateToSpend?: () => void;
 }
 
-export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap }) => {
+export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend }) => {
   const [duration, setDuration] = useState(7);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [budget, setBudget] = useState('moderate');
   const [season, setSeason] = useState<'spring' | 'summer' | 'autumn' | 'winter'>('spring');
-  const [style, setStyle] = useState<'adventure' | 'relaxation' | 'culture' | 'business'>('culture');
+  const [style, setStyle] = useState<'adventure' | 'relaxation' | 'culture' | 'business' | 'history' | 'art' | 'coastal' | 'culinary'>('culture');
   const [isBusinessTrip, setIsBusinessTrip] = useState(false);
   const [businessHours, setBusinessHours] = useState(4);
   const [loading, setLoading] = useState(false);
@@ -67,6 +68,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap 
     { id: 'adventure', label: 'Adventure Focused', icon: Compass, color: 'text-orange-500', bg: 'bg-orange-50' },
     { id: 'relaxation', label: 'Relaxation Focused', icon: Heart, color: 'text-rose-500', bg: 'bg-rose-50' },
     { id: 'business', label: 'Business Trip', icon: Briefcase, color: 'text-slate-500', bg: 'bg-slate-50' },
+    { id: 'history', label: 'Historical Deep Dive', icon: Landmark, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { id: 'art', label: 'Art & Architecture', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-50' },
+    { id: 'coastal', label: 'Coastal Relaxation', icon: Sun, color: 'text-cyan-500', bg: 'bg-cyan-50' },
+    { id: 'culinary', label: 'Culinary Journey', icon: Heart, color: 'text-red-500', bg: 'bg-red-50' },
   ];
 
   const handleGenerate = async () => {
@@ -157,7 +162,17 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap 
     <div className="max-w-6xl mx-auto py-12 px-4">
       <div className="text-center mb-10">
         <h2 className="text-4xl font-bold font-serif mb-4 text-slate-900">AI Trip Planner</h2>
-        <p className="text-slate-600">Tell us your preferences and let our AI craft your dream Moroccan adventure optimized for budget and travel time.</p>
+        <p className="text-slate-600 mb-6">Tell us your preferences and let our AI craft your dream Moroccan adventure optimized for budget and travel time.</p>
+        
+        {onNavigateToSpend && (
+          <button 
+            onClick={onNavigateToSpend}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-gold transition-all shadow-xl shadow-slate-900/10"
+          >
+            <DollarSign className="w-4 h-4 text-gold" />
+            Manage Trip Spending
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-3xl shadow-xl p-8 border border-slate-100 mb-12">
@@ -262,13 +277,23 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap 
                 />
                 <div className="text-right text-gold font-bold">{businessHours} Hours / Day</div>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-gold">
-                  <Clock className="w-6 h-6" />
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-gold">
+                    <Clock className="w-6 h-6" />
+                  </div>
+                  <p className="text-xs text-white/60 leading-relaxed">
+                    We'll prioritize landmarks closest to major business districts and ensure activities fit within your limited schedule.
+                  </p>
                 </div>
-                <p className="text-xs text-white/60 leading-relaxed">
-                  We'll prioritize landmarks closest to major business districts and ensure activities fit within your limited schedule.
-                </p>
+                {onNavigateToSpend && (
+                  <button 
+                    onClick={onNavigateToSpend}
+                    className="flex items-center justify-center gap-2 w-full py-3 bg-gold text-slate-900 rounded-xl font-bold text-xs hover:bg-white transition-all shadow-lg shadow-gold/10"
+                  >
+                    <DollarSign className="w-4 h-4" /> Manage Trip Spending
+                  </button>
+                )}
               </div>
             </div>
           </motion.div>

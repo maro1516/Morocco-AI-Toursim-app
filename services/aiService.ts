@@ -11,7 +11,7 @@ export const aiService = {
         model: "gemini-2.5-flash",
         contents: `What are some highly-rated local attractions or restaurants near ${cityName}?`,
         config: {
-          tools: [{ googleMaps: {} }],
+          tools: [{ googleSearch: {} }],
           toolConfig: {
             retrievalConfig: {
               latLng: {

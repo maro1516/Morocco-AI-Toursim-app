@@ -1,4 +1,5 @@
 import React, { memo, useMemo } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShoppingBag, Compass, CalendarDays, Plane, Map as MapIcon, 
@@ -8,8 +9,6 @@ import {
 import { User } from '../types';
 
 interface NavbarProps {
-  activeTab: string;
-  setActiveTab: (tab: any) => void;
   currentUser: User | null;
   activeRole: User['role'];
   setActiveRole: (role: User['role']) => void;
@@ -23,13 +22,7 @@ interface NavbarProps {
   handleLogout: () => void;
 }
 
-/**
- * Navbar Component
- * Optimized with React.memo and useMemo for navItems to prevent unnecessary re-renders.
- */
 export const Navbar: React.FC<NavbarProps> = memo(({
-  activeTab,
-  setActiveTab,
   currentUser,
   activeRole,
   setActiveRole,
@@ -42,8 +35,9 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   reservationsCount,
   handleLogout
 }) => {
+  const navigate = useNavigate();
   const navItems = useMemo(() => [
-    { id: 'home', label: 'Explore', icon: Compass },
+    { id: '', label: 'Explore', icon: Compass },
     { id: 'roadmap', label: 'Roadmap', icon: CalendarDays },
     { id: 'planner', label: 'Trip Planner', icon: Plane },
     { id: 'builder', label: 'Tour Architect', icon: MapIcon },
@@ -59,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   return (
     <nav className="fixed top-0 w-full z-40 glass-effect border-b border-slate-200/50">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           <div className="flex flex-col -space-y-2">
             <span className="text-sm font-bold tracking-[0.2em] text-cedar uppercase">Morocco</span>
             <span className="text-4xl font-script text-gold">Sojourn</span>
@@ -75,18 +69,18 @@ export const Navbar: React.FC<NavbarProps> = memo(({
         <div className="hidden md:flex items-center gap-8">
           <div className="flex gap-2">
             {navItems.map((item) => (
-              <button 
+              <NavLink
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
-                  activeTab === item.id 
+                to={`/${item.id}`}
+                className={({ isActive }) => `px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
+                  isActive
                     ? 'bg-gold text-white shadow-lg' 
                     : 'text-slate-500 hover:text-cedar hover:bg-white/50'
                 }`}
               >
                 <item.icon className="w-4 h-4" />
                 {item.label}
-              </button>
+              </NavLink>
             ))}
           </div>
 
@@ -131,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                   >
                     <button 
                       onClick={() => {
-                        setActiveTab('dashboard');
+                        navigate('/dashboard');
                         setIsUserMenuOpen(false);
                       }}
                       className="w-full px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3"
@@ -205,21 +199,19 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           >
             <div className="px-6 py-8 space-y-4">
               {navItems.map((item) => (
-                <button 
+                <NavLink
                   key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-full px-4 py-4 rounded-2xl text-base font-bold flex items-center gap-4 transition-all ${
-                    activeTab === item.id 
+                  to={`/${item.id}`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={({ isActive }) => `w-full px-4 py-4 rounded-2xl text-base font-bold flex items-center gap-4 transition-all ${
+                    isActive
                       ? 'bg-gold text-white shadow-lg' 
                       : 'text-slate-600 hover:bg-slate-50'
                   }`}
                 >
                   <item.icon className="w-5 h-5" />
                   {item.label}
-                </button>
+                </NavLink>
               ))}
               
               {!currentUser && (

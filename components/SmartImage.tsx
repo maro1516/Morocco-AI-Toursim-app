@@ -1,22 +1,27 @@
-
 import React, { useState, useEffect } from 'react';
-import { GoogleGenAI } from "@google/genai";
 
 interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   prompt?: string;
   fallbackType?: 'landscape' | 'portrait' | 'square';
 }
 
+/**
+ * SmartImage Component
+ * Optimized for SEO and Performance:
+ * - Implements native lazy loading by default.
+ * - Handles fallback images for broken or missing sources.
+ * - Ensures alt text is passed for accessibility and SEO.
+ */
 export const SmartImage: React.FC<SmartImageProps> = ({ 
   src, 
   alt, 
   prompt, 
   fallbackType = 'landscape',
   className,
+  loading = 'lazy',
   ...props 
 }) => {
   const [imgSrc, setImgSrc] = useState<string | undefined>(src);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -30,8 +35,9 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   return (
     <img 
       src={imgSrc} 
-      alt={alt} 
+      alt={alt || 'Morocco travel illustration'}
       className={className}
+      loading={loading}
       onError={() => {
         if (!error) {
           setError(true);

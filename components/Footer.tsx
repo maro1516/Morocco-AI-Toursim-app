@@ -1,11 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
-interface FooterProps {
-  setActiveTab: (tab: any) => void;
-  setExploreTab: (tab: any) => void;
-}
-
-export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) => {
+export const Footer: React.FC = () => {
   return (
     <footer className="bg-slate-50 border-t border-slate-200 py-16 px-6 mt-20">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
@@ -28,11 +24,11 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
         <div>
           <h4 className="font-bold mb-6">Explore</h4>
           <ul className="space-y-4 text-slate-500 text-sm">
-            <li onClick={() => { setActiveTab('home'); setExploreTab('cities'); }} className="hover:text-gold cursor-pointer">City Guides</li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('riads'); }} className="hover:text-gold cursor-pointer">Riad Collection</li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('treks'); }} className="hover:text-gold cursor-pointer">Sahara Treks</li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('events'); }} className="hover:text-gold cursor-pointer">Cultural Events</li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('food'); }} className="hover:text-gold cursor-pointer">Explore Menus</li>
+            <li><Link to="/cities" className="hover:text-gold cursor-pointer">City Guides</Link></li>
+            <li><Link to="/riads" className="hover:text-gold cursor-pointer">Riad Collection</Link></li>
+            <li><Link to="/treks" className="hover:text-gold cursor-pointer">Sahara Treks</Link></li>
+            <li><Link to="/events" className="hover:text-gold cursor-pointer">Cultural Events</Link></li>
+            <li><Link to="/food" className="hover:text-gold cursor-pointer">Explore Menus</Link></li>
           </ul>
         </div>
         <div>

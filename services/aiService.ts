@@ -4,6 +4,45 @@ import { City } from "../types";
 import { storageService } from "./storageService";
 
 export const aiService = {
+  getCityInsights: async (cityName: string, lat: number, lng: number): Promise<string> => {
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: `What are some highly-rated local attractions or restaurants near ${cityName}?`,
+        config: {
+          tools: [{ googleMaps: {} }],
+          toolConfig: {
+            retrievalConfig: {
+              latLng: {
+                latitude: lat,
+                longitude: lng
+              }
+            }
+          }
+        }
+      });
+      return response.text || "No insights available.";
+    } catch (error) {
+      console.error("Failed to fetch city insights:", error);
+      return "Could not load local insights at this time.";
+    }
+  },
+
+  getFastCitySummary: async (cityName: string): Promise<string> => {
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const response = await ai.models.generateContent({
+        model: "gemini-3.1-flash-lite-preview",
+        contents: `Provide a very brief, 2-sentence exciting summary of ${cityName}, Morocco for a traveler.`,
+      });
+      return response.text || "";
+    } catch (error) {
+      console.error("Failed to fetch fast summary:", error);
+      return "";
+    }
+  },
+
   optimizeRoute: async (cities: City[]): Promise<string[]> => {
     if (cities.length <= 1) return cities.map(c => c.id);
 

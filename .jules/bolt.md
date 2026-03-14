@@ -1,7 +1,0 @@
-## 2025-05-15 - [React State Optimization in SmartImage]
-**Learning:** Initializing state with props directly in `useState` instead of relying on `useEffect` to update it on mount prevents an unnecessary second render. This is particularly effective for components like `SmartImage` that are used frequently throughout the app.
-**Action:** Always prefer initializing state directly if the derived value can be computed synchronously from props.
-
-## 2025-05-15 - [Package Lock File Caution]
-**Learning:** `npm install` can sometimes cause large, unexpected changes in `package-lock.json` (e.g., removing unused transitive dependencies) that might be flagged as unsafe or out-of-scope in code reviews.
-**Action:** Be careful when submitting `package-lock.json` changes. If changes are massive and unrelated to your primary optimization, consider reverting them or ensuring they are correctly synced with `package.json`.

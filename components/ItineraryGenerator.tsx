@@ -351,7 +351,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
       {result && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 order-2 lg:order-1">
             <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
               <div className="bg-gold p-8 text-white">
                 <div className="flex justify-between items-start">
@@ -517,10 +517,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
             </div>
           </div>
 
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 order-1 lg:order-2">
             <div className="sticky top-24 space-y-6">
-              <div className="bg-white rounded-[32px] shadow-xl overflow-hidden border border-slate-100 h-[500px] relative">
-                <div className="absolute top-4 left-4 z-[1000] bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2">
+              <div className="bg-white rounded-[32px] shadow-xl overflow-hidden border border-slate-100 h-[300px] md:h-[500px] relative z-0">
+                <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2">
                   <Navigation className="w-4 h-4 text-gold" />
                   <span className="text-xs font-bold text-slate-900">Route Map</span>
                 </div>

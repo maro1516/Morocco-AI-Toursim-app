@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   ], [currentUser?.role]);
 
   return (
-    <nav className="fixed top-0 w-full z-40 glass-effect border-b border-slate-200/50">
+    <nav className="fixed top-0 w-full z-50 glass-effect border-b border-slate-200/50">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
           <div className="flex flex-col -space-y-2">

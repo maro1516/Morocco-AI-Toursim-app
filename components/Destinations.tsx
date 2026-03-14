@@ -133,13 +133,13 @@ export const Destinations: React.FC<DestinationsProps> = ({
               animate={{ opacity: 1, y: 0 }}
               className="group bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500"
             >
-              <div className="relative h-64 overflow-hidden">
+              <div className="relative h-48 md:h-64 overflow-hidden">
                 <SmartImage 
                   src={city.image!} 
                   alt={city.name!} 
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 text-white">
                   <div className="flex items-center gap-2 mb-1">
                     <MapPin className="w-4 h-4 text-gold" />
@@ -159,8 +159,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
                 </button>
               </div>
               
-              <div className="p-8">
-                <p className="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">
+              <div className="p-6 md:p-8">
+                <p className="text-slate-600 text-xs md:text-sm leading-relaxed mb-4 md:mb-6 line-clamp-3">
                   {city.description}
                 </p>
                 

@@ -76,7 +76,7 @@ const App: React.FC = () => {
             <HeroCarousel />
             
             {/* Sub-navigation for Explore section */}
-            <div className="bg-white border-b border-slate-100 sticky top-20 z-30 overflow-hidden">
+            <div className="bg-white border-b border-slate-100 sticky top-20 z-40 overflow-hidden">
               <div className="max-w-7xl mx-auto px-4 md:px-6 flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-1">
                 {[
                   { id: 'overview', label: 'Overview' },

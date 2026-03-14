@@ -44,7 +44,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick }) => {
   };
 
   return (
-    <div className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group">
+    <div className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group z-0">
       <MapContainer 
         center={[city.coordinates.lat, city.coordinates.lng]} 
         zoom={12} 
@@ -53,7 +53,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick }) => {
         zoomControl={false}
         attributionControl={false}
         className="absolute inset-0 z-0"
-        style={{ height: '100%', width: '100%' }}
+        style={{ height: '100%', width: '100%', pointerEvents: 'none' }}
       >
         <TileLayer
           url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
@@ -74,9 +74,9 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick }) => {
           <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
         </button>
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-opacity z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-opacity z-[5]" />
         
-        <div className="relative z-20 p-6 text-white">
+        <div className="relative z-10 p-6 text-white">
           <div className="flex items-center gap-2 mb-2">
             {city.category && (
               <span className="text-[10px] uppercase font-bold bg-gold px-2 py-0.5 rounded">

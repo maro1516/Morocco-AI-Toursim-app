@@ -5,3 +5,7 @@
 ## 2025-05-15 - [Package Lock File Caution]
 **Learning:** `npm install` can sometimes cause large, unexpected changes in `package-lock.json` (e.g., removing unused transitive dependencies) that might be flagged as unsafe or out-of-scope in code reviews.
 **Action:** Be careful when submitting `package-lock.json` changes. If changes are massive and unrelated to your primary optimization, consider reverting them or ensuring they are correctly synced with `package.json`.
+
+## 2025-05-15 - [Z-Index and Map Integration]
+**Learning:** Leaflet maps often float over UI elements due to high default z-indices. Using `z-0` on the map container and `pointer-events: none` on static preview maps fixes layout issues and improves UX in clickable cards.
+**Action:** Always check z-index layering when integrating maps and ensure sticky elements like Navbars have the highest z-index (e.g., `z-50`).

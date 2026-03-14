@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "task:document-pr": "tsx scripts/document-pr.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

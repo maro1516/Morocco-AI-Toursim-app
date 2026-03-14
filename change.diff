@@ -1,0 +1,98 @@
+diff --git a/TASKS.md b/TASKS.md
+new file mode 100644
+index 0000000..2883e87
+--- /dev/null
++++ b/TASKS.md
+@@ -0,0 +1,11 @@
++# Project Tasks
++
++## Infrastructure & Tooling
++- [ ] **Document all PRs using Context7**: Implement a task/utility to automatically generate Pull Request documentation. This utility should analyze changes via `git diff` and use Context7 to fetch up-to-date documentation for affected libraries, then use Gemini AI to synthesize a comprehensive PR description.
++
++## AI Optimization
++- [ ] Migrate AI endpoints to Firebase Functions for better scalability and security.
++- [ ] Secure `GEMINI_API_KEY` via Firebase Secret Manager.
++
++## UI/UX
++- [ ] Optimize production bundle (~2MB) via React.lazy and Suspense for heavy components like Admin Dashboard.
+diff --git a/package.json b/package.json
+index 3f90a0c..472d9ff 100644
+--- a/package.json
++++ b/package.json
+@@ -9,7 +9,8 @@
+     "build": "vite build",
+     "preview": "vite preview",
+     "lint": "tsc --noEmit",
+-    "test": "vitest run"
++    "test": "vitest run",
++    "task:document-pr": "tsx scripts/document-pr.ts"
+   },
+   "dependencies": {
+     "@dnd-kit/core": "^6.3.1",
+diff --git a/scripts/document-pr.ts b/scripts/document-pr.ts
+new file mode 100644
+index 0000000..3ae865b
+--- /dev/null
++++ b/scripts/document-pr.ts
+@@ -0,0 +1,61 @@
++import { execSync } from 'child_process';
++import { GoogleGenAI } from "@google/genai";
++import dotenv from "dotenv";
++
++dotenv.config();
++
++const API_KEY = process.env.GEMINI_API_KEY || process.env.API_KEY;
++
++async function documentPR() {
++  if (!API_KEY) {
++    console.error("Error: GEMINI_API_KEY or API_KEY not found in environment.");
++    process.exit(1);
++  }
++
++  console.log("🔍 Analyzing changes...");
++
++  try {
++    // Get the diff of the current changes (staged and unstaged)
++    const diff = execSync('git diff HEAD').toString();
++
++    if (!diff) {
++      console.log("✅ No changes detected.");
++      return;
++    }
++
++    const genAI = new GoogleGenAI({ apiKey: API_KEY });
++
++    const prompt = `
++      You are an expert software engineer. Analyze the following git diff and generate a professional Pull Request description.
++
++      The description should include:
++      1. **Summary**: A high-level overview of the changes.
++      2. **Changes**: A detailed list of modified files and what was changed in each.
++      3. **Context7 Documentation Queries**: Based on the libraries modified or imported, suggest specific Context7 queries that would help a reviewer understand the implementation better (e.g., "resolve-library-id --libraryName react-leaflet").
++
++      Git Diff:
++      \`\`\`
++      ${diff.substring(0, 20000)}
++      \`\`\`
++    `;
++
++    console.log("🤖 Generating PR documentation...");
++
++    const response = await genAI.models.generateContent({
++      model: "gemini-2.0-flash",
++      contents: prompt
++    });
++
++    const text = response.text;
++
++    console.log("\n--- PR DOCUMENTATION ---\n");
++    console.log(text);
++    console.log("\n------------------------\n");
++
++  } catch (error) {
++    console.error("Error generating documentation:", error);
++    process.exit(1);
++  }
++}
++
++documentPR();

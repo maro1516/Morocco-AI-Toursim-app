@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShoppingBag, Compass, CalendarDays, Plane, Map as MapIcon, 
@@ -23,7 +23,11 @@ interface NavbarProps {
   handleLogout: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
+/**
+ * Navbar Component
+ * Optimized with React.memo and useMemo for navItems to prevent unnecessary re-renders.
+ */
+export const Navbar: React.FC<NavbarProps> = memo(({
   activeTab,
   setActiveTab,
   currentUser,
@@ -38,7 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   reservationsCount,
   handleLogout
 }) => {
-  const navItems = [
+  const navItems = useMemo(() => [
     { id: 'home', label: 'Explore', icon: Compass },
     { id: 'roadmap', label: 'Roadmap', icon: CalendarDays },
     { id: 'planner', label: 'Trip Planner', icon: Plane },
@@ -50,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       { id: 'admin', label: 'Admin', icon: ShieldAlert },
       { id: 'audit', label: 'Audit', icon: ClipboardCheck }
     ] : [])
-  ];
+  ], [currentUser?.role]);
 
   return (
     <nav className="fixed top-0 w-full z-40 glass-effect border-b border-slate-200/50">
@@ -235,4 +239,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       </AnimatePresence>
     </nav>
   );
-};
+});
+
+Navbar.displayName = 'Navbar';

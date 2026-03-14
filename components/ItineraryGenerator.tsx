@@ -38,6 +38,17 @@ interface ItineraryGeneratorProps {
   onNavigateToSpend?: () => void;
 }
 
+const TRAVEL_STYLES = [
+  { id: 'culture', label: 'Culture Heavy', icon: History, color: 'text-blue-500', bg: 'bg-blue-50' },
+  { id: 'adventure', label: 'Adventure Focused', icon: Compass, color: 'text-orange-500', bg: 'bg-orange-50' },
+  { id: 'relaxation', label: 'Relaxation Focused', icon: Heart, color: 'text-rose-500', bg: 'bg-rose-50' },
+  { id: 'business', label: 'Business Trip', icon: Briefcase, color: 'text-slate-500', bg: 'bg-slate-50' },
+  { id: 'history', label: 'Historical Deep Dive', icon: Landmark, color: 'text-amber-600', bg: 'bg-amber-50' },
+  { id: 'art', label: 'Art & Architecture', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-50' },
+  { id: 'coastal', label: 'Coastal Relaxation', icon: Sun, color: 'text-cyan-500', bg: 'bg-cyan-50' },
+  { id: 'culinary', label: 'Culinary Journey', icon: Heart, color: 'text-red-500', bg: 'bg-red-50' },
+];
+
 export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend }) => {
   const [duration, setDuration] = useState(7);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
@@ -63,17 +74,6 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
       prev.includes(name) ? prev.filter(i => i !== name) : [...prev, name]
     );
   };
-
-  const travelStyles = [
-    { id: 'culture', label: 'Culture Heavy', icon: History, color: 'text-blue-500', bg: 'bg-blue-50' },
-    { id: 'adventure', label: 'Adventure Focused', icon: Compass, color: 'text-orange-500', bg: 'bg-orange-50' },
-    { id: 'relaxation', label: 'Relaxation Focused', icon: Heart, color: 'text-rose-500', bg: 'bg-rose-50' },
-    { id: 'business', label: 'Business Trip', icon: Briefcase, color: 'text-slate-500', bg: 'bg-slate-50' },
-    { id: 'history', label: 'Historical Deep Dive', icon: Landmark, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { id: 'art', label: 'Art & Architecture', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-50' },
-    { id: 'coastal', label: 'Coastal Relaxation', icon: Sun, color: 'text-cyan-500', bg: 'bg-cyan-50' },
-    { id: 'culinary', label: 'Culinary Journey', icon: Heart, color: 'text-red-500', bg: 'bg-red-50' },
-  ];
 
   const handleGenerate = async () => {
     if (selectedInterests.length === 0 && (!includeRoadmap || roadmap.length === 0)) {
@@ -219,7 +219,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-3">Travel Style</label>
             <div className="grid grid-cols-2 gap-3">
-              {travelStyles.map((s) => (
+              {TRAVEL_STYLES.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => {

@@ -1,45 +1,56 @@
 
-import React, { useState, useEffect } from 'react';
-import { GoogleGenAI } from "@google/genai";
+import React, { useState, useEffect, memo } from 'react';
 
 interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   prompt?: string;
   fallbackType?: 'landscape' | 'portrait' | 'square';
 }
 
-export const SmartImage: React.FC<SmartImageProps> = ({ 
+const getFallbackSrc = (alt?: string) =>
+  `https://picsum.photos/seed/${alt ? alt.replace(/[^a-zA-Z0-9]/g, '') : 'morocco'}/800/600`;
+
+/**
+ * SmartImage Component
+ * Optimized to prevent unnecessary re-renders and improve loading performance.
+ * - Uses React.memo to avoid re-rendering when props haven't changed.
+ * - Implements lazy loading by default.
+ * - Optimized state management to avoid double-renders on mount.
+ */
+export const SmartImage: React.FC<SmartImageProps> = memo(({
   src, 
   alt, 
-  prompt, 
+  prompt,
   fallbackType = 'landscape',
   className,
+  loading = "lazy",
   ...props 
 }) => {
-  const [imgSrc, setImgSrc] = useState<string | undefined>(src);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
+  // Reset error state when src changes
   useEffect(() => {
-    if (!src || src.includes('placeholder') || src === '') {
-      setImgSrc(`https://picsum.photos/seed/${alt ? alt.replace(/[^a-zA-Z0-9]/g, '') : 'morocco'}/800/600`);
-    } else {
-      setImgSrc(src);
-    }
-  }, [src, alt]);
+    setHasError(false);
+  }, [src]);
+
+  const displaySrc = (hasError || !src || src.includes('placeholder') || src === '')
+    ? getFallbackSrc(alt)
+    : src;
 
   return (
     <img 
-      src={imgSrc} 
+      src={displaySrc}
       alt={alt} 
       className={className}
+      loading={loading}
       onError={() => {
-        if (!error) {
-          setError(true);
-          setImgSrc(`https://picsum.photos/seed/${alt ? alt.replace(/[^a-zA-Z0-9]/g, '') : 'morocco'}/800/600`);
+        if (!hasError) {
+          setHasError(true);
         }
       }}
       referrerPolicy="no-referrer"
       {...props} 
     />
   );
-};
+});
+
+SmartImage.displayName = 'SmartImage';

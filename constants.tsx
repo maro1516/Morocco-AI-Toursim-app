@@ -55,7 +55,7 @@ export const POPULAR_CITIES: City[] = [
         "id": "p-mar-02",
         "name": "Hot Air Balloon Flight",
         "description": "Sunrise flight over the Marrakech palm groves and Atlas Mountains.",
-        "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=600",
+        "image": "https://images.unsplash.com/photo-1563823521808-726466981881?auto=format&fit=crop&q=80&w=600",
         "price": 220,
         "category": "Activity"
       }
@@ -139,7 +139,7 @@ export const POPULAR_CITIES: City[] = [
         "id": "p-mer-01",
         "name": "Luxury Desert Camp",
         "description": "An overnight stay in a high-end Berber tent with traditional dinner and music.",
-        "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=600",
+        "image": "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&q=80&w=600",
         "price": 150,
         "category": "Hotel"
       }
@@ -359,7 +359,7 @@ export const POPULAR_CITIES: City[] = [
         "id": "p-aga-03",
         "name": "Crocoparc Visit",
         "description": "Discover over 300 Nile crocodiles in a lush botanical garden.",
-        "image": "https://images.unsplash.com/photo-1549240923-93a2e080e653?auto=format&fit=crop&q=80&w=600",
+        "image": "https://images.unsplash.com/photo-1534067783941-51c9c23ea33e?auto=format&fit=crop&q=80&w=600",
         "price": 10,
         "category": "Activity"
       }

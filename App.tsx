@@ -142,9 +142,9 @@ const App: React.FC = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                     {[
-                      { title: 'Hidden Gems of Chefchaouen', category: 'Photography', rating: 4.9, image: 'https://picsum.photos/seed/blue/800/600' },
-                      { title: 'Private Atlas Cooking Class', category: 'Gastronomy', rating: 5.0, image: 'https://picsum.photos/seed/food/800/600' },
-                      { title: 'Sunset Camel Trek', category: 'Adventure', rating: 4.8, image: 'https://picsum.photos/seed/desert/800/600' },
+                      { title: 'Hidden Gems of Chefchaouen', category: 'Photography', rating: 4.9, image: 'https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&q=80&w=800' },
+                      { title: 'Private Atlas Cooking Class', category: 'Gastronomy', rating: 5.0, image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=800' },
+                      { title: 'Sunset Camel Trek', category: 'Adventure', rating: 4.8, image: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&q=80&w=800' },
                     ].map((rec, i) => (
                       <motion.div 
                         key={i}

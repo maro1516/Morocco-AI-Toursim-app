@@ -29,8 +29,8 @@ const NOTIFICATIONS = [
 ];
 
 const SOCIAL_FEED = [
-  { id: 1, user: 'Elena M.', action: 'shared a photo from', target: 'Chefchaouen', time: '1h ago', image: 'https://picsum.photos/seed/blue/400/300' },
-  { id: 2, user: 'Marcus K.', action: 'completed the', target: 'Atlas Trek', time: '3h ago', image: 'https://picsum.photos/seed/mountain/400/300' },
+  { id: 1, user: 'Elena M.', action: 'shared a photo from', target: 'Chefchaouen', time: '1h ago', image: 'https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&q=80&w=800' },
+  { id: 2, user: 'Marcus K.', action: 'completed the', target: 'Atlas Trek', time: '3h ago', image: 'https://images.unsplash.com/photo-1541971875076-8f97a344446d?auto=format&fit=crop&q=80&w=800' },
 ];
 
 export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, onNavigate }) => {
@@ -222,7 +222,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                     </div>
                   </div>
                   <div className="absolute top-0 right-0 w-1/2 h-full opacity-20 pointer-events-none">
-                    <img src="https://picsum.photos/seed/marrakech/800/600" className="w-full h-full object-cover" />
+                    <img src="https://images.unsplash.com/photo-1597212618440-806262de496b?auto=format&fit=crop&q=80&w=800" className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-l from-transparent to-slate-900" />
                   </div>
                 </section>

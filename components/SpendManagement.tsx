@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { aiService } from '../services/aiService';
 import { 
   Wallet, 
   Receipt, 
@@ -94,12 +95,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
   const runAiAnalysis = async () => {
     setIsAnalyzing(true);
     try {
-      const response = await fetch('/api/ai/analyze-spending', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ expenses, role: user.role, policy })
-      });
-      const data = await response.json();
+      const data = await aiService.analyzeSpending(expenses, user.role, policy);
       setAiInsights(data);
     } catch (error) {
       console.error('AI Analysis failed:', error);

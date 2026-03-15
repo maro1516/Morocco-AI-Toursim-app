@@ -67,14 +67,14 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   ], [currentUser?.role]);
 
   return (
-    <nav className="fixed top-0 w-full z-40 glass-effect border-b border-slate-200/50">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
-          <div className="flex flex-col -space-y-2">
-            <span className="text-sm font-bold tracking-[0.2em] text-cedar uppercase">Morocco</span>
-            <span className="text-4xl font-script text-gold">Sojourn</span>
+    <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-50 glass-effect border border-slate-200/50 rounded-full shadow-lg h-16 md:h-20">
+      <div className="w-full h-full px-4 md:px-8 flex items-center justify-between">
+        <div className="flex-shrink-0 flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
+          <div className="flex flex-col -space-y-1 md:-space-y-2">
+            <span className="text-[10px] md:text-sm font-bold tracking-[0.2em] text-cedar uppercase">Morocco</span>
+            <span className="text-2xl md:text-4xl font-script text-gold">Sojourn</span>
           </div>
-          <div className="w-8 h-8 flex items-center justify-center">
+          <div className="w-6 h-6 md:w-8 h-8 flex items-center justify-center hidden sm:flex">
             <svg viewBox="0 0 100 100" className="w-full h-full text-gold fill-current">
               <path d="M50 0 L60 35 L95 35 L65 55 L75 90 L50 70 L25 90 L35 55 L5 35 L40 35 Z" />
               <circle cx="50" cy="50" r="10" className="text-ivoire fill-current" />
@@ -82,33 +82,35 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           </div>
         </div>
         
-        <div className="hidden md:flex items-center gap-8">
-          <div className="flex gap-2">
+        <div className="hidden md:flex flex-1 justify-center px-4 overflow-hidden">
+          <div className="flex gap-1 overflow-x-auto no-scrollbar py-1">
             {navItems.map((item) => (
               <button 
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
+                className={`px-3 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
                   activeTab === item.id 
-                    ? 'bg-gold text-white shadow-lg' 
+                    ? 'bg-gold text-white shadow-md' 
                     : 'text-slate-500 hover:text-cedar hover:bg-white/50'
                 }`}
               >
-                <item.icon className="w-4 h-4" />
-                {item.label}
+                <item.icon className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">{item.label}</span>
               </button>
             ))}
           </div>
+        </div>
 
-          <div className="h-8 w-px bg-slate-200"></div>
-
-          <GlobalSearch />
+        <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
+          <div className="hidden sm:block">
+            <GlobalSearch />
+          </div>
 
           <button 
             onClick={() => setIsBasketOpen(true)}
             className="relative p-2 text-slate-500 hover:text-gold transition-all"
           >
-            <ShoppingBag className="w-6 h-6" />
+            <ShoppingBag className="w-5 h-5 md:w-6 h-6" />
             {reservationsCount > 0 && (
               <span className="absolute top-0 right-0 w-4 h-4 bg-marrakech text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {reservationsCount}
@@ -120,16 +122,16 @@ export const Navbar: React.FC<NavbarProps> = memo(({
             <div className="relative">
               <button 
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-3 p-1 pr-3 rounded-full hover:bg-slate-100 transition-all"
+                className="flex items-center gap-2 p-1 pr-2 md:pr-3 rounded-full hover:bg-slate-100 transition-all"
               >
                 <img 
                   src={currentUser.avatar} 
                   alt={currentUser.name} 
-                  className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
+                  className="w-8 h-8 md:w-10 h-10 rounded-full border-2 border-white shadow-sm"
                 />
-                <div className="text-left hidden lg:block">
-                  <p className="text-xs font-bold text-slate-900 leading-none">{currentUser.name}</p>
-                  <p className="text-[10px] text-slate-500 mt-1">Explorer</p>
+                <div className="text-left hidden xl:block">
+                  <p className="text-[10px] md:text-xs font-bold text-slate-900 leading-none">{currentUser.name}</p>
+                  <p className="text-[8px] md:text-[10px] text-slate-500 mt-1">Explorer</p>
                 </div>
               </button>
 
@@ -180,29 +182,17 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           ) : (
             <button 
               onClick={() => setIsAuthModalOpen(true)}
-              className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
+              className="px-4 md:px-6 py-2 md:py-2.5 bg-slate-900 text-white rounded-full text-xs md:text-sm font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
             >
               Sign In
             </button>
           )}
-        </div>
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => setIsBasketOpen(true)}
-            className="md:hidden relative p-2 text-slate-500 hover:text-gold transition-all"
-          >
-            <ShoppingBag className="w-6 h-6" />
-            {reservationsCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-marrakech text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white">
-                {reservationsCount}
-              </span>
-            )}
-          </button>
+          
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-slate-500 hover:text-gold transition-all bg-slate-50 rounded-xl"
+            className="md:hidden p-2 text-slate-500 hover:text-gold transition-all bg-slate-50 rounded-full"
           >
-            {isMobileMenuOpen ? <CloseIcon className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMobileMenuOpen ? <CloseIcon className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
@@ -213,9 +203,9 @@ export const Navbar: React.FC<NavbarProps> = memo(({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-b border-slate-200 overflow-hidden"
+            className="md:hidden bg-white border-b border-slate-200 overflow-hidden rounded-b-[32px] mx-4 shadow-xl"
           >
-            <div className="px-6 py-8 space-y-4">
+            <div className="px-6 py-8 space-y-4 max-h-[70vh] overflow-y-auto no-scrollbar">
               {navItems.map((item) => (
                 <button 
                   key={item.id}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, Upload, Loader2, CheckCircle, AlertCircle, FileText } from 'lucide-react';
-import { simulateOCR } from '../../services/ocrService';
+import { aiService } from '../../services/aiService';
 import { checkBookingCompliance } from '../../services/travelPolicyService';
 import { TravelPolicy, Expense } from '../../types';
 
@@ -20,13 +20,7 @@ export const SmartScan: React.FC<SmartScanProps> = ({ policy, onProcessed }) => 
     
     try {
       // In a real app, we'd upload the image to storage first
-      const response = await fetch('/api/ai/parse-receipt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageUrl: 'mock_receipt_url' })
-      });
-      
-      const result = await response.json();
+      const result = await aiService.parseReceipt('mock_receipt_url');
       
       const compliance = checkBookingCompliance(
         { price: result.TotalAmount || 0, category: result.Category || 'Other' },

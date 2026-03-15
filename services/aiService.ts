@@ -120,5 +120,82 @@ export const aiService = {
       });
       return cities.map(c => c.id);
     }
+  },
+
+  analyzeSpending: async (expenses: any[], role: string, policy: any): Promise<any> => {
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const model = "gemini-3.1-pro-preview";
+
+      let prompt = "";
+      if (role === 'finance_manager') {
+        prompt = `As a Finance Manager, analyze these business expenses for a travel company in Morocco. 
+        Expenses: ${JSON.stringify(expenses)}
+        Policy: ${JSON.stringify(policy)}
+        Provide:
+        1. Global spending summary.
+        2. Potential fraud or policy violations.
+        3. Optimization suggestions (e.g., better hotel rates, tax recovery).
+        4. Tax summary (VAT estimation for Morocco).
+        Return JSON format.`;
+      } else if (role === 'travel_manager') {
+        prompt = `As a Travel Manager, review these team expenses for compliance.
+        Expenses: ${JSON.stringify(expenses)}
+        Policy: ${JSON.stringify(policy)}
+        Provide:
+        1. Compliance score for each expense.
+        2. Reasons for rejection if any.
+        3. Suggestions for future bookings.
+        Return JSON format.`;
+      } else {
+        prompt = `Analyze my personal travel expenses in Morocco.
+        Expenses: ${JSON.stringify(expenses)}
+        Provide:
+        1. Spending breakdown by category.
+        2. Tips to save money on this trip.
+        3. Comparison with typical Morocco travel budgets.
+        Return JSON format.`;
+      }
+
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          responseMimeType: "application/json"
+        }
+      });
+
+      return JSON.parse(response.text || "{}");
+    } catch (error) {
+      console.error("AI Analysis Error:", error);
+      throw new Error("Failed to analyze spending");
+    }
+  },
+
+  parseReceipt: async (imageUrl: string): Promise<any> => {
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const model = "gemini-2.5-flash-image";
+
+      const prompt = "Extract the following from this receipt: Merchant Name, Date, Total Amount, Currency, Tax Amount, and Category. Return JSON.";
+      
+      const response = await ai.models.generateContent({
+        model,
+        contents: {
+          parts: [
+            { text: prompt },
+            { text: `Receipt Image URL: ${imageUrl}` }
+          ]
+        },
+        config: {
+          responseMimeType: "application/json"
+        }
+      });
+
+      return JSON.parse(response.text || "{}");
+    } catch (error) {
+      console.error("Receipt Parsing Error:", error);
+      throw new Error("Failed to parse receipt");
+    }
   }
 };

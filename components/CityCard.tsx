@@ -67,7 +67,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick }) => {
   };
 
   return (
-    <div className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group bg-slate-100">
+    <article className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group bg-slate-100">
       <MapContainer 
         center={[city.coordinates.lat, city.coordinates.lng]} 
         zoom={isInteractiveMap ? 13 : 12} 
@@ -198,6 +198,6 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick }) => {
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

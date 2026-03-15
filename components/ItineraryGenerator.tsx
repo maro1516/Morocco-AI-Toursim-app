@@ -6,7 +6,7 @@ import { CATEGORIES, POPULAR_CITIES } from '../constants';
 import { 
   Thermometer, CloudRain, Sun, Wind, Map as MapIcon, Clock, DollarSign, 
   Navigation, MapPin, Sparkles, Briefcase, Heart, Compass, History, 
-  Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon
+  Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon, Wand2
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { firestoreService } from '../services/firestoreService';
@@ -58,6 +58,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   const [isBusinessTrip, setIsBusinessTrip] = useState(false);
   const [businessHours, setBusinessHours] = useState(4);
   const [loading, setLoading] = useState(false);
+  const [isMagicFilling, setIsMagicFilling] = useState(false);
   const [result, setResult] = useState<ItineraryResponse | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([31.7917, -7.0926]); // Center of Morocco
   const [mapZoom, setMapZoom] = useState(6);
@@ -73,6 +74,28 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     setSelectedInterests(prev => 
       prev.includes(name) ? prev.filter(i => i !== name) : [...prev, name]
     );
+  };
+
+  const handleMagicFill = () => {
+    setIsMagicFilling(true);
+    // Simulate AI analyzing user profile to set smart defaults
+    setTimeout(() => {
+      if (currentUser?.role === 'finance_manager' || currentUser?.role === 'travel_manager') {
+        setDuration(3);
+        setBudget('moderate');
+        setStyle('business');
+        setIsBusinessTrip(true);
+        setBusinessHours(2);
+        setSelectedInterests(['Architecture', 'Food']);
+      } else {
+        setDuration(10);
+        setBudget('luxury');
+        setStyle('relaxation');
+        setIsBusinessTrip(false);
+        setSelectedInterests(['Nature', 'Food', 'History']);
+      }
+      setIsMagicFilling(false);
+    }, 800);
   };
 
   const handleGenerate = async () => {
@@ -167,19 +190,34 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
   return (
     <div className="max-w-6xl mx-auto py-12 px-4">
-      <div className="text-center mb-10">
+      <div className="text-center mb-10 relative">
         <h2 className="text-4xl font-bold font-serif mb-4 text-slate-900">AI Trip Planner</h2>
         <p className="text-slate-600 mb-6">Tell us your preferences and let our AI craft your dream Moroccan adventure optimized for budget and travel time.</p>
         
-        {onNavigateToSpend && (
-          <button 
-            onClick={onNavigateToSpend}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-gold transition-all shadow-xl shadow-slate-900/10"
+        <div className="flex flex-wrap justify-center gap-4">
+          {onNavigateToSpend && (
+            <button 
+              onClick={onNavigateToSpend}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-gold transition-all shadow-xl shadow-slate-900/10"
+            >
+              <DollarSign className="w-4 h-4 text-gold" />
+              Manage Trip Spending
+            </button>
+          )}
+          
+          <button
+            onClick={handleMagicFill}
+            disabled={isMagicFilling}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-50 text-purple-700 rounded-2xl font-bold text-sm hover:bg-purple-100 transition-all border border-purple-100 disabled:opacity-50"
           >
-            <DollarSign className="w-4 h-4 text-gold" />
-            Manage Trip Spending
+            {isMagicFilling ? (
+              <Sparkles className="w-4 h-4 animate-pulse" />
+            ) : (
+              <Wand2 className="w-4 h-4" />
+            )}
+            {isMagicFilling ? 'Analyzing Profile...' : 'Smart Auto-fill'}
           </button>
-        )}
+        </div>
       </div>
 
       <div className="bg-white rounded-3xl shadow-xl p-8 border border-slate-100 mb-12">

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { POPULAR_CITIES } from './constants';
 import { CityCard } from './components/CityCard';
 import { ItineraryGenerator } from './components/ItineraryGenerator';
-import { ChatWidget } from './components/ChatWidget';
+import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
 import { Dashboard } from './components/Dashboard';
 import { BookingModal } from './components/BookingModal';
@@ -15,13 +15,13 @@ import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
 import { 
-  ArrowRight, Star, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck
+  ArrowRight, Star, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText
 } from 'lucide-react';
 import { SmartImage } from './components/SmartImage';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 
-type Tab = 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend';
+type Tab = 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { AdminDashboard } from './components/AdminDashboard';
@@ -29,6 +29,15 @@ import { AuditManagement } from './components/AuditManagement';
 import { BrowseStalls } from './components/BrowseStalls';
 import { TourBuilder } from './components/TourBuilder';
 import { SpendManagement } from './components/SpendManagement';
+import { EcoSojourn } from './components/EcoSojourn';
+import { CorporateEventHub } from './components/CorporateEventHub';
+import { VatRecovery } from './components/VatRecovery';
+import { VirtualCards } from './components/VirtualCards';
+import { TeamOnboarding } from './components/TeamOnboarding';
+import { CarbonTracker } from './components/CarbonTracker';
+import { PolicyBuilder } from './components/PolicyBuilder';
+import { MultiCurrencyWallet } from './components/MultiCurrencyWallet';
+import { FlightStatus } from './components/FlightStatus';
 import { RoadmapVisual } from './components/organisms/RoadmapVisual';
 import { RiadCollection } from './components/organisms/RiadCollection';
 import { SaharaTreks } from './components/organisms/SaharaTreks';
@@ -60,6 +69,15 @@ const App: React.FC = () => {
     { id: 'planner', label: 'Trip Planner', icon: Plane },
     { id: 'builder', label: 'Tour Architect', icon: MapIcon },
     { id: 'spend', label: 'Spend', icon: Wallet },
+    { id: 'eco', label: 'Eco-Sojourn', icon: Leaf },
+    { id: 'events', label: 'Corp Events', icon: Briefcase },
+    { id: 'vat', label: 'VAT Recovery', icon: Calculator },
+    { id: 'cards', label: 'Virtual Cards', icon: CreditCard },
+    { id: 'team', label: 'Team', icon: Users },
+    { id: 'carbon', label: 'Carbon Offset', icon: Wind },
+    { id: 'policy', label: 'Policy Builder', icon: FileText },
+    { id: 'wallet', label: 'Wallet', icon: Wallet },
+    { id: 'flight', label: 'Flight Status', icon: Plane },
     { id: 'bazaar', label: 'Grand Bazaar', icon: ShoppingBag },
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
     ...(currentUser?.role === 'admin' ? [
@@ -251,6 +269,24 @@ const App: React.FC = () => {
             <SpendManagement user={currentUser || { id: 'guest', email: '', name: 'Guest', role: 'user' }} />
           </div>
         );
+      case 'eco':
+        return <EcoSojourn key="eco-content" />;
+      case 'events':
+        return <CorporateEventHub key="events-content" />;
+      case 'vat':
+        return <VatRecovery key="vat-content" />;
+      case 'cards':
+        return <VirtualCards key="cards-content" />;
+      case 'team':
+        return <TeamOnboarding key="team-content" />;
+      case 'carbon':
+        return <CarbonTracker key="carbon-content" />;
+      case 'policy':
+        return <PolicyBuilder key="policy-content" />;
+      case 'wallet':
+        return <MultiCurrencyWallet key="wallet-content" />;
+      case 'flight':
+        return <FlightStatus key="flight-content" />;
       case 'dashboard':
         return (
           <Dashboard 
@@ -330,7 +366,7 @@ const App: React.FC = () => {
 
       <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} />
 
-      <ChatWidget />
+      <TravelAssistant />
     </div>
   );
 };

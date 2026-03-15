@@ -33,6 +33,9 @@ import {
 import { User, Expense, TravelPolicy, VirtualCard } from '../types';
 import { firestoreService } from '../services/firestoreService';
 import { MOCK_EXPENSES, MOCK_CARDS, MOCK_POLICY } from '../services/mockDataService';
+import { SojournPay } from './fintech/SojournPay';
+import { AITooltip } from './AITooltip';
+import { NewExpenseModal } from './NewExpenseModal';
 
 interface SpendManagementProps {
   user: User;
@@ -44,7 +47,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
   const [cards, setCards] = useState<VirtualCard[]>([]);
   const [aiInsights, setAiInsights] = useState<any>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'cards' | 'policy'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'cards' | 'policy' | 'sojourn_pay'>('overview');
+  const [isNewExpenseModalOpen, setIsNewExpenseModalOpen] = useState(false);
 
   useEffect(() => {
     if (!user || user.id === 'guest') return;
@@ -145,7 +149,10 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
               )}
               AI Insights
             </button>
-            <button className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all">
+            <button 
+              onClick={() => setIsNewExpenseModalOpen(true)}
+              className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all"
+            >
               <Plus className="w-5 h-5" />
               New Expense
             </button>
@@ -158,7 +165,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
             <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-600 mb-4">
               <TrendingUp className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">Total Spent</p>
+            <p className="text-slate-500 text-sm font-medium mb-1">
+              <AITooltip topic="Total Spent" context="Corporate travel expenses">
+                Total Spent
+              </AITooltip>
+            </p>
             <h3 className="text-2xl font-bold text-slate-900">
               {expenses.reduce((sum, e) => sum + e.amount, 0).toLocaleString()} MAD
             </h3>
@@ -171,7 +182,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
             <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600 mb-4">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">Pending Approval</p>
+            <p className="text-slate-500 text-sm font-medium mb-1">
+              <AITooltip topic="Pending Approval" context="Expense reports waiting for manager review">
+                Pending Approval
+              </AITooltip>
+            </p>
             <h3 className="text-2xl font-bold text-slate-900">
               {expenses.filter(e => e.status === 'pending').length} Expenses
             </h3>
@@ -182,7 +197,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
             <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 mb-4">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">Compliance Rate</p>
+            <p className="text-slate-500 text-sm font-medium mb-1">
+              <AITooltip topic="Compliance Rate" context="Percentage of expenses that strictly follow the corporate travel policy">
+                Compliance Rate
+              </AITooltip>
+            </p>
             <h3 className="text-2xl font-bold text-slate-900">
               {Math.round((expenses.filter(e => e.isCompliant).length / expenses.length) * 100)}%
             </h3>
@@ -193,7 +212,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
             <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mb-4">
               <CreditCard className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">Virtual Cards</p>
+            <p className="text-slate-500 text-sm font-medium mb-1">
+              <AITooltip topic="Virtual Cards" context="Active single-use or multi-use digital cards issued for specific travel expenses">
+                Virtual Cards
+              </AITooltip>
+            </p>
             <h3 className="text-2xl font-bold text-slate-900">
               {cards.filter(c => c.status === 'active').length} Active
             </h3>
@@ -252,15 +275,15 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
         {/* Main Content Tabs */}
         <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
           <div className="flex border-b border-slate-100 overflow-x-auto">
-            {(['overview', 'expenses', 'cards', 'policy'] as const).map((tab) => (
+            {(['overview', 'expenses', 'cards', 'policy', 'sojourn_pay'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-8 py-6 font-bold text-sm uppercase tracking-widest transition-all relative ${
+                className={`px-8 py-6 font-bold text-sm uppercase tracking-widest transition-all relative whitespace-nowrap ${
                   activeTab === tab ? 'text-red-600' : 'text-slate-400 hover:text-slate-600'
                 }`}
               >
-                {tab}
+                {tab.replace('_', ' ')}
                 {activeTab === tab && (
                   <motion.div 
                     layoutId="activeTab"
@@ -449,9 +472,23 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
                 </div>
               </div>
             )}
+
+            {activeTab === 'sojourn_pay' && (
+              <SojournPay />
+            )}
           </div>
         </div>
       </div>
+
+      <NewExpenseModal 
+        isOpen={isNewExpenseModalOpen}
+        onClose={() => setIsNewExpenseModalOpen(false)}
+        onSubmit={(expense) => {
+          // In a real app, we would save this to Firestore
+          // firestoreService.addExpense(user.id, expense)
+          setExpenses(prev => [{...expense, id: Date.now().toString(), userId: user.id}, ...prev]);
+        }}
+      />
     </div>
   );
 };

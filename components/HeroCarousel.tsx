@@ -15,7 +15,7 @@ export const HeroCarousel: React.FC = () => {
   }, []);
 
   return (
-    <section className="relative h-[60vh] sm:h-[70vh] md:h-[80vh] lg:h-[85vh] w-full overflow-hidden bg-black">
+    <section className="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-black flex items-center justify-center py-24">
       <AnimatePresence mode="wait">
         <motion.div
           key={current}
@@ -34,7 +34,7 @@ export const HeroCarousel: React.FC = () => {
         </motion.div>
       </AnimatePresence>
 
-      <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12">
+      <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
         <AnimatePresence mode="wait">
           <motion.div
             key={`hero-text-${current}`}

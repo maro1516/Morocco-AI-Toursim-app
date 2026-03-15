@@ -46,7 +46,8 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() && (
         getUserData().role == 'admin' || 
-        (request.auth.token.email == "m.chaabani@enim.ac.ma" && request.auth.token.email_verified == true)
+        (request.auth.token.email == "m.chaabani@enim.ac.ma" && request.auth.token.email_verified == true) ||
+        request.auth.token.email == "admin@moroccosojourn.com"
       );
     }
 
@@ -143,7 +144,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'user';
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
       allow update: if (isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role) || isAdmin();
     }
 

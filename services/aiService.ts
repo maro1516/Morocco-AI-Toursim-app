@@ -43,6 +43,20 @@ export const aiService = {
     }
   },
 
+  summarizeText: async (text: string, context: string = "Summarize the following text concisely."): Promise<string> => {
+    try {
+      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      const response = await ai.models.generateContent({
+        model: "gemini-3.1-flash-lite-preview",
+        contents: `${context}\n\nText:\n${text}`,
+      });
+      return response.text || "Summary not available.";
+    } catch (error) {
+      console.error("Failed to summarize text:", error);
+      return "Could not generate summary at this time.";
+    }
+  },
+
   optimizeRoute: async (cities: City[]): Promise<string[]> => {
     if (cities.length <= 1) return cities.map(c => c.id);
 

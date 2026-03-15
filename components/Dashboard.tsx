@@ -8,7 +8,7 @@ import { ANALYTICS_DATA, POPULAR_CITIES } from '../constants';
 import { 
   TrendingUp, Users, Calendar, DollarSign, Heart, Package, Clock, MapPin,
   Bell, Share2, Award, MessageSquare, Zap, Gift, Globe, ShieldCheck, 
-  CreditCard, Briefcase, ChevronRight, ArrowUpRight
+  CreditCard, Briefcase, ChevronRight, ArrowUpRight, Sparkles
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { User as UserType, Booking, SavedItinerary } from '../types';
@@ -39,6 +39,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
   const [userItineraries, setUserItineraries] = useState<SavedItinerary[]>([]);
   const [activeTab, setActiveTab] = useState<'overview' | 'bookings' | 'roadmaps' | 'favorites' | 'social' | 'rewards'>('overview');
   const [language, setLanguage] = useState<'EN' | 'FR' | 'AR'>('EN');
+  const [isGeneratingInsights, setIsGeneratingInsights] = useState(false);
+  const [dynamicInsights, setDynamicInsights] = useState<string[]>([
+    "Based on your interest in Artisan Crafts, we recommend visiting the copper smiths in Fes el-Bali.",
+    "Weather alert: Clear skies in the High Atlas next week. Perfect for your planned trek."
+  ]);
   
   useEffect(() => {
     const user = propUser || storageService.getCurrentUser();
@@ -51,6 +56,38 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
       setUserItineraries([]);
     }
   }, [propUser]);
+
+  const handleGenerateInsights = async () => {
+    setIsGeneratingInsights(true);
+    try {
+      const { aiService } = await import('../services/aiService');
+      const prompt = `Generate 2 short, personalized travel recommendations for a user traveling to Morocco. 
+      Consider they like ${currentUser?.preferences?.join(', ') || 'culture and food'}. 
+      Format as a JSON array of 2 strings.`;
+      
+      const response = await aiService.summarizeText(
+        `User Profile: ${JSON.stringify(currentUser)}`,
+        prompt
+      );
+      
+      try {
+        // Try to parse if it returned JSON
+        const parsed = JSON.parse(response.replace(/```json/g, '').replace(/```/g, ''));
+        if (Array.isArray(parsed)) {
+          setDynamicInsights(parsed);
+        } else {
+          setDynamicInsights([response]);
+        }
+      } catch (e) {
+        // Fallback if not valid JSON
+        setDynamicInsights(response.split('\n').filter(s => s.trim().length > 0).slice(0, 2));
+      }
+    } catch (error) {
+      console.error("Failed to generate insights:", error);
+    } finally {
+      setIsGeneratingInsights(false);
+    }
+  };
 
   const stats = [
     { label: 'Total Spend', value: `$${MOCK_EXPENSES.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`, change: '+12.5%', icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
@@ -184,17 +221,29 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                     </div>
                     <h3 className="text-3xl font-serif font-bold mb-4">Personalized Recommendations</h3>
                     <div className="space-y-4 mb-8">
-                      <div className="flex items-start gap-3 p-4 bg-white/5 rounded-2xl border border-white/10">
-                        <div className="w-2 h-2 rounded-full bg-gold mt-2" />
-                        <p className="text-sm text-white/80">Based on your interest in <span className="text-white font-bold">Artisan Crafts</span>, we recommend visiting the copper smiths in Fes el-Bali.</p>
-                      </div>
-                      <div className="flex items-start gap-3 p-4 bg-white/5 rounded-2xl border border-white/10">
-                        <div className="w-2 h-2 rounded-full bg-gold mt-2" />
-                        <p className="text-sm text-white/80">Weather alert: Clear skies in the <span className="text-white font-bold">High Atlas</span> next week. Perfect for your planned trek.</p>
-                      </div>
+                      {dynamicInsights.map((insight, idx) => (
+                        <motion.div 
+                          key={idx}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.1 }}
+                          className="flex items-start gap-3 p-4 bg-white/5 rounded-2xl border border-white/10"
+                        >
+                          <div className="w-2 h-2 rounded-full bg-gold mt-2 shrink-0" />
+                          <p className="text-sm text-white/80">{insight}</p>
+                        </motion.div>
+                      ))}
                     </div>
-                    <button className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-bold transition-all border border-white/20">
-                      Generate New Insights
+                    <button 
+                      onClick={handleGenerateInsights}
+                      disabled={isGeneratingInsights}
+                      className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-bold transition-all border border-white/20 disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {isGeneratingInsights ? (
+                        <><Sparkles className="w-4 h-4 animate-pulse" /> Generating...</>
+                      ) : (
+                        <><Sparkles className="w-4 h-4" /> Generate New Insights</>
+                      )}
                     </button>
                   </div>
                   <div className="absolute -right-20 -bottom-20 opacity-10">

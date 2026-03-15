@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShoppingBag, Compass, CalendarDays, Plane, Map as MapIcon, 
   PieChart, ShieldAlert, ClipboardCheck, Wallet, User as UserIcon, 
-  LogOut, Menu, X as CloseIcon 
+  LogOut, Menu, X as CloseIcon, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText
 } from 'lucide-react';
 import { User } from '../types';
+import { GlobalSearch } from './GlobalSearch';
 
 interface NavbarProps {
   activeTab: string;
@@ -48,6 +49,15 @@ export const Navbar: React.FC<NavbarProps> = memo(({
     { id: 'planner', label: 'Trip Planner', icon: Plane },
     { id: 'builder', label: 'Tour Architect', icon: MapIcon },
     { id: 'spend', label: 'Spend', icon: Wallet },
+    { id: 'eco', label: 'Eco-Sojourn', icon: Leaf },
+    { id: 'events', label: 'Corp Events', icon: Briefcase },
+    { id: 'vat', label: 'VAT Recovery', icon: Calculator },
+    { id: 'cards', label: 'Virtual Cards', icon: CreditCard },
+    { id: 'team', label: 'Team', icon: Users },
+    { id: 'carbon', label: 'Carbon Offset', icon: Wind },
+    { id: 'policy', label: 'Policy Builder', icon: FileText },
+    { id: 'wallet', label: 'Wallet', icon: Wallet },
+    { id: 'flight', label: 'Flight Status', icon: Plane },
     { id: 'bazaar', label: 'Grand Bazaar', icon: ShoppingBag },
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
     ...(currentUser?.role === 'admin' ? [
@@ -91,6 +101,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           </div>
 
           <div className="h-8 w-px bg-slate-200"></div>
+
+          <GlobalSearch />
 
           <button 
             onClick={() => setIsBasketOpen(true)}

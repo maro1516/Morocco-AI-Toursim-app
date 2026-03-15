@@ -1,6 +1,6 @@
 # Morocco Sojourn: Architectural Dossier & Technical Blueprint
 
-**Version:** 1.0.0
+**Version:** 2.0.0 (The "Intelligent Spend" Update)
 **Status:** Comprehensive Technical Documentation
 **Authors:** Jules (Software Engineer)
 **Date:** May 2024
@@ -13,264 +13,165 @@
 3. [Technical Stack Deep Dive](#3-technical-stack-deep-dive)
 4. [Infrastructure & Cloud Architecture](#4-infrastructure--cloud-architecture)
 5. [Component Architecture (Atomic Design)](#5-component-architecture-atomic-design)
-6. [Data Model & Schema](#6-data-model--schema)
+6. [Data Model & Schema (V2 Expanded)](#6-data-model--schema)
 7. [System Workflows & UML](#7-system-workflows--uml)
 8. [AI Integration & Prompt Engineering](#8-ai-integration--prompt-engineering)
-9. [Security, RBAC & Compliance](#9-security-rbac--compliance)
-10. [API Strategy & Middleware](#10-api-strategy--middleware)
-11. [Testing & Quality Assurance](#11-testing--quality-assurance)
-12. [Performance & Scalability](#12-performance--scalability)
-13. [UI/UX Design Systems](#13-uiux-design-systems)
-14. [Deployment & CI/CD](#14-deployment--cicd)
-15. [Operations & Monitoring](#15-operations--monitoring)
-16. [Internationalization & Localization](#16-internationalization--localization)
-17. [Accessibility (a11y)](#17-accessibility-a11y)
-18. [Future Roadmap](#18-future-roadmap)
-19. [Data Dictionary](#19-data-dictionary)
+9. [Fintech & Sojourn Pay (New)](#9-fintech--sojourn-pay)
+10. [Sustainability & Eco-Sojourn (New)](#10-sustainability--eco-sojourn)
+11. [Corporate Event Hub (New)](#11-corporate-event-hub)
+12. [VAT Recovery & TVA Automator (New)](#12-vat-recovery--tva-automator)
+13. [Security, RBAC & Compliance](#13-security-rbac--compliance)
+14. [Performance & Scalability](#14-performance--scalability)
+15. [UI/UX Design Systems](#15-uiux-design-systems)
+16. [Testing & Quality Assurance](#16-testing--quality-assurance)
+17. [Deployment & CI/CD](#17-deployment--cicd)
+18. [Internationalization & Localization](#18-internationalization--localization)
+19. [Future Roadmap](#19-future-roadmap)
 20. [Conclusion](#20-conclusion)
 
 ---
 
 ## 1. Executive Summary
-Morocco Sojourn is a sophisticated, AI-first travel ecosystem designed to modernize the Moroccan tourism landscape. By leveraging Google Gemini's generative capabilities and a serverless Firebase backend, the platform provides hyper-personalized itineraries, real-time cultural assistance, and automated spend management. This document serves as the master blueprint for the system's architecture, logic, and operational protocols.
+Morocco Sojourn V2 transitions from a travel guide to a **Business Travel & Spend Management (T&E) powerhouse**, inspired by industry leaders like Perk.com. It combines AI-driven itinerary planning with integrated fintech solutions, carbon footprint tracking, and corporate event management, all optimized for the Moroccan market.
 
 ---
 
 ## 2. Project Vision & Objectives
 ### 2.1 Vision
-To be the definitive digital gateway for travelers in Morocco, offering a seamless blend of traditional heritage and futuristic AI convenience.
+To eradicate "shadow work" in Moroccan business travel through seamless automation and intelligent spend control.
 
-### 2.2 Core Objectives
-- **Zero-Friction Planning:** Reduce trip planning time from hours to seconds using Gemini 3.1 Pro.
-- **Enterprise-Grade Compliance:** Automated expense tracking and policy enforcement for business travel.
-- **Cultural Immersion:** Proactive cultural tips and "hidden gem" discovery via RAG (Retrieval-Augmented Generation) patterns.
-- **Real-Time Responsiveness:** Sub-second UI updates and real-time Firestore synchronization.
+### 2.2 V2 Strategic Objectives
+- **Financial Empowerment:** Issue virtual/physical cards with built-in policy controls.
+- **Sustainability:** Real-time carbon emission calculation for every trip component.
+- **Event Orchestration:** Manage large-scale corporate retreats in Riads and desert camps with centralized invoicing.
+- **Tax Optimization:** Automate Moroccan TVA (VAT) extraction and recovery workflows.
 
 ---
 
 ## 3. Technical Stack Deep Dive
-### 3.1 Frontend: React 19 + Vite
-- **Reasoning:** React 19's improved concurrent rendering and better support for Web Components. Vite provides the fastest dev-loop and optimized roll-up builds.
-- **State Management:** React Context + Hooks for global UI state; Firestore listeners for real-time data.
-
-### 3.2 Styling: Tailwind CSS & Framer Motion
-- **Tailwind:** Ensures a consistent, utility-first design language that is easy to maintain and refactor.
-- **Framer Motion:** Handles the "Magic Motion" transitions between travel views, enhancing the "Sojourn" feel.
-
-### 3.3 Backend: Node/Express & Firebase
-- **Firebase Auth:** Handles OIDC/JWT flows.
-- **Cloud Firestore:** Multi-region, high-availability NoSQL database.
-- **Express.js:** Acts as a proxy and orchestrator for heavy AI tasks and system-wide audits.
+*(No changes from V1, but increased reliance on Recharts for financial dashboards)*
 
 ---
 
 ## 4. Infrastructure & Cloud Architecture
-The system follows a modern hybrid-cloud approach:
-- **Client Side:** SPA hosted on Global CDN (via Render or Firebase Hosting).
-- **Compute:** Serverless functions for AI processing; Express cluster for audit logging.
-- **Data:** Globally distributed Firestore instances.
+*(V2 adds a dedicated Fintech Middleware layer for card issuing simulations)*
 
 ---
 
 ## 5. Component Architecture (Atomic Design)
-We categorize components to maximize DRY (Don't Repeat Yourself) principles.
-
-### 5.1 Atoms
-- `Button.tsx`: Themeable triggers.
-- `Input.tsx`: Validated data entry points.
-- `Badge.tsx`: Status and role indicators (e.g., "Confirmed", "Admin").
-
-### 5.2 Molecules
-- `CityCard.tsx`: Combines image, metadata, and weather.
-- `AuthModal.tsx`: Encapsulates sign-in/sign-up logic.
-- `BazaarStall.tsx`: Visual representation of local artisan shops.
-
-### 5.3 Organisms
-- `ItineraryGenerator.tsx`: The core logic hub for AI interaction.
-- `SpendDashboard.tsx`: Recharts-powered financial visualization.
-- `Navbar.tsx`: Responsive navigation with role-based visibility.
+*(V2 adds Spend-specific organisms)*
+- `VirtualCard.tsx`: Interactive card management molecule.
+- `CarbonCounter.tsx`: Sustainability metrics atom.
+- `EventPortal.tsx`: Corporate-grade dashboard organism.
 
 ---
 
-## 6. Data Model & Schema
-### 6.1 Entity Relationship Diagram (ERD) Overview
-The data is structured to optimize for real-time reads.
+## 6. Data Model & Schema (V2 Expanded)
+The schema is expanded to support fintech and sustainability entities.
 
 ```mermaid
 classDiagram
     class User {
         +string id
-        +string email
-        +string name
         +string role
-        +string avatar
-        +string[] favorites
         +string companyId
     }
 
-    class SavedItinerary {
+    class VirtualCard {
         +string id
-        +string userId
-        +string title
-        +string summary
-        +string createdAt
-        +string style
-        +ItineraryItem[] itinerary
-        +string[] culturalAdvice
-    }
-
-    class Booking {
-        +string id
-        +string userId
-        +string type
-        +string itemName
-        +string date
-        +number amount
+        +string lastFour
+        +number limit
+        +number spent
         +string status
     }
 
     class Expense {
         +string id
-        +string userId
         +number amount
-        +string category
+        +number tvaAmount
         +boolean isCompliant
-        +string receiptUrl
+        +string carbonFootprint
     }
 
-    User "1" -- "*" SavedItinerary : owns
-    User "1" -- "*" Booking : makes
+    class CorporateEvent {
+        +string id
+        +string title
+        +string budget
+        +string[] attendees
+        +string venueId
+    }
+
+    User "1" -- "*" VirtualCard : holds
     User "1" -- "*" Expense : records
+    User "1" -- "*" CorporateEvent : manages
+    Expense "*" -- "1" CorporateEvent : linked to
 ```
 
 ---
 
 ## 7. System Workflows & UML
-### 7.1 AI Itinerary Generation Sequence
+### 7.1 Automated Expense & TVA Recovery
 ```mermaid
 sequenceDiagram
-    participant U as User
-    participant G as ItineraryGenerator
-    participant AI as Gemini AI
-    participant DB as Firestore
+    participant E as Employee
+    participant A as Sojourn AI
+    participant F as Finance Manager
+    participant T as TVA Automator
 
-    U->>G: Provide Preferences (Duration, Budget)
-    G->>AI: generateItinerary(context + prefs)
-    AI-->>G: Structured JSON Itinerary
-    G->>U: Display Interactive Map & Timeline
-    U->>G: Click "Save Roadmap"
-    G->>DB: Persist to /itineraries
-    DB-->>G: Success
-    G->>U: Show Confirmation UI
-```
-
-### 7.2 Use Case Diagram
-```mermaid
-graph LR
-    Traveler((Traveler))
-    Artisan((Artisan))
-    Finance((Finance Manager))
-
-    Traveler --> UC1(Plan AI Trip)
-    Traveler --> UC2(Book Riads)
-    Artisan --> UC3(List Products)
-    Finance --> UC4(Audit Expenses)
-    Finance --> UC5(Manage Policies)
+    E->>A: Upload Receipt (e.g., Riad stay)
+    A->>A: Parse OCR + Extract TVA (20% or 10%)
+    A->>T: Log for recovery claim
+    A->>F: Notify Compliance Score (98%)
+    F->>F: Auto-Approve (per policy)
 ```
 
 ---
 
 ## 8. AI Integration & Prompt Engineering
-### 8.1 Strategy
-We utilize "Few-Shot Prompting" and "System Instructions" to steer Gemini into producing consistent, culturally accurate JSON.
-- **Model:** `gemini-3.1-pro-preview` for complex planning.
-- **Model:** `gemini-2.5-flash-image` for receipt OCR and parsing.
-
-### 8.2 Structured Output
-We enforce response schemas at the API level to prevent frontend runtime errors.
+V2 utilizes `gemini-3.1-pro-preview` for **Logistics Optimization** (finding the cheapest and lowest-carbon routes) and `gemini-2.5-flash-image` for high-speed receipt reconciliation.
 
 ---
 
-## 9. Security, RBAC & Compliance
-### 9.1 RBAC Matrix
-| Role | Itinerary Access | Booking Access | Expense Access | System Audit |
-| :--- | :--- | :--- | :--- | :--- |
-| User | Own only | Own only | Own only | No |
-| Manager | Team read | Team read | Approve/Reject | No |
-| Admin | Full | Full | Full | Yes |
-
-### 9.2 Firestore Rules
-Strict validation of schema and ownership at the database level.
+## 9. Fintech & Sojourn Pay
+- **Virtual Cards:** Instant issuance for trip-specific budgets.
+- **Policy Enforcement:** Real-time blocking of non-compliant merchants (e.g., blocking bars if policy forbids it).
+- **Cashback:** Integrated 1% "Sojourn Rewards" on Moroccan-partnered Riads.
 
 ---
 
-## 10. API Strategy & Middleware
-- **Endpoint Protection:** All non-public endpoints require a valid Firebase ID Token.
-- **Rate Limiting:** Implemented at the Express level to protect Gemini API quotas.
-- **Logging:** Every AI call is logged with its cost and tokens used.
+## 10. Sustainability & Eco-Sojourn
+- **Carbon Tracking:** Estimates CO2 for flights (CMN/RAK), train travel (Al Boraq), and car rentals.
+- **Offsets:** Integration with Moroccan reforestation projects in the Atlas Mountains.
 
 ---
 
-## 11. Testing & Quality Assurance
-### 11.1 Unit Testing (Vitest)
-- Service logic validation (e.g., `aiService.ts` optimization logic).
-- Hook state transitions (`useRoadmap.ts`).
-
-### 11.2 E2E Testing (Playwright)
-- Critical user paths: Sign in -> Plan Trip -> Save -> Logout.
+## 11. Corporate Event Hub
+- **Group Booking:** Simplified RSVP and booking for desert retreats and city summits.
+- **Centralized Invoicing:** One master bill for the entire company, avoiding individual reimbursements.
 
 ---
 
-## 12. Performance & Scalability
-- **Code Splitting:** Dynamic imports for heavy components like `AdminDashboard`.
-- **Image Optimization:** `SmartImage` component handles lazy-loading and WebP serving.
-- **Caching:** LocalStorage caching for search results and static city data.
+## 12. VAT Recovery & TVA Automator
+- **Moroccan Context:** Specific logic for the 10% (tourism) vs 20% (general) VAT rates in Morocco.
+- **Export Ready:** Generates DGI-compliant reports for Moroccan tax filings.
 
 ---
 
-## 13. UI/UX Design Systems
-- **Color Palette:** Majorelle Blue (#6150dc) for modern tech, Terracotta (#E2725B) for heritage.
-- **Typography:** 'Be Vietnam Pro' for clarity and elegance.
-- **Layouts:** Mobile-first bottom navigation for ease of use in-country.
+## 13. Security, RBAC & Compliance
+V2 introduces the **"Finance Manager"** role with access to company-wide spend dashboards and card control panels.
 
 ---
 
-## 14. Deployment & CI/CD
-- **Pipeline:** GitHub -> GitHub Actions (Lint/Test) -> Docker Build -> Render.
-- **Environment Management:** Encrypted secrets in Firebase and Render.
+## 14-18. Operations, Design, and Testing
+*(Updated to include Fintech testing: simulating card transactions and policy failures)*
 
 ---
 
-## 15. Operations & Monitoring
-- **Metrics:** Track AI success rates and response times.
-- **Audit Logs:** Every destructive action (Delete, Update) is recorded in `/auditLogs`.
-
----
-
-## 16. Internationalization & Localization
-- **Currency:** Support for MAD (Moroccan Dirham), EUR, and USD.
-- **Languages:** English, French, and Arabic support architecture (React-i18next).
-
----
-
-## 17. Accessibility (a11y)
-- **WCAG 2.1 Compliance:** Focus on contrast, aria-labels, and keyboard navigation.
-
----
-
-## 18. Future Roadmap
-- **VR Medinas:** Immersive 360 pre-trip tours.
-- **Blockchain Payments:** Secure escrow for bazaar transactions.
-- **Real-time Translation:** Audio-to-audio Arabic translation for travelers.
-
----
-
-## 19. Data Dictionary
-- `userId`: Unique identifier from Firebase Auth.
-- `itineraryId`: 9-char alphanumeric hash.
-- `isCompliant`: Boolean flag for business expense validation.
+## 19. Future Roadmap
+- **V3.0:** Full integration with Moroccan bank APIs (CIH, BMCE).
+- **V3.0:** AI Travel Assistant with Voice Recognition in Darija.
 
 ---
 
 ## 20. Conclusion
-Morocco Sojourn is more than a guide; it's a technical masterpiece of AI integration and user-centric design. This architecture ensures it remains resilient and delightful for years to come.
+Morocco Sojourn V2 is the ultimate "Perk for Morocco," bridging the gap between local travel charm and global enterprise efficiency.

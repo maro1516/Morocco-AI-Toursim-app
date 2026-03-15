@@ -44,7 +44,7 @@ const MOCK_TRANSACTIONS: Transaction[] = [
   { id: '4', date: '2026-03-08', description: 'Software Subscription', amount: -120, currency: 'USD', type: 'debit' },
 ];
 
-export const MultiCurrencyWallet: React.FC = () => {
+export const MultiCurrencyWallet: React.FC<{ onShowNotification?: (message: string, type?: any) => void }> = ({ onShowNotification }) => {
   const [balances, setBalances] = useState(INITIAL_BALANCES);
   const [transactions, setTransactions] = useState<Transaction[]>(MOCK_TRANSACTIONS);
   const [isExchangeOpen, setIsExchangeOpen] = useState(false);
@@ -62,7 +62,7 @@ export const MultiCurrencyWallet: React.FC = () => {
     e.preventDefault();
     if (typeof exchangeAmount !== 'number' || exchangeAmount <= 0) return;
     if (balances[fromCurrency].amount < exchangeAmount) {
-      alert('Insufficient funds');
+      onShowNotification?.('Insufficient funds', 'error');
       return;
     }
 
@@ -89,6 +89,7 @@ export const MultiCurrencyWallet: React.FC = () => {
       setIsProcessing(false);
       setIsExchangeOpen(false);
       setExchangeAmount('');
+      onShowNotification?.(`Successfully exchanged ${exchangeAmount} ${fromCurrency} to ${estimatedResult.toFixed(2)} ${toCurrency}`, 'success');
     }, 1500);
   };
 

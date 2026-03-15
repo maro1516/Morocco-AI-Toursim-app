@@ -7,7 +7,11 @@ import { Search, Filter, Star, ShoppingBag, Heart, ArrowRight, MapPin, Tag, Plus
 import { SmartImage } from './SmartImage';
 import { firestoreService } from '../services/firestoreService';
 
-export const BrowseStalls: React.FC<{ onBook: (item: any) => void, activeRole?: User['role'] }> = ({ onBook, activeRole = 'user' }) => {
+export const BrowseStalls: React.FC<{ 
+  onBook: (item: any) => void, 
+  activeRole?: User['role'],
+  onShowNotification?: (message: string, type?: any) => void 
+}> = ({ onBook, activeRole = 'user', onShowNotification }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
@@ -50,7 +54,10 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void, activeRole?: 
               </div>
               <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
                 {(activeRole === 'admin' || activeRole === 'artisan') && (
-                  <button className="flex items-center justify-center gap-2 px-6 py-4 bg-emerald-50 text-emerald-600 rounded-2xl font-bold hover:bg-emerald-100 transition-all shadow-sm">
+                  <button 
+                    onClick={() => onShowNotification?.('Add Stall feature coming soon!', 'info')}
+                    className="flex items-center justify-center gap-2 px-6 py-4 bg-emerald-50 text-emerald-600 rounded-2xl font-bold hover:bg-emerald-100 transition-all shadow-sm"
+                  >
                     <Plus className="w-5 h-5" />
                     Add Stall
                   </button>
@@ -106,7 +113,10 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void, activeRole?: 
                     <div className="absolute top-6 right-6 flex gap-2">
                       {(activeRole === 'admin' || activeRole === 'artisan') && (
                         <button 
-                          onClick={(e) => { e.stopPropagation(); /* Handle edit */ }}
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            onShowNotification?.('Edit Stall feature coming soon!', 'info');
+                          }}
                           className="bg-white/80 hover:bg-white backdrop-blur-md px-3 py-1.5 rounded-xl flex items-center gap-1 text-slate-700 text-xs font-bold transition-all"
                         >
                           <Edit2 className="w-3 h-3" /> Edit
@@ -208,7 +218,10 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void, activeRole?: 
                   <h3 className="text-2xl font-bold text-slate-900">Available Masterpieces</h3>
                   <div className="flex items-center gap-4">
                     {(activeRole === 'admin' || activeRole === 'artisan') && (
-                      <button className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-all">
+                      <button 
+                        onClick={() => onShowNotification?.('Add Product feature coming soon!', 'info')}
+                        className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-all"
+                      >
                         <Plus className="w-4 h-4" />
                         Add Product
                       </button>
@@ -239,12 +252,18 @@ export const BrowseStalls: React.FC<{ onBook: (item: any) => void, activeRole?: 
                       </div>
                       <div className="flex gap-2">
                         {(activeRole === 'admin' || activeRole === 'artisan') && (
-                          <button className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-all">
+                          <button 
+                            onClick={() => onShowNotification?.('Edit Product feature coming soon!', 'info')}
+                            className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition-all"
+                          >
                             <Edit2 className="w-5 h-5" /> Edit
                           </button>
                         )}
                         <button 
-                          onClick={() => onBook({ ...product, stall: selectedStall.name })}
+                          onClick={() => {
+                            onBook({ ...product, stall: selectedStall.name });
+                            onShowNotification?.(`${product.name} added to basket!`, 'success');
+                          }}
                           className="flex-[2] py-4 bg-slate-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gold transition-all shadow-lg shadow-slate-900/10"
                         >
                           <ShoppingBag className="w-5 h-5" /> Order Now

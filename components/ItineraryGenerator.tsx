@@ -36,6 +36,7 @@ const MapUpdater: React.FC<{ center: [number, number], zoom: number }> = ({ cent
 interface ItineraryGeneratorProps {
   roadmap: string[];
   onNavigateToSpend?: () => void;
+  onShowNotification?: (message: string, type?: any) => void;
 }
 
 const TRAVEL_STYLES = [
@@ -49,7 +50,7 @@ const TRAVEL_STYLES = [
   { id: 'culinary', label: 'Culinary Journey', icon: Heart, color: 'text-red-500', bg: 'bg-red-50' },
 ];
 
-export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend }) => {
+export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend, onShowNotification }) => {
   const [duration, setDuration] = useState(7);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [budget, setBudget] = useState('moderate');
@@ -100,7 +101,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
   const handleGenerate = async () => {
     if (selectedInterests.length === 0 && (!includeRoadmap || roadmap.length === 0)) {
-      alert("Please select at least one interest or add cities to your roadmap.");
+      onShowNotification?.("Please select at least one interest or add cities to your roadmap.", "error");
       return;
     }
     setLoading(true);
@@ -127,7 +128,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
       }
     } catch (error) {
       console.error(error);
-      alert("Something went wrong generating your itinerary.");
+      onShowNotification?.("Something went wrong generating your itinerary.", "error");
     } finally {
       setLoading(false);
     }

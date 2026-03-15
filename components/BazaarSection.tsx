@@ -7,7 +7,10 @@ import { Star, ShoppingBag, ArrowLeft, Heart, Users, ShieldCheck, CreditCard, Ch
 import { storageService } from '../services/storageService';
 import { SmartImage } from './SmartImage';
 
-export const BazaarSection: React.FC<{ onBook: (item: any) => void }> = ({ onBook }) => {
+export const BazaarSection: React.FC<{ 
+  onBook: (item: any) => void;
+  onShowNotification?: (message: string, type?: any) => void;
+}> = ({ onBook, onShowNotification }) => {
   const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [showJoinModal, setShowJoinModal] = useState(false);
@@ -20,7 +23,7 @@ export const BazaarSection: React.FC<{ onBook: (item: any) => void }> = ({ onBoo
   const handleToggleFavorite = (e: React.MouseEvent, itemId: string) => {
     e.stopPropagation();
     if (!currentUser) {
-      alert('Please sign in to save favorites');
+      onShowNotification?.('Please sign in to save favorites', 'info');
       return;
     }
     storageService.toggleFavorite(currentUser.id, itemId);

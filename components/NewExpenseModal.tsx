@@ -7,9 +7,10 @@ interface NewExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (expense: any) => void;
+  onShowNotification?: (message: string, type?: any) => void;
 }
 
-export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClose, onSubmit }) => {
+export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClose, onSubmit, onShowNotification }) => {
   const [amount, setAmount] = useState('');
   const [merchant, setMerchant] = useState('');
   const [category, setCategory] = useState('Meals');
@@ -26,12 +27,13 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
       setMerchant('Le Jardin Secret');
       setCategory('Meals');
       setIsScanning(false);
+      onShowNotification?.('Receipt scanned successfully!', 'success');
     }, 1500);
   };
 
   const handleGenerateJustification = async () => {
     if (!amount || !merchant) {
-      alert("Please enter amount and merchant first.");
+      onShowNotification?.("Please enter amount and merchant first.", "error");
       return;
     }
     

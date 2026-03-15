@@ -4,7 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { HERO_IMAGES } from '../constants';
 import { SmartImage } from './SmartImage';
 
-export const HeroCarousel: React.FC = () => {
+interface HeroCarouselProps {
+  setActiveTab?: (tab: any) => void;
+}
+
+export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
@@ -51,7 +55,10 @@ export const HeroCarousel: React.FC = () => {
               {HERO_IMAGES[current].subtitle}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
-              <button className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-gold hover:bg-cedar text-white rounded-full font-bold shadow-2xl transition-all hover:scale-105 text-sm sm:text-base uppercase tracking-widest">
+              <button 
+                onClick={() => setActiveTab?.('planner')}
+                className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-gold hover:bg-cedar text-white rounded-full font-bold shadow-2xl transition-all hover:scale-105 text-sm sm:text-base uppercase tracking-widest"
+              >
                 Explore Now
               </button>
               <button className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 glass-effect text-white rounded-full font-bold transition-all hover:bg-white/20 text-sm sm:text-base uppercase tracking-widest">

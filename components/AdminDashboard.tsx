@@ -12,6 +12,7 @@ import { User, Booking } from '../types';
 import { 
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar, Cell
 } from 'recharts';
+import { ConfirmModal } from './atoms/ConfirmModal';
 
 const ANALYTICS_DATA = [
   { name: 'Jan', revenue: 4000, bookings: 240 },
@@ -23,12 +24,15 @@ const ANALYTICS_DATA = [
   { name: 'Jul', revenue: 3490, bookings: 250 },
 ];
 
-export const AdminDashboard: React.FC = () => {
+export const AdminDashboard: React.FC<{
+  onShowNotification?: (message: string, type?: any) => void;
+}> = ({ onShowNotification }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'bookings' | 'disputes'>('overview');
   const [users, setUsers] = useState<User[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [userToDelete, setUserToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     setUsers(storageService.getUsers());
@@ -43,16 +47,20 @@ export const AdminDashboard: React.FC = () => {
   const handleUpdateUserRole = (id: string, newRole: User['role']) => {
     storageService.updateUser(id, { role: newRole });
     setUsers(storageService.getUsers());
-    alert(`Role updated to ${newRole} for user ${id}`);
+    onShowNotification?.(`Role updated to ${newRole} for user ${id}`, 'success');
   };
 
   const handleDeleteUser = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      // In a real app, we'd delete from Firebase and local storage
-      const updatedUsers = users.filter(u => u.id !== id);
-      setUsers(updatedUsers);
-      localStorage.setItem('morocco_journey_users', JSON.stringify(updatedUsers));
-    }
+    setUserToDelete(id);
+  };
+
+  const confirmDeleteUser = () => {
+    if (!userToDelete) return;
+    // In a real app, we'd delete from Firebase and local storage
+    const updatedUsers = users.filter(u => u.id !== userToDelete);
+    setUsers(updatedUsers);
+    localStorage.setItem('morocco_journey_users', JSON.stringify(updatedUsers));
+    onShowNotification?.('User deleted successfully', 'success');
   };
 
   const filteredUsers = users.filter(u => 
@@ -482,6 +490,16 @@ export const AdminDashboard: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ConfirmModal 
+        isOpen={!!userToDelete}
+        title="Delete User"
+        message="Are you sure you want to delete this user? This action cannot be undone."
+        confirmLabel="Delete User"
+        isDanger={true}
+        onConfirm={confirmDeleteUser}
+        onClose={() => setUserToDelete(null)}
+      />
     </div>
   );
 };

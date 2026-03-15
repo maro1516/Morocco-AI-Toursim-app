@@ -33,7 +33,7 @@ const MOCK_PROJECTS: EcoProject[] = [
   }
 ];
 
-export const EcoSojourn: React.FC = () => {
+export const EcoSojourn: React.FC<{ onShowNotification?: (message: string, type?: any) => void }> = ({ onShowNotification }) => {
   const [carbonOffset, setCarbonOffset] = useState(1250); // kg CO2
   const [treesPlanted, setTreesPlanted] = useState(12);
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export const EcoSojourn: React.FC = () => {
     // In a real app, this would open a payment modal or deduct from Sojourn Pay
     setTreesPlanted(prev => prev + 1);
     setCarbonOffset(prev => prev + 25);
-    alert(`Thank you for contributing to project ${projectId}!`);
+    onShowNotification?.(`Thank you for contributing to project ${projectId}!`, 'success');
   };
 
   return (

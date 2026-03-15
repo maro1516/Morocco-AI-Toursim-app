@@ -39,9 +39,10 @@ import { NewExpenseModal } from './NewExpenseModal';
 
 interface SpendManagementProps {
   user: User;
+  onShowNotification?: (message: string, type?: any) => void;
 }
 
-export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
+export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNotification }) => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [policy, setPolicy] = useState<TravelPolicy | null>(null);
   const [cards, setCards] = useState<VirtualCard[]>([]);
@@ -483,6 +484,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user }) => {
       <NewExpenseModal 
         isOpen={isNewExpenseModalOpen}
         onClose={() => setIsNewExpenseModalOpen(false)}
+        onShowNotification={onShowNotification}
         onSubmit={(expense) => {
           // In a real app, we would save this to Firestore
           // firestoreService.addExpense(user.id, expense)

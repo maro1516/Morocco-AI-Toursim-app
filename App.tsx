@@ -20,6 +20,7 @@ import {
 import { SmartImage } from './components/SmartImage';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { Notification, NotificationType } from './components/atoms/Notification';
 
 type Tab = 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
@@ -48,6 +49,11 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [exploreTab, setExploreTab] = useState<ExploreTab>('overview');
   const [selectedBookingItem, setSelectedBookingItem] = useState<any>(null);
+  const [notification, setNotification] = useState<{ message: string, type: NotificationType } | null>(null);
+
+  const showNotification = (message: string, type: NotificationType = 'success') => {
+    setNotification({ message, type });
+  };
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isBasketOpen, setIsBasketOpen] = useState(false);
@@ -91,7 +97,7 @@ const App: React.FC = () => {
       case 'home':
         return (
           <div key="home-content">
-            <HeroCarousel />
+            <HeroCarousel setActiveTab={setActiveTab} />
             
             {/* Sub-navigation for Explore section */}
             <div className="bg-white border-b border-slate-100 sticky top-20 z-30 overflow-hidden">
@@ -136,9 +142,13 @@ const App: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                     {POPULAR_CITIES.slice(0, 3).map((city) => (
-                      <CityCard key={city.id} city={city} onClick={() => {
-                        setExploreTab('cities');
-                      }} />
+                      <CityCard 
+                        key={city.id} 
+                        city={city} 
+                        onShowNotification={showNotification}
+                        onClick={() => {
+                          setExploreTab('cities');
+                        }} />
                     ))}
                   </div>
                 </section>
@@ -153,7 +163,10 @@ const App: React.FC = () => {
                       </div>
                       <h2 className="text-3xl md:text-4xl font-serif font-bold text-slate-900">Recommended for You</h2>
                     </div>
-                    <button className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2">
+                    <button 
+                      onClick={() => setActiveTab('dashboard')}
+                      className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2"
+                    >
                       View All Insights <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -245,6 +258,7 @@ const App: React.FC = () => {
                 onRemoveFromRoadmap={removeFromRoadmap} 
                 onAddToReservations={addToReservations}
                 activeRole={activeRole || 'user'}
+                onShowNotification={showNotification}
               />
             )}
             {exploreTab === 'riads' && <RiadCollection />}
@@ -254,7 +268,7 @@ const App: React.FC = () => {
           </div>
         );
       case 'planner':
-        return <ItineraryGenerator key="planner-content" roadmap={roadmap} onNavigateToSpend={() => setActiveTab('spend')} />;
+        return <ItineraryGenerator key="planner-content" roadmap={roadmap} onNavigateToSpend={() => setActiveTab('spend')} onShowNotification={showNotification} />;
       case 'roadmap':
         return (
           <div className="max-w-7xl mx-auto px-6 py-12">
@@ -262,15 +276,25 @@ const App: React.FC = () => {
           </div>
         );
       case 'bazaar':
-        return <BrowseStalls key="bazaar-content" onBook={setSelectedBookingItem} activeRole={activeRole || 'user'} />;
+        return (
+          <BrowseStalls 
+            key="bazaar-content" 
+            onBook={setSelectedBookingItem} 
+            activeRole={activeRole || 'user'} 
+            onShowNotification={showNotification}
+          />
+        );
       case 'spend':
         return (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
-            <SpendManagement user={currentUser || { id: 'guest', email: '', name: 'Guest', role: 'user' }} />
+            <SpendManagement 
+              user={currentUser || { id: 'guest', email: '', name: 'Guest', role: 'user' }} 
+              onShowNotification={showNotification}
+            />
           </div>
         );
       case 'eco':
-        return <EcoSojourn key="eco-content" />;
+        return <EcoSojourn key="eco-content" onShowNotification={showNotification} />;
       case 'events':
         return <CorporateEventHub key="events-content" />;
       case 'vat':
@@ -284,7 +308,7 @@ const App: React.FC = () => {
       case 'policy':
         return <PolicyBuilder key="policy-content" />;
       case 'wallet':
-        return <MultiCurrencyWallet key="wallet-content" />;
+        return <MultiCurrencyWallet key="wallet-content" onShowNotification={showNotification} />;
       case 'flight':
         return <FlightStatus key="flight-content" />;
       case 'dashboard':
@@ -299,7 +323,7 @@ const App: React.FC = () => {
       case 'builder':
         return <TourBuilder key="builder-content" roadmap={roadmap} onUpdateRoadmap={setRoadmap} />;
       case 'admin':
-        return <AdminDashboard key="admin-content" />;
+        return <AdminDashboard key="admin-content" onShowNotification={showNotification} />;
       case 'audit':
         return <AuditManagement key="audit-content" />;
       default:
@@ -333,6 +357,16 @@ const App: React.FC = () => {
         onRemove={removeFromReservations}
         onClear={clearReservations}
       />
+
+      <AnimatePresence>
+        {notification && (
+          <Notification 
+            message={notification.message} 
+            type={notification.type} 
+            onClose={() => setNotification(null)} 
+          />
+        )}
+      </AnimatePresence>
 
       <Navbar 
         activeTab={activeTab}

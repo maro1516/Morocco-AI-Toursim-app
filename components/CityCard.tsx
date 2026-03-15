@@ -22,9 +22,10 @@ const icon = L.icon({
 interface CityCardProps {
   city: City;
   onClick: () => void;
+  onShowNotification?: (message: string, type?: any) => void;
 }
 
-export const CityCard: React.FC<CityCardProps> = ({ city, onClick }) => {
+export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotification }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isInteractiveMap, setIsInteractiveMap] = useState(false);
@@ -42,11 +43,12 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick }) => {
   const handleToggleFavorite = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!currentUser) {
-      alert('Please sign in to save favorites');
+      onShowNotification?.('Please sign in to save favorites', 'error');
       return;
     }
     storageService.toggleFavorite(currentUser.id, city.id);
     setIsFavorite(!isFavorite);
+    onShowNotification?.(isFavorite ? 'Removed from favorites' : 'Added to favorites', 'success');
   };
 
   const handleGetInsights = async (e: React.MouseEvent) => {

@@ -11,7 +11,7 @@ export const aiService = {
         model: "gemini-2.5-flash",
         contents: `What are some highly-rated local attractions or restaurants near ${cityName}?`,
         config: {
-          tools: [{ googleSearch: {} }],
+          tools: [{ googleMaps: {} }],
           toolConfig: {
             retrievalConfig: {
               latLng: {
@@ -186,13 +186,15 @@ export const aiService = {
             { text: prompt },
             { text: `Receipt Image URL: ${imageUrl}` }
           ]
-        },
-        config: {
-          responseMimeType: "application/json"
         }
       });
 
-      return JSON.parse(response.text || "{}");
+      // Try to parse JSON from text, handling markdown code blocks
+      const text = response.text || "{}";
+      const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/```\n([\s\S]*?)\n```/);
+      const jsonString = jsonMatch ? jsonMatch[1] : text;
+      
+      return JSON.parse(jsonString);
     } catch (error) {
       console.error("Receipt Parsing Error:", error);
       throw new Error("Failed to parse receipt");

@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { POPULAR_CITIES } from './constants';
 import { CityCard } from './components/CityCard';
@@ -14,6 +14,7 @@ import { ReservationBasket } from './components/ReservationBasket';
 import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
+import { imageService } from './services/imageService';
 import { 
   ArrowRight, Star, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText
 } from 'lucide-react';
@@ -59,9 +60,13 @@ const App: React.FC = () => {
   const [isBasketOpen, setIsBasketOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const { currentUser, activeRole, logout } = useAuth();
+  const { currentUser, activeRole, setActiveRole, logout } = useAuth();
   const { roadmap, setRoadmap, addToRoadmap, removeFromRoadmap } = useRoadmap();
   const { reservations, addToReservations, removeFromReservations, clearReservations } = useReservations();
+
+  useEffect(() => {
+    imageService.initialize();
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -86,9 +91,9 @@ const App: React.FC = () => {
     { id: 'flight', label: 'Flight Status', icon: Plane },
     { id: 'bazaar', label: 'Grand Bazaar', icon: ShoppingBag },
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
-    ...(currentUser?.role === 'admin' ? [
-      { id: 'admin', label: 'Admin', icon: ShieldAlert },
-      { id: 'audit', label: 'Audit', icon: ClipboardCheck }
+    ...(activeRole && ['admin', 'artisan', 'hotel_manager', 'trip_planner', 'agency_manager', 'travel_manager'].includes(activeRole) ? [
+      { id: 'admin', label: activeRole === 'admin' ? 'Admin' : 'Management', icon: ShieldAlert },
+      ...(activeRole === 'admin' ? [{ id: 'audit', label: 'Audit', icon: ClipboardCheck }] : [])
     ] : [])
   ];
 
@@ -184,7 +189,7 @@ const App: React.FC = () => {
                       >
                         <div className="relative h-80 rounded-[40px] overflow-hidden mb-6 shadow-lg">
                           <SmartImage src={rec.image} alt={rec.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                           <div className="absolute top-6 left-6 px-4 py-2 bg-white/20 backdrop-blur-md rounded-2xl text-white text-[10px] font-bold uppercase tracking-widest">
                             {rec.category}
                           </div>
@@ -323,7 +328,7 @@ const App: React.FC = () => {
       case 'builder':
         return <TourBuilder key="builder-content" roadmap={roadmap} onUpdateRoadmap={setRoadmap} />;
       case 'admin':
-        return <AdminDashboard key="admin-content" onShowNotification={showNotification} />;
+        return <AdminDashboard key="admin-content" user={currentUser} onShowNotification={showNotification} />;
       case 'audit':
         return <AuditManagement key="audit-content" />;
       default:
@@ -373,7 +378,7 @@ const App: React.FC = () => {
         setActiveTab={setActiveTab}
         currentUser={currentUser}
         activeRole={activeRole || 'user'}
-        setActiveRole={() => {}} // Admin logic can be added if needed
+        setActiveRole={setActiveRole}
         isUserMenuOpen={isUserMenuOpen}
         setIsUserMenuOpen={setIsUserMenuOpen}
         isMobileMenuOpen={isMobileMenuOpen}

@@ -166,7 +166,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   alt={city.name!} 
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                 <div className="absolute bottom-6 left-6 text-white">
                   <div className="flex items-center gap-2 mb-1">
                     <MapPin className="w-4 h-4 text-gold" />
@@ -236,7 +236,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
             >
               <div className="relative h-64 md:h-72 shrink-0">
                 <SmartImage src={selectedCity.image} className="w-full h-full object-cover" alt={selectedCity.name} />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
                 <button 
                   onClick={() => setSelectedCity(null)}
                   className="absolute top-4 right-4 md:top-8 md:right-8 p-2 md:p-3 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-2xl text-white transition-all"

@@ -3,8 +3,6 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { ItineraryResponse } from "../types";
 import { POPULAR_CITIES } from "../constants";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
-
 export async function generateItinerary(
   duration: number,
   interests: string[],
@@ -15,6 +13,7 @@ export async function generateItinerary(
   isBusinessTrip: boolean = false,
   businessHours: number = 24
 ): Promise<ItineraryResponse> {
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const citiesContext = POPULAR_CITIES.map(c => ({
     name: c.name,
     category: c.category,

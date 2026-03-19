@@ -134,7 +134,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
           isInteractiveMap ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
         }`}
       >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-opacity z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-opacity z-10 pointer-events-none" />
         
         <div className="relative z-20 p-6 text-white w-full">
           <div className="flex items-center gap-2 mb-2">

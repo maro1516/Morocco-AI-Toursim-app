@@ -76,5 +76,5 @@ export const useAuth = () => {
     }
   };
 
-  return { currentUser, activeRole, isLoading, logout };
+  return { currentUser, activeRole, setActiveRole, isLoading, logout };
 };

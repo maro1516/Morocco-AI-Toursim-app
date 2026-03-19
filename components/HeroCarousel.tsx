@@ -34,7 +34,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
             className="w-full h-full object-cover object-center scale-105" 
             alt={HERO_IMAGES[current].title} 
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70 pointer-events-none" />
         </motion.div>
       </AnimatePresence>
 

@@ -55,17 +55,21 @@
       .zellige-pattern {
         background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l15 15-15 15-15-15zM0 30l15 15-15 15-15-15zM60 30l15 15-15 15-15-15zM30 60l15 15-15 15-15-15z' fill='%23C8A25A' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
       }
+      .hide-scrollbar::-webkit-scrollbar,
       .no-scrollbar::-webkit-scrollbar,
-      .hide-scrollbar::-webkit-scrollbar {
+      .scrollbar-hide::-webkit-scrollbar {
         display: none;
       }
+      .hide-scrollbar,
       .no-scrollbar,
-      .hide-scrollbar {
+      .scrollbar-hide {
         -ms-overflow-style: none;
         scrollbar-width: none;
       }
+      .leaflet-container {
+        z-index: 0 !important;
+      }
     </style>
-  <link rel="stylesheet" href="/index.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
      crossorigin=""/>

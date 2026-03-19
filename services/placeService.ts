@@ -2,9 +2,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { Place, City } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
-
 export async function fetchCityPlaces(cityName: string): Promise<Place[]> {
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
     contents: `Find the best places to visit and top-rated hotels in ${cityName}, Morocco. 
@@ -48,6 +47,7 @@ export async function fetchCityPlaces(cityName: string): Promise<Place[]> {
 }
 
 export async function fetchCityDetails(cityName: string): Promise<Partial<City>> {
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
     contents: `Provide detailed information about the city of ${cityName}, Morocco. 
@@ -81,6 +81,7 @@ export async function fetchCityDetails(cityName: string): Promise<Partial<City>>
 }
 
 export async function searchCities(query: string): Promise<Partial<City>[]> {
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
     contents: `Find 3-5 cities in Morocco that match the search query: "${query}". 

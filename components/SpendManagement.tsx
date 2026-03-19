@@ -162,11 +162,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
             <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-600 mb-4">
               <TrendingUp className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">
+            <div className="text-slate-500 text-sm font-medium mb-1">
               <AITooltip topic="Total Spent" context="Corporate travel expenses">
                 Total Spent
               </AITooltip>
-            </p>
+            </div>
             <h3 className="text-2xl font-bold text-slate-900">
               {expenses.reduce((sum, e) => sum + e.amount, 0).toLocaleString()} MAD
             </h3>
@@ -179,11 +179,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
             <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600 mb-4">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">
+            <div className="text-slate-500 text-sm font-medium mb-1">
               <AITooltip topic="Pending Approval" context="Expense reports waiting for manager review">
                 Pending Approval
               </AITooltip>
-            </p>
+            </div>
             <h3 className="text-2xl font-bold text-slate-900">
               {expenses.filter(e => e.status === 'pending').length} Expenses
             </h3>
@@ -194,11 +194,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
             <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 mb-4">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">
+            <div className="text-slate-500 text-sm font-medium mb-1">
               <AITooltip topic="Compliance Rate" context="Percentage of expenses that strictly follow the corporate travel policy">
                 Compliance Rate
               </AITooltip>
-            </p>
+            </div>
             <h3 className="text-2xl font-bold text-slate-900">
               {Math.round((expenses.filter(e => e.isCompliant).length / expenses.length) * 100)}%
             </h3>
@@ -209,11 +209,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
             <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mb-4">
               <CreditCard className="w-6 h-6" />
             </div>
-            <p className="text-slate-500 text-sm font-medium mb-1">
+            <div className="text-slate-500 text-sm font-medium mb-1">
               <AITooltip topic="Virtual Cards" context="Active single-use or multi-use digital cards issued for specific travel expenses">
                 Virtual Cards
               </AITooltip>
-            </p>
+            </div>
             <h3 className="text-2xl font-bold text-slate-900">
               {cards.filter(c => c.status === 'active').length} Active
             </h3>

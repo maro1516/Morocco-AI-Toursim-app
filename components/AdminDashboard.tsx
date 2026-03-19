@@ -13,6 +13,7 @@ import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar, Cell
 } from 'recharts';
 import { ConfirmModal } from './atoms/ConfirmModal';
+import { ImageEditor } from './ImageEditor';
 
 const ANALYTICS_DATA = [
   { name: 'Jan', revenue: 4000, bookings: 240 },
@@ -24,10 +25,21 @@ const ANALYTICS_DATA = [
   { name: 'Jul', revenue: 3490, bookings: 250 },
 ];
 
+const ROLE_TAB_ACCESS: Record<string, ('overview' | 'users' | 'bookings' | 'disputes' | 'images')[]> = {
+  admin: ['overview', 'users', 'bookings', 'disputes', 'images'],
+  artisan: ['bookings', 'images'],
+  hotel_manager: ['bookings', 'images'],
+  trip_planner: ['overview', 'images'],
+  agency_manager: ['overview', 'bookings', 'images'],
+  travel_manager: ['overview', 'bookings', 'images'],
+};
+
 export const AdminDashboard: React.FC<{
+  user: User | null;
   onShowNotification?: (message: string, type?: any) => void;
-}> = ({ onShowNotification }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'bookings' | 'disputes'>('overview');
+}> = ({ user, onShowNotification }) => {
+  const availableTabs = user && ROLE_TAB_ACCESS[user.role] ? ROLE_TAB_ACCESS[user.role] : ['overview'];
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'bookings' | 'disputes' | 'images'>(availableTabs[0]);
   const [users, setUsers] = useState<User[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -86,7 +98,9 @@ export const AdminDashboard: React.FC<{
     <div className="max-w-7xl mx-auto px-6 py-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
         <div>
-          <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">Admin Command Center</h2>
+          <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">
+            {user?.role === 'admin' ? 'Admin Command Center' : 'Management Center'}
+          </h2>
           <p className="text-slate-600">Oversee the MoroccoSoJourn ecosystem and manage platform growth.</p>
         </div>
         <div className="flex gap-3">
@@ -99,12 +113,12 @@ export const AdminDashboard: React.FC<{
         </div>
       </div>
 
-      <div className="flex gap-2 p-1 bg-slate-100 rounded-2xl w-fit mb-10">
-        {(['overview', 'users', 'bookings', 'disputes'] as const).map((tab) => (
+      <div className="flex gap-2 p-1 bg-slate-100 rounded-2xl w-fit mb-10 overflow-x-auto max-w-full">
+        {availableTabs.map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-6 py-2.5 rounded-xl text-sm font-bold capitalize transition-all ${
+            className={`px-6 py-2.5 rounded-xl text-sm font-bold capitalize transition-all whitespace-nowrap ${
               activeTab === tab 
                 ? 'bg-white text-slate-900 shadow-sm' 
                 : 'text-slate-500 hover:text-slate-700'
@@ -487,6 +501,16 @@ export const AdminDashboard: React.FC<{
                 </div>
               </div>
             ))}
+          </motion.div>
+        )}
+        {activeTab === 'images' && (
+          <motion.div
+            key="images"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+          >
+            <ImageEditor user={user} />
           </motion.div>
         )}
       </AnimatePresence>

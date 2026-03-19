@@ -126,8 +126,8 @@ export const EcoSojourn: React.FC<{ onShowNotification?: (message: string, type?
           >
             <div className="h-48 relative">
               <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-              <h3 className="absolute bottom-6 left-6 text-2xl font-bold text-white">{project.title}</h3>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+              <h3 className="absolute bottom-6 left-6 text-2xl font-bold text-white pointer-events-none">{project.title}</h3>
             </div>
             <div className="p-8 flex flex-col flex-grow">
               <p className="text-slate-600 mb-6 flex-grow">{project.description}</p>

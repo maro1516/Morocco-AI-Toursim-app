@@ -497,7 +497,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
             {favoriteCities.map((city) => (
               <div key={city.id} className="group relative h-64 rounded-[32px] overflow-hidden cursor-pointer">
                 <SmartImage src={city.image} alt={city.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-8 flex flex-col justify-end">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-8 flex flex-col justify-end pointer-events-none">
                   <h4 className="text-2xl font-bold text-white">{city.name}</h4>
                   <p className="text-white/60 text-sm">Morocco</p>
                 </div>

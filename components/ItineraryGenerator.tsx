@@ -9,7 +9,7 @@ import {
   Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon, Wand2
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
-import { firestoreService } from '../services/firestoreService';
+import { dataService } from '../services/dataService';
 import { User } from '../types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
@@ -149,8 +149,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     };
 
     try {
-      await firestoreService.saveItinerary(savedItinerary);
-      await firestoreService.saveAuditLog({
+      await dataService.saveItinerary(savedItinerary);
+      await dataService.saveAuditLog({
         action: 'ITINERARY_SAVED',
         details: `Saved itinerary: ${result.title}`,
         userId: currentUser.id,
@@ -168,7 +168,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     setEmailStatus('sending');
     
     try {
-      await firestoreService.saveAuditLog({
+      await dataService.saveAuditLog({
         action: 'ITINERARY_EMAILED',
         details: `Emailed itinerary: ${result.title} to ${currentUser.email}`,
         userId: currentUser.id,

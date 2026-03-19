@@ -3,7 +3,7 @@
 This document provides a comprehensive overview of the application's architecture and data flow using UML diagrams rendered with Mermaid.js.
 
 ## 1. Class Diagram (Data Models)
-This diagram illustrates the relationships between the core entities in the system, reflecting the structure defined in `types.ts` and `firebase-blueprint.json`.
+This diagram illustrates the relationships between the core entities in the system, reflecting the structure defined in `types.ts` and the Supabase schema.
 
 ```mermaid
 classDiagram
@@ -81,8 +81,8 @@ sequenceDiagram
     participant App as App Component
     participant Gemini as Gemini Service
     participant AI as Google Gemini API
-    participant Firestore as Firestore Service
-    participant DB as Cloud Firestore
+    participant Supabase as Supabase Service
+    participant DB as Supabase PostgreSQL
 
     User->>App: Clicks "Generate My Itinerary"
     App->>Gemini: generateItinerary(prefs)
@@ -92,10 +92,10 @@ sequenceDiagram
     App->>User: Display Itinerary & Map
     
     User->>App: Clicks "Save Roadmap"
-    App->>Firestore: saveItinerary(itinerary)
-    Firestore->>DB: setDoc(itineraries/{id})
-    DB-->>Firestore: Success
-    Firestore-->>App: Success
+    App->>Supabase: saveItinerary(itinerary)
+    Supabase->>DB: upsert(itineraries)
+    DB-->>Supabase: Success
+    Supabase-->>App: Success
     App->>User: Show "Saved to Dashboard"
 ```
 
@@ -154,14 +154,14 @@ graph LR
     end
 
     subgraph External
-        Firebase[Firebase Auth/Firestore]
+        Supabase[Supabase Auth/PostgreSQL]
         Gemini[Google Gemini AI]
         Leaflet[OpenStreetMap/Leaflet]
     end
 
     React <--> State
     State <--> Services
-    Services <--> Firebase
+    Services <--> Supabase
     Services <--> Gemini
     Express <--> ViteMid
     ViteMid <--> React
@@ -172,17 +172,17 @@ graph LR
 ## 5. Documentation of Components
 
 ### Frontend (React)
-- **App.tsx**: The central hub managing navigation, global state, and real-time Firestore subscriptions.
+- **App.tsx**: The central hub managing navigation, global state, and real-time Supabase subscriptions.
 - **ItineraryGenerator.tsx**: Handles complex user input and coordinates with the AI service.
 - **Dashboard.tsx**: Provides a multi-tab view for user data management.
 
 ### Services Layer
-- **firestoreService.ts**: Encapsulates all Firestore logic, including real-time listeners and error handling.
+- **dataService.ts**: Encapsulates all Supabase logic, including real-time listeners and error handling.
 - **geminiService.ts**: Manages AI prompts and structured JSON responses from Google Gemini.
 - **storageService.ts**: Handles local persistence and audit logging.
 
 ### Backend (Express)
 - **server.ts**: Serves the application and integrates Vite for a seamless development experience.
 
-### Security (Firestore Rules)
-- **firestore.rules**: Implements the "Default Deny" policy with strict domain validation and size limits on all user-submitted data.
+### Security (Supabase RLS)
+- **Row Level Security (RLS)**: Implements the "Default Deny" policy with strict domain validation and size limits on all user-submitted data via Postgres policies.

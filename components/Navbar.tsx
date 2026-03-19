@@ -6,7 +6,7 @@ import {
   LogOut, Menu, X as CloseIcon, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
   MoreHorizontal
 } from 'lucide-react';
-import { User } from '../types';
+import { User, USER_ROLES } from '../types';
 import { GlobalSearch } from './GlobalSearch';
 
 interface NavbarProps {
@@ -231,10 +231,11 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                             onChange={(e) => setPendingRole(e.target.value as User['role'])}
                             className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none focus:border-gold"
                           >
-                            <option value="admin">Admin</option>
-                            <option value="hotel_manager">Hotel Manager</option>
-                            <option value="artisan">Artisan</option>
-                            <option value="user">User</option>
+                            {USER_ROLES.map(role => (
+                              <option key={role} value={role}>
+                                {role.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                              </option>
+                            ))}
                           </select>
                           <button
                             onClick={handleValidateRole}

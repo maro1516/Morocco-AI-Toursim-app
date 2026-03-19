@@ -1,6 +1,5 @@
 import { ImageEntry, defaultImageRegistry } from '../imageRegistry';
-import { db } from './firebase';
-import { collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from 'firebase/firestore';
+import { supabase } from './supabase';
 
 const STORAGE_KEY = 'morocco_journey_images';
 
@@ -26,26 +25,49 @@ const notifyListeners = () => {
 };
 
 export const imageService = {
-  initialize: () => {
+  initialize: async () => {
     if (isInitialized) return;
     isInitialized = true;
 
-    // Listen to Firestore
-    onSnapshot(collection(db, 'images'), (snapshot) => {
-      if (!snapshot.empty) {
-        const firestoreImages = snapshot.docs.map(doc => doc.data() as ImageEntry);
-        imageCache = firestoreImages;
+    try {
+      // Fetch initial data
+      const { data, error } = await supabase.from('images').select('*');
+      
+      if (error) {
+        console.error("Error fetching images from Supabase:", error);
+        return;
+      }
+
+      if (data && data.length > 0) {
+        imageCache = data as ImageEntry[];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(imageCache));
         notifyListeners();
       } else {
-        // If Firestore is empty, initialize it with default registry
-        defaultImageRegistry.forEach(img => {
-          setDoc(doc(db, 'images', img.id), img).catch(console.error);
-        });
+        // If Supabase is empty, initialize it with default registry
+        for (const img of defaultImageRegistry) {
+          const { error: insertError } = await supabase.from('images').insert(img);
+          if (insertError) console.error(insertError);
+        }
       }
-    }, (error) => {
-      console.error("Error listening to images:", error);
-    });
+
+      // Set up realtime subscription
+      supabase
+        .channel('public:images')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'images' }, payload => {
+          // Re-fetch all images on any change to keep it simple, or handle specific events
+          supabase.from('images').select('*').then(({ data }) => {
+            if (data) {
+              imageCache = data as ImageEntry[];
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(imageCache));
+              notifyListeners();
+            }
+          });
+        })
+        .subscribe();
+
+    } catch (error) {
+      console.error("Error initializing image service:", error);
+    }
   },
 
   subscribe: (listener: (images: ImageEntry[]) => void) => {
@@ -66,12 +88,12 @@ export const imageService = {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(images));
     notifyListeners();
     
-    // Sync to Firestore
+    // Sync to Supabase
     for (const img of images) {
       try {
-        await setDoc(doc(db, 'images', img.id), img);
+        await supabase.from('images').upsert(img);
       } catch (error) {
-        console.error("Error saving image to Firestore:", error);
+        console.error("Error saving image to Supabase:", error);
       }
     }
   },
@@ -83,9 +105,9 @@ export const imageService = {
     notifyListeners();
 
     try {
-      await setDoc(doc(db, 'images', newImage.id), newImage);
+      await supabase.from('images').insert(newImage);
     } catch (error) {
-      console.error("Error adding image to Firestore:", error);
+      console.error("Error adding image to Supabase:", error);
     }
     return newImage;
   },
@@ -103,9 +125,9 @@ export const imageService = {
       notifyListeners();
 
       try {
-        await setDoc(doc(db, 'images', id), updatedImage, { merge: true });
+        await supabase.from('images').update(updates).eq('id', id);
       } catch (error) {
-        console.error("Error updating image in Firestore:", error);
+        console.error("Error updating image in Supabase:", error);
       }
     }
   },
@@ -116,9 +138,9 @@ export const imageService = {
     notifyListeners();
 
     try {
-      await deleteDoc(doc(db, 'images', id));
+      await supabase.from('images').delete().eq('id', id);
     } catch (error) {
-      console.error("Error deleting image from Firestore:", error);
+      console.error("Error deleting image from Supabase:", error);
     }
   },
 

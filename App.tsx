@@ -19,6 +19,7 @@ import {
   ArrowRight, Star, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText
 } from 'lucide-react';
 import { SmartImage } from './components/SmartImage';
+import { TodoList } from './components/TodoList';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Notification, NotificationType } from './components/atoms/Notification';
@@ -103,6 +104,7 @@ const App: React.FC = () => {
         return (
           <div key="home-content">
             <HeroCarousel setActiveTab={setActiveTab} />
+            <TodoList />
             
             {/* Sub-navigation for Explore section */}
             <div className="bg-white border-b border-slate-100 sticky top-20 z-30 overflow-hidden">

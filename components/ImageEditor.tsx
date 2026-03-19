@@ -4,8 +4,7 @@ import { ImageEntry } from '../imageRegistry';
 import { imageService } from '../services/imageService';
 import { User } from '../types';
 import { ConfirmModal } from './atoms/ConfirmModal';
-import { storage } from '../services/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { supabase } from '../services/supabase';
 
 const ROLE_GROUP_ACCESS: Record<string, string[]> = {
   admin: ['Hero Images', 'Cities', 'City Places', 'Market Stalls', 'Market Products', 'Riads', 'Sahara Treks', 'Cultural Events', 'Food Experiences'],
@@ -47,9 +46,20 @@ export function ImageEditor({ user }: { user?: User | null }) {
         setUploadingId(imageId);
       }
 
-      const storageRef = ref(storage, `images/${Date.now()}_${file.name}`);
-      const snapshot = await uploadBytes(storageRef, file);
-      const downloadUrl = await getDownloadURL(snapshot.ref);
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public')
+        .upload(filePath, file);
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data } = supabase.storage.from('public').getPublicUrl(filePath);
+      const downloadUrl = data.publicUrl;
 
       if (imageId) {
         handleUrlChange(imageId, downloadUrl);
@@ -58,7 +68,6 @@ export function ImageEditor({ user }: { user?: User | null }) {
       }
     } catch (error) {
       console.error("Error uploading image:", error);
-      alert("Failed to upload image. Please try again.");
     } finally {
       setIsUploading(false);
       setUploadingId(null);

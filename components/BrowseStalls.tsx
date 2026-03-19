@@ -5,7 +5,7 @@ import { STALLS as MOCK_STALLS } from '../constants';
 import { Stall, Product, User } from '../types';
 import { Search, Filter, Star, ShoppingBag, Heart, ArrowRight, MapPin, Tag, Plus, Edit2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
-import { firestoreService } from '../services/firestoreService';
+import { dataService } from '../services/dataService';
 
 export const BrowseStalls: React.FC<{ 
   onBook: (item: any) => void, 
@@ -18,7 +18,7 @@ export const BrowseStalls: React.FC<{
   const [stalls, setStalls] = useState<Stall[]>([]);
 
   useEffect(() => {
-    const unsubscribe = firestoreService.subscribeToStalls((data) => {
+    const unsubscribe = dataService.subscribeToStalls((data) => {
       if (data.length > 0) {
         setStalls(data);
       } else {

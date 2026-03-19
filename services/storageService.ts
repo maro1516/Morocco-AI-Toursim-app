@@ -1,6 +1,6 @@
 
 import { Booking, User } from "../types";
-import { firestoreService } from "./firestoreService";
+import { dataService } from "./dataService";
 
 const BOOKINGS_KEY = "morocco_journey_bookings";
 const USERS_KEY = "morocco_journey_users";
@@ -12,8 +12,8 @@ export const storageService = {
   saveBooking: (booking: Booking) => {
     const existing = storageService.getBookings();
     localStorage.setItem(BOOKINGS_KEY, JSON.stringify([...existing, booking]));
-    // Sync to Firestore
-    firestoreService.saveBooking(booking);
+    // Sync to Supabase
+    dataService.saveBooking(booking);
   },
   getBookings: (): Booking[] => {
     const data = localStorage.getItem(BOOKINGS_KEY);
@@ -53,8 +53,8 @@ export const storageService = {
         storageService.setCurrentUser(users[index]);
       }
 
-      // Sync to Firestore
-      firestoreService.saveUserProfile(users[index]);
+      // Sync to Supabase
+      dataService.saveUserProfile(users[index]);
     }
   },
   setCurrentUser: (user: User | null) => {
@@ -107,8 +107,8 @@ export const storageService = {
       storageService.setCurrentUser(user);
     }
 
-    // Sync to Firestore
-    firestoreService.updateUserFavorites(userId, user.favorites || []);
+    // Sync to Supabase
+    dataService.updateUserFavorites(userId, user.favorites || []);
   },
   
   getUserBookings: (userId: string): Booking[] => {
@@ -134,8 +134,8 @@ export const storageService = {
   saveItinerary: (itinerary: any) => {
     const existing = storageService.getItineraries();
     localStorage.setItem(ITINERARIES_KEY, JSON.stringify([itinerary, ...existing]));
-    // Sync to Firestore
-    firestoreService.saveItinerary(itinerary);
+    // Sync to Supabase
+    dataService.saveItinerary(itinerary);
   },
   getItineraries: () => {
     const data = localStorage.getItem(ITINERARIES_KEY);

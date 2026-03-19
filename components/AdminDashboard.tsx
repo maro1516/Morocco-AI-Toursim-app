@@ -8,7 +8,8 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
-import { User, Booking } from '../types';
+import { dataService } from '../services/dataService';
+import { User, Booking, USER_ROLES } from '../types';
 import { 
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar, Cell
 } from 'recharts';
@@ -56,8 +57,9 @@ export const AdminDashboard: React.FC<{
     setBookings(storageService.getBookings());
   };
 
-  const handleUpdateUserRole = (id: string, newRole: User['role']) => {
+  const handleUpdateUserRole = async (id: string, newRole: User['role']) => {
     storageService.updateUser(id, { role: newRole });
+    await dataService.updateUserRole(id, newRole);
     setUsers(storageService.getUsers());
     onShowNotification?.(`Role updated to ${newRole} for user ${id}`, 'success');
   };
@@ -68,7 +70,7 @@ export const AdminDashboard: React.FC<{
 
   const confirmDeleteUser = () => {
     if (!userToDelete) return;
-    // In a real app, we'd delete from Firebase and local storage
+    // In a real app, we'd delete from Supabase and local storage
     const updatedUsers = users.filter(u => u.id !== userToDelete);
     setUsers(updatedUsers);
     localStorage.setItem('morocco_journey_users', JSON.stringify(updatedUsers));
@@ -292,14 +294,11 @@ export const AdminDashboard: React.FC<{
                               'bg-blue-50 text-blue-600'
                             }`}
                           >
-                            <option value="user">USER</option>
-                            <option value="artisan">ARTISAN</option>
-                            <option value="hotel_manager">HOTEL MGR</option>
-                            <option value="trip_planner">TRIP PLANNER</option>
-                            <option value="agency_manager">AGENCY MGR</option>
-                            <option value="finance_manager">FINANCE MGR</option>
-                            <option value="travel_manager">TRAVEL MGR</option>
-                            <option value="admin">ADMIN</option>
+                            {USER_ROLES.map((role) => (
+                              <option key={role} value={role}>
+                                {role.replace(/_/g, ' ').toUpperCase()}
+                              </option>
+                            ))}
                           </select>
                           <button 
                             onClick={() => {

@@ -32,7 +32,7 @@ import {
   Cell
 } from 'recharts';
 import { User, Expense, TravelPolicy, VirtualCard } from '../types';
-import { firestoreService } from '../services/firestoreService';
+import { dataService } from '../services/dataService';
 import { MOCK_EXPENSES, MOCK_CARDS, MOCK_POLICY } from '../services/mockDataService';
 import { SojournPay } from './fintech/SojournPay';
 import { AITooltip } from './AITooltip';
@@ -56,7 +56,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
     if (!user || user.id === 'guest') return;
 
     // Subscribe to real-time expenses
-    const unsubscribeExpenses = firestoreService.subscribeToUserExpenses(user.id, (data) => {
+    const unsubscribeExpenses = dataService.subscribeToUserExpenses(user.id, (data) => {
       if (data.length > 0) {
         setExpenses(data);
       } else {
@@ -66,7 +66,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
     });
 
     // Subscribe to real-time cards
-    const unsubscribeCards = firestoreService.subscribeToUserCards(user.id, (data) => {
+    const unsubscribeCards = dataService.subscribeToUserCards(user.id, (data) => {
       if (data.length > 0) {
         setCards(data);
       } else {
@@ -76,7 +76,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
 
     // Fetch policy
     const fetchPolicy = async () => {
-      const policyData = await firestoreService.getTravelPolicy(user.companyId || 'default');
+      const policyData = await dataService.getTravelPolicy(user.companyId || 'default');
       if (policyData) {
         setPolicy(policyData);
       } else {
@@ -482,8 +482,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
         onClose={() => setIsNewExpenseModalOpen(false)}
         onShowNotification={onShowNotification}
         onSubmit={(expense) => {
-          // In a real app, we would save this to Firestore
-          // firestoreService.addExpense(user.id, expense)
+          // In a real app, we would save this to Supabase
+          // dataService.addExpense(user.id, expense)
           setExpenses(prev => [{...expense, id: Date.now().toString(), userId: user.id}, ...prev]);
         }}
       />

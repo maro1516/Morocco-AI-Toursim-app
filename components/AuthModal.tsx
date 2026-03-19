@@ -2,17 +2,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Mail, Lock, User as UserIcon, ArrowRight, Loader2, Apple, Phone, ShieldCheck, AlertCircle } from 'lucide-react';
-import { auth, googleProvider, appleProvider, microsoftProvider, yahooProvider } from '../services/firebase';
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  updateProfile,
-  signInWithPopup,
-  RecaptchaVerifier,
-  signInWithPhoneNumber
-} from 'firebase/auth';
+import { supabase } from '../services/supabase';
 import { storageService } from '../services/storageService';
-import { firestoreService } from '../services/firestoreService';
 import { User } from '../types';
 
 interface AuthModalProps {
@@ -28,27 +19,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPhoneInput, setShowPhoneInput] = useState(false);
+  const [showVerificationInput, setShowVerificationInput] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
-
-  const setupRecaptcha = () => {
-    if (!(window as any).recaptchaVerifier) {
-      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible'
-      });
-    }
-  };
 
   const handlePhoneSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
     try {
-      setupRecaptcha();
-      const appVerifier = (window as any).recaptchaVerifier;
-      const result = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
-      setConfirmationResult(result);
+      const { error } = await supabase.auth.signInWithOtp({
+        phone: phoneNumber,
+      });
+      if (error) throw error;
+      setShowVerificationInput(true);
     } catch (err: any) {
       console.error('Phone auth error:', err);
       setError('Failed to send verification code. Please check the number.');
@@ -62,8 +46,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
     setError('');
     setIsLoading(true);
     try {
-      const result = await confirmationResult.confirm(verificationCode);
-      await handleAuthSuccess(result.user);
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: phoneNumber,
+        token: verificationCode,
+        type: 'sms',
+      });
+      if (error) throw error;
+      if (data.user) {
+        await handleAuthSuccess(data.user);
+      }
     } catch (err: any) {
       console.error('Verification error:', err);
       setError('Invalid verification code.');
@@ -72,57 +63,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
     }
   };
 
-  const handleAuthSuccess = async (firebaseUser: any) => {
+  const handleAuthSuccess = async (supabaseUser: any) => {
     const user: User = {
-      id: firebaseUser.uid,
-      email: firebaseUser.email || '',
-      name: firebaseUser.displayName || name || 'Explorer',
-      role: (firebaseUser.email === 'admin@moroccosojourn.com' || firebaseUser.email?.includes('admin')) ? 'admin' : 'user',
-      avatar: firebaseUser.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${firebaseUser.uid}`
+      id: supabaseUser.id,
+      email: supabaseUser.email || '',
+      name: supabaseUser.user_metadata?.full_name || supabaseUser.user_metadata?.name || name || 'Explorer',
+      role: (supabaseUser.email === 'admin@moroccosojourn.com' || supabaseUser.email?.includes('admin')) ? 'admin' : 'user',
+      avatar: supabaseUser.user_metadata?.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${supabaseUser.id}`
     };
 
     // Set user in storage immediately to speed up UI transition
     storageService.setCurrentUser(user);
     onSuccess(user);
     onClose();
-
-    // Sync with Firestore in the background
-    try {
-      const existingProfile = await firestoreService.getUserProfile(user.id);
-      if (existingProfile) {
-        user.favorites = existingProfile.favorites;
-      } else {
-        await firestoreService.saveUserProfile(user);
-      }
-      
-      // Fetch user data from Firestore
-      const [userBookings, userItineraries] = await Promise.all([
-        firestoreService.getUserBookings(user.id),
-        firestoreService.getUserItineraries(user.id)
-      ]);
-
-      const allBookings = storageService.getBookings().filter(b => b.userId !== user.id);
-      localStorage.setItem('morocco_journey_bookings', JSON.stringify([...allBookings, ...userBookings]));
-
-      const allItineraries = storageService.getItineraries().filter((i: any) => i.userId !== user.id);
-      localStorage.setItem('morocco_journey_itineraries', JSON.stringify([...allItineraries, ...userItineraries]));
-
-      // Update current user with synced data
-      storageService.setCurrentUser(user);
-    } catch (err) {
-      console.error('Error syncing user data in background:', err);
-    }
   };
 
-  const handleSocialLogin = async (provider: any) => {
+  const handleSocialLogin = async (provider: 'google' | 'apple' | 'azure' | 'notion') => {
     setError('');
     setIsLoading(true);
     try {
-      const result = await signInWithPopup(auth, provider);
-      await handleAuthSuccess(result.user);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+      });
+      if (error) throw error;
+      // OAuth redirects, so handleAuthSuccess will be called by useAuth on reload
     } catch (err: any) {
       console.error('Social auth error:', err);
-      setError('Failed to sign in with social provider. Please try again.');
+      setError(`Failed to sign in with ${provider}. Please try again.`);
     } finally {
       setIsLoading(false);
     }
@@ -135,29 +102,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
 
     try {
       if (isLogin) {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        await handleAuthSuccess(userCredential.user);
-      } else {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const firebaseUser = userCredential.user;
-
-        await updateProfile(firebaseUser, {
-          displayName: name,
-          photoURL: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
         });
-
-        await handleAuthSuccess(firebaseUser);
+        if (error) throw error;
+        if (data.user) {
+          await handleAuthSuccess(data.user);
+        }
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: name,
+              avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`
+            }
+          }
+        });
+        if (error) throw error;
+        if (data.user) {
+          await handleAuthSuccess(data.user);
+        }
       }
     } catch (err: any) {
       console.error('Auth error:', err);
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+      if (err.message.includes('Invalid login credentials')) {
         setError('Invalid email or password');
-      } else if (err.code === 'auth/email-already-in-use') {
+      } else if (err.message.includes('already registered')) {
         setError('Email already exists');
-      } else if (err.code === 'auth/weak-password') {
+      } else if (err.message.includes('Password should be')) {
         setError('Password should be at least 6 characters');
       } else {
-        setError('An error occurred. Please try again.');
+        setError(err.message || 'An error occurred. Please try again.');
       }
     } finally {
       setIsLoading(false);
@@ -193,7 +171,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
 
           <div className="grid grid-cols-2 gap-4 mb-4">
             <button
-              onClick={() => handleSocialLogin(googleProvider)}
+              onClick={() => handleSocialLogin('google')}
               disabled={isLoading}
               className="flex items-center justify-center gap-2 py-3 px-4 bg-white border border-slate-200 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 transition-all disabled:opacity-50"
             >
@@ -206,7 +184,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
               Google
             </button>
             <button
-              onClick={() => handleSocialLogin(appleProvider)}
+              onClick={() => handleSocialLogin('apple')}
               disabled={isLoading}
               className="flex items-center justify-center gap-2 py-3 px-4 bg-slate-900 border border-slate-900 rounded-2xl font-bold text-white hover:bg-black transition-all disabled:opacity-50"
             >
@@ -217,7 +195,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
 
           <div className="grid grid-cols-3 gap-2 mb-8">
             <button
-              onClick={() => handleSocialLogin(microsoftProvider)}
+              onClick={() => handleSocialLogin('azure')}
               disabled={isLoading}
               className="flex items-center justify-center gap-2 py-2.5 px-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-50 transition-all text-xs"
             >
@@ -225,12 +203,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
               Outlook
             </button>
             <button
-              onClick={() => handleSocialLogin(yahooProvider)}
+              onClick={() => handleSocialLogin('notion')}
               disabled={isLoading}
               className="flex items-center justify-center gap-2 py-2.5 px-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-50 transition-all text-xs"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24"><path fill="#6001d2" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
-              Yahoo
+              Notion
             </button>
             <button
               onClick={() => setShowPhoneInput(!showPhoneInput)}
@@ -242,9 +220,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
             </button>
           </div>
 
-          <div id="recaptcha-container"></div>
-
-          {showPhoneInput && !confirmationResult && (
+          {showPhoneInput && !showVerificationInput && (
             <form onSubmit={handlePhoneSignIn} className="mb-8 space-y-4">
               <div className="relative">
                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -267,7 +243,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
             </form>
           )}
 
-          {confirmationResult && (
+          {showVerificationInput && (
             <form onSubmit={handleVerifyCode} className="mb-8 space-y-4">
               <div className="relative">
                 <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />

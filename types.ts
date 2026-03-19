@@ -104,11 +104,18 @@ export interface AuditLog {
   timestamp: string;
 }
 
+export type UserRole = 'admin' | 'user' | 'artisan' | 'hotel_manager' | 'employee' | 'finance_manager' | 'travel_manager' | 'trip_planner' | 'agency_manager' | 'editor' | 'viewer';
+
+export const USER_ROLES: UserRole[] = [
+  'admin', 'user', 'artisan', 'hotel_manager', 'employee', 'finance_manager', 
+  'travel_manager', 'trip_planner', 'agency_manager', 'editor', 'viewer'
+];
+
 export interface User {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'user' | 'artisan' | 'hotel_manager' | 'employee' | 'finance_manager' | 'travel_manager' | 'trip_planner' | 'agency_manager';
+  role: UserRole;
   password?: string; // Only for local mock storage
   avatar?: string;
   favorites?: string[]; // Array of product/stall/city IDs

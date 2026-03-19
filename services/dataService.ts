@@ -1,111 +1,72 @@
-import { supabase } from './supabase';
+import { apiCall } from './apiService';
 import { Expense, VirtualCard, TravelPolicy, SavedItinerary, Booking, User, Stall } from '../types';
 
 export const dataService = {
   // Spend Management
-  subscribeToUserExpenses: (userId: string, callback: (expenses: Expense[]) => void) => {
-    // Initial fetch
-    supabase.from('expenses').select('*').eq('userId', userId).then(({ data }) => {
-      if (data) callback(data as Expense[]);
-    });
-
-    // Subscribe
-    const channel = supabase.channel(`expenses:${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter: `userId=eq.${userId}` }, () => {
-        supabase.from('expenses').select('*').eq('userId', userId).then(({ data }) => {
-          if (data) callback(data as Expense[]);
-        });
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  },
-
-  subscribeToUserCards: (userId: string, callback: (cards: VirtualCard[]) => void) => {
-    supabase.from('virtual_cards').select('*').eq('userId', userId).then(({ data }) => {
-      if (data) callback(data as VirtualCard[]);
-    });
-
-    const channel = supabase.channel(`cards:${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'virtual_cards', filter: `userId=eq.${userId}` }, () => {
-        supabase.from('virtual_cards').select('*').eq('userId', userId).then(({ data }) => {
-          if (data) callback(data as VirtualCard[]);
-        });
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  },
+  getExpenses: (userId: string) => apiCall('/expenses/'),
+  
+  getCards: (userId: string) => apiCall('/cards/'),
 
   getTravelPolicy: async (companyId: string): Promise<TravelPolicy | null> => {
-    const { data } = await supabase.from('travel_policies').select('*').eq('companyId', companyId).single();
-    return data as TravelPolicy | null;
+    // Mock for now or implement in Django
+    return null;
   },
 
   // Itineraries
   saveItinerary: async (itinerary: SavedItinerary) => {
-    const { error } = await supabase.from('itineraries').upsert(itinerary);
-    if (error) console.error("Error saving itinerary:", error);
+    // Implement in Django
   },
 
   // Audit Logs
   saveAuditLog: async (log: any) => {
-    const { error } = await supabase.from('audit_logs').insert(log);
-    if (error) console.error("Error saving audit log:", error);
+    // Implement in Django
   },
 
   // Stalls
-  subscribeToStalls: (callback: (stalls: Stall[]) => void) => {
-    supabase.from('stalls').select('*').then(({ data }) => {
-      if (data) callback(data as Stall[]);
-    });
-
-    const channel = supabase.channel('public:stalls')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'stalls' }, () => {
-        supabase.from('stalls').select('*').then(({ data }) => {
-          if (data) callback(data as Stall[]);
-        });
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  },
+  getStalls: () => apiCall('/stalls/'),
 
   // Bookings
   saveBooking: async (booking: Booking) => {
-    const { error } = await supabase.from('bookings').upsert(booking);
-    if (error) console.error("Error saving booking:", error);
+    return apiCall('/bookings/', {
+      method: 'POST',
+      body: JSON.stringify(booking),
+    });
   },
 
   // Users
   saveUserProfile: async (user: User) => {
-    const { error } = await supabase.from('users').upsert(user);
-    if (error) console.error("Error saving user profile:", error);
+    // Handled by registration/login
   },
 
   updateUserRole: async (userId: string, role: User['role']) => {
-    const { error } = await supabase.from('users').update({ role }).eq('id', userId);
-    if (error) console.error("Error updating user role:", error);
+    // Implement in Django
   },
 
   updateUserFavorites: async (userId: string, favorites: string[]) => {
-    const { error } = await supabase.from('users').update({ favorites }).eq('id', userId);
-    if (error) console.error("Error updating user favorites:", error);
+    // Implement in Django
+  },
+
+  // Mocking subscriptions for now
+  subscribeToUserExpenses: (userId: string, callback: (expenses: Expense[]) => void) => {
+    apiCall('/expenses/').then(callback);
+    const interval = setInterval(() => apiCall('/expenses/').then(callback), 5000);
+    return () => clearInterval(interval);
+  },
+
+  subscribeToUserCards: (userId: string, callback: (cards: VirtualCard[]) => void) => {
+    apiCall('/cards/').then(callback);
+    const interval = setInterval(() => apiCall('/cards/').then(callback), 5000);
+    return () => clearInterval(interval);
+  },
+
+  subscribeToStalls: (callback: (stalls: Stall[]) => void) => {
+    apiCall('/stalls/').then(callback);
+    const interval = setInterval(() => apiCall('/stalls/').then(callback), 10000);
+    return () => clearInterval(interval);
   },
 
   subscribeToUserProfile: (userId: string, callback: (user: User) => void) => {
-    // Initial fetch
-    supabase.from('users').select('*').eq('id', userId).single().then(({ data }) => {
-      if (data) callback(data as User);
-    });
-
-    // Subscribe to changes
-    const channel = supabase.channel(`user_profile:${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'users', filter: `id=eq.${userId}` }, (payload) => {
-        if (payload.new) callback(payload.new as User);
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
+    // Mock or implement
+    return () => {};
   }
 };

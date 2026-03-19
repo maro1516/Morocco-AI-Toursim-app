@@ -1,35 +1,69 @@
 version: '3.8'
 
 services:
-  # Production service
-  app:
-    build:
-      context: .
-      target: production
-      args:
-        - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
-        - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
-        - VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=${VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY}
-    ports:
-      - "3000:3000"
-    env_file:
-      - .env
+  # Database
+  db:
+    image: postgres:15-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     environment:
-      - NODE_ENV=production
+      - POSTGRES_DB=sojourn_db
+      - POSTGRES_USER=sojourn_user
+      - POSTGRES_PASSWORD=sojourn_pass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sojourn_user -d sojourn_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Django Backend
+  backend:
+    build:
+      context: ./backend
+    volumes:
+      - ./backend:/app
+      - backend_static:/app/staticfiles
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-sojourn-key-2026}
+      - DEBUG=True
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=sojourn_db
+      - POSTGRES_USER=sojourn_user
+      - POSTGRES_PASSWORD=sojourn_pass
+    depends_on:
+      db:
+        condition: service_healthy
     restart: always
 
-  # Development service with hot-reloading
-  dev:
+  # Frontend (Vite) - Only for building in production
+  frontend:
     build:
       context: .
-      target: base
-    ports:
-      - "3001:3000"
+      target: builder
     volumes:
       - .:/app
       - /app/node_modules
-    env_file:
-      - .env
-    environment:
-      - NODE_ENV=development
-    command: npm run dev
+      - frontend_dist:/app/dist
+    command: npm run build
+    # No ports exposed directly, handled by Nginx
+
+  # Load Balancer / Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - frontend_dist:/usr/share/nginx/html:ro
+      - backend_static:/app/backend/staticfiles:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: always
+
+volumes:
+  postgres_data:
+  frontend_dist:
+  backend_static:

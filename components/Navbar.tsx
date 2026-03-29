@@ -233,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                           >
                             {USER_ROLES.map(role => (
                               <option key={role} value={role}>
-                                {role.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                                {role?.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') || role}
                               </option>
                             ))}
                           </select>

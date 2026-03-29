@@ -1,0 +1,81 @@
+Project Key,Name,Status,Start date,Target date,Owner,Team,Contributors,Related Goals,Work Tracking Link,Related Links,Tags,Latest update date
+MOROC7-1,MoroccoSojourn Project Initialization,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Production Readiness,,,Full-Stack,2026-03-28
+MOROC7-2,Django Backend Migration,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Architecture Shift,,,Backend,2026-03-28
+MOROC7-3,PostgreSQL Database Integration,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Data Persistence,,,Database,2026-03-28
+MOROC7-4,Google OAuth Integration,Done,2026-03-28,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,User Authentication,,,Auth,2026-03-29
+MOROC7-5,AI Service Integration (Gemini),Done,2026-03-28,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,AI Insights,,,AI,2026-03-29
+MOROC7-6,Production Docker/Nginx Hardening,Done,2026-03-28,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,GCP Readiness,,,DevOps,2026-03-29
+MOROC7-7,AI Usage Audit Logging,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Metrics & Compliance,,,Audit,2026-03-29
+MOROC7-8,Handover & Deployment Documentation,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Knowledge Transfer,,,Docs,2026-03-29
+MOROC7-9,Production Readiness Audit & Verification,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,QA Verification,,,QA,2026-03-29
+MOROC7-10,Whitenoise Static File Serving,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Performance,,,Backend,2026-03-29
+MOROC7-11,Gzip Compression Configuration,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Performance,,,DevOps,2026-03-29
+MOROC7-12,Security Headers Implementation,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Security,,,DevOps,2026-03-29
+MOROC7-13,Expense Model & Serializer,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Core Features,,,Backend,2026-03-28
+MOROC7-14,Virtual Card Management API,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Core Features,,,Backend,2026-03-28
+MOROC7-15,Booking System Integration,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Core Features,,,Backend,2026-03-28
+MOROC7-16,Travel Policy Management,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Core Features,,,Backend,2026-03-28
+MOROC7-17,Saved Itineraries API,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Core Features,,,Backend,2026-03-28
+MOROC7-18,User Profile & Avatars,Done,2026-03-28,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,UX,,,Backend,2026-03-29
+MOROC7-19,Receipt Parsing with Gemini Vision,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,AI Features,,,AI,2026-03-29
+MOROC7-20,Route Optimization API,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,AI Features,,,AI,2026-03-29
+MOROC7-21,City Insights with Maps Grounding,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,AI Features,,,AI,2026-03-29
+MOROC7-22,Frontend API Service Refactoring,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Architecture,,,Frontend,2026-03-29
+MOROC7-23,Auth Modal Google Login UI,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,UX,,,Frontend,2026-03-29
+MOROC7-24,Spend Management AI Integration,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,UX,,,Frontend,2026-03-29
+MOROC7-25,Audit Log Persistence Sync,Done,2026-03-29,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Data Integrity,,,Frontend,2026-03-29
+MOROC7-26,GCP Cloud Run Deployment,In Progress,2026-03-29,2026-03-30,MAROUANE CHAABANI,,DevOps Team,Infrastructure,,,DevOps,2026-03-29
+MOROC7-27,Cloud SQL Instance Provisioning,In Progress,2026-03-29,2026-03-30,MAROUANE CHAABANI,,DBA Team,Infrastructure,,,Database,2026-03-29
+MOROC7-28,SSL/TLS Certificate Setup,In Progress,2026-03-29,2026-03-30,MAROUANE CHAABANI,,Security Team,Security,,,DevOps,2026-03-29
+MOROC7-29,CI/CD Pipeline with GitHub Actions,In Progress,2026-03-29,2026-03-31,MAROUANE CHAABANI,,DevOps Team,Automation,,,DevOps,2026-03-29
+MOROC7-30,Real-time Notifications via WebSockets,In Progress,2026-03-29,2026-04-02,MAROUANE CHAABANI,,Frontend Team,UX,,,Real-time,2026-03-29
+MOROC7-31,Multi-currency Support (MAD/USD/EUR),On Hold,2026-03-29,2026-04-10,MAROUANE CHAABANI,,Finance Team,Localization,,,Finance,2026-03-29
+MOROC7-32,Offline Mode with Service Workers,On Hold,2026-03-29,2026-04-15,MAROUANE CHAABANI,,Frontend Team,UX,,,PWA,2026-03-29
+MOROC7-33,Advanced Fraud Detection AI,On Hold,2026-03-29,2026-04-20,MAROUANE CHAABANI,,AI Team,Security,,,AI,2026-03-29
+MOROC7-34,Moroccan Tax Compliance Module,Backlog,,,Finance Team,Compliance,,,Legal,2026-03-29
+MOROC7-35,Corporate Card Integration (Bank API),Backlog,,,Finance Team,Automation,,,Finance,2026-03-29
+MOROC7-36,Mobile App (React Native) Port,Backlog,,,Mobile Team,Expansion,,,Mobile,2026-03-29
+MOROC7-37,Dark Mode Theme Support,Backlog,,,Frontend Team,UX,,,UI,2026-03-29
+MOROC7-38,Interactive Map for Expense Locations,Backlog,,,Frontend Team,UX,,,Maps,2026-03-29
+MOROC7-39,Export Reports to PDF/Excel,Backlog,,,Backend Team,Reporting,,,Finance,2026-03-29
+MOROC7-40,Team Budgeting & Approval Workflow,Backlog,,,Backend Team,Management,,,Finance,2026-03-29
+MOROC7-41,AI Travel Assistant Voice Interface,Backlog,,,AI Team,Innovation,,,AI,2026-03-29
+MOROC7-42,Multi-language Support (Arabic/French),Backlog,,,Localization Team,Expansion,,,Localization,2026-03-29
+MOROC7-43,Performance Monitoring with Sentry,Backlog,,,DevOps Team,Stability,,,DevOps,2026-03-29
+MOROC7-44,Unit Testing Suite for Backend,Backlog,,,Backend Team,Quality,,,QA,2026-03-29
+MOROC7-45,E2E Testing with Playwright,Backlog,,,QA Team,Quality,,,QA,2026-03-29
+MOROC7-46,User Activity Heatmaps,Backlog,,,Product Team,Analytics,,,Analytics,2026-03-29
+MOROC7-47,Custom Travel Policy Builder UI,Backlog,,,Frontend Team,UX,,,Management,2026-03-29
+MOROC7-48,Integration with Moroccan Airlines API,Backlog,,,Backend Team,Partnerships,,,Travel,2026-03-29
+MOROC7-49,Integration with ONCF (Train) API,Backlog,,,Backend Team,Partnerships,,,Travel,2026-03-29
+MOROC7-50,Hotel Booking Affiliate Integration,Backlog,,,Product Team,Monetization,,,Travel,2026-03-29
+MOROC7-51,Automated Expense Categorization,Backlog,,,AI Team,Automation,,,AI,2026-03-29
+MOROC7-52,Carbon Footprint Tracker,Backlog,,,Product Team,Sustainability,,,Green,2026-03-29
+MOROC7-53,Travel Insurance Upsell Module,Backlog,,,Product Team,Monetization,,,Insurance,2026-03-29
+MOROC7-54,Group Travel Expense Splitting,Backlog,,,Frontend Team,UX,,,Social,2026-03-29
+MOROC7-55,Admin Dashboard for System Metrics,Backlog,,,Backend Team,Management,,,Admin,2026-03-29
+MOROC7-56,API Documentation with Swagger/OpenAPI,Backlog,,,Backend Team,DevEx,,,Docs,2026-03-29
+MOROC7-57,Rate Limiting & API Security,Backlog,,,Security Team,Security,,,Security,2026-03-29
+MOROC7-58,Database Indexing Optimization,Backlog,,,DBA Team,Performance,,,Database,2026-03-29
+MOROC7-59,Image Compression for Receipt Uploads,Backlog,,,Frontend Team,Performance,,,UX,2026-03-29
+MOROC7-60,Push Notifications for Approvals,Backlog,,,Mobile Team,Engagement,,,UX,2026-03-29
+MOROC7-61,User Feedback & Rating System,Backlog,,,Product Team,Engagement,,,UX,2026-03-29
+MOROC7-62,Loyalty Program Integration,Backlog,,,Marketing Team,Retention,,,Marketing,2026-03-29
+MOROC7-63,Referral Program Implementation,Backlog,,,Marketing Team,Growth,,,Marketing,2026-03-29
+MOROC7-64,GDPR & Data Privacy Compliance,Backlog,,,Legal Team,Compliance,,,Legal,2026-03-29
+MOROC7-65,Automated Backup & Recovery Drills,Backlog,,,DevOps Team,Stability,,,DevOps,2026-03-29
+MOROC7-66,Load Testing for Peak Travel Seasons,Backlog,,,QA Team,Performance,,,QA,2026-03-29
+MOROC7-67,Accessibility Audit (WCAG 2.1),Backlog,,,QA Team,Inclusion,,,UX,2026-03-29
+MOROC7-68,SEO Optimization for Landing Pages,Backlog,,,Marketing Team,Growth,,,Marketing,2026-03-29
+MOROC7-69,Blog & Content Management System,Backlog,,,Content Team,Growth,,,Marketing,2026-03-29
+MOROC7-70,Affiliate Partner Dashboard,Backlog,,,Product Team,Monetization,,,Admin,2026-03-29
+MOROC7-71,Custom Export Templates for Finance,Backlog,,,Finance Team,UX,,,Finance,2026-03-29
+MOROC7-72,Integration with Slack for Approvals,Backlog,,,Backend Team,DevEx,,,Integrations,2026-03-29
+MOROC7-73,Integration with Microsoft Teams,Backlog,,,Backend Team,DevEx,,,Integrations,2026-03-29
+MOROC7-74,AI-powered Travel Risk Assessment,Backlog,,,AI Team,Safety,,,AI,2026-03-29
+MOROC7-75,Real-time Weather Alerts for Trips,Backlog,,,Backend Team,UX,,,Travel,2026-03-29
+MOROC7-76,Virtual Card Auto-Freeze Logic,Backlog,,,Security Team,Security,,,Finance,2026-03-29
+MOROC7-77,Bulk Expense Import from CSV,Backlog,,,Frontend Team,UX,,,Finance,2026-03-29
+MOROC7-78,User Onboarding Walkthrough,Backlog,,,Product Team,UX,,,UX,2026-03-29
+MOROC7-79,A/B Testing Framework Setup,Backlog,,,Product Team,Growth,,,Product,2026-03-29
+MOROC7-80,Final Project Handover & Sign-off,Backlog,,,Management Team,Governance,,,Governance,2026-03-29

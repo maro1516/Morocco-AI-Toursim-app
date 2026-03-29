@@ -18,7 +18,7 @@ export const ChatWidget: React.FC = () => {
       setMessages([{ 
         id: '1', 
         role: 'model', 
-        content: `Salam, ${user.name.split(' ')[0]}! I'm your AI guide to Morocco. Ask me anything about cities, food, or traditions!` 
+        content: `Salam, ${user.name?.split(' ')[0] || 'Explorer'}! I'm your AI guide to Morocco. Ask me anything about cities, food, or traditions!` 
       }]);
     }
   }, [isOpen]);

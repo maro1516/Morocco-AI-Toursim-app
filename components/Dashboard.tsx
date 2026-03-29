@@ -80,7 +80,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
         }
       } catch (e) {
         // Fallback if not valid JSON
-        setDynamicInsights(response.split('\n').filter(s => s.trim().length > 0).slice(0, 2));
+        setDynamicInsights(typeof response === 'string' ? response.split('\n').filter(s => s.trim().length > 0).slice(0, 2) : []);
       }
     } catch (error) {
       console.error("Failed to generate insights:", error);
@@ -138,7 +138,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
     <div className="max-w-7xl mx-auto px-6 py-16">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
         <div>
-          <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">Salam, {currentUser.name.split(' ')[0]}!</h2>
+          <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">Salam, {currentUser.name?.split(' ')[0] || 'Explorer'}!</h2>
           <p className="text-slate-600">Welcome to your personalized Morocco Journey dashboard.</p>
         </div>
         <div className="flex items-center gap-4">

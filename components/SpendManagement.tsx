@@ -104,6 +104,46 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
     }
   };
 
+  const exportToCSV = () => {
+    if (expenses.length === 0) {
+      onShowNotification?.('No expenses to export', 'error');
+      return;
+    }
+    
+    const headers = ['Merchant', 'Category', 'Date', 'Amount', 'Currency', 'Status', 'Compliant'];
+    const rows = expenses.map(e => [
+      `"${e.merchant}"`,
+      `"${e.category}"`,
+      e.date,
+      e.amount,
+      e.currency,
+      e.status,
+      e.isCompliant ? 'Yes' : 'No'
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(r => r.join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `morocco_sojourn_expenses_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    onShowNotification?.('Expenses exported to CSV successfully', 'success');
+  };
+
+  const complianceScore = expenses.length > 0 
+    ? Math.round((expenses.filter(e => e.isCompliant).length / expenses.length) * 100)
+    : 0;
+
+  const displayComplianceScore = aiInsights?.complianceScore || aiInsights?.budgetAdherenceScore || complianceScore;
+
   const COLORS = ['#E11D48', '#F59E0B', '#10B981', '#6366F1', '#8B5CF6'];
 
   const categoryData = expenses.reduce((acc: any[], exp) => {
@@ -134,6 +174,13 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
             </p>
           </div>
           <div className="flex items-center gap-3">
+            <button 
+              onClick={exportToCSV}
+              className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all"
+            >
+              <Download className="w-5 h-5" />
+              Export CSV
+            </button>
             <button 
               onClick={runAiAnalysis}
               disabled={isAnalyzing}
@@ -200,9 +247,18 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               </AITooltip>
             </div>
             <h3 className="text-2xl font-bold text-slate-900">
-              {Math.round((expenses.filter(e => e.isCompliant).length / expenses.length) * 100)}%
+              {displayComplianceScore}%
             </h3>
-            <p className="text-slate-400 text-xs mt-2">Based on current travel policy</p>
+            <div className="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${displayComplianceScore}%` }}
+                className={`h-full ${displayComplianceScore > 80 ? 'bg-emerald-500' : displayComplianceScore > 50 ? 'bg-amber-500' : 'bg-red-500'}`}
+              />
+            </div>
+            <p className="text-slate-400 text-xs mt-2">
+              {expenses.filter(e => e.isCompliant).length} of {expenses.length} compliant
+            </p>
           </div>
 
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
@@ -264,6 +320,16 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                     {aiInsights.recommendations || "Switch to corporate rates at Riad Selouane to save an additional 10% on future stays."}
                   </p>
                 </div>
+                {aiInsights.complianceBreakdown && (
+                  <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/10 lg:col-span-3">
+                    <h4 className="font-bold mb-3 flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4" /> Compliance Breakdown
+                    </h4>
+                    <p className="text-indigo-100 text-sm leading-relaxed">
+                      {aiInsights.complianceBreakdown}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>

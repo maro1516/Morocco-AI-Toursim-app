@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { X, Mail, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { authService } from '../services/apiService';
@@ -17,8 +17,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [role, setRole] = useState<User['role']>('user');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+        const { token, user } = event.data;
+        login(user, token).then(() => {
+          onSuccess(user);
+          onClose();
+        });
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [login, onSuccess, onClose]);
+
+  const handleGoogleLogin = async () => {
+    try {
+      const { url } = await authService.getGoogleAuthUrl();
+      window.open(url, 'google_auth', 'width=600,height=700');
+    } catch (err: any) {
+      setError('Failed to initiate Google login');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +56,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
         onSuccess(data.user);
         onClose();
       } else {
-        const data = await authService.register({ username: email, password, email, name });
+        const data = await authService.register({ username: email, password, email, name, role });
         await login(data.user, data.token);
         onSuccess(data.user);
         onClose();
@@ -111,6 +135,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
               />
             </div>
 
+            {!isLogin && (
+              <div className="relative">
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as any)}
+                  className="w-full pl-4 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold transition-all appearance-none"
+                >
+                  <option value="user">Traveler</option>
+                  <option value="finance_manager">Finance Manager</option>
+                  <option value="travel_manager">Travel Manager</option>
+                  <option value="artisan">Artisan</option>
+                </select>
+              </div>
+            )}
+
             {error && (
               <div className="flex items-center gap-2 text-marrakech text-sm font-medium px-2">
                 <AlertCircle className="w-4 h-4" />
@@ -133,6 +172,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
               )}
             </button>
           </form>
+
+          <div className="mt-6">
+            <div className="relative mb-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-100"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-slate-400">Or continue with</span>
+              </div>
+            </div>
+
+            <button
+              onClick={handleGoogleLogin}
+              className="w-full py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-slate-50 transition-all shadow-sm"
+            >
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
+              Sign in with Google
+            </button>
+          </div>
 
           <div className="mt-8 pt-8 border-t border-slate-100 text-center">
             <p className="text-slate-500">

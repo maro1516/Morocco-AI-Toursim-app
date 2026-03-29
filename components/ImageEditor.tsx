@@ -4,7 +4,6 @@ import { ImageEntry } from '../imageRegistry';
 import { imageService } from '../services/imageService';
 import { User } from '../types';
 import { ConfirmModal } from './atoms/ConfirmModal';
-import { supabase } from '../services/supabase';
 
 const ROLE_GROUP_ACCESS: Record<string, string[]> = {
   admin: ['Hero Images', 'Cities', 'City Places', 'Market Stalls', 'Market Products', 'Riads', 'Sahara Treks', 'Cultural Events', 'Food Experiences'],
@@ -40,41 +39,18 @@ export function ImageEditor({ user }: { user?: User | null }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    try {
-      setIsUploading(true);
+    // Supabase is removed, so we'll just simulate a successful upload with a local URL for now
+    // In a real app, this would upload to a server or storage service
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
       if (imageId) {
-        setUploadingId(imageId);
-      }
-
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `images/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('public')
-        .upload(filePath, file);
-
-      if (uploadError) {
-        throw uploadError;
-      }
-
-      const { data } = supabase.storage.from('public').getPublicUrl(filePath);
-      const downloadUrl = data.publicUrl;
-
-      if (imageId) {
-        handleUrlChange(imageId, downloadUrl);
+        handleUrlChange(imageId, base64String);
       } else {
-        setNewImage(prev => ({ ...prev, defaultUrl: downloadUrl }));
+        setNewImage(prev => ({ ...prev, defaultUrl: base64String }));
       }
-    } catch (error) {
-      console.error("Error uploading image:", error);
-    } finally {
-      setIsUploading(false);
-      setUploadingId(null);
-      if (e.target) {
-        e.target.value = '';
-      }
-    }
+    };
+    reader.readAsDataURL(file);
   };
 
   const availableGroups = useMemo(() => {

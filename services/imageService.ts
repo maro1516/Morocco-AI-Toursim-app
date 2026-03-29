@@ -1,5 +1,4 @@
 import { ImageEntry, defaultImageRegistry } from '../imageRegistry';
-import { supabase } from './supabase';
 
 const STORAGE_KEY = 'morocco_journey_images';
 
@@ -29,45 +28,9 @@ export const imageService = {
     if (isInitialized) return;
     isInitialized = true;
 
-    try {
-      // Fetch initial data
-      const { data, error } = await supabase.from('images').select('*');
-      
-      if (error) {
-        console.error("Error fetching images from Supabase:", error);
-        return;
-      }
-
-      if (data && data.length > 0) {
-        imageCache = data as ImageEntry[];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(imageCache));
-        notifyListeners();
-      } else {
-        // If Supabase is empty, initialize it with default registry
-        for (const img of defaultImageRegistry) {
-          const { error: insertError } = await supabase.from('images').insert(img);
-          if (insertError) console.error(insertError);
-        }
-      }
-
-      // Set up realtime subscription
-      supabase
-        .channel('public:images')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'images' }, payload => {
-          // Re-fetch all images on any change to keep it simple, or handle specific events
-          supabase.from('images').select('*').then(({ data }) => {
-            if (data) {
-              imageCache = data as ImageEntry[];
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(imageCache));
-              notifyListeners();
-            }
-          });
-        })
-        .subscribe();
-
-    } catch (error) {
-      console.error("Error initializing image service:", error);
-    }
+    // In a real Django setup, we would fetch from /api/images
+    // For now, we rely on localStorage as the source of truth
+    notifyListeners();
   },
 
   subscribe: (listener: (images: ImageEntry[]) => void) => {
@@ -87,15 +50,6 @@ export const imageService = {
     imageCache = images;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(images));
     notifyListeners();
-    
-    // Sync to Supabase
-    for (const img of images) {
-      try {
-        await supabase.from('images').upsert(img);
-      } catch (error) {
-        console.error("Error saving image to Supabase:", error);
-      }
-    }
   },
 
   addImage: async (image: Omit<ImageEntry, 'id'>) => {
@@ -103,12 +57,6 @@ export const imageService = {
     imageCache = [...imageCache, newImage];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(imageCache));
     notifyListeners();
-
-    try {
-      await supabase.from('images').insert(newImage);
-    } catch (error) {
-      console.error("Error adding image to Supabase:", error);
-    }
     return newImage;
   },
 
@@ -123,12 +71,6 @@ export const imageService = {
       ];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(imageCache));
       notifyListeners();
-
-      try {
-        await supabase.from('images').update(updates).eq('id', id);
-      } catch (error) {
-        console.error("Error updating image in Supabase:", error);
-      }
     }
   },
 
@@ -136,12 +78,6 @@ export const imageService = {
     imageCache = imageCache.filter(img => img.id !== id);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(imageCache));
     notifyListeners();
-
-    try {
-      await supabase.from('images').delete().eq('id', id);
-    } catch (error) {
-      console.error("Error deleting image from Supabase:", error);
-    }
   },
 
   getImageUrl: (id: string): string => {

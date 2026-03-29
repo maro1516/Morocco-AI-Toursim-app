@@ -8,18 +8,28 @@ export const dataService = {
   getCards: (userId: string) => apiCall('/cards/'),
 
   getTravelPolicy: async (companyId: string): Promise<TravelPolicy | null> => {
-    // Mock for now or implement in Django
-    return null;
+    const policies = await apiCall('/policies/');
+    return policies[0] || null;
   },
 
   // Itineraries
   saveItinerary: async (itinerary: SavedItinerary) => {
-    // Implement in Django
+    return apiCall('/itineraries/', {
+      method: 'POST',
+      body: JSON.stringify(itinerary),
+    });
+  },
+
+  getItineraries: async () => {
+    return apiCall('/itineraries/');
   },
 
   // Audit Logs
   saveAuditLog: async (log: any) => {
-    // Implement in Django
+    return apiCall('/audit-logs/', {
+      method: 'POST',
+      body: JSON.stringify(log),
+    });
   },
 
   // Stalls
@@ -35,15 +45,15 @@ export const dataService = {
 
   // Users
   saveUserProfile: async (user: User) => {
-    // Handled by registration/login
+    // Implement profile update if needed
   },
 
   updateUserRole: async (userId: string, role: User['role']) => {
-    // Implement in Django
+    // In a real app, this would be a PATCH to /users/:id/ or similar
   },
 
   updateUserFavorites: async (userId: string, favorites: string[]) => {
-    // Implement in Django
+    // In a real app, this would be a PATCH to /users/:id/ or similar
   },
 
   // Mocking subscriptions for now

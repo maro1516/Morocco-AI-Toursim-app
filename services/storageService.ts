@@ -124,6 +124,9 @@ export const storageService = {
       timestamp: new Date().toISOString()
     };
     localStorage.setItem(AUDIT_LOGS_KEY, JSON.stringify([newLog, ...logs].slice(0, 100)));
+    
+    // Sync to Backend
+    dataService.saveAuditLog(newLog);
   },
   getAuditLogs: () => {
     const data = localStorage.getItem(AUDIT_LOGS_KEY);

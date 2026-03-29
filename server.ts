@@ -106,6 +106,109 @@ async function startServer() {
     }
   });
 
+  // In-memory store for mock data
+  const store = {
+    expenses: [] as any[],
+    cards: [] as any[],
+    bookings: [] as any[],
+    stalls: [
+      { id: '1', name: 'Al-Attarine Spices', owner: 'Ahmed', category: 'Spices', description: 'Authentic Moroccan spices from the heart of the medina.', image: 'https://picsum.photos/seed/spices/400/300', products: [], rating: 4.8, location: 'Fes Medina' },
+      { id: '2', name: 'Berber Carpets', owner: 'Fatima', category: 'Crafts', description: 'Hand-woven carpets with traditional Berber patterns.', image: 'https://picsum.photos/seed/carpets/400/300', products: [], rating: 4.9, location: 'Marrakech Souk' }
+    ] as any[],
+    itineraries: [] as any[],
+    auditLogs: [] as any[],
+    policies: [
+      { id: '1', companyId: 'default', maxHotelPricePerNight: 200, maxFlightPrice: 800, allowedCategories: ['Hotel', 'Flight', 'Meal', 'Transport'] }
+    ] as any[]
+  };
+
+  // Auth Endpoints
+  app.post(["/api/auth/login", "/api/auth/login/"], (req, res) => {
+    const { username, password } = req.body;
+    res.json({
+      token: "mock-token-" + Date.now(),
+      user: {
+        id: "1",
+        username: username || "admin",
+        email: username || "admin@sojourn.com",
+        role: "admin",
+        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=admin",
+        favorites: []
+      }
+    });
+  });
+
+  app.post(["/api/auth/register", "/api/auth/register/"], (req, res) => {
+    const { username, email, name, role } = req.body;
+    res.json({
+      token: "mock-token-" + Date.now(),
+      user: {
+        id: "user-" + Date.now(),
+        username: username || "user",
+        email: email || "user@sojourn.com",
+        name: name || "New User",
+        role: role || "user",
+        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+        favorites: []
+      }
+    });
+  });
+
+  // Expenses
+  app.get(["/api/expenses", "/api/expenses/"], (req, res) => res.json(store.expenses));
+  app.post(["/api/expenses", "/api/expenses/"], (req, res) => {
+    const expense = { ...req.body, id: "exp-" + Date.now() };
+    store.expenses.push(expense);
+    res.json(expense);
+  });
+  app.put(["/api/expenses/:id", "/api/expenses/:id/"], (req, res) => {
+    const index = store.expenses.findIndex(e => e.id === req.params.id);
+    if (index !== -1) {
+      store.expenses[index] = { ...store.expenses[index], ...req.body };
+      res.json(store.expenses[index]);
+    } else {
+      res.status(404).json({ error: "Expense not found" });
+    }
+  });
+
+  // Cards
+  app.get(["/api/cards", "/api/cards/"], (req, res) => res.json(store.cards));
+  app.post(["/api/cards", "/api/cards/"], (req, res) => {
+    const card = { ...req.body, id: "card-" + Date.now() };
+    store.cards.push(card);
+    res.json(card);
+  });
+
+  // Stalls
+  app.get(["/api/stalls", "/api/stalls/"], (req, res) => res.json(store.stalls));
+
+  // Bookings
+  app.get(["/api/bookings", "/api/bookings/"], (req, res) => res.json(store.bookings));
+  app.post(["/api/bookings", "/api/bookings/"], (req, res) => {
+    const booking = { ...req.body, id: "book-" + Date.now(), status: 'pending' };
+    store.bookings.push(booking);
+    res.json(booking);
+  });
+
+  // Policies
+  app.get(["/api/policies", "/api/policies/"], (req, res) => res.json(store.policies));
+
+  // Itineraries
+  app.get(["/api/itineraries", "/api/itineraries/"], (req, res) => res.json(store.itineraries));
+  app.post(["/api/itineraries", "/api/itineraries/"], (req, res) => {
+    const itinerary = { ...req.body, id: "it-" + Date.now(), createdAt: new Date().toISOString() };
+    store.itineraries.push(itinerary);
+    res.json(itinerary);
+  });
+
+  // Audit Logs
+  app.get(["/api/audit-logs", "/api/audit-logs/"], (req, res) => res.json(store.auditLogs));
+  app.post(["/api/audit-logs", "/api/audit-logs/"], (req, res) => {
+    const log = { ...req.body, id: "log-" + Date.now(), timestamp: new Date().toISOString() };
+    store.auditLogs.push(log);
+    res.json(log);
+  });
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

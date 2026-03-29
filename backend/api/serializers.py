@@ -1,28 +1,55 @@
 from rest_framework import serializers
-from .models import Expense, VirtualCard, Booking, Stall
+from .models import Expense, VirtualCard, Booking, Stall, TravelPolicy, SavedItinerary, AuditLog, Profile
 from django.contrib.auth.models import User
 
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = ['role', 'avatar', 'favorites', 'company_id']
+
 class UserSerializer(serializers.ModelSerializer):
+    profile = ProfileSerializer(read_only=True)
+    
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'is_superuser']
+        fields = ['id', 'username', 'email', 'profile']
 
 class ExpenseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Expense
         fields = '__all__'
+        read_only_fields = ['user']
 
 class VirtualCardSerializer(serializers.ModelSerializer):
     class Meta:
         model = VirtualCard
         fields = '__all__'
+        read_only_fields = ['user']
 
 class BookingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Booking
         fields = '__all__'
+        read_only_fields = ['user']
 
 class StallSerializer(serializers.ModelSerializer):
     class Meta:
         model = Stall
         fields = '__all__'
+
+class TravelPolicySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TravelPolicy
+        fields = '__all__'
+
+class SavedItinerarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SavedItinerary
+        fields = '__all__'
+        read_only_fields = ['user']
+
+class AuditLogSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AuditLog
+        fields = '__all__'
+        read_only_fields = ['user']

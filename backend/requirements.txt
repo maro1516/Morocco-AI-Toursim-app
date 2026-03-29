@@ -5,3 +5,5 @@ google-generativeai
 psycopg2-binary
 python-dotenv
 gunicorn
+requests
+whitenoise

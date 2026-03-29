@@ -1,15 +1,12 @@
-# Stage 1: Build
-FROM node:20-slim AS builder
+# Use Node.js for a full-stack app
+FROM node:20-slim
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
+# Build the frontend
 RUN npm run build
-
-# Stage 2: Production
-FROM nginx:alpine AS production
-WORKDIR /usr/share/nginx/html
-COPY --from=builder /app/dist .
-COPY nginx.conf /etc/nginx/nginx.conf
+# Expose the port
 EXPOSE 3000
-CMD ["nginx", "-g", "daemon off;"]
+# Run the server
+CMD ["npx", "tsx", "server.ts"]

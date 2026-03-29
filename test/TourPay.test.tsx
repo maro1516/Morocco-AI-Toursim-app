@@ -1,18 +1,18 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { SojournPay } from '../components/fintech/SojournPay';
+import { TourPay } from '../components/fintech/TourPay';
 
-describe('SojournPay Component', () => {
+describe('TourPay Component', () => {
   it('renders the wallet balance', () => {
-    render(<SojournPay />);
-    expect(screen.getByText('Sojourn Pay')).toBeDefined();
+    render(<TourPay />);
+    expect(screen.getByText('Tour Pay')).toBeDefined();
     expect(screen.getByText('Available Balance')).toBeDefined();
     // Initial balance is 3500
     expect(screen.getByText(/3,500/)).toBeDefined();
   });
 
   it('can add funds to the wallet', () => {
-    render(<SojournPay />);
+    render(<TourPay />);
     
     // Click Add Funds
     const addFundsBtn = screen.getByRole('button', { name: /Add Funds/i });
@@ -30,7 +30,7 @@ describe('SojournPay Component', () => {
   });
 
   it('switches between Recent Activity and Full Statement tabs', () => {
-    render(<SojournPay />);
+    render(<TourPay />);
     
     const historyTab = screen.getByText(/Full Statement/i);
     fireEvent.click(historyTab);

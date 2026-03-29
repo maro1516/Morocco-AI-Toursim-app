@@ -25,7 +25,7 @@ export const GlobalSearch: React.FC = () => {
 
     // Context for the AI to answer questions about the platform
     const platformContext = `
-      You are an AI assistant for "Morocco Sojourn", a corporate travel management platform.
+      You are an AI assistant for "Morocco AI Tour", a corporate travel management platform.
       Features include:
       - Trip Planner: AI-powered itinerary generation.
       - Spend Management: Track expenses, view virtual cards, check policy compliance.
@@ -33,7 +33,7 @@ export const GlobalSearch: React.FC = () => {
       - Policy Builder: Generate corporate travel policies.
       - Multi-Currency Wallet: Manage corporate funds and exchange currencies.
       - Flight Status: Real-time flight tracking.
-      - Eco-Sojourn: Find eco-friendly accommodations.
+      - Eco-Tour: Find eco-friendly accommodations.
       
       Answer the user's question concisely based on this context. If the question is about a specific destination in Morocco, provide a brief, helpful answer.
     `;
@@ -111,7 +111,7 @@ export const GlobalSearch: React.FC = () => {
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center text-slate-400 space-y-4 py-12">
                     <Search className="w-12 h-12 opacity-20" />
-                    <p className="font-medium">Try asking "How do I track expenses?" or "What is Eco-Sojourn?"</p>
+                    <p className="font-medium">Try asking "How do I track expenses?" or "What is Eco-Tour?"</p>
                   </div>
                 )}
               </div>

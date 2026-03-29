@@ -187,7 +187,7 @@ export const BazaarSection: React.FC<{
                   <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mb-6">
                     <ShieldCheck className="w-6 h-6 text-gold" />
                   </div>
-                  <h3 className="text-3xl font-serif font-bold mb-4">Join the Sojourn Network</h3>
+                  <h3 className="text-3xl font-serif font-bold mb-4">Join the Tour Network</h3>
                   <p className="text-white/70 text-sm leading-relaxed mb-8">
                     Empower your business and connect with global travelers seeking authentic Moroccan experiences.
                   </p>

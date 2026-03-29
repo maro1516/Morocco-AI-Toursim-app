@@ -89,7 +89,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
               🇲🇦
             </div>
             <h2 className="text-3xl font-bold font-serif text-slate-900 mb-2">
-              {isLogin ? 'Welcome Back' : 'Join the Journey'}
+              {isLogin ? 'Welcome Back' : 'Join the Tour'}
             </h2>
             <p className="text-slate-500">
               {isLogin ? 'Sign in to access your saved trips' : 'Create an account to start planning'}
@@ -187,7 +187,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
               onClick={handleGoogleLogin}
               className="w-full py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-slate-50 transition-all shadow-sm"
             >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
+              <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_Logo.svg" alt="Google" className="w-5 h-5" />
               Sign in with Google
             </button>
           </div>

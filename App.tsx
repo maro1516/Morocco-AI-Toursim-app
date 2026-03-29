@@ -15,13 +15,14 @@ import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
 import { imageService } from './services/imageService';
+import { generateLogo } from './services/logoService';
 import { 
   ArrowRight, Star, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText
 } from 'lucide-react';
 import { SmartImage } from './components/SmartImage';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { Notification, NotificationType } from './components/atoms/Notification';
+import { useNotifications } from './components/NotificationProvider';
 
 type Tab = 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
@@ -31,7 +32,7 @@ import { AuditManagement } from './components/AuditManagement';
 import { BrowseStalls } from './components/BrowseStalls';
 import { TourBuilder } from './components/TourBuilder';
 import { SpendManagement } from './components/SpendManagement';
-import { EcoSojourn } from './components/EcoSojourn';
+import { EcoTour } from './components/EcoTour';
 import { CorporateEventHub } from './components/CorporateEventHub';
 import { VatRecovery } from './components/VatRecovery';
 import { VirtualCards } from './components/VirtualCards';
@@ -47,13 +48,30 @@ import { CulturalEvents } from './components/organisms/CulturalEvents';
 import { FoodExperiences } from './components/organisms/FoodExperiences';
 
 const App: React.FC = () => {
+  const { addNotification } = useNotifications();
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [exploreTab, setExploreTab] = useState<ExploreTab>('overview');
   const [selectedBookingItem, setSelectedBookingItem] = useState<any>(null);
-  const [notification, setNotification] = useState<{ message: string, type: NotificationType } | null>(null);
+  const [isNavbarVisible, setIsNavbarVisible] = useState(true);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
-  const showNotification = (message: string, type: NotificationType = 'success') => {
-    setNotification({ message, type });
+  useEffect(() => {
+    generateLogo().then(setLogoUrl);
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      if (currentScrollY > viewportHeight) {
+        setIsNavbarVisible(false);
+      } else {
+        setIsNavbarVisible(true);
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const showNotification = (message: string, type: any = 'success') => {
+    addNotification(message, type);
   };
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -80,7 +98,7 @@ const App: React.FC = () => {
     { id: 'planner', label: 'Trip Planner', icon: Plane },
     { id: 'builder', label: 'Tour Architect', icon: MapIcon },
     { id: 'spend', label: 'Spend', icon: Wallet },
-    { id: 'eco', label: 'Eco-Sojourn', icon: Leaf },
+    { id: 'eco', label: 'Eco-Tour', icon: Leaf },
     { id: 'events', label: 'Corp Events', icon: Briefcase },
     { id: 'vat', label: 'VAT Recovery', icon: Calculator },
     { id: 'cards', label: 'Virtual Cards', icon: CreditCard },
@@ -105,7 +123,7 @@ const App: React.FC = () => {
             <HeroCarousel setActiveTab={setActiveTab} />
             
             {/* Sub-navigation for Explore section */}
-            <div className="bg-white border-b border-slate-100 sticky top-20 z-30 overflow-hidden">
+            <div className={`bg-white border-b border-slate-100 sticky ${isNavbarVisible ? 'top-20' : 'top-0'} z-30 overflow-hidden transition-all duration-300`}>
               <div className="max-w-7xl mx-auto px-4 md:px-6 flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-1">
                 {[
                   { id: 'overview', label: 'Overview' },
@@ -299,7 +317,7 @@ const App: React.FC = () => {
           </div>
         );
       case 'eco':
-        return <EcoSojourn key="eco-content" onShowNotification={showNotification} />;
+        return <EcoTour key="eco-content" onShowNotification={showNotification} />;
       case 'events':
         return <CorporateEventHub key="events-content" />;
       case 'vat':
@@ -363,16 +381,6 @@ const App: React.FC = () => {
         onClear={clearReservations}
       />
 
-      <AnimatePresence>
-        {notification && (
-          <Notification 
-            message={notification.message} 
-            type={notification.type} 
-            onClose={() => setNotification(null)} 
-          />
-        )}
-      </AnimatePresence>
-
       <Navbar 
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -387,6 +395,8 @@ const App: React.FC = () => {
         setIsBasketOpen={setIsBasketOpen}
         reservationsCount={reservations.length}
         handleLogout={handleLogout}
+        isVisible={isNavbarVisible}
+        logoUrl={logoUrl}
       />
 
       <main className="pt-20">

@@ -34,7 +34,7 @@ import {
 import { User, Expense, TravelPolicy, VirtualCard } from '../types';
 import { dataService } from '../services/dataService';
 import { MOCK_EXPENSES, MOCK_CARDS, MOCK_POLICY } from '../services/mockDataService';
-import { SojournPay } from './fintech/SojournPay';
+import { TourPay } from './fintech/TourPay';
 import { AITooltip } from './AITooltip';
 import { NewExpenseModal } from './NewExpenseModal';
 
@@ -49,7 +49,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
   const [cards, setCards] = useState<VirtualCard[]>([]);
   const [aiInsights, setAiInsights] = useState<any>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'cards' | 'policy' | 'sojourn_pay'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'cards' | 'policy' | 'tour_pay'>('overview');
   const [isNewExpenseModalOpen, setIsNewExpenseModalOpen] = useState(false);
 
   useEffect(() => {
@@ -130,7 +130,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `morocco_sojourn_expenses_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `morocco_ai_tour_expenses_${new Date().toISOString().split('T')[0]}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
@@ -338,7 +338,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
         {/* Main Content Tabs */}
         <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
           <div className="flex border-b border-slate-100 overflow-x-auto">
-            {(['overview', 'expenses', 'cards', 'policy', 'sojourn_pay'] as const).map((tab) => (
+            {(['overview', 'expenses', 'cards', 'policy', 'tour_pay'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -536,8 +536,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               </div>
             )}
 
-            {activeTab === 'sojourn_pay' && (
-              <SojournPay />
+            {activeTab === 'tour_pay' && (
+              <TourPay />
             )}
           </div>
         </div>
@@ -548,7 +548,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
         onClose={() => setIsNewExpenseModalOpen(false)}
         onShowNotification={onShowNotification}
         onSubmit={(expense) => {
-          // In a real app, we would save this to Supabase
+          // In a real app, we would save this to the backend
           // dataService.addExpense(user.id, expense)
           setExpenses(prev => [{...expense, id: Date.now().toString(), userId: user.id}, ...prev]);
         }}

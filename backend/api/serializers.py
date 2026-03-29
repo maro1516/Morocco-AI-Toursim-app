@@ -9,10 +9,11 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     profile = ProfileSerializer(read_only=True)
+    name = serializers.CharField(source='first_name', required=False)
     
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'profile']
+        fields = ['id', 'username', 'email', 'profile', 'name']
 
 class ExpenseSerializer(serializers.ModelSerializer):
     class Meta:

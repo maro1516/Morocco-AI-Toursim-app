@@ -1,6 +1,6 @@
-# MoroccoSoJourn Handover & GCP Deployment Guide
+# Morocco AI Tour Handover & GCP Deployment Guide
 
-This guide provides instructions for the next team to deploy and maintain the MoroccoSoJourn platform on Google Cloud Platform (GCP).
+This guide provides instructions for the next team to deploy and maintain the Morocco AI Tour platform on Google Cloud Platform (GCP).
 
 ## 1. Architecture Summary
 - **Frontend**: React (Vite) - Built in a multi-stage Docker process and served by Nginx.
@@ -31,7 +31,7 @@ docker push gcr.io/[PROJECT_ID]/backend:latest
 
 ### Step 2: Database Setup
 - Provision a **Google Cloud SQL (PostgreSQL)** instance.
-- Create a database named `sojourn_db`.
+- Create a database named `tour_db`.
 - Note the connection string for the backend environment variables.
 
 ### Step 3: Deploy Backend

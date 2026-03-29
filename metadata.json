@@ -1,6 +1,6 @@
 {
-  "name": "MoroccoSoJourn",
-  "description": "An immersive Morocco tourism platform powered by Gemini AI, featuring smart itinerary planning, city guides, and real-time travel assistance with user accounts.",
+  "name": "Morocco AI Tour",
+  "description": "The ultimate AI-powered travel guide for Morocco. Plan your perfect trip with smart itinerary optimization, real-time insights, and seamless expense management.",
   "requestFramePermissions": [
     "geolocation"
   ]

@@ -2,17 +2,17 @@
 import { Booking, User } from "../types";
 import { dataService } from "./dataService";
 
-const BOOKINGS_KEY = "morocco_journey_bookings";
-const USERS_KEY = "morocco_journey_users";
-const CURRENT_USER_KEY = "morocco_journey_current_user";
-const AUDIT_LOGS_KEY = "morocco_journey_audit_logs";
-const ITINERARIES_KEY = "morocco_journey_itineraries";
+const BOOKINGS_KEY = "tour_bookings";
+const USERS_KEY = "tour_users";
+const CURRENT_USER_KEY = "tour_current_user";
+const AUDIT_LOGS_KEY = "tour_audit_logs";
+const ITINERARIES_KEY = "tour_itineraries";
 
 export const storageService = {
   saveBooking: (booking: Booking) => {
     const existing = storageService.getBookings();
     localStorage.setItem(BOOKINGS_KEY, JSON.stringify([...existing, booking]));
-    // Sync to Supabase
+    // Sync to Backend
     dataService.saveBooking(booking);
   },
   getBookings: (): Booking[] => {
@@ -53,7 +53,7 @@ export const storageService = {
         storageService.setCurrentUser(users[index]);
       }
 
-      // Sync to Supabase
+      // Sync to Backend
       dataService.saveUserProfile(users[index]);
     }
   },
@@ -107,7 +107,7 @@ export const storageService = {
       storageService.setCurrentUser(user);
     }
 
-    // Sync to Supabase
+    // Sync to Backend
     dataService.updateUserFavorites(userId, user.favorites || []);
   },
   
@@ -137,7 +137,7 @@ export const storageService = {
   saveItinerary: (itinerary: any) => {
     const existing = storageService.getItineraries();
     localStorage.setItem(ITINERARIES_KEY, JSON.stringify([itinerary, ...existing]));
-    // Sync to Supabase
+    // Sync to Backend
     dataService.saveItinerary(itinerary);
   },
   getItineraries: () => {

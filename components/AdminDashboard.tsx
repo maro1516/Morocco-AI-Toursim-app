@@ -70,10 +70,10 @@ export const AdminDashboard: React.FC<{
 
   const confirmDeleteUser = () => {
     if (!userToDelete) return;
-    // In a real app, we'd delete from Supabase and local storage
+    // In a real app, we'd delete from the backend and local storage
     const updatedUsers = users.filter(u => u.id !== userToDelete);
     setUsers(updatedUsers);
-    localStorage.setItem('morocco_journey_users', JSON.stringify(updatedUsers));
+    localStorage.setItem('tour_users', JSON.stringify(updatedUsers));
     onShowNotification?.('User deleted successfully', 'success');
   };
 
@@ -103,7 +103,7 @@ export const AdminDashboard: React.FC<{
           <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">
             {user?.role === 'admin' ? 'Admin Command Center' : 'Management Center'}
           </h2>
-          <p className="text-slate-600">Oversee the MoroccoSoJourn ecosystem and manage platform growth.</p>
+          <p className="text-slate-600">Oversee the Morocco AI Tour ecosystem and manage platform growth.</p>
         </div>
         <div className="flex gap-3">
           <button className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all">

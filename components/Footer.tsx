@@ -13,7 +13,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
           <div className="flex items-center gap-3 mb-6">
             <div className="flex flex-col -space-y-1">
               <span className="text-[10px] font-bold tracking-[0.2em] text-cedar uppercase">Morocco</span>
-              <span className="text-2xl font-script text-gold">Sojourn</span>
+              <span className="text-2xl font-script text-gold">AI Tour</span>
             </div>
           </div>
           <p className="text-slate-500 max-w-sm mb-8">
@@ -46,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
         </div>
       </div>
       <div className="max-w-7xl mx-auto pt-16 mt-16 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
-        <p>© 2024 MoroccoSoJourn AI. All rights reserved.</p>
+        <p>© 2024 Morocco AI Tour. All rights reserved.</p>
         <div className="flex gap-6">
           <span>Privacy Policy</span>
           <span>Terms of Service</span>

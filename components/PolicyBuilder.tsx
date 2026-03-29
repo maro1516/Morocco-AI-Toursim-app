@@ -38,7 +38,7 @@ This policy outlines the guidelines and procedures for all business travel condu
 
 ## 3. Accommodation
 * Nightly hotel rates should not exceed the standard tier limits for the destination city.
-* ${formData.sustainability === 'High' ? 'Employees are strongly encouraged to select eco-certified accommodations (e.g., Eco-Sojourn partners).' : 'Standard corporate partner hotels should be prioritized.'}
+* ${formData.sustainability === 'High' ? 'Employees are strongly encouraged to select eco-certified accommodations (e.g., Eco-Tour partners).' : 'Standard corporate partner hotels should be prioritized.'}
 
 ## 4. Ground Transportation
 * Public transit and rail should be prioritized over flights for trips under 400km.

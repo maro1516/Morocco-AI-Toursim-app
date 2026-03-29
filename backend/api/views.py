@@ -18,7 +18,7 @@ genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
 from .models import Expense, VirtualCard, Booking, Stall, TravelPolicy, SavedItinerary, AuditLog, Profile
 from .serializers import (
     ExpenseSerializer, VirtualCardSerializer, BookingSerializer, 
-    StallSerializer, UserSerializer, TravelPolicySerializer, 
+    StallSerializer, UserSerializer, ProfileSerializer, TravelPolicySerializer, 
     SavedItinerarySerializer, AuditLogSerializer
 )
 from rest_framework import viewsets, status
@@ -216,6 +216,31 @@ def google_auth_callback(request):
         </html>
     """, content_type='text/html')
 
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def update_profile(request):
+    user = request.user
+    profile, _ = Profile.objects.get_or_create(user=user)
+    
+    # Update User fields if provided
+    if 'name' in request.data:
+        user.first_name = request.data['name']
+        user.save()
+    
+    # Update Profile fields
+    serializer = ProfileSerializer(profile, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        
+        # Return updated user data
+        user_serializer = UserSerializer(user)
+        user_data = user_serializer.data
+        profile_data = user_data.pop('profile', {})
+        user_data.update(profile_data)
+        
+        return Response(user_data)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 # AI Views
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -338,4 +363,106 @@ def city_insights_view(request):
             details=f"Failed insights for {city_name}: {str(e)}",
             status='failure'
         )
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def fetch_city_places_view(request):
+    city_name = request.data.get('cityName')
+    model = genai.GenerativeModel("gemini-3-flash-preview")
+    prompt = f"Find the best places to visit and top-rated hotels in {city_name}, Morocco. Include a mix of Activities, Hotels, and Restaurants. Return JSON array of objects with keys: name, description, price, category (Activity, Hotel, Restaurant), image."
+    
+    try:
+        response = model.generate_content(prompt, generation_config={"response_mime_type": "application/json"})
+        return Response(json.loads(response.text))
+    except Exception as e:
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def fetch_city_details_view(request):
+    city_name = request.data.get('cityName')
+    model = genai.GenerativeModel("gemini-3-flash-preview")
+    prompt = f"Provide detailed information about the city of {city_name}, Morocco. Include: description, 5 key highlights, 3-5 tags, budget level ($, $$, or $$$). Return JSON."
+    
+    try:
+        response = model.generate_content(prompt, generation_config={"response_mime_type": "application/json"})
+        return Response(json.loads(response.text))
+    except Exception as e:
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def dashboard_stats(request):
+    user = request.user
+    expenses = Expense.objects.filter(user=user)
+    bookings = Booking.objects.filter(user=user)
+    
+    total_spend = sum(e.amount for e in expenses)
+    active_bookings = bookings.filter(status='confirmed').count()
+    
+    # Calculate compliance score
+    total_expenses = expenses.count()
+    compliant_expenses = expenses.filter(is_compliant=True).count()
+    compliance_score = (compliant_expenses / total_expenses * 100) if total_expenses > 0 else 100
+    
+    return Response({
+        'totalSpend': float(total_spend),
+        'activeBookings': active_bookings,
+        'complianceScore': round(compliance_score, 1),
+        'loyaltyPoints': 2450 # Mock for now
+    })
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def populate_db(request):
+    # Create some stalls
+    stalls_data = [
+        {
+            "name": "Bazaar of Marrakech",
+            "owner": "Ahmed Al-Fassi",
+            "category": "Handicrafts",
+            "description": "Authentic Moroccan lanterns and carpets.",
+            "image": "https://picsum.photos/seed/bazaar/600/400",
+            "products": ["Lantern", "Carpet", "Tea Set"],
+            "rating": 4.8,
+            "location": "Medina, Marrakech"
+        },
+        {
+            "name": "Fes Leather Tannery",
+            "owner": "Karim Bennani",
+            "category": "Leather",
+            "description": "High-quality leather bags and jackets.",
+            "image": "https://picsum.photos/seed/leather/600/400",
+            "products": ["Bag", "Jacket", "Belt"],
+            "rating": 4.5,
+            "location": "Chouara, Fes"
+        }
+    ]
+    for data in stalls_data:
+        Stall.objects.get_or_create(name=data['name'], defaults=data)
+    
+    # Create a default travel policy
+    TravelPolicy.objects.get_or_create(
+        company_id='default',
+        defaults={
+            'max_hotel_price_per_night': 250.00,
+            'max_flight_price': 800.00,
+            'allowed_categories': ['Hotel', 'Restaurant', 'Transport', 'Flight']
+        }
+    )
+    
+    return Response({'status': 'Database populated with initial data'})
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def search_cities_view(request):
+    query = request.data.get('query')
+    model = genai.GenerativeModel("gemini-3-flash-preview")
+    prompt = f"Find 3-5 cities in Morocco that match the search query: \"{query}\". For each city, provide: name, description, category, image URL, coordinates (lat, lng). Return JSON array."
+    
+    try:
+        response = model.generate_content(prompt, generation_config={"response_mime_type": "application/json"})
+        return Response(json.loads(response.text))
+    except Exception as e:
         return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

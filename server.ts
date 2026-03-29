@@ -2,14 +2,42 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import http from "http";
+import { WebSocketServer } from "ws";
+import path from "path";
 
 dotenv.config();
 
 async function startServer() {
   const app = express();
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ server });
   const PORT = 3000;
 
   app.use(express.json());
+
+  // WebSocket logic
+  wss.on('connection', (ws) => {
+    console.log('Client connected to WebSocket');
+    ws.send(JSON.stringify({ 
+      type: 'NOTIFICATION', 
+      payload: { 
+        id: Date.now().toString(),
+        title: 'Welcome!', 
+        message: 'You are now connected to real-time updates.',
+        type: 'info',
+        timestamp: new Date().toISOString()
+      } 
+    }));
+  });
+
+  const broadcast = (data: any) => {
+    wss.clients.forEach(client => {
+      if (client.readyState === 1) {
+        client.send(JSON.stringify(data));
+      }
+    });
+  };
 
   // AI Spending Analysis Endpoint
   app.post("/api/ai/analyze-spending", async (req, res) => {
@@ -130,7 +158,7 @@ async function startServer() {
       user: {
         id: "1",
         username: username || "admin",
-        email: username || "admin@sojourn.com",
+        email: username || "admin@moroccoaitour.com",
         role: "admin",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=admin",
         favorites: []
@@ -145,7 +173,7 @@ async function startServer() {
       user: {
         id: "user-" + Date.now(),
         username: username || "user",
-        email: email || "user@sojourn.com",
+        email: email || "user@moroccoaitour.com",
         name: name || "New User",
         role: role || "user",
         avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
@@ -206,7 +234,38 @@ async function startServer() {
   app.post(["/api/audit-logs", "/api/audit-logs/"], (req, res) => {
     const log = { ...req.body, id: "log-" + Date.now(), timestamp: new Date().toISOString() };
     store.auditLogs.push(log);
+    
+    // Broadcast notification for certain actions
+    if (log.action === 'ITINERARY_SAVED') {
+      broadcast({
+        type: 'NOTIFICATION',
+        payload: {
+          id: 'notif-' + Date.now(),
+          title: 'Itinerary Saved',
+          message: log.details,
+          type: 'success',
+          timestamp: log.timestamp
+        }
+      });
+    }
+
     res.json(log);
+  });
+
+  // Manual Notification Trigger (for testing)
+  app.post("/api/notifications/trigger", (req, res) => {
+    const { title, message, type } = req.body;
+    broadcast({
+      type: 'NOTIFICATION',
+      payload: {
+        id: 'notif-' + Date.now(),
+        title: title || 'System Update',
+        message: message || 'A new update is available.',
+        type: type || 'info',
+        timestamp: new Date().toISOString()
+      }
+    });
+    res.json({ status: 'sent' });
   });
 
   // Vite middleware for development
@@ -223,7 +282,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  server.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 }

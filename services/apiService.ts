@@ -1,7 +1,7 @@
 const API_BASE_URL = '/api';
 
 export const apiCall = async (endpoint: string, options: RequestInit = {}) => {
-  const token = localStorage.getItem('sojourn_token');
+  const token = localStorage.getItem('tour_token');
   const headers: any = {
     'Content-Type': 'application/json',
     ...options.headers,
@@ -65,4 +65,25 @@ export const aiApiService = {
       method: 'POST',
       body: JSON.stringify({ cityName, lat, lng }),
     }),
+
+  fetchCityPlaces: (cityName: string) => 
+    apiCall('/ai/city-places/', {
+      method: 'POST',
+      body: JSON.stringify({ cityName }),
+    }),
+
+  fetchCityDetails: (cityName: string) => 
+    apiCall('/ai/city-details/', {
+      method: 'POST',
+      body: JSON.stringify({ cityName }),
+    }),
+
+  searchCities: (query: string) => 
+    apiCall('/ai/search-cities/', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    }),
+
+  getDashboardStats: () => 
+    apiCall('/dashboard/stats/'),
 };

@@ -13,7 +13,7 @@ import {
 import { storageService } from '../services/storageService';
 import { User as UserType, Booking, SavedItinerary } from '../types';
 import { SmartImage } from './SmartImage';
-import { MOCK_EXPENSES, MOCK_CARDS } from '../services/mockDataService';
+import { aiApiService, apiCall } from '../services/apiService';
 import { Badge } from './atoms/Badge';
 
 interface DashboardProps {
@@ -37,12 +37,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
   const [currentUser, setCurrentUser] = useState<UserType | null>(propUser || null);
   const [userBookings, setUserBookings] = useState<Booking[]>([]);
   const [userItineraries, setUserItineraries] = useState<SavedItinerary[]>([]);
+  const [userExpenses, setUserExpenses] = useState<any[]>([]);
+  const [userCards, setUserCards] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'overview' | 'bookings' | 'roadmaps' | 'favorites' | 'social' | 'rewards'>('overview');
   const [language, setLanguage] = useState<'EN' | 'FR' | 'AR'>('EN');
   const [isGeneratingInsights, setIsGeneratingInsights] = useState(false);
   const [dynamicInsights, setDynamicInsights] = useState<string[]>([
     "Based on your interest in Artisan Crafts, we recommend visiting the copper smiths in Fes el-Bali.",
     "Weather alert: Clear skies in the High Atlas next week. Perfect for your planned trek."
+  ]);
+  const [stats, setStats] = useState<any[]>([
+    { label: 'Total Spend', value: '$0', change: '0%', icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Active Bookings', value: '0', change: '0', icon: Calendar, color: 'text-gold', bg: 'bg-gold/10' },
+    { label: 'Compliance', value: '100%', change: '0%', icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Loyalty Points', value: '0', change: '0', icon: Award, color: 'text-purple-600', bg: 'bg-purple-50' },
   ]);
   
   useEffect(() => {
@@ -51,11 +59,38 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
     if (user) {
       setUserBookings(storageService.getUserBookings(user.id));
       setUserItineraries(storageService.getUserItineraries(user.id));
+      fetchStats();
+      fetchUserData();
     } else {
       setUserBookings([]);
       setUserItineraries([]);
     }
   }, [propUser]);
+
+  const fetchStats = async () => {
+    try {
+      const data = await aiApiService.getDashboardStats();
+      setStats([
+        { label: 'Total Spend', value: `$${data.totalSpend.toLocaleString()}`, change: '+12.5%', icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
+        { label: 'Active Bookings', value: data.activeBookings.toString(), change: '+2', icon: Calendar, color: 'text-gold', bg: 'bg-gold/10' },
+        { label: 'Compliance', value: `${data.complianceScore}%`, change: '+5.4%', icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+        { label: 'Loyalty Points', value: data.loyaltyPoints.toLocaleString(), change: '+500', icon: Award, color: 'text-purple-600', bg: 'bg-purple-50' },
+      ]);
+    } catch (error) {
+      console.error("Failed to fetch stats:", error);
+    }
+  };
+
+  const fetchUserData = async () => {
+    try {
+      const expenses = await apiCall('/expenses/');
+      const cards = await apiCall('/cards/');
+      setUserExpenses(expenses);
+      setUserCards(cards);
+    } catch (error) {
+      console.error("Failed to fetch user data:", error);
+    }
+  };
 
   const handleGenerateInsights = async () => {
     setIsGeneratingInsights(true);
@@ -88,13 +123,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
       setIsGeneratingInsights(false);
     }
   };
-
-  const stats = [
-    { label: 'Total Spend', value: `$${MOCK_EXPENSES.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`, change: '+12.5%', icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Active Bookings', value: '4', change: '+2', icon: Calendar, color: 'text-gold', bg: 'bg-gold/10' },
-    { label: 'Compliance', value: '92%', change: '+5.4%', icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Loyalty Points', value: '2,450', change: '+500', icon: Award, color: 'text-purple-600', bg: 'bg-purple-50' },
-  ];
 
   if (!currentUser) {
     return (
@@ -139,7 +167,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
         <div>
           <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">Salam, {currentUser.name?.split(' ')[0] || 'Explorer'}!</h2>
-          <p className="text-slate-600">Welcome to your personalized Morocco Journey dashboard.</p>
+          <p className="text-slate-600">Welcome to your personalized Morocco AI Tour dashboard.</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex bg-slate-100 p-1 rounded-xl">
@@ -331,11 +359,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                   </div>
                   
                   <div className="space-y-6">
-                    {MOCK_CARDS.slice(0, 1).map(card => (
+                    {userCards.slice(0, 1).map(card => (
                       <div key={card.id} className="p-4 bg-slate-900 rounded-2xl text-white">
                         <div className="flex justify-between items-start mb-4">
                           <div className="text-[10px] font-bold opacity-50 uppercase tracking-widest">Corporate Card</div>
-                          <div className="text-[10px] font-bold">**** {card.lastFour}</div>
+                          <div className="text-[10px] font-bold">**** {card.last_four}</div>
                         </div>
                         <div className="text-xl font-bold mb-1">${(card.limit - card.spent).toLocaleString()}</div>
                         <div className="text-[10px] opacity-50">Available Balance</div>
@@ -344,7 +372,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
 
                     <div className="space-y-3">
                       <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Recent Expenses</p>
-                      {MOCK_EXPENSES.slice(0, 2).map(exp => (
+                      {userExpenses.slice(0, 2).map(exp => (
                         <div key={exp.id} className="flex justify-between items-center">
                           <div className="text-sm font-medium text-slate-900 truncate max-w-[120px]">{exp.merchant}</div>
                           <div className="text-sm font-bold text-slate-900">${exp.amount}</div>

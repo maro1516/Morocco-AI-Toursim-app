@@ -18,7 +18,7 @@ const MOCK_TRANSACTIONS: Transaction[] = [
   { id: 'tx-3', type: 'transfer', amount: -300, currency: 'MAD', date: '2026-03-13', description: 'Send to Guide (Hassan)', status: 'pending' },
 ];
 
-export const SojournPay: React.FC = () => {
+export const TourPay: React.FC = () => {
   const [balance, setBalance] = useState(3500);
   const [activeTab, setActiveTab] = useState<'wallet' | 'history'>('wallet');
   const [showAddFunds, setShowAddFunds] = useState(false);
@@ -40,7 +40,7 @@ export const SojournPay: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-3">
             <Wallet className="w-8 h-8 text-indigo-600" />
-            Sojourn Pay
+            Tour Pay
           </h1>
           <p className="text-slate-500 mt-1">Your secure digital wallet for seamless travel in Morocco.</p>
         </div>

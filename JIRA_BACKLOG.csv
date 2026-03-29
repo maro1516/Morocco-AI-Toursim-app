@@ -1,5 +1,5 @@
 Project Key,Name,Status,Start date,Target date,Owner,Team,Contributors,Related Goals,Work Tracking Link,Related Links,Tags,Latest update date
-MOROC7-1,MoroccoSojourn Project,Done,2026-03-28,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Production Readiness,,,Full-Stack,2026-03-29
+MOROC7-1,Morocco AI Tour Project,Done,2026-03-28,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,Production Readiness,,,Full-Stack,2026-03-29
 MOROC7-2,Django Backend Migration,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Architecture Shift,,,Backend,2026-03-28
 MOROC7-3,PostgreSQL Database Integration,Done,2026-03-28,2026-03-28,MAROUANE CHAABANI,,AI Studio Build,Data Persistence,,,Database,2026-03-28
 MOROC7-4,Google OAuth Integration,Done,2026-03-28,2026-03-29,MAROUANE CHAABANI,,AI Studio Build,User Authentication,,,Auth,2026-03-29

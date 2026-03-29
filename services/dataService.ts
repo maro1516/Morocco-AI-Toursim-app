@@ -45,15 +45,24 @@ export const dataService = {
 
   // Users
   saveUserProfile: async (user: User) => {
-    // Implement profile update if needed
+    return apiCall('/auth/profile/', {
+      method: 'PATCH',
+      body: JSON.stringify(user),
+    });
   },
 
   updateUserRole: async (userId: string, role: User['role']) => {
-    // In a real app, this would be a PATCH to /users/:id/ or similar
+    return apiCall('/auth/profile/', {
+      method: 'PATCH',
+      body: JSON.stringify({ role }),
+    });
   },
 
   updateUserFavorites: async (userId: string, favorites: string[]) => {
-    // In a real app, this would be a PATCH to /users/:id/ or similar
+    return apiCall('/auth/profile/', {
+      method: 'PATCH',
+      body: JSON.stringify({ favorites }),
+    });
   },
 
   // Mocking subscriptions for now

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Plane, Clock, MapPin, AlertCircle, CheckCircle, Search, ArrowRight, Info } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plane, Clock, MapPin, AlertCircle, CheckCircle, Search, ArrowRight, Info, Bell, BellOff, RefreshCw, Loader2 } from 'lucide-react';
+import { useNotifications } from './NotificationProvider';
 
 type FlightStatusType = 'On Time' | 'Delayed' | 'Boarding' | 'Cancelled' | 'Landed';
 
@@ -60,6 +61,9 @@ const MOCK_FLIGHTS: Flight[] = [
 
 export const FlightStatus: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [trackedFlights, setTrackedFlights] = useState<string[]>([]);
+  const { addNotification } = useNotifications();
 
   const filteredFlights = MOCK_FLIGHTS.filter(flight => 
     flight.flightNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -68,6 +72,46 @@ export const FlightStatus: React.FC = () => {
     flight.origin.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
     flight.destination.code.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+      addNotification({
+        title: 'Flight Data Updated',
+        message: 'Latest flight statuses have been synchronized.',
+        type: 'info'
+      });
+    }, 1500);
+  };
+
+  const toggleTrackFlight = (flight: Flight) => {
+    const isTracked = trackedFlights.includes(flight.id);
+    if (isTracked) {
+      setTrackedFlights(prev => prev.filter(id => id !== flight.id));
+      addNotification({
+        title: 'Tracking Stopped',
+        message: `You will no longer receive updates for ${flight.flightNumber}.`,
+        type: 'info'
+      });
+    } else {
+      setTrackedFlights(prev => [...prev, flight.id]);
+      addNotification({
+        title: 'Flight Tracked',
+        message: `You will be notified of any status changes for ${flight.flightNumber}.`,
+        type: 'success'
+      });
+
+      // Simulate a status change notification after 8 seconds
+      setTimeout(() => {
+        addNotification({
+          title: 'Flight Update',
+          message: `${flight.flightNumber} to ${flight.destination.city} is now Boarding at Gate ${flight.origin.gate}.`,
+          type: 'warning'
+        });
+      }, 8000);
+    }
+  };
 
   const getStatusColor = (status: FlightStatusType) => {
     switch (status) {
@@ -104,6 +148,14 @@ export const FlightStatus: React.FC = () => {
             Track corporate flights, monitor delays, and receive instant updates on gate changes and arrivals.
           </p>
         </div>
+        <button 
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+          className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-gold transition-all shadow-xl shadow-slate-900/10 disabled:opacity-50"
+        >
+          {isRefreshing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+          Refresh Status
+        </button>
       </div>
 
       <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-8 flex items-center gap-4">
@@ -167,8 +219,8 @@ export const FlightStatus: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Status Badge */}
-                <div className="w-full lg:w-1/4 flex justify-end">
+                {/* Status Badge & Actions */}
+                <div className="w-full lg:w-1/4 flex flex-col items-end gap-3">
                   <div className={`flex flex-col items-end`}>
                     <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm border ${getStatusColor(flight.status)}`}>
                       {getStatusIcon(flight.status)}
@@ -180,6 +232,20 @@ export const FlightStatus: React.FC = () => {
                       </div>
                     )}
                   </div>
+                  <button 
+                    onClick={() => toggleTrackFlight(flight)}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                      trackedFlights.includes(flight.id)
+                        ? 'bg-gold text-white shadow-lg shadow-gold/20'
+                        : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {trackedFlights.includes(flight.id) ? (
+                      <><BellOff className="w-3.5 h-3.5" /> Tracking Active</>
+                    ) : (
+                      <><Bell className="w-3.5 h-3.5" /> Track Flight</>
+                    )}
+                  </button>
                 </div>
 
               </div>

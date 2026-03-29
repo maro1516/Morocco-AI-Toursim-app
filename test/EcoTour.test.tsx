@@ -1,17 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { EcoSojourn } from '../components/EcoSojourn';
+import { EcoTour } from '../components/EcoTour';
 
-describe('EcoSojourn Component', () => {
+describe('EcoTour Component', () => {
   it('renders the sustainability dashboard', () => {
-    render(<EcoSojourn />);
-    expect(screen.getByText('Eco-Sojourn')).toBeDefined();
+    render(<EcoTour />);
+    expect(screen.getByText('Eco-Tour')).toBeDefined();
     expect(screen.getByText('Carbon Offset')).toBeDefined();
     expect(screen.getByText('Trees Planted')).toBeDefined();
   });
 
   it('displays local projects', () => {
-    render(<EcoSojourn />);
+    render(<EcoTour />);
     expect(screen.getAllByText('Atlas Mountain Reforestation')[0]).toBeDefined();
     expect(screen.getByText('Sahara Water Conservation')).toBeDefined();
   });
@@ -19,7 +19,7 @@ describe('EcoSojourn Component', () => {
   it('allows contributing to a project', () => {
     const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
     
-    render(<EcoSojourn />);
+    render(<EcoTour />);
     
     // Initial state check
     expect(screen.getAllByText(/12/)[0]).toBeDefined(); // 12 Trees

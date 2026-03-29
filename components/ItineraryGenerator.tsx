@@ -3,10 +3,14 @@ import React, { useState, useEffect } from 'react';
 import { generateItinerary } from '../services/geminiService';
 import { ItineraryResponse, ItineraryItem, Climate } from '../types';
 import { CATEGORIES, POPULAR_CITIES } from '../constants';
+import { calculateInitialBudget, BudgetResult, Currency, convertCurrency } from '../services/budgetUtils';
+import { calculateRouteInsights, RouteInsights } from '../services/routeUtils';
+import { filterItinerary } from '../services/itineraryUtils';
 import { 
   Thermometer, CloudRain, Sun, Wind, Map as MapIcon, Clock, DollarSign, 
   Navigation, MapPin, Sparkles, Briefcase, Heart, Compass, History, 
-  Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon, Wand2
+  Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon, Wand2,
+  Utensils, Car, Bed, Route, Search, ExternalLink, Plus, X, Share2
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { dataService } from '../services/dataService';
@@ -66,10 +70,58 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   const [includeRoadmap, setIncludeRoadmap] = useState(true);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [budgetBreakdown, setBudgetBreakdown] = useState<BudgetResult | null>(null);
+  const [routeInsights, setRouteInsights] = useState<RouteInsights | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [customDestinations, setCustomDestinations] = useState<string[]>([]);
+  const [newDestination, setNewDestination] = useState('');
+  const [currency, setCurrency] = useState<Currency>('USD');
+
+  useEffect(() => {
+    const initial = calculateInitialBudget(duration, budget, selectedInterests, currency);
+    setBudgetBreakdown(initial);
+  }, [duration, budget, selectedInterests, currency]);
+
+  useEffect(() => {
+    if (result?.itinerary) {
+      const insights = calculateRouteInsights(result.itinerary);
+      setRouteInsights(insights);
+    }
+  }, [result]);
+
+  const updateBreakdown = (key: keyof BudgetResult['breakdown'], value: number) => {
+    if (!budgetBreakdown) return;
+    const newBreakdown = { ...budgetBreakdown.breakdown, [key]: value };
+    const newTotal = (Object.values(newBreakdown) as number[]).reduce((a, b) => a + b, 0);
+    setBudgetBreakdown({ total: newTotal, breakdown: newBreakdown });
+  };
+
+  const updateRouteInsights = (key: keyof RouteInsights, value: number) => {
+    if (!routeInsights) return;
+    setRouteInsights({ ...routeInsights, [key]: value });
+  };
 
   const currentUser = storageService.getCurrentUser();
 
   const roadmapCities = POPULAR_CITIES.filter(c => roadmap.includes(c.id));
+  const allRoadmapNames = [
+    ...roadmapCities.map(c => c.name),
+    ...customDestinations
+  ];
+
+  const addCustomDestination = (name?: string) => {
+    const destToAdd = name || newDestination.trim();
+    if (destToAdd && !allRoadmapNames.includes(destToAdd)) {
+      setCustomDestinations(prev => [...prev, destToAdd]);
+      setNewDestination('');
+      onShowNotification?.(`Added ${destToAdd} to your roadmap.`, "success");
+    }
+  };
+
+  const removeCustomDestination = (name: string) => {
+    setCustomDestinations(prev => prev.filter(d => d !== name));
+    onShowNotification?.(`Removed ${name} from your roadmap.`, "info");
+  };
 
   const toggleInterest = (name: string) => {
     setSelectedInterests(prev => 
@@ -96,8 +148,28 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         setSelectedInterests(['Nature', 'Food', 'History']);
       }
       setIsMagicFilling(false);
+      onShowNotification?.("AI has optimized your preferences based on your profile.", "success");
     }, 800);
   };
+
+  const handleShare = () => {
+    if (!result) return;
+    const shareUrl = `${window.location.origin}/itinerary/${Math.random().toString(36).substr(2, 9)}`;
+    navigator.clipboard.writeText(shareUrl);
+    onShowNotification?.("Shareable link copied to clipboard!", "success");
+    
+    dataService.saveAuditLog({
+      action: 'ITINERARY_SHARED',
+      details: `Shared itinerary: ${result.title}`,
+      userId: currentUser?.id || 'anonymous',
+      status: 'success'
+    });
+  };
+
+  const suggestedCities = POPULAR_CITIES.filter(city => 
+    !allRoadmapNames.includes(city.name) && 
+    (newDestination ? city.name.toLowerCase().includes(newDestination.toLowerCase()) : false)
+  ).slice(0, 5);
 
   const handleGenerate = async () => {
     if (selectedInterests.length === 0 && (!includeRoadmap || roadmap.length === 0)) {
@@ -114,7 +186,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         selectedInterests, 
         budget, 
         season,
-        includeRoadmap ? roadmapCities.map(c => c.name) : [],
+        includeRoadmap ? allRoadmapNames : [],
         style,
         isBusinessTrip,
         businessHours
@@ -185,9 +257,16 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     return POPULAR_CITIES.find(c => c.name.toLowerCase() === cityName.toLowerCase() || cityName.toLowerCase().includes(c.name.toLowerCase()))?.climate;
   };
 
+  const filteredItinerary = result?.itinerary ? filterItinerary(result.itinerary, searchQuery) : [];
+
   const polylinePositions = result?.itinerary
     .map(item => item.coordinates ? [item.coordinates.lat, item.coordinates.lng] as [number, number] : null)
     .filter((pos): pos is [number, number] => pos !== null) || [];
+
+  const handleResearchLocation = (location: string) => {
+    const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(location + ' Morocco tourism attractions')}`;
+    window.open(searchUrl, '_blank');
+  };
 
   return (
     <div className="max-w-6xl mx-auto py-12 px-4">
@@ -345,12 +424,12 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
           </motion.div>
         )}
 
-        {roadmap.length > 0 && (
+        {(roadmap.length > 0 || customDestinations.length > 0 || true) && (
           <div className="mt-8 pt-8 border-t border-slate-50">
             <div className="flex items-center justify-between mb-4">
               <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
                 <Navigation className="w-4 h-4 text-gold" />
-                Your Roadmap Cities
+                Your Trip Roadmap
               </label>
               <button 
                 onClick={() => setIncludeRoadmap(!includeRoadmap)}
@@ -361,17 +440,135 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                 {includeRoadmap ? 'Included' : 'Excluded'}
               </button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {roadmapCities.map(city => (
-                <div key={city.id} className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs font-medium text-slate-600">
-                  <MapPin className="w-3 h-3 text-red-400" />
-                  {city.name}
+
+            <div className="flex flex-col gap-4">
+              <div className="flex gap-2 relative">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                  <input 
+                    type="text"
+                    placeholder="Search or add a destination (e.g. 'Ifrane', 'Ouzoud')..."
+                    value={newDestination}
+                    onChange={(e) => setNewDestination(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && addCustomDestination()}
+                    className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-xs focus:ring-2 focus:ring-gold/20 focus:border-gold outline-none transition-all"
+                  />
+                  
+                  <AnimatePresence>
+                    {suggestedCities.length > 0 && (
+                      <motion.div 
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-xl border border-slate-100 z-[1001] overflow-hidden"
+                      >
+                        {suggestedCities.map(city => (
+                          <button
+                            key={city.id}
+                            onClick={() => addCustomDestination(city.name)}
+                            className="w-full px-4 py-2 text-left text-xs hover:bg-slate-50 flex items-center gap-2 transition-colors"
+                          >
+                            <MapPin className="w-3 h-3 text-gold" />
+                            <span className="font-medium text-slate-700">{city.name}</span>
+                            <span className="text-[10px] text-slate-400 ml-auto">{city.category}</span>
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+                <button
+                  onClick={() => addCustomDestination()}
+                  disabled={!newDestination.trim()}
+                  className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-gold transition-all disabled:opacity-50 flex items-center gap-2"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {roadmapCities.map(city => (
+                  <div key={city.id} className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 text-xs font-medium text-slate-600">
+                    <MapPin className="w-3 h-3 text-red-400" />
+                    {city.name}
+                  </div>
+                ))}
+                {customDestinations.map(dest => (
+                  <div key={dest} className="flex items-center gap-2 px-3 py-1.5 bg-gold/5 rounded-xl border border-gold/10 text-xs font-medium text-gold group">
+                    <MapPin className="w-3 h-3" />
+                    {dest}
+                    <button 
+                      onClick={() => removeCustomDestination(dest)}
+                      className="ml-1 text-slate-400 hover:text-red-500 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <p className="text-[10px] text-slate-400 mt-2 italic">
+              * These destinations will be prioritized in your generated itinerary.
+            </p>
+          </div>
+        )}
+
+        {budgetBreakdown && (
+          <div className="mt-10 p-8 bg-slate-50 rounded-[32px] border border-slate-100">
+            <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gold/10 rounded-xl flex items-center justify-center text-gold">
+                  <DollarSign className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900">Estimated Trip Budget</h4>
+                  <p className="text-xs text-slate-500">Adjust the breakdown to match your spending plan</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <select 
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value as Currency)}
+                  className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:ring-2 focus:ring-gold/20 outline-none transition-all"
+                >
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="MAD">MAD (DH)</option>
+                </select>
+                <div className="text-2xl font-bold text-slate-900">
+                  {currency === 'USD' ? '$' : currency === 'EUR' ? '€' : 'DH '}{budgetBreakdown.total}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { key: 'accommodation', label: 'Stay', icon: Bed, color: 'text-blue-500', bg: 'bg-blue-50' },
+                { key: 'food', label: 'Food', icon: Utensils, color: 'text-orange-500', bg: 'bg-orange-50' },
+                { key: 'activities', label: 'Activities', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-50' },
+                { key: 'transport', label: 'Transport', icon: Car, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+              ].map((item) => (
+                <div key={item.key} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${item.bg} ${item.color}`}>
+                      <item.icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-bold text-slate-700">{item.label}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-slate-400 text-sm">{currency === 'USD' ? '$' : currency === 'EUR' ? '€' : 'DH'}</span>
+                    <input 
+                      type="number"
+                      value={budgetBreakdown.breakdown[item.key as keyof BudgetResult['breakdown']]}
+                      onChange={(e) => updateBreakdown(item.key as any, parseInt(e.target.value) || 0)}
+                      className="w-full text-lg font-bold text-slate-900 bg-transparent border-none focus:ring-0 p-0"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-slate-400 mt-2 italic">
-              * These cities will be prioritized in your generated itinerary.
-            </p>
           </div>
         )}
 
@@ -426,12 +623,32 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       {emailStatus === 'sending' ? <Loader2 className="w-4 h-4 animate-spin" /> : emailStatus === 'sent' ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Send className="w-4 h-4" />}
                       {emailStatus === 'sent' ? 'Sent to Email' : 'Send to My Email'}
                     </button>
+                    <button 
+                      onClick={handleShare}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-gold/20 text-gold rounded-xl text-sm font-bold hover:bg-gold/30 transition-all"
+                    >
+                      <Share2 className="w-4 h-4" />
+                      Share Plan
+                    </button>
                   </div>
                 )}
               </div>
               <div className="p-8">
+                <div className="mb-8 flex items-center gap-4">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <input 
+                      type="text"
+                      placeholder="Search within itinerary (e.g. 'mosque', 'marrakech')..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:ring-2 focus:ring-gold/20 focus:border-gold outline-none transition-all"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-8">
-                  {result.itinerary.map((item: ItineraryItem) => {
+                  {filteredItinerary.map((item: ItineraryItem) => {
                     const weather = getCityWeather(item.location);
                     const seasonWeather = weather ? weather[season] : null;
 
@@ -445,7 +662,16 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                         </div>
                         <div className="pb-4 flex-1">
                           <div className="flex justify-between items-start mb-3">
-                            <h4 className="text-lg font-bold text-slate-900">{item.location}</h4>
+                            <div className="flex items-center gap-3">
+                              <h4 className="text-lg font-bold text-slate-900">{item.location}</h4>
+                              <button 
+                                onClick={() => handleResearchLocation(item.location)}
+                                className="p-1.5 bg-slate-50 text-slate-400 hover:text-gold hover:bg-gold/10 rounded-lg transition-all"
+                                title="Research this location"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                             {seasonWeather && (
                               <div className="flex gap-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                                 <div className="flex items-center gap-1">
@@ -558,12 +784,17 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
-              <div className="bg-white rounded-[32px] shadow-xl overflow-hidden border border-slate-100 h-[500px] relative">
+              <div className="bg-white rounded-[32px] shadow-xl overflow-hidden border border-slate-100 h-[500px] relative z-0">
                 <div className="absolute top-4 left-4 z-[1000] bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2">
                   <Navigation className="w-4 h-4 text-gold" />
                   <span className="text-xs font-bold text-slate-900">Route Map</span>
                 </div>
-                <MapContainer center={mapCenter} zoom={mapZoom} style={{ height: '100%', width: '100%' }}>
+                <MapContainer 
+                  center={mapCenter} 
+                  zoom={mapZoom} 
+                  style={{ height: '100%', width: '100%' }}
+                  scrollWheelZoom={false}
+                >
                   <TileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -588,18 +819,48 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
               </div>
 
               <div className="bg-slate-900 rounded-[32px] p-8 text-white">
-                <h4 className="text-xl font-serif font-bold mb-4">Optimization Summary</h4>
+                <h4 className="text-xl font-serif font-bold mb-4">Route Insights</h4>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Total Distance</span>
-                    <span className="text-sm font-bold">Optimized Route</span>
+                    <span className="text-sm text-white/60">Total Distance (km)</span>
+                    <input 
+                      type="number"
+                      value={routeInsights?.totalDistance || 0}
+                      onChange={(e) => updateRouteInsights('totalDistance', parseInt(e.target.value) || 0)}
+                      className="w-20 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-white"
+                    />
                   </div>
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Commute Focus</span>
-                    <span className="text-sm font-bold text-green-400">Low Cost</span>
+                    <span className="text-sm text-white/60">Travel Time (hours)</span>
+                    <input 
+                      type="number"
+                      value={routeInsights?.estimatedTravelTime || 0}
+                      onChange={(e) => updateRouteInsights('estimatedTravelTime', parseInt(e.target.value) || 0)}
+                      className="w-20 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-white"
+                    />
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
+                    <span className="text-sm text-white/60">Efficiency Score (%)</span>
+                    <div className="flex items-center gap-2">
+                      <input 
+                        type="number"
+                        min="0" max="100"
+                        value={routeInsights?.efficiencyScore || 0}
+                        onChange={(e) => updateRouteInsights('efficiencyScore', parseInt(e.target.value) || 0)}
+                        className="w-12 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-gold"
+                      />
+                      <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-gold transition-all duration-1000" 
+                          style={{ width: `${routeInsights?.efficiencyScore || 0}%` }}
+                        />
+                      </div>
+                    </div>
                   </div>
                   <p className="text-xs text-white/40 leading-relaxed mt-4">
-                    Our AI has sequenced your destinations to minimize backtracking and utilize the most cost-effective local transport options.
+                    {routeInsights && routeInsights.efficiencyScore > 80 
+                      ? "This route is highly optimized with minimal backtracking." 
+                      : "We've balanced travel time with your preferred interests."}
                   </p>
                 </div>
               </div>

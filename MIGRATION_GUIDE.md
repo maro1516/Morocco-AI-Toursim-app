@@ -1,4 +1,4 @@
-# MoroccoSoJourn Migration & Docker Architecture Guide
+# Morocco AI Tour Migration & Docker Architecture Guide
 
 This document outlines the architectural shift from an Express/Vite standalone setup to a full-stack Django + React + PostgreSQL + Nginx environment.
 
@@ -34,7 +34,7 @@ This document outlines the architectural shift from an Express/Vite standalone s
 
 1. **Backend Initialization**: Create a Django project with `djangorestframework` and `google-generativeai`.
 2. **API Porting**: Re-implement Express endpoints in Django Views.
-3. **Database Schema**: Define Django Models to replace Supabase/Local storage logic.
+3. **Database Schema**: Define Django Models to replace local storage logic.
 4. **Dockerization**: Orchestrate all services with `docker-compose.yml`.
 5. **Seeding**: Implement a management command or script to create the superuser.
 

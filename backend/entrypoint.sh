@@ -16,7 +16,7 @@ python manage.py collectstatic --noinput
 # Create superuser if it doesn't exist
 echo "from django.contrib.auth import get_user_model; User = get_user_model(); \
 if not User.objects.filter(username='admin').exists(): \
-    User.objects.create_superuser('admin', 'admin@sojourn.com', 'admin_pass')" | python manage.py shell
+    User.objects.create_superuser('admin', 'admin@moroccoaitour.com', 'admin_pass')" | python manage.py shell
 
 # Start Gunicorn
-gunicorn sojourn_backend.wsgi:application --bind 0.0.0.0:8000
+gunicorn tour_backend.wsgi:application --bind 0.0.0.0:8000

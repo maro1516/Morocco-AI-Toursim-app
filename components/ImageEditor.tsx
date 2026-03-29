@@ -39,7 +39,7 @@ export function ImageEditor({ user }: { user?: User | null }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Supabase is removed, so we'll just simulate a successful upload with a local URL for now
+    // Backend is used, so we'll just simulate a successful upload with a local URL for now
     // In a real app, this would upload to a server or storage service
     const reader = new FileReader();
     reader.onloadend = () => {

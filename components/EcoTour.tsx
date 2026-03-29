@@ -33,13 +33,13 @@ const MOCK_PROJECTS: EcoProject[] = [
   }
 ];
 
-export const EcoSojourn: React.FC<{ onShowNotification?: (message: string, type?: any) => void }> = ({ onShowNotification }) => {
+export const EcoTour: React.FC<{ onShowNotification?: (message: string, type?: any) => void }> = ({ onShowNotification }) => {
   const [carbonOffset, setCarbonOffset] = useState(1250); // kg CO2
   const [treesPlanted, setTreesPlanted] = useState(12);
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
 
   const handleContribute = (projectId: string) => {
-    // In a real app, this would open a payment modal or deduct from Sojourn Pay
+    // In a real app, this would open a payment modal or deduct from Tour Pay
     setTreesPlanted(prev => prev + 1);
     setCarbonOffset(prev => prev + 25);
     onShowNotification?.(`Thank you for contributing to project ${projectId}!`, 'success');
@@ -53,7 +53,7 @@ export const EcoSojourn: React.FC<{ onShowNotification?: (message: string, type?
             <Leaf className="w-5 h-5" />
             Sustainability
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold font-serif text-slate-900 mb-4">Eco-Sojourn</h1>
+          <h1 className="text-4xl md:text-5xl font-bold font-serif text-slate-900 mb-4">Eco-Tour</h1>
           <p className="text-slate-600 text-lg max-w-2xl">
             Travel responsibly. Track your carbon footprint, offset your emissions, and contribute to local Moroccan conservation efforts.
           </p>

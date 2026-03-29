@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { User, USER_ROLES } from '../types';
 import { GlobalSearch } from './GlobalSearch';
+import { NotificationBell } from './NotificationProvider';
 
 interface NavbarProps {
   activeTab: string;
@@ -23,6 +24,8 @@ interface NavbarProps {
   setIsBasketOpen: (open: boolean) => void;
   reservationsCount: number;
   handleLogout: () => void;
+  isVisible: boolean;
+  logoUrl: string | null;
 }
 
 /**
@@ -42,7 +45,9 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   setIsAuthModalOpen,
   setIsBasketOpen,
   reservationsCount,
-  handleLogout
+  handleLogout,
+  isVisible,
+  logoUrl
 }) => {
   const [isMoreMenuOpen, setIsMoreMenuOpen] = React.useState(false);
   const [pendingRole, setPendingRole] = React.useState<User['role']>(activeRole);
@@ -53,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
     { id: 'planner', label: 'Trip Planner', icon: Plane },
     { id: 'builder', label: 'Tour Architect', icon: MapIcon },
     { id: 'spend', label: 'Spend', icon: Wallet },
-    { id: 'eco', label: 'Eco-Sojourn', icon: Leaf },
+    { id: 'eco', label: 'Eco-Tour', icon: Leaf },
     { id: 'events', label: 'Corp Events', icon: Briefcase },
     { id: 'vat', label: 'VAT Recovery', icon: Calculator },
     { id: 'cards', label: 'Virtual Cards', icon: CreditCard },
@@ -79,18 +84,38 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   };
 
   return (
-    <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-50 glass-effect border border-slate-200/50 rounded-full shadow-lg h-16 md:h-20">
+    <motion.nav 
+      initial={{ y: 0, opacity: 1 }}
+      animate={{ 
+        y: isVisible ? 0 : -100, 
+        opacity: isVisible ? 1 : 0 
+      }}
+      transition={{ 
+        type: "spring",
+        stiffness: 260,
+        damping: 20
+      }}
+      className="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-50 glass-effect border border-slate-200/50 rounded-full shadow-lg h-16 md:h-20"
+    >
       <div className="w-full h-full px-4 md:px-8 flex items-center justify-between">
-        <div className="flex-shrink-0 flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
+        <div className="flex-shrink-0 flex items-center gap-3 cursor-pointer group" onClick={() => setActiveTab('home')}>
           <div className="flex flex-col -space-y-1 md:-space-y-2">
-            <span className="text-[10px] md:text-sm font-bold tracking-[0.2em] text-cedar uppercase">Morocco</span>
-            <span className="text-2xl md:text-4xl font-script text-gold">Sojourn</span>
+            <span className="text-[10px] md:text-sm font-bold tracking-[0.2em] text-cedar uppercase group-hover:text-gold transition-colors">Nano</span>
+            <span className="text-2xl md:text-4xl font-script text-gold group-hover:text-cedar transition-colors">Banana</span>
           </div>
-          <div className="w-6 h-6 md:w-8 h-8 flex items-center justify-center hidden sm:flex">
-            <svg viewBox="0 0 100 100" className="w-full h-full text-gold fill-current">
-              <path d="M50 0 L60 35 L95 35 L65 55 L75 90 L50 70 L25 90 L35 55 L5 35 L40 35 Z" />
-              <circle cx="50" cy="50" r="10" className="text-ivoire fill-current" />
-            </svg>
+          <div className="w-10 h-10 md:w-12 h-12 flex items-center justify-center bg-yellow-400/20 rounded-2xl shadow-inner border border-yellow-400/30 group-hover:scale-110 transition-transform relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-transparent" />
+            {logoUrl ? (
+              <img src={logoUrl} alt="Nano Banana" className="w-full h-full object-contain p-1 relative z-10" referrerPolicy="no-referrer" />
+            ) : (
+              <svg viewBox="0 0 100 100" className="w-full h-full text-yellow-500 fill-current drop-shadow-sm relative z-10">
+                <path d="M25,75 Q45,85 75,25 Q65,15 25,75 Z" />
+                <rect x="45" y="45" width="15" height="15" rx="2" className="text-slate-800 fill-current" />
+                <path d="M45,52.5 L40,52.5 M60,52.5 L65,52.5 M52.5,45 L52.5,40 M52.5,60 L52.5,65" stroke="currentColor" strokeWidth="2" />
+                <circle cx="60" cy="35" r="3" className="text-slate-900 fill-current" />
+                <path d="M70,20 L72,25 L77,27 L72,29 L70,34 L68,29 L63,27 L68,25 Z" className="text-white fill-current" />
+              </svg>
+            )}
           </div>
         </div>
         
@@ -174,6 +199,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           <div className="hidden sm:block">
             <GlobalSearch />
           </div>
+
+          <NotificationBell />
 
           <button 
             onClick={() => setIsBasketOpen(true)}
@@ -318,7 +345,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </motion.nav>
   );
 });
 

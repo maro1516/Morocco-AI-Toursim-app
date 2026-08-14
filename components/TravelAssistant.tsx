@@ -85,6 +85,7 @@ export const TravelAssistant: React.FC = () => {
     <>
       {/* Floating Action Button */}
       <motion.button
+        id="floating-travel-assistant-btn"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         whileHover={{ scale: 1.05 }}
@@ -116,6 +117,7 @@ export const TravelAssistant: React.FC = () => {
                 </div>
               </div>
               <button 
+                id="close-chat-btn"
                 onClick={() => setIsOpen(false)}
                 className="p-2 hover:bg-white/10 rounded-full transition-colors"
               >
@@ -166,6 +168,7 @@ export const TravelAssistant: React.FC = () => {
                 className="flex items-center gap-2"
               >
                 <input
+                  id="chat-input"
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -173,6 +176,7 @@ export const TravelAssistant: React.FC = () => {
                   className="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent text-sm"
                 />
                 <button
+                  id="chat-submit"
                   type="submit"
                   disabled={!input.trim() || isTyping}
                   className="p-3 bg-slate-900 text-white rounded-xl hover:bg-gold transition-colors disabled:opacity-50 disabled:hover:bg-slate-900"

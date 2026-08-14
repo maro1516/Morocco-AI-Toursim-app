@@ -2,6 +2,7 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { ItineraryResponse } from "../types";
 import { POPULAR_CITIES } from "../constants";
+import { getModelForUsage } from "./aiModelManager";
 
 export async function generateItinerary(
   duration: number,
@@ -59,7 +60,7 @@ export async function generateItinerary(
      - An 'event' or specific timed activity (name, description, time).`;
 
   const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
+    model: getModelForUsage('itinerary'),
     contents: prompt,
     config: {
       responseMimeType: "application/json",
@@ -139,7 +140,7 @@ export async function generateItinerary(
 export async function askMoroccoAssistant(question: string, history: any[]) {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const chat = ai.chats.create({
-    model: 'gemini-3-flash-preview',
+    model: getModelForUsage('chat'),
     config: {
       systemInstruction: 'You are an expert Morocco travel guide. You are helpful, knowledgeable about Moroccan culture, food, geography, and history. Answer questions concisely but warmly. If asked about news, use the googleSearch tool to provide current info.',
       tools: [{ googleSearch: {} }]

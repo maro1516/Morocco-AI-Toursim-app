@@ -2,6 +2,8 @@ const API_BASE_URL = '/api';
 
 export const apiCall = async (endpoint: string, options: RequestInit = {}) => {
   const token = localStorage.getItem('tour_token');
+  const isSaharaOffline = localStorage.getItem('sahara_offline_sim') === 'true';
+  
   const headers: any = {
     'Content-Type': 'application/json',
     ...options.headers,
@@ -9,6 +11,10 @@ export const apiCall = async (endpoint: string, options: RequestInit = {}) => {
 
   if (token) {
     headers['Authorization'] = `Token ${token}`;
+  }
+
+  if (isSaharaOffline) {
+    headers['X-Sahara-Offline'] = 'true';
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -82,6 +88,12 @@ export const aiApiService = {
     apiCall('/ai/search-cities/', {
       method: 'POST',
       body: JSON.stringify({ query }),
+    }),
+
+  chat: (prompt: string, context?: string) =>
+    apiCall('/ai/chat/', {
+      method: 'POST',
+      body: JSON.stringify({ prompt, context }),
     }),
 
   getDashboardStats: () => 

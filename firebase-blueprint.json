@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Information regarding registered user accounts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "avatar": { "type": "string" },
+        "favorites": { "type": "array" },
+        "companyId": { "type": "string" }
+      },
+      "required": ["id", "email", "name", "role"]
+    },
+    "Expense": {
+      "title": "Corporate Expense",
+      "description": "Corporate travel and dining expense tracking item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "category": { "type": "string" },
+        "date": { "type": "string" },
+        "merchant": { "type": "string" },
+        "status": { "type": "string" },
+        "isCompliant": { "type": "boolean" },
+        "receiptUrl": { "type": "string" },
+        "taxAmount": { "type": "number" }
+      },
+      "required": ["id", "userId", "amount", "currency", "category", "date", "status", "isCompliant"]
+    },
+    "VirtualCard": {
+      "title": "Virtual Card",
+      "description": "Secure virtual card allocated to team member limit wallets",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "lastFour": { "type": "string" },
+        "expiry": { "type": "string" },
+        "limit": { "type": "number" },
+        "spent": { "type": "number" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "userId", "lastFour", "expiry", "limit", "spent", "status"]
+    },
+    "Booking": {
+      "title": "Booking Detail",
+      "description": "Booked tickets, hotels, crafts stalls or cultural activities",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "itemName": { "type": "string" },
+        "date": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string" },
+        "customerName": { "type": "string" }
+      },
+      "required": ["id", "userId", "type", "itemName", "date", "amount", "status", "customerName"]
+    },
+    "SavedItinerary": {
+      "title": "Saved Itinerary",
+      "description": "Customized and optimized AI travel plan details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "itinerary": { "type": "array" },
+        "culturalAdvice": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "style": { "type": "string" },
+        "isBusinessTrip": { "type": "boolean" },
+        "businessHours": { "type": "number" }
+      },
+      "required": ["id", "userId", "title", "itinerary", "createdAt", "style"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Immutable ledger tracking compliance actions and API transactions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "userId": { "type": "string" },
+        "status": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "action", "details", "userId", "status", "timestamp"]
+    },
+    "Stall": {
+      "title": "Artisan Stall",
+      "description": "Registered Moroccan local artisan cooperations and merchant profiles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "owner": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "products": { "type": "array" },
+        "rating": { "type": "number" }
+      },
+      "required": ["id", "name", "owner", "products", "rating"]
+    },
+    "TravelPolicy": {
+      "title": "Travel Policy",
+      "description": "Corporate travel policies and spending guards",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "companyId": { "type": "string" },
+        "maxHotelPricePerNight": { "type": "number" },
+        "maxFlightPrice": { "type": "number" },
+        "allowedCategories": { "type": "array" }
+      },
+      "required": ["id", "companyId", "maxHotelPricePerNight", "maxFlightPrice", "allowedCategories"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User account profiles"
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Track corporate travels claims"
+    },
+    "/virtual_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/VirtualCard" },
+      "description": "Assigned high-reliability virtual cards"
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Reservation orders"
+    },
+    "/saved_itineraries/{itineraryId}": {
+      "schema": { "$ref": "#/entities/SavedItinerary" },
+      "description": "AI-optimized plans with route metrics"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "System event/compliance ledger"
+    },
+    "/stalls/{stallId}": {
+      "schema": { "$ref": "#/entities/Stall" },
+      "description": "Moroccan artisan directories"
+    },
+    "/travel_policies/{policyId}": {
+      "schema": { "$ref": "#/entities/TravelPolicy" },
+      "description": "Dynamic threshold limit constraints"
+    }
+  }
+}

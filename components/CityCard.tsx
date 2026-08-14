@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { City, User } from '../types';
-import { Heart, MapPin, Sparkles, Map as MapIcon, Info, Loader2 } from 'lucide-react';
+import { Heart, MapPin, Sparkles, Map as MapIcon, Info, Loader2, Star } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { aiService } from '../services/aiService';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
@@ -68,8 +68,11 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
     setIsInteractiveMap(!isInteractiveMap);
   };
 
+  // Mock aggregated ratings for the city
+  const cityRating = city.name === 'Marrakech' ? 4.8 : 4.6;
+
   return (
-    <article className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group bg-slate-100">
+    <article className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group bg-slate-100 flex flex-col">
       <MapContainer 
         center={[city.coordinates.lat, city.coordinates.lng]} 
         zoom={isInteractiveMap ? 13 : 12} 
@@ -121,7 +124,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
 
       {/* Coordinate Badge */}
       <div className="absolute top-4 left-4 z-20">
-        <div className="flex items-center gap-1 bg-white/80 backdrop-blur-md px-2 py-1 rounded-lg shadow-sm text-[10px] font-mono text-slate-600">
+        <div className="flex items-center gap-1 bg-white/80 backdrop-blur-md px-2 py-1 rounded-lg shadow-sm text-[10px] font-mono text-slate-600 mb-2 w-fit">
           <MapPin className="w-3 h-3 text-gold" />
           {city.coordinates.lat.toFixed(2)}, {city.coordinates.lng.toFixed(2)}
         </div>
@@ -136,10 +139,10 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-opacity z-10 pointer-events-none" />
         
-        <div className="relative z-20 p-6 text-white w-full">
+        <div className="relative z-20 p-6 text-white w-full flex flex-col mt-auto">
           <div className="flex items-center gap-2 mb-2">
             {city.category && (
-              <span className="text-[10px] uppercase font-bold bg-gold px-2 py-0.5 rounded">
+              <span className="text-[10px] uppercase font-bold bg-gold px-2 py-0.5 rounded shadow-sm">
                 {city.category}
               </span>
             )}
@@ -149,7 +152,31 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
               </span>
             )}
           </div>
-          <h3 className="text-2xl font-bold mb-1 font-serif">{city.name}</h3>
+          <h3 className="text-2xl font-bold mb-2 font-serif flex items-center justify-between">
+            {city.name}
+          </h3>
+
+          <div className="flex gap-2 mb-3">
+             <div className="flex items-center gap-1.5 bg-green-500/20 backdrop-blur-md px-2 py-1 rounded-md border border-green-500/30">
+                 <div className="w-3.5 h-3.5 bg-green-500 rounded-full flex items-center justify-center">
+                    <div className="w-1.5 h-1.5 bg-white rounded-full flex items-center justify-center">
+                        <div className="w-0.5 h-0.5 bg-black rounded-full" />
+                    </div>
+                 </div>
+                 <div className="flex text-green-400">
+                    {Array.from({length: 5}).map((_, i) => (
+                       <span key={i} className={`text-[8px] leading-none ${i < Math.floor(cityRating) ? 'text-green-400' : 'text-green-900'}`}>●</span>
+                    ))}
+                 </div>
+             </div>
+             
+             <div className="flex items-center gap-1.5 bg-[#00b67a]/20 backdrop-blur-md px-2 py-1 rounded-md border border-[#00b67a]/30">
+                 <div className="w-3.5 h-3.5 bg-[#00b67a] flex items-center justify-center relative transform rotate-45 rounded-[2px]">
+                     <Star className="w-2 h-2 text-white fill-white transform -rotate-45" />
+                 </div>
+                 <span className="text-[8px] font-bold text-white uppercase tracking-widest">TS {Math.min(5, cityRating + 0.2).toFixed(1)}</span>
+             </div>
+          </div>
           
           <AnimatePresence mode="wait">
             {insights ? (

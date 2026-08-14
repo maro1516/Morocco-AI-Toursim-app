@@ -28,13 +28,19 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const addNotification = useCallback((notif: Omit<Notification, 'id' | 'timestamp'>) => {
+    const id = Math.random().toString(36).substr(2, 9);
     const newNotif: Notification = {
       ...notif,
-      id: Math.random().toString(36).substr(2, 9),
+      id,
       timestamp: new Date().toISOString(),
       read: false
     };
     setNotifications(prev => [newNotif, ...prev].slice(0, 50));
+
+    // Auto-dismiss toast after 5s
+    setTimeout(() => {
+      markAsRead(id);
+    }, 5000);
   }, []);
 
   const markAsRead = (id: string) => {
@@ -106,27 +112,27 @@ const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (i
             key={notif.id}
             initial={{ opacity: 0, x: 50, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 20, scale: 0.95 }}
-            className="pointer-events-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 w-80 flex gap-4 items-start"
+            exit={{ opacity: 0, scale: 0.95 }}
+            className="pointer-events-auto group bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/60 p-3 max-w-sm flex gap-3 items-center"
           >
             <div className={`p-2 rounded-xl shrink-0 ${
-              notif.type === 'success' ? 'bg-emerald-50 text-emerald-600' :
-              notif.type === 'error' ? 'bg-rose-50 text-rose-600' :
-              notif.type === 'warning' ? 'bg-amber-50 text-amber-600' :
-              'bg-blue-50 text-blue-600'
+              notif.type === 'success' ? 'bg-emerald-500 text-white' :
+              notif.type === 'error' ? 'bg-rose-500 text-white' :
+              notif.type === 'warning' ? 'bg-amber-500 text-white' :
+              'bg-blue-500 text-white'
             }`}>
-              {notif.type === 'success' && <CheckCircle2 className="w-5 h-5" />}
-              {notif.type === 'error' && <AlertCircle className="w-5 h-5" />}
-              {notif.type === 'warning' && <AlertCircle className="w-5 h-5" />}
-              {notif.type === 'info' && <Info className="w-5 h-5" />}
+              {notif.type === 'success' && <CheckCircle2 className="w-4 h-4" />}
+              {notif.type === 'error' && <AlertCircle className="w-4 h-4" />}
+              {notif.type === 'warning' && <AlertCircle className="w-4 h-4" />}
+              {notif.type === 'info' && <Info className="w-4 h-4" />}
             </div>
-            <div className="flex-1 min-w-0">
-              <h4 className="text-sm font-bold text-slate-900 truncate">{notif.title}</h4>
-              <p className="text-xs text-slate-500 mt-1 line-clamp-2">{notif.message}</p>
+            <div className="flex-1 min-w-48 pr-4">
+              <h4 className="text-sm font-bold text-slate-800 leading-tight">{notif.title}</h4>
+              <p className="text-xs text-slate-500 mt-0.5 line-clamp-1 group-hover:line-clamp-3 transition-all duration-300">{notif.message}</p>
             </div>
             <button 
               onClick={() => onDismiss(notif.id)}
-              className="p-1 text-slate-400 hover:text-slate-600 transition-colors"
+              className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors ml-auto shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

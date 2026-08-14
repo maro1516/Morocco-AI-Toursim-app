@@ -57,16 +57,60 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'tour_backend.wsgi.application'
 
+import sys
+
+# DATABASE RESILIENCE & SCALABILITY FOR CLOUD SQL & BUSINESS INTELLIGENCE
+# By default, use connection pooling and automatic UNIX sockets for direct GCP connections.
+# Optionally configures a replica database to cleanly segregate live transaction logs from BI reporting queries.
+
+db_host = os.getenv('POSTGRES_HOST', 'db')
+db_port = os.getenv('POSTGRES_PORT', '5432')
+
+# Detect if we should route over Unix socket (standard Cloud run socket path starting with '/')
+db_config = {
+    'ENGINE': 'django.db.backends.postgresql',
+    'NAME': os.getenv('POSTGRES_DB', 'tour_db'),
+    'USER': os.getenv('POSTGRES_USER', 'tour_user'),
+    'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'tour_pass'),
+    'CONN_MAX_AGE': int(os.getenv('CONN_MAX_AGE', 600)),  # Reuse connections up to 10 mins (Resilience)
+    'OPTIONS': {
+        'connect_timeout': 10,
+        # Set parameters to optimize connection persistence on Cloud Run container scales
+        'keepalives': 1,
+        'keepalives_idle': 30,
+        'keepalives_interval': 10,
+        'keepalives_count': 5,
+    }
+}
+
+if db_host.startswith('/'):
+    # Connection via Unix Socket (Cloud Run sidecar or direct socket attachment)
+    db_config['HOST'] = db_host
+else:
+    db_config['HOST'] = db_host
+    db_config['PORT'] = db_port
+
 DATABASES = {
-    'default': {
+    'default': db_config,
+}
+
+# Scalability for Business Intelligence:
+# When active, BI analytical dashboards can direct read workloads to a secondary read-replica database.
+# Configure 'POSTGRES_REPLICA_HOST' to enable this separation.
+if os.getenv('POSTGRES_REPLICA_HOST'):
+    DATABASES['replica'] = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.getenv('POSTGRES_DB', 'tour_db'),
         'USER': os.getenv('POSTGRES_USER', 'tour_user'),
         'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'tour_pass'),
-        'HOST': os.getenv('POSTGRES_HOST', 'db'),
-        'PORT': os.getenv('POSTGRES_PORT', '5432'),
+        'HOST': os.getenv('POSTGRES_REPLICA_HOST'),
+        'PORT': os.getenv('POSTGRES_REPLICA_PORT', '5432'),
+        'CONN_MAX_AGE': int(os.getenv('CONN_MAX_AGE', 600)),
+        'OPTIONS': {
+            'connect_timeout': 5,
+        }
     }
-}
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

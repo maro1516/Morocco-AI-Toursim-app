@@ -34,7 +34,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
       }
 
       if (!finalSrc || finalSrc.includes('placeholder') || finalSrc === '') {
-        setImgSrc(`https://picsum.photos/seed/${alt ? alt.replace(/[^a-zA-Z0-9]/g, '') : 'morocco'}/800/600`);
+        setImgSrc(getMoroccanFallback(alt || prompt || ''));
       } else {
         setImgSrc(finalSrc);
       }
@@ -43,17 +43,50 @@ export const SmartImage: React.FC<SmartImageProps> = ({
     updateImage();
     const unsubscribe = imageService.subscribe(updateImage);
     return () => unsubscribe();
-  }, [src, alt]);
+  }, [src, alt, prompt]);
+
+  const getMoroccanFallback = (keyword: string): string => {
+    const kw = keyword.toLowerCase();
+    
+    // Curated high-resolution open-source Unsplash photos for Morocco
+    if (kw.includes('desert') || kw.includes('dune') || kw.includes('sahara') || kw.includes('camel') || kw.includes('trek')) {
+      return 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&q=80&w=800';
+    }
+    if (kw.includes('riad') || kw.includes('pool') || kw.includes('hotel') || kw.includes('room') || kw.includes('stay') || kw.includes('palace') || kw.includes('architecture')) {
+      return 'https://images.unsplash.com/photo-1541971875076-8f97a344446d?auto=format&fit=crop&q=80&w=800';
+    }
+    if (kw.includes('food') || kw.includes('tagine') || kw.includes('tea') || kw.includes('cook') || kw.includes('restaurant') || kw.includes('dine') || kw.includes('culinary')) {
+      return 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&q=80&w=800';
+    }
+    if (kw.includes('rug') || kw.includes('carpet') || kw.includes('spice') || kw.includes('stall') || kw.includes('pottery') || kw.includes('bazaar') || kw.includes('artisan') || kw.includes('shop') || kw.includes('craft') || kw.includes('souk')) {
+      return 'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&q=80&w=800';
+    }
+    if (kw.includes('chefchaouen') || kw.includes('blue') || kw.includes('pearl')) {
+      return 'https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&q=80&w=800';
+    }
+    if (kw.includes('sea') || kw.includes('beach') || kw.includes('essaouira') || kw.includes('coast') || kw.includes('atlantic')) {
+      return 'https://images.unsplash.com/photo-1627931326466-24e03f0b2405?auto=format&fit=crop&q=80&w=800';
+    }
+    if (kw.includes('marrakech')) {
+      return 'https://images.unsplash.com/photo-1597212618440-806262de496b?auto=format&fit=crop&q=80&w=800';
+    }
+    if (kw.includes('fes')) {
+      return 'https://images.unsplash.com/photo-1549221193-4a6c8e963c0a?auto=format&fit=crop&q=80&w=800';
+    }
+    
+    // Default gorgeous general Moroccan scenery fallback
+    return 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&q=80&w=800';
+  };
 
   return (
     <img 
-      src={imgSrc} 
+      src={imgSrc || undefined} 
       alt={alt} 
       className={className}
       onError={() => {
         if (!error) {
           setError(true);
-          setImgSrc(`https://picsum.photos/seed/${alt ? alt.replace(/[^a-zA-Z0-9]/g, '') : 'morocco'}/800/600`);
+          setImgSrc(getMoroccanFallback(alt || prompt || ''));
         }
       }}
       referrerPolicy="no-referrer"

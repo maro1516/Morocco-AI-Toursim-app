@@ -15,6 +15,7 @@ from django.shortcuts import redirect
 # Configure Gemini
 genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
 
+from .ai_config import get_generative_model
 from .models import Expense, VirtualCard, Booking, Stall, TravelPolicy, SavedItinerary, AuditLog, Profile
 from .serializers import (
     ExpenseSerializer, VirtualCardSerializer, BookingSerializer, 
@@ -249,7 +250,7 @@ def analyze_spending_view(request):
     role = request.data.get('role', 'user')
     policy = request.data.get('policy', {})
     
-    model = genai.GenerativeModel("gemini-3.1-pro-preview")
+    model = get_generative_model('spending_analysis')
     
     prompt = ""
     if role == 'finance_manager':
@@ -287,7 +288,7 @@ def parse_receipt_view(request):
     if not image_url:
         return Response({'error': 'No image URL provided'}, status=status.HTTP_400_BAD_REQUEST)
     
-    model = genai.GenerativeModel("gemini-2.5-flash-image")
+    model = get_generative_model('receipt_parser')
     prompt = "Extract the following from this receipt: Merchant Name, Date, Total Amount, Currency, Tax Amount, and Category. Return JSON."
     
     try:
@@ -305,7 +306,7 @@ def parse_receipt_view(request):
 @permission_classes([IsAuthenticated])
 def optimize_route_view(request):
     cities = request.data.get('cities', [])
-    model = genai.GenerativeModel("gemini-3-flash-preview")
+    model = get_generative_model('route_optimizer')
     
     prompt = f"You are a Moroccan travel logistics expert. Optimize this tour: {json.dumps(cities)}. Return ONLY a JSON array of city IDs in optimized order."
     
@@ -337,7 +338,7 @@ def city_insights_view(request):
     lat = request.data.get('lat')
     lng = request.data.get('lng')
     
-    model = genai.GenerativeModel("gemini-2.5-flash")
+    model = get_generative_model('city_insights')
     prompt = f"What are some highly-rated local attractions or restaurants near {city_name}?"
     
     try:
@@ -369,7 +370,7 @@ def city_insights_view(request):
 @permission_classes([AllowAny])
 def fetch_city_places_view(request):
     city_name = request.data.get('cityName')
-    model = genai.GenerativeModel("gemini-3-flash-preview")
+    model = get_generative_model('city_places')
     prompt = f"Find the best places to visit and top-rated hotels in {city_name}, Morocco. Include a mix of Activities, Hotels, and Restaurants. Return JSON array of objects with keys: name, description, price, category (Activity, Hotel, Restaurant), image."
     
     try:
@@ -382,7 +383,7 @@ def fetch_city_places_view(request):
 @permission_classes([AllowAny])
 def fetch_city_details_view(request):
     city_name = request.data.get('cityName')
-    model = genai.GenerativeModel("gemini-3-flash-preview")
+    model = get_generative_model('city_details')
     prompt = f"Provide detailed information about the city of {city_name}, Morocco. Include: description, 5 key highlights, 3-5 tags, budget level ($, $$, or $$$). Return JSON."
     
     try:
@@ -458,7 +459,7 @@ def populate_db(request):
 @permission_classes([AllowAny])
 def search_cities_view(request):
     query = request.data.get('query')
-    model = genai.GenerativeModel("gemini-3-flash-preview")
+    model = get_generative_model('city_search')
     prompt = f"Find 3-5 cities in Morocco that match the search query: \"{query}\". For each city, provide: name, description, category, image URL, coordinates (lat, lng). Return JSON array."
     
     try:

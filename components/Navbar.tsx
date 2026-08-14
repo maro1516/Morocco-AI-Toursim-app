@@ -25,7 +25,6 @@ interface NavbarProps {
   reservationsCount: number;
   handleLogout: () => void;
   isVisible: boolean;
-  logoUrl: string | null;
 }
 
 /**
@@ -46,8 +45,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   setIsBasketOpen,
   reservationsCount,
   handleLogout,
-  isVisible,
-  logoUrl
+  isVisible
 }) => {
   const [isMoreMenuOpen, setIsMoreMenuOpen] = React.useState(false);
   const [pendingRole, setPendingRole] = React.useState<User['role']>(activeRole);
@@ -95,27 +93,35 @@ export const Navbar: React.FC<NavbarProps> = memo(({
         stiffness: 260,
         damping: 20
       }}
-      className="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-50 glass-effect border border-slate-200/50 rounded-full shadow-lg h-16 md:h-20"
+      className="fixed top-0 left-0 w-full z-50 glass-effect border-b border-slate-200/50 shadow-lg h-16 md:h-20"
     >
       <div className="w-full h-full px-4 md:px-8 flex items-center justify-between">
         <div className="flex-shrink-0 flex items-center gap-3 cursor-pointer group" onClick={() => setActiveTab('home')}>
-          <div className="flex flex-col -space-y-1 md:-space-y-2">
-            <span className="text-[10px] md:text-sm font-bold tracking-[0.2em] text-cedar uppercase group-hover:text-gold transition-colors">Nano</span>
-            <span className="text-2xl md:text-4xl font-script text-gold group-hover:text-cedar transition-colors">Banana</span>
+          <div className="flex flex-col -space-y-1">
+            <span className="text-[10px] md:text-xs font-bold tracking-[0.2ea] text-cedar uppercase group-hover:text-gold transition-colors">Morocco AI</span>
+            <span className="text-xl md:text-2xl font-serif font-black tracking-tight text-gold group-hover:text-cedar transition-colors">TravelTour</span>
           </div>
-          <div className="w-10 h-10 md:w-12 h-12 flex items-center justify-center bg-yellow-400/20 rounded-2xl shadow-inner border border-yellow-400/30 group-hover:scale-110 transition-transform relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-transparent" />
-            {logoUrl ? (
-              <img src={logoUrl} alt="Nano Banana" className="w-full h-full object-contain p-1 relative z-10" referrerPolicy="no-referrer" />
-            ) : (
-              <svg viewBox="0 0 100 100" className="w-full h-full text-yellow-500 fill-current drop-shadow-sm relative z-10">
-                <path d="M25,75 Q45,85 75,25 Q65,15 25,75 Z" />
-                <rect x="45" y="45" width="15" height="15" rx="2" className="text-slate-800 fill-current" />
-                <path d="M45,52.5 L40,52.5 M60,52.5 L65,52.5 M52.5,45 L52.5,40 M52.5,60 L52.5,65" stroke="currentColor" strokeWidth="2" />
-                <circle cx="60" cy="35" r="3" className="text-slate-900 fill-current" />
-                <path d="M70,20 L72,25 L77,27 L72,29 L70,34 L68,29 L63,27 L68,25 Z" className="text-white fill-current" />
-              </svg>
-            )}
+          <div className="w-10 h-10 md:w-12 h-12 flex items-center justify-center bg-gold/10 rounded-2xl shadow-inner border border-gold/30 group-hover:scale-110 transition-transform relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-gold/20 to-transparent" />
+            <svg viewBox="0 0 100 100" className="w-full h-full text-gold fill-current drop-shadow-md relative z-10">
+              {/* Outer decorative ring */}
+              <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="2" fill="none" className="text-gold/40" />
+              <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="1" fill="none" strokeDasharray="4 4" className="text-gold/60" />
+              
+              {/* Moroccan 8-pointed star by overlaying two rotated squares */}
+              <g transform="translate(50, 50) scale(0.65)">
+                <rect x="-28" y="-28" width="56" height="56" rx="2" className="fill-gold" />
+                <rect x="-28" y="-28" width="56" height="56" rx="2" transform="rotate(45)" className="fill-gold" />
+                
+                {/* Inner cutout octagram layer */}
+                <rect x="-20" y="-20" width="40" height="40" rx="1.5" className="fill-cedar" />
+                <rect x="-20" y="-20" width="40" height="40" rx="1.5" transform="rotate(45)" className="fill-cedar" />
+                
+                {/* Central Sparkle/AI node */}
+                <path d="M0,-12 Q0,0 12,0 Q0,0 0,12 Q0,0 -12,0 Q0,0 0,-12 Z" className="fill-gold" />
+                <circle cx="0" cy="0" r="3" className="fill-white" />
+              </g>
+            </svg>
           </div>
         </div>
         
@@ -254,9 +260,12 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">View As</p>
                         <div className="space-y-2">
                           <select 
-                            value={pendingRole}
-                            onChange={(e) => setPendingRole(e.target.value as User['role'])}
-                            className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none focus:border-gold"
+                            value={activeRole}
+                            onChange={(e) => {
+                              setActiveRole(e.target.value as User['role']);
+                              setIsUserMenuOpen(false);
+                            }}
+                            className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none focus:border-gold cursor-pointer"
                           >
                             {USER_ROLES.map(role => (
                               <option key={role} value={role}>
@@ -264,13 +273,6 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                               </option>
                             ))}
                           </select>
-                          <button
-                            onClick={handleValidateRole}
-                            disabled={pendingRole === activeRole}
-                            className="w-full py-2 bg-gold text-white text-xs font-bold rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            Validate
-                          </button>
                         </div>
                       </div>
                     )}

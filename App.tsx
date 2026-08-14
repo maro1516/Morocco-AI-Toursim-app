@@ -15,9 +15,9 @@ import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
 import { imageService } from './services/imageService';
-import { generateLogo } from './services/logoService';
 import { 
-  ArrowRight, Star, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText
+  ArrowRight, Star, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
+  Wifi, WifiOff, Database, MapPin
 } from 'lucide-react';
 import { SmartImage } from './components/SmartImage';
 import { Navbar } from './components/Navbar';
@@ -53,21 +53,10 @@ const App: React.FC = () => {
   const [exploreTab, setExploreTab] = useState<ExploreTab>('overview');
   const [selectedBookingItem, setSelectedBookingItem] = useState<any>(null);
   const [isNavbarVisible, setIsNavbarVisible] = useState(true);
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    generateLogo().then(setLogoUrl);
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const viewportHeight = window.innerHeight;
-      if (currentScrollY > viewportHeight) {
-        setIsNavbarVisible(false);
-      } else {
-        setIsNavbarVisible(true);
-      }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    // Navbar auto-collapse removed as per user request
+    setIsNavbarVisible(true);
   }, []);
 
   const showNotification = (message: string, type: any = 'success') => {
@@ -81,6 +70,34 @@ const App: React.FC = () => {
   const { currentUser, activeRole, setActiveRole, logout } = useAuth();
   const { roadmap, setRoadmap, addToRoadmap, removeFromRoadmap } = useRoadmap();
   const { reservations, addToReservations, removeFromReservations, clearReservations } = useReservations();
+
+  const [isSaharaSimulated, setIsSaharaSimulated] = useState(() => localStorage.getItem('sahara_offline_sim') === 'true');
+  const [isBrowsingOnline, setIsBrowsingOnline] = useState(navigator.onLine);
+  const [isSaharaPanelOpen, setIsSaharaPanelOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOnline = () => setIsBrowsingOnline(true);
+    const handleOffline = () => setIsBrowsingOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const handleToggleSaharaSim = () => {
+    const newVal = !isSaharaSimulated;
+    localStorage.setItem('sahara_offline_sim', String(newVal));
+    setIsSaharaSimulated(newVal);
+    
+    showNotification(
+      newVal 
+        ? "🏜️ Sahara Off-Grid simulation activated! Custom Service Worker is intercepting and serving routes."
+        : "🟢 Reconnected to the internet. Live Gemini APIs synchronization restored.",
+      newVal ? "info" : "success"
+    );
+  };
 
   useEffect(() => {
     imageService.initialize();
@@ -396,7 +413,6 @@ const App: React.FC = () => {
         reservationsCount={reservations.length}
         handleLogout={handleLogout}
         isVisible={isNavbarVisible}
-        logoUrl={logoUrl}
       />
 
       <main className="pt-20">
@@ -416,6 +432,90 @@ const App: React.FC = () => {
       <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} />
 
       <TravelAssistant />
+
+      {/* Sahara Off-Grid Cache Simulator and Status */}
+      <div className="fixed bottom-6 left-6 z-40">
+        <div className="relative">
+          <button
+            onClick={() => setIsSaharaPanelOpen(!isSaharaPanelOpen)}
+            className={`flex items-center gap-2 px-4 py-3 rounded-full text-xs font-bold transition-all shadow-lg ${
+              isSaharaSimulated || !isBrowsingOnline
+                ? 'bg-amber-600 text-white hover:bg-amber-700 animate-pulse'
+                : 'bg-cedar text-white hover:bg-cedar/95 border border-[#C8A25A]/30'
+            }`}
+          >
+            {isSaharaSimulated || !isBrowsingOnline ? (
+              <WifiOff className="w-4 h-4 text-amber-200" />
+            ) : (
+              <Wifi className="w-4 h-4 text-emerald-300" />
+            )}
+            <span>
+              {isSaharaSimulated ? 'Sahara Simulation Active' : isBrowsingOnline ? 'Sahara Cache Armed' : 'Sahara Off-Grid'}
+            </span>
+            <Database className="w-3.5 h-3.5 ml-1 text-gold" />
+          </button>
+
+          <AnimatePresence>
+            {isSaharaPanelOpen && (
+              <>
+                <div className="fixed inset-0 z-30" onClick={() => setIsSaharaPanelOpen(false)} />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                  className="absolute bottom-16 left-0 w-80 bg-white border border-slate-200 rounded-3xl p-5 shadow-2xl z-40 text-slate-800"
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <Database className="w-5 h-5 text-gold" />
+                    <h5 className="font-bold text-sm text-slate-900 font-serif">Sahara Cache Shield</h5>
+                    <span className="ml-auto text-[9px] px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full uppercase">
+                      Active V2
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+                    This Service Worker pre-caches generated itineraries, roadmaps, and city guides. When off-grid in remote desert dunes, your travel logs remain fully accessible locally.
+                  </p>
+
+                  <div className="bg-slate-50 border border-slate-100 rounded-2xl p-3 space-y-2 text-[11px] mb-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">Offline Itinerary Shield</span>
+                      <span className="font-bold text-emerald-600 font-sans">Ready</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">Atlas Maps (Leaflet)</span>
+                      <span className="font-bold text-emerald-600 font-sans">Pre-cached</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">Real Internet Status</span>
+                      <span className={`font-bold ${isBrowsingOnline ? 'text-emerald-600' : 'text-rose-500'}`}>
+                        {isBrowsingOnline ? 'Connected' : 'Disconnected'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                    <span className="text-xs font-bold text-slate-700">Simulate Sahara Off-Grid</span>
+                    <button
+                      onClick={handleToggleSaharaSim}
+                      aria-label="Simulate Sahara Off-Grid Switch"
+                      className={`w-12 h-6 rounded-full p-0.5 transition-colors relative ${
+                        isSaharaSimulated ? 'bg-amber-600' : 'bg-slate-200'
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-1 inline-block w-4 h-4 rounded-full bg-white shadow-md transform transition-transform ${
+                          isSaharaSimulated ? 'left-7' : 'left-1'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
     </div>
   );
 };

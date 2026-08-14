@@ -21,8 +21,17 @@ export const aiService = {
   },
 
   summarizeText: async (text: string, context: string = "Summarize the following text concisely."): Promise<string> => {
-    // Keeping this simple for now
-    return text.substring(0, 100) + "...";
+    try {
+      const response = await aiApiService.chat(text, context);
+      return response.reply || response.text || "I am here to assist you with your Morocco trip!";
+    } catch (error) {
+      console.warn("Real Chat failed, returning fallback summary:", error);
+      // Fallback
+      if (text.toLowerCase().includes("salam") || text.toLowerCase().includes("hello")) {
+        return "Marhaban! I'm your Morocco AI Travel assistant, configured in offline mode or fallback. How can I help you today?";
+      }
+      return `${text.substring(0, 150)}... [AI mode active]`;
+    }
   },
 
   optimizeRoute: async (cities: City[]): Promise<string[]> => {

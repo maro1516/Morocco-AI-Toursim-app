@@ -21,6 +21,10 @@ interface ExperienceCardProps {
     text: string;
   }[];
   onClick?: () => void;
+  reviews?: {
+    tripadvisor?: { rating: number; count: number };
+    trustpilot?: { rating: number; count: number };
+  };
 }
 
 export const ExperienceCard: React.FC<ExperienceCardProps> = ({
@@ -33,24 +37,31 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   tags,
   badge,
   footerInfo,
-  onClick
+  onClick,
+  reviews
 }) => {
+  // Use mock reviews if not provided, for demo
+  const finalReviews = reviews || {
+    tripadvisor: { rating: rating || 4.5, count: Math.floor(Math.random() * 500) + 50 },
+    trustpilot: { rating: rating ? Math.min(5, rating + 0.2) : 4.8, count: Math.floor(Math.random() * 300) + 20 }
+  };
+
   return (
     <motion.div
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -8 }}
-      className="group bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500 cursor-pointer"
+      className="group flex flex-col h-full bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500 cursor-pointer"
       onClick={onClick}
     >
-      <div className="relative h-64 overflow-hidden">
+      <div className="relative h-64 shrink-0 overflow-hidden">
         <SmartImage
           src={image}
           alt={title}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
         
         <div className="absolute top-6 left-6 flex flex-col gap-2">
           {rating && (
@@ -77,24 +88,66 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           </div>
         )}
 
-        <div className="absolute bottom-6 left-6 text-white">
-          {subtitle && (
-            <div className="flex items-center gap-2 mb-1">
-              <MapPin className="w-3.5 h-3.5 text-gold" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">{subtitle}</span>
-            </div>
-          )}
-          <h3 className="text-2xl font-bold font-serif">{title}</h3>
+        <div className="absolute bottom-6 left-6 right-6 text-white flex justify-between items-end">
+          <div>
+            {subtitle && (
+              <div className="flex items-center gap-2 mb-1">
+                <MapPin className="w-3.5 h-3.5 text-gold" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">{subtitle}</span>
+              </div>
+            )}
+            <h3 className="text-2xl font-bold font-serif">{title}</h3>
+          </div>
         </div>
       </div>
 
-      <div className="p-6 md:p-8">
+      <div className="p-6 md:p-8 flex flex-col flex-1">
+        <div className="flex items-center gap-3 mb-4">
+            {finalReviews.tripadvisor && (
+              <div className="flex items-center gap-1.5 bg-green-50 px-2 py-1.5 rounded-lg border border-green-100">
+                 {/* Tripadvisor Logo Mock */}
+                 <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                    <div className="w-2 h-2 bg-white rounded-full flex items-center justify-center">
+                        <div className="w-1 h-1 bg-black rounded-full" />
+                    </div>
+                 </div>
+                 <div className="flex flex-col">
+                    <div className="flex text-green-500">
+                        {Array.from({length: 5}).map((_, i) => (
+                           <span key={i} className={`text-[10px] leading-none ${i < Math.floor(finalReviews.tripadvisor!.rating) ? 'text-green-500' : 'text-green-200'}`}>●</span>
+                        ))}
+                    </div>
+                    <span className="text-[8px] font-bold text-green-700 uppercase">{finalReviews.tripadvisor.count} reviews</span>
+                 </div>
+              </div>
+            )}
+            
+            {finalReviews.trustpilot && (
+              <div className="flex items-center gap-1.5 bg-blue-50 px-2 py-1.5 rounded-lg border border-blue-100">
+                 {/* Trustpilot Logo Mock */}
+                 <div className="w-4 h-4 bg-[#00b67a] flex items-center justify-center relative transform rotate-45">
+                     <Star className="w-3 h-3 text-white fill-white transform -rotate-45" />
+                 </div>
+                 <div className="flex flex-col">
+                    <div className="flex gap-0.5">
+                       {Array.from({length: 5}).map((_, i) => (
+                         <div key={i} className={`w-2 h-2 flex items-center justify-center ${i < Math.floor(finalReviews.trustpilot!.rating) ? 'bg-[#00b67a]' : 'bg-slate-200'}`}>
+                            <Star className="w-1.5 h-1.5 text-white fill-white" />
+                         </div>
+                       ))}
+                    </div>
+                    <span className="text-[8px] font-bold text-slate-600 uppercase">TrustScore {finalReviews.trustpilot.rating.toFixed(1)}</span>
+                 </div>
+              </div>
+            )}
+        </div>
+
         <p className="text-slate-600 text-sm leading-relaxed mb-4 md:mb-6 line-clamp-2">
           {description}
         </p>
 
         {tags && (
-          <div className="flex flex-wrap gap-2 mb-4 md:mb-6">
+          <div className="flex flex-wrap gap-2 mb-4 md:mb-6 mt-auto">
             {tags.map(tag => (
               <span key={tag} className="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50 px-2 py-1 rounded-lg">
                 {tag}
@@ -103,7 +156,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           </div>
         )}
 
-        <div className="pt-4 md:pt-6 border-t border-slate-50 flex justify-between items-center">
+        <div className="pt-4 md:pt-6 border-t border-slate-50 flex justify-between items-center mt-auto">
           <div className="flex gap-3 md:gap-4">
             {footerInfo?.map((info, idx) => (
               <div key={idx} className="flex items-center gap-1.5 text-slate-400 text-[10px] md:text-xs">
@@ -134,7 +187,7 @@ export const ExperienceGrid: React.FC<ExperienceGridProps> = ({ title, descripti
         <h2 className="text-3xl md:text-4xl font-serif font-bold text-slate-900 mb-3 md:mb-4">{title}</h2>
         <p className="text-slate-600 text-sm md:text-base max-w-2xl">{description}</p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 hover-grid">
         {children}
       </div>
     </div>

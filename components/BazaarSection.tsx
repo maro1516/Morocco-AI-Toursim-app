@@ -3,9 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { STALLS } from '../constants';
 import { Stall, Product, User } from '../types';
-import { Star, ShoppingBag, ArrowLeft, Heart, Users, ShieldCheck, CreditCard, CheckCircle2 } from 'lucide-react';
+import { Star, ShoppingBag, ArrowLeft, Heart, Users, ShieldCheck, CreditCard, CheckCircle2, Check, Sparkles } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { SmartImage } from './SmartImage';
+import { dataService } from '../services/dataService';
 
 export const BazaarSection: React.FC<{ 
   onBook: (item: any) => void;
@@ -16,9 +17,69 @@ export const BazaarSection: React.FC<{
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [registrationType, setRegistrationType] = useState<'artisan' | 'business' | 'guide'>('artisan');
 
+  // Input States for Join Modal
+  const [businessName, setBusinessName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [craftDescription, setCraftDescription] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+
   useEffect(() => {
     setCurrentUser(storageService.getCurrentUser());
   }, []);
+
+  const handleStartSubscription = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!businessName || !contactEmail || !craftDescription) {
+      onShowNotification?.('Please fill out all fields', 'error');
+      return;
+    }
+    setIsSubmitting(true);
+    
+    const newStallId = `stall_${Date.now()}`;
+    const newStall: Stall = {
+      id: newStallId,
+      name: businessName,
+      owner: currentUser?.name || 'Local Artisan Partner',
+      description: craftDescription,
+      image: `https://picsum.photos/seed/${newStallId}/600/400`,
+      products: [
+        {
+          id: `prod_${Date.now()}_1`,
+          name: `Authentic Heritage Work (${registrationType === 'artisan' ? 'Handcraft' : 'Service'})`,
+          price: 150,
+          image: `https://picsum.photos/seed/prod-1-${newStallId}/600/400`,
+          category: 'Textiles'
+        }
+      ],
+      rating: 5.0
+    };
+
+    try {
+      await dataService.saveStall(newStall);
+      await dataService.saveAuditLog({
+        id: `log_bazaar_join_${Date.now()}`,
+        action: 'Artisan Registered',
+        details: `Self-registered ${registrationType}: "${businessName}" (${contactEmail})`,
+        userId: currentUser?.id || 'guest_artisan',
+        status: 'success',
+        timestamp: new Date().toISOString()
+      });
+
+      setIsSuccess(true);
+      onShowNotification?.('Artisan Registered Successfully!', 'success');
+      
+      // Reset inputs
+      setBusinessName('');
+      setContactEmail('');
+      setCraftDescription('');
+    } catch (err) {
+      console.error('Onboarding registry failed:', err);
+      onShowNotification?.('Failed to register. Standard server query config issue.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleToggleFavorite = (e: React.MouseEvent, itemId: string) => {
     e.stopPropagation();
@@ -214,60 +275,98 @@ export const BazaarSection: React.FC<{
                 </div>
               </div>
 
-              <div className="w-full md:w-3/5 p-10">
-                <div className="flex justify-between items-center mb-8">
-                  <h4 className="text-xl font-bold">Registration</h4>
-                  <button onClick={() => setShowJoinModal(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
-                    <ArrowLeft className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">I am a...</label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {(['artisan', 'business', 'guide'] as const).map((type) => (
-                        <button
-                          key={type}
-                          onClick={() => setRegistrationType(type)}
-                          className={`py-3 rounded-xl border text-xs font-bold transition-all capitalize ${
-                            registrationType === type 
-                              ? 'bg-gold border-gold text-white shadow-md' 
-                              : 'bg-white border-slate-100 text-slate-500 hover:border-gold/40'
-                          }`}
-                        >
-                          {type}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <input 
-                      type="text" 
-                      placeholder="Business/Stall Name" 
-                      className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all"
-                    />
-                    <input 
-                      type="email" 
-                      placeholder="Contact Email" 
-                      className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all"
-                    />
-                    <textarea 
-                      placeholder="Tell us about your craft/service..." 
-                      rows={3}
-                      className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all resize-none"
-                    />
-                  </div>
-
-                  <div className="pt-4">
-                    <button className="w-full bg-gold text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-cedar transition-all shadow-lg shadow-gold/20">
-                      <CreditCard className="w-5 h-5" /> Start Subscription
+              <div className="w-full md:w-3/5 p-10 flex flex-col justify-between">
+                <div>
+                  <div className="flex justify-between items-center mb-8">
+                    <h4 className="text-xl font-bold">Registration</h4>
+                    <button onClick={() => { setShowJoinModal(false); setIsSuccess(false); }} className="text-slate-400 hover:text-slate-600 transition-colors">
+                      <ArrowLeft className="w-5 h-5" />
                     </button>
-                    <p className="text-[10px] text-center text-slate-400 mt-4">
-                      By joining, you agree to our Terms of Service and Privacy Policy.
-                    </p>
                   </div>
+
+                  {isSuccess ? (
+                    <motion.div 
+                      initial={{ scale: 0.95, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="text-center py-8 space-y-4"
+                    >
+                      <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-200 shadow-sm">
+                        <Check className="w-8 h-8" />
+                      </div>
+                      <h4 className="text-2xl font-serif font-bold text-slate-900">Successfully Signed Up!</h4>
+                      <p className="text-sm text-slate-500 max-w-sm mx-auto">
+                        Your professional {registrationType} stall has been uploaded directly to Firestore and added to the marketplace.
+                      </p>
+                      <button 
+                        onClick={() => { setShowJoinModal(false); setIsSuccess(false); }}
+                        className="mt-6 px-6 py-3 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition shadow-md shadow-emerald-600/10 text-xs"
+                      >
+                        Go back to marketplace
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <form onSubmit={handleStartSubscription} className="space-y-6">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">I am a...</label>
+                        <div className="grid grid-cols-3 gap-3">
+                          {(['artisan', 'business', 'guide'] as const).map((type) => (
+                            <button
+                              key={type}
+                              type="button"
+                              onClick={() => setRegistrationType(type)}
+                              className={`py-3 rounded-xl border text-xs font-bold transition-all capitalize ${
+                                registrationType === type 
+                                  ? 'bg-gold border-gold text-white shadow-md' 
+                                  : 'bg-white border-slate-100 text-slate-500 hover:border-gold/40'
+                              }`}
+                            >
+                              {type}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <input 
+                          type="text" 
+                          required
+                          placeholder="Business/Stall Name" 
+                          value={businessName}
+                          onChange={(e) => setBusinessName(e.target.value)}
+                          className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all text-sm text-slate-800"
+                        />
+                        <input 
+                          type="email" 
+                          required
+                          placeholder="Contact Email" 
+                          value={contactEmail}
+                          onChange={(e) => setContactEmail(e.target.value)}
+                          className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all text-sm text-slate-800"
+                        />
+                        <textarea 
+                          required
+                          placeholder="Tell us about your craft/service..." 
+                          rows={3}
+                          value={craftDescription}
+                          onChange={(e) => setCraftDescription(e.target.value)}
+                          className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all resize-none text-sm text-slate-800"
+                        />
+                      </div>
+
+                      <div className="pt-4">
+                        <button 
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="w-full bg-gold text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-cedar transition-all shadow-lg shadow-gold/20 disabled:opacity-50"
+                        >
+                          <CreditCard className="w-5 h-5" /> {isSubmitting ? 'Registering...' : 'Start Subscription'}
+                        </button>
+                        <p className="text-[10px] text-center text-slate-400 mt-4">
+                          By joining, you agree to our Terms of Service and Privacy Policy. Direct micro-transactions.
+                        </p>
+                      </div>
+                    </form>
+                  )}
                 </div>
               </div>
             </motion.div>

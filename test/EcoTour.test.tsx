@@ -17,23 +17,23 @@ describe('EcoTour Component', () => {
   });
 
   it('allows contributing to a project', () => {
-    const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const notificationMock = vi.fn();
     
-    render(<EcoTour />);
+    render(<EcoTour onShowNotification={notificationMock} />);
     
     // Initial state check
-    expect(screen.getAllByText(/12/)[0]).toBeDefined(); // 12 Trees
+    expect(screen.getByText('12')).toBeDefined(); 
+    expect(screen.getByText('Trees')).toBeDefined();
     
     // Find and click the first contribute button
     const contributeBtns = screen.getAllByText('Contribute Now');
     fireEvent.click(contributeBtns[0]);
     
-    // Verify alert was called
-    expect(alertMock).toHaveBeenCalledWith(expect.stringContaining('Thank you for contributing'));
+    // Verify notification was called
+    expect(notificationMock).toHaveBeenCalledWith(expect.stringContaining('Thank you for contributing'), 'success');
     
     // Verify state updated (12 -> 13 trees)
-    expect(screen.getByText(/13/)).toBeDefined();
-    
-    alertMock.mockRestore();
+    expect(screen.getByText('13')).toBeDefined();
+    expect(screen.getByText('Trees')).toBeDefined();
   });
 });

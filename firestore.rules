@@ -1,0 +1,202 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. DEFAULT DENY ALL CATCH-ALL SAFETY NET
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. REUSABLE SYSTEM PRIMITIVES & IDENTITY CONSTRAINTS
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isUserVerified() {
+      // Mandate verification or standard secure Google Sign-in provider identity verification
+      return isSignedIn() && (
+        request.auth.token.email_verified == true || 
+        request.auth.token.firebase.sign_in_provider == 'google.com'
+      );
+    }
+
+    function isOwner(userId) {
+      return isUserVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Role detection by checking user documents
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isUserVerified() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserRole() == 'admin';
+    }
+
+    function isFinanceManager() {
+      return isUserVerified() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserRole() == 'finance_manager';
+    }
+
+    function isTravelManager() {
+      return isUserVerified() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserRole() == 'travel_manager';
+    }
+
+    // 3. SECURE ENTITY VALIDATORS
+
+    // Users Collection Helper
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'email', 'name', 'role']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.name is string && data.name.size() <= 128 &&
+             data.role is string && data.role.size() <= 50;
+    }
+
+    // Expenses Collection Helper
+    function isValidExpense(data) {
+      return data.keys().hasAll(['id', 'userId', 'amount', 'currency', 'category', 'date', 'status', 'isCompliant']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.amount is number && data.amount >= 0 &&
+             data.currency is string && data.currency.size() <= 10 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.date is string && data.date.size() <= 20 &&
+             data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected') &&
+             data.isCompliant is bool;
+    }
+
+    // Virtual Cards Helper
+    function isValidCard(data) {
+      return data.keys().hasAll(['id', 'userId', 'lastFour', 'expiry', 'limit', 'spent', 'status']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.lastFour is string && data.lastFour.size() == 4 &&
+             data.expiry is string && data.expiry.size() <= 10 &&
+             data.limit is number && data.limit >= 0 &&
+             data.spent is number && data.spent >= 0 &&
+             data.status is string && (data.status == 'active' || data.status == 'frozen');
+    }
+
+    // Booking Helper
+    function isValidBooking(data) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'itemName', 'date', 'amount', 'status', 'customerName']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.type is string && (data.type == 'hotel' || data.type == 'activity' || data.type == 'bazaar') &&
+             data.itemName is string && data.itemName.size() <= 200 &&
+             data.date is string && data.date.size() <= 50 &&
+             data.amount is number && data.amount >= 0 &&
+             data.status is string && (data.status == 'confirmed' || data.status == 'pending' || data.status == 'cancelled') &&
+             data.customerName is string && data.customerName.size() <= 128;
+    }
+
+    // Saved Itinerary Helper
+    function isValidItinerary(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'itinerary', 'createdAt', 'style']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.itinerary is list && data.itinerary.size() <= 100 &&
+             data.createdAt is string && data.createdAt.size() <= 50 &&
+             data.style is string && data.style.size() <= 50;
+    }
+
+    // 4. PATH ROUTINGS (COLLECTION MATCHES)
+
+    // User Collection Rules
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin() || isFinanceManager();
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().role == 'employee';
+      allow update: if (isOwner(userId) || isAdmin()) && isValidUser(incoming()) && (
+        // Safeguard Role and ID Hijacking (Owner cannot change role)
+        (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatar', 'favorites', 'companyId'])) ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Expenses Collection Rules
+    match /expenses/{expenseId} {
+      allow get: if isUserVerified() && (isOwner(existing().userId) || isFinanceManager() || isAdmin());
+      allow list: if isUserVerified() && (existing().userId == request.auth.uid || isFinanceManager() || isAdmin());
+      allow create: if isUserVerified() && isValidId(expenseId) && isValidExpense(incoming()) && isOwner(incoming().userId) && incoming().status == 'pending';
+      allow update: if isUserVerified() && isValidExpense(incoming()) && (
+        // Employee can modify details of a pending claim (without mutating ownership, amount, status)
+        (isOwner(existing().userId) && existing().status == 'pending' && incoming().diff(existing()).affectedKeys().hasOnly(['amount', 'category', 'date', 'merchant', 'receiptUrl', 'taxAmount', 'isCompliant'])) ||
+        // Manager can change approval status
+        ((isFinanceManager() || isAdmin()) && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isUserVerified() && (isOwner(existing().userId) && existing().status == 'pending') || isAdmin();
+    }
+
+    // Virtual Cards Rules
+    match /virtual_cards/{cardId} {
+      allow get: if isUserVerified() && (isOwner(existing().userId) || isFinanceManager() || isAdmin());
+      allow list: if isUserVerified() && (existing().userId == request.auth.uid || isFinanceManager() || isAdmin());
+      allow create: if isAdmin() || isFinanceManager();
+      allow update: if isUserVerified() && (
+        // Owner freezing/unfreezing card status
+        (isOwner(existing().userId) && incoming().diff(existing()).affectedKeys().hasOnly(['status'])) ||
+        isAdmin() ||
+        isFinanceManager()
+      );
+      allow delete: if isAdmin() || isFinanceManager();
+    }
+
+    // Bookings Rules
+    match /bookings/{bookingId} {
+      allow get: if isUserVerified() && (isOwner(existing().userId) || isTravelManager() || isAdmin());
+      allow list: if isUserVerified() && (existing().userId == request.auth.uid || isTravelManager() || isAdmin());
+      allow create: if isUserVerified() && isValidId(bookingId) && isValidBooking(incoming()) && isOwner(incoming().userId) && incoming().status == 'pending';
+      allow update: if isUserVerified() && (
+        // Allow user to cancel reservation
+        (isOwner(existing().userId) && incoming().diff(existing()).affectedKeys().hasOnly(['status']) && incoming().status == 'cancelled') ||
+        isAdmin() ||
+        isTravelManager()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Saved Itineraries Rules
+    match /saved_itineraries/{itineraryId} {
+      allow get: if isUserVerified() && (isOwner(existing().userId) || isAdmin());
+      allow list: if isUserVerified() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isUserVerified() && isValidId(itineraryId) && isValidItinerary(incoming()) && isOwner(incoming().userId);
+      allow update: if isUserVerified() && isOwner(existing().userId) && isValidItinerary(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isUserVerified() && isOwner(existing().userId);
+    }
+
+    // Audit Logs Rules
+    match /audit_logs/{logId} {
+      allow get: if isAdmin() || isFinanceManager();
+      allow list: if isAdmin() || isFinanceManager();
+      allow create: if isUserVerified() && incoming().userId == request.auth.uid;
+      // Audit logs are entirely immutable: no updates or deletes permitted
+      allow update, delete: if false;
+    }
+
+    // Stalls Directory
+    match /stalls/{stallId} {
+      allow read: if true; // Public directories
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Travel Policies
+    match /travel_policies/{policyId} {
+      allow read: if isUserVerified();
+      allow create, update, delete: if isAdmin() || isTravelManager();
+    }
+  }
+}

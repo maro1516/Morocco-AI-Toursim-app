@@ -3,5 +3,8 @@
   "description": "The ultimate AI-powered travel guide for Morocco. Plan your perfect trip with smart itinerary optimization, real-time insights, and seamless expense management.",
   "requestFramePermissions": [
     "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }

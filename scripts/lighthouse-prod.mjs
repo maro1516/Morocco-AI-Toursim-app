@@ -41,6 +41,18 @@ for (const path of PAGES) {
       lcp: Math.round(lcp),
       cls: Number(r.audits['cumulative-layout-shift'].numericValue.toFixed(3)),
     });
+    // Diagnostics for fixing: LCP element and phases, failed SEO/best-practice audits, top savings.
+    const a = r.audits;
+    const lcpItems = a['largest-contentful-paint-element']?.details?.items ?? [];
+    const node = lcpItems[0]?.items?.[0]?.node ?? lcpItems[0]?.node;
+    const phases = (lcpItems[1]?.items ?? []).map((p) => `${p.phase ?? p.label}=${Math.round(p.timing ?? 0)}`).join(' ');
+    const failed = (cat) => r.categories[cat].auditRefs.map((x) => a[x.id]).filter((x) => x && x.score !== null && x.score < 1 && x.scoreDisplayMode !== 'informative' && x.scoreDisplayMode !== 'notApplicable').map((x) => x.id);
+    const opps = Object.values(a).filter((x) => x.details?.type === 'opportunity' && (x.details.overallSavingsMs ?? 0) > 100)
+      .sort((x, y) => y.details.overallSavingsMs - x.details.overallSavingsMs).slice(0, 4)
+      .map((x) => `${x.id} ${Math.round(x.details.overallSavingsMs)}ms`);
+    const blocking = (a['render-blocking-resources']?.details?.items ?? []).map((i) => i.url.replace(ORIGIN, '')).slice(0, 5);
+    const bigImages = (a['network-requests']?.details?.items ?? []).filter((i) => i.resourceType === 'Image').sort((x, y) => y.transferSize - x.transferSize).slice(0, 2).map((i) => `${i.url.slice(0, 90)} ${Math.round(i.transferSize / 1024)}KB`);
+    console.log(`DIAG ${path}\n  LCP node: ${node?.snippet ?? '?'} (${node?.selector ?? ''})\n  LCP phases: ${phases}\n  SEO failed: ${failed('seo').join(', ') || '-'}\n  BP failed: ${failed('best-practices').join(', ') || '-'}\n  A11y failed: ${failed('accessibility').join(', ') || '-'}\n  Opportunities: ${opps.join(', ') || '-'}\n  Render-blocking: ${blocking.join(', ') || '-'}\n  Largest images: ${bigImages.join(' | ') || '-'}`);
   } catch (e) {
     rows.push({ path, error: String(e.message).slice(0, 200) });
   }

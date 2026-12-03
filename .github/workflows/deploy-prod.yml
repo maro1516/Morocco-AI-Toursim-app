@@ -1,0 +1,68 @@
+# Production: every push to `master` is tested, built and deployed to https://moroccoaitour.com
+# (Firebase Hosting default site, project gen-lang-client-0843107815). Can also be started by hand.
+# Needs the repo secret FIREBASE_SERVICE_ACCOUNT (service-account JSON with the Firebase Hosting Admin role).
+# If the smoke test fails, the previous Firebase release is restored (hosting:clone SITE@VERSION -> SITE:live).
+# Rollback by hand: run this workflow on branch release/v1.0.1 (the code live before v1.1.0).
+name: Deploy production
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PROJECT: gen-lang-client-0843107815
+      SITE_URL: https://moroccoaitour.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap uses git dates
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/seo-audit.mjs
+      - name: Credentials
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          [ -n "$SA" ] || { echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is missing (Settings > Secrets and variables > Actions)"; exit 1; }
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Remember the live release (for rollback)
+        run: |
+          npx --yes firebase-tools@13 hosting:channel:list --project "$PROJECT" --json > channels.json || true
+          jq -r '.result.channels[]? | select(.name|endswith("/live")) | .release.version.name' channels.json > prev_version.txt || true
+          echo "previous: $(cat prev_version.txt)"
+      - name: Deploy to Firebase Hosting (production)
+        run: npx --yes firebase-tools@13 deploy --only hosting --project "$PROJECT" --non-interactive
+      - name: Smoke test
+        id: smoke
+        run: |
+          sleep 10; bad=0
+          for p in / /destinations /destinations/merzouga /guides /guides/sahara-desert-trip /sahara /faq /planner; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL$p"); echo "$p $c"
+            [ "$c" = 200 ] || bad=1
+          done
+          exit $bad
+      - name: Roll back on failure
+        if: failure() && steps.smoke.outcome == 'failure'
+        run: |
+          PREV=$(cat prev_version.txt)
+          [ -n "$PREV" ] || { echo "::error::No previous release recorded; roll back by running this workflow on release/v1.0.1"; exit 1; }
+          SITE_ID=$(echo "$PREV" | cut -d/ -f2)
+          npx --yes firebase-tools@13 hosting:clone "$SITE_ID@$(echo "$PREV" | awk -F/ '{print $NF}')" "$SITE_ID:live" --project "$PROJECT" || \
+            echo "::error::Automatic rollback failed; run this workflow on release/v1.0.1"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

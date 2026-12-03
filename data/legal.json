@@ -174,13 +174,15 @@
     {
       "title": "The service",
       "body": [
-        "Morocco AI Tour helps you discover Morocco, plan itineraries with an AI planner, use offline tools such as Sahara mode, and send booking requests to local providers and artisans in the Grand Bazaar. By using the site you accept these terms."
+        "[ai-on] Morocco AI Tour helps you discover Morocco, plan itineraries with an AI planner, use offline tools such as Sahara mode, and send booking requests to local providers and artisans in the Grand Bazaar. By using the site you accept these terms.",
+        "[ai-off] Morocco AI Tour helps you discover Morocco, plan itineraries built from our Morocco travel guide, use offline tools such as Sahara mode, and send booking requests to local providers and artisans in the Grand Bazaar. AI answers are not switched on yet; they will be added later. By using the site you accept these terms."
       ]
     },
     {
-      "title": "AI suggestions",
+      "title": "Suggested itineraries and answers",
       "body": [
-        "Itineraries and answers are generated automatically and may contain mistakes. Check opening hours, prices, travel conditions and safety information with official sources before you travel."
+        "[ai-on] Itineraries and answers are generated automatically and may contain mistakes. Check opening hours, prices, travel conditions and safety information with official sources before you travel.",
+        "[ai-off] Itineraries and answers are built automatically from our travel guide data and may contain mistakes. Check opening hours, prices, travel conditions and safety information with official sources before you travel. The same caution will apply to AI answers once they are switched on."
       ]
     },
     {

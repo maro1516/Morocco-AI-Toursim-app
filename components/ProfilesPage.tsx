@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, Briefcase, Building2, Calculator, Compass, Eye, FileText, Hotel, Map as MapIcon, ShieldCheck, Store, type LucideIcon } from 'lucide-react';
-import { useI18n, type Key } from '../services/i18n';
+import { useI18n, aiKey, type Key } from '../services/i18n';
+import { AI_ENABLED } from '../services/brand';
 import type { UserRole } from '../types';
 
 interface Profile { role: UserRole; icon: LucideIcon; title: Key; text: Key; start: string }
@@ -61,7 +62,7 @@ const ProfileGrid: React.FC<{ items: Profile[]; activeRole: UserRole; onPick: (r
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/10 text-gold-deep"><Icon className="h-5 w-5" aria-hidden="true" /></span>
                 <span className="mt-4 block font-bold text-slate-900">{t(title)}</span>
-                <span className="mt-1 block text-sm text-slate-600">{t(text)}</span>
+                <span className="mt-1 block text-sm text-slate-600">{t(aiKey(text, AI_ENABLED))}</span>
                 <span className="mt-4 inline-block text-xs font-bold text-gold-deep">{active ? t('profiles.current') : t('profiles.open')}</span>
               </button>
             </li>

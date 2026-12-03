@@ -28,8 +28,8 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
   return (
     <article className="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-14 text-slate-700">
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500 mb-4">
-        <button type="button" className="hover:text-gold" onClick={() => go('home')}>Home</button> ›{' '}
-        <button type="button" className="hover:text-gold" onClick={() => go('guides')}>Travel guides</button>
+        <button type="button" className="inline-flex items-center min-h-[44px] hover:text-gold" onClick={() => go('home')}>{t('nav.home')}</button> ›{' '}
+        <button type="button" className="inline-flex items-center min-h-[44px] hover:text-gold" onClick={() => go('guides')}>{t('footer.guides')}</button>
       </nav>
       <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-3 leading-tight">{g.title}</h1>
       <p className="text-sm text-slate-500 mb-6">

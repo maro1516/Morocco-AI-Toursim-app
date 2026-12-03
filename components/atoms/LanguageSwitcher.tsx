@@ -13,10 +13,11 @@ export const LanguageSwitcher: React.FC<{ className?: string }> = ({ className =
           lang={l.code}
           onClick={() => setLang(l.code)}
           aria-pressed={lang === l.code}
-          aria-label={LANG_NAME[l.code]}
+          // MSJ-211 (WCAG 2.5.3): the name contains the visible label, e.g. "Français (FR)".
+          aria-label={`${LANG_NAME[l.code]} (${l.label})`}
           title={LANG_NAME[l.code]}
-          className={`min-w-[2rem] rounded-full px-2 py-1 text-xs font-bold transition-colors ${
-            lang === l.code ? 'bg-white text-cedar shadow-sm' : 'text-slate-500 hover:text-cedar'
+          className={`min-w-[2rem] min-h-[32px] rounded-full px-2 py-1 text-xs font-bold transition-colors ${
+            lang === l.code ? 'bg-white text-cedar shadow-sm' : 'text-slate-600 hover:text-cedar'
           }`}
         >
           {l.label}

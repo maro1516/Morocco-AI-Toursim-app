@@ -1,0 +1,105 @@
+# TRL8 qualification evidence (MSJ-66 load test, MSJ-210 Lighthouse).
+# Run on demand (Actions → Qualify production → Run workflow), or by pushing a branch named qualify/<anything>.
+# Not scheduled: the load test uses part of the Firebase Spark daily download quota (see scripts/load/k6-trl8.js),
+# so it runs only on demand.
+name: Qualify production
+on:
+  workflow_dispatch:
+    inputs:
+      load:
+        description: Run the load test against production
+        type: boolean
+        default: true
+      lighthouse:
+        description: Run Lighthouse (production, and master vs this branch)
+        type: boolean
+        default: true
+  push:
+    branches: ['qualify/**']
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    if: github.event_name == 'push' || inputs.lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Lighthouse on 10 production pages
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node scripts/lighthouse-prod.mjs https://moroccoaitour.com
+          cat lighthouse-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: |
+            lighthouse-summary.md
+            lighthouse-summary.json
+            lh/*.json
+
+  lighthouse-build:
+    # The same 10 pages, built from master and from this branch and served the same way (gzip, HTTP/1.1) on one
+    # runner: a fair before/after for changes not yet deployed. Absolute values differ from production (Firebase
+    # serves HTTP/2 + brotli); compare the two tables with each other, not with production.
+    if: github.event_name == 'push' || inputs.lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build master as the baseline
+        run: |
+          git worktree add ../base origin/master
+          cd ../base && npm ci && npm run build
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Lighthouse, master build vs this branch build
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node scripts/serve-dist.mjs dist 4174 &
+          node scripts/serve-dist.mjs ../base/dist 4175 &
+          sleep 2
+          LH_OUT=base LH_DIR=lh-base node scripts/lighthouse-prod.mjs http://localhost:4175
+          LH_OUT=branch LH_DIR=lh-branch node scripts/lighthouse-prod.mjs http://localhost:4174
+          { echo '## master build (baseline)'; cat base.md; echo; echo '## this branch'; cat branch.md; } >> "$GITHUB_STEP_SUMMARY"
+
+  load:
+    if: github.event_name == 'workflow_dispatch' && inputs.load
+    needs: lighthouse # one at a time, so Lighthouse timings are not skewed by the load
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Load test (50 users, about 90 s)
+        run: |
+          set -a; . ./.env.production; set +a
+          k6 run --summary-export=k6-summary.json \
+            -e SUPABASE_URL="$VITE_SUPABASE_URL" -e SUPABASE_KEY="$VITE_SUPABASE_PUBLISHABLE_KEY" \
+            scripts/load/k6-trl8.js | tee k6-output.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo '## k6 load test'; echo '```'; sed -n '/THRESHOLDS/,$p' k6-output.txt | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6
+          path: |
+            k6-summary.json
+            k6-output.txt

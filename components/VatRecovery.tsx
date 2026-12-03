@@ -1,205 +1,159 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Receipt, FileText, Download, CheckCircle, Clock, AlertCircle, RefreshCw, Calculator } from 'lucide-react';
-import { Expense } from '../types';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Calculator, Download, RefreshCw, AlertCircle, CheckCircle, XCircle, Clock, Info } from 'lucide-react';
+import { dataService } from '../services/dataService';
+import { reportError } from '../services/telemetry';
+import { inPeriod, isVatNotEnabled, periodOptions, summarize, vatCsv, type VatLine } from '../services/vat';
 
-// Mock data for VAT recovery
-const MOCK_EXPENSES: (Expense & { vatStatus: 'recoverable' | 'pending' | 'ineligible' })[] = [
-  {
-    id: 'exp-1',
-    userId: 'user-1',
-    amount: 1200,
-    currency: 'MAD',
-    category: 'Hotel',
-    date: '2026-03-10',
-    merchant: 'Riad El Fenn',
-    status: 'approved',
-    isCompliant: true,
-    taxAmount: 200,
-    vatStatus: 'recoverable'
-  },
-  {
-    id: 'exp-2',
-    userId: 'user-1',
-    amount: 300,
-    currency: 'MAD',
-    category: 'Meals',
-    date: '2026-03-11',
-    merchant: 'Nomad Restaurant',
-    status: 'approved',
-    isCompliant: true,
-    taxAmount: 50,
-    vatStatus: 'recoverable'
-  },
-  {
-    id: 'exp-3',
-    userId: 'user-1',
-    amount: 150,
-    currency: 'MAD',
-    category: 'Transport',
-    date: '2026-03-12',
-    merchant: 'ONCF Train',
-    status: 'pending',
-    isCompliant: true,
-    taxAmount: 21,
-    vatStatus: 'pending'
-  },
-  {
-    id: 'exp-4',
-    userId: 'user-1',
-    amount: 80,
-    currency: 'MAD',
-    category: 'Misc',
-    date: '2026-03-13',
-    merchant: 'Local Souk',
-    status: 'approved',
-    isCompliant: false,
-    taxAmount: 0,
-    vatStatus: 'ineligible'
-  }
-];
+// MSJ-34: Moroccan VAT report from the real expenses the user may see (RLS). The rates and the
+// deductibility rules live in Postgres (public.vat_rules, view public.vat_lines). Replaces the old
+// mock "VAT recovery" screen, which showed invented figures.
+
+const mad = (n: number) => `${n.toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MAD`;
+
+type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'off' } | { kind: 'ok'; lines: VatLine[] };
 
 export const VatRecovery: React.FC = () => {
-  const [expenses] = useState(MOCK_EXPENSES);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const periods = useMemo(() => periodOptions(), []);
+  const [period, setPeriod] = useState(periods[0]);
+  const [state, setState] = useState<Load>({ kind: 'loading' });
 
-  const totalVat = expenses.reduce((sum, exp) => sum + exp.taxAmount, 0);
-  const recoverableVat = expenses
-    .filter(exp => exp.vatStatus === 'recoverable')
-    .reduce((sum, exp) => sum + exp.taxAmount, 0);
-  const pendingVat = expenses
-    .filter(exp => exp.vatStatus === 'pending')
-    .reduce((sum, exp) => sum + exp.taxAmount, 0);
+  const load = useCallback(async () => {
+    setState({ kind: 'loading' });
+    try {
+      setState({ kind: 'ok', lines: await dataService.getVatLines() });
+    } catch (err) {
+      if (isVatNotEnabled(err)) { setState({ kind: 'off' }); return; }
+      reportError(err, 'VAT report');
+      setState({ kind: 'error', message: 'The VAT report could not be loaded. Check your connection and try again.' });
+    }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
 
-  const handleGenerateReport = () => {
-    setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
-      // In a real app, this would trigger a file download
-    }, 2000);
+  const lines = state.kind === 'ok' ? inPeriod(state.lines, period) : [];
+  const totals = summarize(lines);
+
+  const download = () => {
+    const blob = new Blob([vatCsv(lines)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vat-report-${period}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-6 py-12">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-12 gap-6">
+    <div className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm uppercase tracking-widest mb-2">
-            <Calculator className="w-5 h-5" />
-            Finance & Compliance
+          <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm uppercase tracking-widest mb-2">
+            <Calculator className="w-5 h-5" aria-hidden="true" /> Finance
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold font-serif text-slate-900 mb-4">VAT Recovery & TVA Automator</h1>
-          <p className="text-slate-600 text-lg max-w-2xl">
-            Automatically identify, calculate, and generate claims for recoverable Value Added Tax (TVA) on corporate expenses in Morocco.
+          <h1 className="text-3xl md:text-4xl font-bold font-serif text-slate-900 mb-2">VAT report</h1>
+          <p className="text-slate-600 max-w-2xl">
+            The VAT (TVA) included in your expenses for a period, and which part can be deducted under the Moroccan tax code.
           </p>
         </div>
-        <button 
-          onClick={handleGenerateReport}
-          disabled={isGenerating}
-          className="bg-emerald-700 text-white px-6 py-4 rounded-2xl font-bold hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-lg shadow-emerald-600/20 disabled:opacity-70"
-        >
-          {isGenerating ? (
-            <RefreshCw className="w-5 h-5 animate-spin" />
-          ) : (
-            <FileText className="w-5 h-5" />
-          )}
-          {isGenerating ? 'Generating Claim...' : 'Generate Tax Report'}
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-        <motion.div 
-          whileHover={{ y: -5 }}
-          className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100"
-        >
-          <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mb-6">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-          <h3 className="text-slate-500 font-medium mb-2">Recoverable TVA</h3>
-          <div className="text-4xl font-bold text-slate-900">{recoverableVat.toLocaleString()} <span className="text-xl text-slate-500">MAD</span></div>
-          <p className="text-sm text-emerald-700 font-medium mt-4 flex items-center gap-1">
-            Ready to claim
-          </p>
-        </motion.div>
-
-        <motion.div 
-          whileHover={{ y: -5 }}
-          className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100"
-        >
-          <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mb-6">
-            <Clock className="w-6 h-6" />
-          </div>
-          <h3 className="text-slate-500 font-medium mb-2">Pending Verification</h3>
-          <div className="text-4xl font-bold text-slate-900">{pendingVat.toLocaleString()} <span className="text-xl text-slate-500">MAD</span></div>
-          <p className="text-sm text-amber-700 font-medium mt-4 flex items-center gap-1">
-            Awaiting receipt validation
-          </p>
-        </motion.div>
-
-        <motion.div 
-          whileHover={{ y: -5 }}
-          className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100"
-        >
-          <div className="w-12 h-12 bg-slate-100 text-slate-600 rounded-2xl flex items-center justify-center mb-6">
-            <Receipt className="w-6 h-6" />
-          </div>
-          <h3 className="text-slate-500 font-medium mb-2">Total VAT Paid</h3>
-          <div className="text-4xl font-bold text-slate-900">{totalVat.toLocaleString()} <span className="text-xl text-slate-500">MAD</span></div>
-          <p className="text-sm text-slate-500 font-medium mt-4 flex items-center gap-1">
-            Across all expenses
-          </p>
-        </motion.div>
-      </div>
-
-      <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
-        <div className="p-8 border-b border-slate-100 flex justify-between items-center">
-          <h2 className="text-2xl font-bold text-slate-900">Expense VAT Breakdown</h2>
-          <button className="text-emerald-700 font-bold hover:underline flex items-center gap-2">
-            <Download className="w-4 h-4" /> Export CSV
+        <div className="flex flex-wrap items-center gap-3">
+          <label htmlFor="vat-period" className="text-sm font-medium text-slate-700">Period</label>
+          <select
+            id="vat-period"
+            value={period}
+            onChange={(e) => setPeriod(e.target.value)}
+            className="min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white text-slate-900"
+          >
+            {periods.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+          <button
+            type="button"
+            onClick={download}
+            disabled={state.kind !== 'ok' || lines.length === 0}
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-xl bg-emerald-800 text-white font-bold disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" /> Download CSV
           </button>
         </div>
-        <div tabIndex={0} className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50 text-slate-500 text-sm uppercase tracking-wider">
-                <th className="p-6 font-medium">Date</th>
-                <th className="p-6 font-medium">Merchant</th>
-                <th className="p-6 font-medium">Category</th>
-                <th className="p-6 font-medium">Total Amount</th>
-                <th className="p-6 font-medium">TVA Amount</th>
-                <th className="p-6 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {expenses.map((expense) => (
-                <tr key={expense.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="p-6 text-slate-600">{expense.date}</td>
-                  <td className="p-6 font-bold text-slate-900">{expense.merchant}</td>
-                  <td className="p-6 text-slate-600">{expense.category}</td>
-                  <td className="p-6 text-slate-900 font-medium">{expense.amount.toLocaleString()} {expense.currency}</td>
-                  <td className="p-6 text-slate-900 font-medium">{expense.taxAmount.toLocaleString()} {expense.currency}</td>
-                  <td className="p-6">
-                    {expense.vatStatus === 'recoverable' && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
-                        <CheckCircle className="w-3 h-3" /> Recoverable
-                      </span>
-                    )}
-                    {expense.vatStatus === 'pending' && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
-                        <Clock className="w-3 h-3" /> Pending
-                      </span>
-                    )}
-                    {expense.vatStatus === 'ineligible' && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
-                        <AlertCircle className="w-3 h-3" /> Ineligible
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
+
+      {state.kind === 'loading' && (
+        <p role="status" className="flex items-center gap-2 text-slate-600"><RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" /> Loading your expenses…</p>
+      )}
+
+      {state.kind === 'off' && (
+        <div role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-900">
+          <p className="font-bold mb-1">The VAT report is not switched on yet.</p>
+          <p className="text-sm">It needs a database update that the administrator applies. Your expenses are safe and nothing is lost.</p>
+        </div>
+      )}
+
+      {state.kind === 'error' && (
+        <div role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 text-red-900 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+          <p className="flex items-center gap-2"><AlertCircle className="w-5 h-5" aria-hidden="true" /> {state.message}</p>
+          <button type="button" onClick={() => void load()} className="min-h-[44px] px-4 rounded-xl border border-red-400 font-bold">Try again</button>
+        </div>
+      )}
+
+      {state.kind === 'ok' && lines.length === 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-700">
+          <p className="font-bold mb-1">No expenses in {period}.</p>
+          <p className="text-sm">Add expenses in Expenses; their VAT appears here for the month or quarter they were paid.</p>
+        </div>
+      )}
+
+      {state.kind === 'ok' && lines.length > 0 && (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4">
+            <Tile label="VAT paid" value={mad(totals.vatPaid)} />
+            <Tile label="Deductible" value={mad(totals.deductible)} tone="ok" icon={<CheckCircle className="w-4 h-4" aria-hidden="true" />} />
+            <Tile label="To complete" value={mad(totals.toFix)} tone="warn" icon={<Clock className="w-4 h-4" aria-hidden="true" />} hint="Missing ICE or not approved yet" />
+            <Tile label="Not deductible" value={mad(totals.excluded)} tone="muted" icon={<XCircle className="w-4 h-4" aria-hidden="true" />} hint="Hotels, meals, travel, reception (CGI art. 106)" />
+          </div>
+          <p className="text-sm text-slate-600 mb-6">
+            {lines.length} expense{lines.length > 1 ? 's' : ''}
+            {Object.keys(totals.byRate).length > 0 && <> · by rate: {Object.entries(totals.byRate).map(([r, v]) => `${r} ${mad(v)}`).join(' · ')}</>}
+            {totals.foreignLines > 0 && <> · {totals.foreignLines} paid in another currency (no Moroccan VAT)</>}
+          </p>
+
+          <ul className="space-y-3" aria-label={`VAT lines for ${period}`}>
+            {lines.map((l) => (
+              <li key={l.id} className="rounded-2xl border border-slate-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900 truncate">{l.merchant}</p>
+                  <p className="text-sm text-slate-600">
+                    {l.date} · {l.category} · {l.amount.toFixed(2)} {l.currency}
+                    {l.status !== 'approved' && <> · <span className="capitalize">{l.status}</span></>}
+                  </p>
+                  <p className={`text-sm mt-1 ${l.deductible ? 'text-emerald-800' : 'text-slate-600'}`}>{l.reason}{l.noRule && ' · category has no VAT rule, 20 % assumed'}</p>
+                </div>
+                <div className="sm:text-right">
+                  <p className="font-bold text-slate-900">{l.currency === 'MAD' ? mad(l.vat) : '—'}</p>
+                  {l.currency === 'MAD' && <p className="text-xs text-slate-500">{l.rate}% · {l.vatFromReceipt ? 'from the receipt' : 'computed from the rate'}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <div className="mt-8 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 flex gap-3">
+        <Info className="w-5 h-5 shrink-0 text-slate-500" aria-hidden="true" />
+        <p>
+          Rules used (Code Général des Impôts 2026): rates of 20 % and 10 % (art. 98-99); VAT on hotel stays, restaurant meals,
+          passenger transport and reception costs is not deductible (art. 106); deduction needs an invoice with the supplier ICE (art. 101).
+          When a receipt shows the VAT, that amount is used. This report helps prepare your return; it is not tax advice. Check it with your accountant.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const Tile: React.FC<{ label: string; value: string; tone?: 'ok' | 'warn' | 'muted'; icon?: React.ReactNode; hint?: string }> = ({ label, value, tone, icon, hint }) => {
+  const color = tone === 'ok' ? 'text-emerald-800' : tone === 'warn' ? 'text-amber-800' : tone === 'muted' ? 'text-slate-600' : 'text-slate-900';
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+      <p className={`text-sm font-medium flex items-center gap-1 ${color}`}>{icon}{label}</p>
+      <p className="text-xl md:text-2xl font-bold text-slate-900 mt-1">{value}</p>
+      {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
     </div>
   );
 };

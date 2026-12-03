@@ -5,6 +5,7 @@ import { removeAvatar, updateProfile, uploadAvatar } from '../services/session';
 import type { TravellerProfile } from '../types';
 import { Avatar } from './atoms/Avatar';
 import { AccountData } from './AccountData';
+import { PassportStamps } from './PassportStamps';
 
 const STYLES: { id: NonNullable<TravellerProfile['travelStyle']>; label: string }[] = [
   { id: 'culture', label: 'Culture' }, { id: 'adventure', label: 'Adventure' }, { id: 'relaxation', label: 'Relaxation' },
@@ -89,6 +90,8 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
           </div>
         </div>
       </header>
+      {/* MSJ-245: stamps from this traveller's own saves and trips. */}
+      <PassportStamps />
 
       <form onSubmit={save} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 md:p-8 space-y-6">
         <div className="grid md:grid-cols-2 gap-4">

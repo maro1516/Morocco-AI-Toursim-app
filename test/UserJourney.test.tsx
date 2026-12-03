@@ -59,6 +59,7 @@ const asAdmin = () => {
 
 import App from '../App';
 import { NotificationProvider } from '../components/NotificationProvider';
+import { AI_ENABLED } from '../services/brand';
 
 // Mock window.scrollTo to prevent errors in JSDOM environment
 window.scrollTo = vi.fn();
@@ -87,9 +88,9 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
 
   it('renders the welcome hero carousel of the Explore view by default', async () => {
     renderApp();
-    expect(screen.getByRole('heading', { level: 1, name: /Plan Your Trip to Morocco with AI/i })).toBeDefined();
-    expect(screen.getByText(/Iconic Destinations/i)).toBeDefined();
-    expect(screen.getByText(/Popular Experiences/i)).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: AI_ENABLED ? /Plan Your Trip to Morocco with AI/i : /^Plan Your Trip to Morocco$/i })).toBeDefined();
+    expect(screen.getByText(/Where Morocco wins hearts/i)).toBeDefined();
+    expect(screen.getByText(/Worth waking up early for/i)).toBeDefined();
   });
 
   it('navigates to Trip Planner and verifies elements', async () => {
@@ -97,7 +98,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     const plannerBtns = screen.getAllByRole('button', { name: /Trip Planner/i });
     expect(plannerBtns.length).toBeGreaterThan(0);
     fireEvent.click(plannerBtns[0]);
-    expect((await screen.findAllByText(/AI Trip Planner/i))[0]).toBeDefined();
+    expect((await screen.findAllByRole('heading', { name: AI_ENABLED ? /AI Trip Planner/i : /^Trip Planner$/i }))[0]).toBeDefined();
   });
 
   it('navigates to Tour Architect and verifies elements', async () => {
@@ -111,7 +112,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
   it('hides company tools from travellers', () => {
     renderApp();
     openMoreMenu();
-    expect(screen.queryByRole('button', { name: /VAT recovery/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /VAT report/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /Expenses/i })).toBeNull();
   });
 
@@ -153,13 +154,13 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     expect((await screen.findAllByText(/Event Hub/i))[0]).toBeDefined();
   });
 
-  it('navigates to VAT Recovery from More Services', async () => {
+  it('navigates to the VAT report from More Services', async () => {
     asEmployee();
     renderApp();
     openMoreMenu();
-    const vatBtn = screen.getByRole('button', { name: /VAT recovery/i });
+    const vatBtn = screen.getByRole('button', { name: /VAT report/i });
     fireEvent.click(vatBtn);
-    expect((await screen.findAllByText(/VAT Recovery & TVA Automator/i))[0]).toBeDefined();
+    expect((await screen.findAllByRole('heading', { name: /VAT report/i }))[0]).toBeDefined();
   });
 
   it('navigates to Virtual Cards panel from More Services', async () => {
@@ -268,7 +269,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     await waitFor(() => {
       expect(screen.getByText(/Try tagine/i)).toBeDefined();
     });
-    expect(screen.getAllByText(/comes from our Morocco guide/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/(built-in Morocco guide|our Morocco guide)/i).length).toBeGreaterThan(0);
 
     // A city question gets that city's guide entry, with its region.
     fireEvent.change(chatInput!, { target: { value: 'What can I see in Fes?' } });

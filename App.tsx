@@ -7,6 +7,11 @@ import { ConsentBanner } from './components/ConsentBanner';
 import { CityCard } from './components/CityCard';
 import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
+import { QuickStart } from './components/QuickStart';
+import { DarijaCard } from './components/DarijaCard';
+import { MoroccoClock } from './components/MoroccoClock';
+import { HiddenGemCard } from './components/HiddenGemCard';
+import { PassportStamps } from './components/PassportStamps';
 import { BookingModal } from './components/BookingModal';
 import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
@@ -31,7 +36,8 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   credits: { title: pageTitle('Photo Credits'), description: 'Author and licence of every photo on Morocco AI Tour, from Wikimedia Commons.' },
   faq: { title: pageTitle('FAQ: Booking, Payment & Offline Use'), description: 'Answers about booking requests, payment, accounts, privacy, offline Sahara mode, installing the app and AI answers on Morocco AI Tour.' },
   terms: { title: pageTitle('Terms of Service'), description: 'The terms for using Morocco AI Tour: AI suggestions, booking requests, sellers, accounts and liability.' },
-  planner: { title: pageTitle('AI Trip Planner'), description: 'Get a day-by-day Morocco itinerary with a route map from your dates, interests and budget.' },
+  // MSJ-210: same title and description as the pre-rendered /planner page; no AI claim while the AI is off.
+  planner: { title: pageTitle(`${AI_ENABLED ? 'AI ' : ''}Morocco Trip Planner: Day-by-Day Itinerary`), description: 'Tell the planner how many days you have, your budget and your interests: it builds a free day-by-day Morocco itinerary with a route map.' },
   builder: { title: pageTitle('Tour Builder'), description: 'Pick Moroccan cities on the map and get the shortest route between them.' },
   sahara: { title: pageTitle('Sahara Mode: Travel Offline'), description: 'Save your trip for the desert and mountains: offline itinerary, GPS nearest towns, emergency numbers and a packing list.' },
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
@@ -58,13 +64,13 @@ import { DemoBanner, SampleDataNote } from './components/atoms/DemoBanner';
 import { DEMO_PROFILES, ProfilesPage } from './components/ProfilesPage';
 
 /** Prototype screens on sample data (no card issuer, bank, airline or registry connected). */
-const SAMPLE_DATA_TABS = new Set(['eco', 'events', 'vat', 'cards', 'team', 'carbon', 'wallet', 'flight']);
+const SAMPLE_DATA_TABS = new Set(['eco', 'events', 'cards', 'team', 'carbon', 'wallet', 'flight']);
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { OnboardingTips } from './components/OnboardingTips';
 import { NewPasswordModal } from './components/NewPasswordModal';
 import { useOnline } from './services/tripPack';
 import { useI18n } from './services/i18n';
-import { HOME_TITLE, pageTitle, siteDescription } from './services/brand';
+import { AI_ENABLED, HOME_TITLE, pageTitle, siteDescription } from './services/brand';
 const ProfilePage = lazy(() => import('./components/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const GuidePage = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidePage })));
 const GuidesIndex = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidesIndex })));
@@ -171,6 +177,12 @@ const App: React.FC = () => {
   };
 
 
+  // MSJ-238: open the planner with a quick-start query (trip=, mood=, dest=…&go=1, go=1); it builds the trip itself.
+  const openPlanner = (query: string) => {
+    go('planner');
+    window.history.replaceState(null, '', query ? `${pathFor('planner')}?${query}` : pathFor('planner'));
+  };
+
   const renderContent = () => {
     // Company tools and prototypes are role-gated here as well as in the menu (MSJ-157).
     if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role)) return <NotFound key="notfound" go={go} />;
@@ -204,6 +216,23 @@ const App: React.FC = () => {
         return (
           <div key="home-content">
             <HeroCarousel setActiveTab={setActiveTab} />
+            {/* MSJ-238/239/241: decide fast. One tap from home to a built trip. */}
+            <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12 grid gap-4">
+              <QuickStart
+                onMood={(m) => openPlanner(`mood=${m.id}`)}
+                onTrip={(trip) => openPlanner(`trip=${trip.id}`)}
+                onBuildNow={() => openPlanner('go=1')}
+                onPlanCity={(c) => openPlanner(`dest=${encodeURIComponent(citySlug(c))}&go=1`)}
+              />
+              <HiddenGemCard />
+              <div className="grid gap-3 sm:grid-cols-2 items-start">
+                <DarijaCard />
+                <div className="rounded-2xl bg-white border border-slate-100 p-4 grid gap-2">
+                  <MoroccoClock />
+                  <PassportStamps compact />
+                </div>
+              </div>
+            </div>
             
             {/* Sub-navigation for Explore section */}
             <div className={`bg-white border-b border-slate-100 sticky ${isNavbarVisible ? 'top-20' : 'top-0'} z-30 overflow-hidden transition-all duration-300`}>

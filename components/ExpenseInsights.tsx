@@ -1,4 +1,4 @@
-// Eligibility, valuation, VAT recovery and audit views over the user's real expenses.
+// Eligibility, valuation, VAT on receipts and audit views over the user's real expenses.
 // The database rule stays the authority for "compliant"; these views explain why and by how much.
 import React, { useEffect, useMemo } from 'react';
 import { AlertCircle, CheckCircle2, FileWarning, Hotel, Clock, Receipt } from 'lucide-react';
@@ -114,19 +114,19 @@ const Vat: React.FC<{ rows: Row[] }> = ({ rows }) => {
   return (
     <div className="space-y-6">
       <p className="text-sm text-slate-600 max-w-2xl">
-        Recoverable VAT is the tax amount written on each receipt of an eligible claim. No rate is assumed:
-        whether a given tax can be reclaimed depends on the country and on your company's tax status, so check with your accountant.
+        The tax amount written on each receipt of an eligible claim. Whether it can be deducted is shown in the VAT report:
+        in Morocco, VAT on hotel stays, meals, passenger transport and reception costs is not deductible (CGI art. 106).
       </p>
       {s.byCurrency.length === 0 ? (
         <Empty text="No eligible claim has both a receipt and a tax amount yet." />
       ) : (
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {s.byCurrency.map((c) => (
-            <Stat key={c.currency} label={`Recoverable VAT · ${c.claims} claim${c.claims > 1 ? 's' : ''}`} value={fmt(c.vat, c.currency)} />
+            <Stat key={c.currency} label={`VAT on receipts · ${c.claims} claim${c.claims > 1 ? 's' : ''}`} value={fmt(c.vat, c.currency)} />
           ))}
         </dl>
       )}
-      <FindingList icon={Receipt} title="Eligible claims missing a receipt" hint="Add the receipt so the VAT can be claimed." items={s.missingReceipt.map((e) => ({ e }))} />
+      <FindingList icon={Receipt} title="Eligible claims missing a receipt" hint="Add the receipt so the VAT is documented." items={s.missingReceipt.map((e) => ({ e }))} />
       <FindingList icon={FileWarning} title="Receipts without a tax amount" hint="Enter the tax shown on the receipt, or leave it at zero if there was none." items={s.missingTax.map((e) => ({ e }))} />
     </div>
   );

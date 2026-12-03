@@ -105,3 +105,18 @@ H3 MSJ-124 Gemini key · H2 MSJ-123 GitHub link · H14 MSJ-135 Google OAuth · S
 ## 2026-12-03 Preprod environment
 - Branch `preprod` (from `evol1`, MSJ-218 included) auto-deploys to https://pp.moroccoaitour.com via `.github/workflows/deploy-preprod.yml`.
 - Blocked until the one-time setup in ADR-012 is done (Firebase site `moroccoaitour-pp`, DNS, secret `FIREBASE_SERVICE_ACCOUNT`, Supabase redirect URL).
+
+## 2026-12-03 (night) — TRL 8 qualification (branch `trl8-gate-work`, PR #6 into preprod)
+- MSJ-34 VAT report: real expenses, CGI 2026 rules in Postgres (migration 024 `vat_rules`, `expenses.supplier_ice`, view `vat_lines`), CSV; mock screen removed; ExpenseInsights says "VAT on receipts". **Migration 024 NOT applied to production** (needs owner approval); the screen says "not switched on yet" until then.
+- MSJ-66 load test on production PASS: 50 users, pages p95 102 ms, data p95 199 ms, AI function 234 ms (docs/ops/load-test.md).
+- MSJ-210 SEO: crawl in CI (0 errors, 23 indexable pages, min 306 words); /planner indexable; LCP fixes (direct Wikimedia thumbnails + srcset, preconnect, lazy card map, eager first cards, no first-paint fades, static home hero). Production LCP was 3.2-5.9 s; re-measure after deploy (qualify workflow).
+- MSJ-211 UX: 60-screen sweep (scripts/ux-review.mjs): 0 axe serious, 0 overflow; contrast, 44 px targets, WCAG 2.5.3 language names, AI-off wording (`aiKey()`). Open: Arabic/French strings (MSJ-205/206).
+- Gates: TRL6 CI now PASS (GitHub linked); TRL8.md evidence pack (MSJ-212); TRL9.md tracker. All agent lines green; the rest is owner work (MSJ-183..188).
+- Tests: 194 Vitest, e2e 12/12, SQL VAT 17/17 + approvals 34/34 on local Postgres (`sudo -u postgres bash supabase/tests/run-local.sh <file>`).
+- Not possible from this session: deploy (no Firebase credentials), production migrations (approval), artifacts download (network).
+
+## 2026-12-03 (afternoon) — Delight and fast decisions, epic MSJ-237 (branch `delight-p1`, PR #7, stacked on #6)
+- Done: MSJ-238 (3 ready-made trips + one-tap planner, form folded), 239 (mood chips), 240 (host voice, docs/brand/voice.md), 241 (Surprise me), 242 (route draws itself + stop pins), 243 (Darija phrase, draft), 244 (postcard), 245 (passport stamps), 246 (sensory lines, draft), 247 (live clock), 248 (hidden gem, migration 025).
+- Checks: Vitest 223/223, e2e 13/13 (journey 13: home → itinerary in 2 taps < 30 s), axe 0 serious, CI green on PR #7. Fixed in passing: notification dismiss button had no name.
+- Owner (MSJ-233): merge #6 then #7; apply migrations 024 and 025; deploy; proofread data/darija.json; fact-check data/senses.json.
+- Analytics: no new event names (DB check constraint); `itinerary_generated.entry` = form | build_now | mood:<id> | trip:<id> | surprise.

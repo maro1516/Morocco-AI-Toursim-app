@@ -50,7 +50,7 @@ interface SpendManagementProps {
 
 type Tab = 'overview' | 'expenses' | 'valuation' | 'vat' | 'audit' | 'cards' | 'policy';
 const TAB_LABEL: Record<Tab, string> = {
-  overview: 'Overview', expenses: 'Expenses', valuation: 'Eligibility & value', vat: 'VAT recovery', audit: 'Audit', cards: 'Cards & balance', policy: 'Policy',
+  overview: 'Overview', expenses: 'Expenses', valuation: 'Eligibility & value', vat: 'VAT on receipts', audit: 'Audit', cards: 'Cards & balance', policy: 'Policy',
 };
 /** Audit findings are for the people who approve and control spend. */
 const AUDIT_ROLES = ['admin', 'finance_manager', 'travel_manager'];

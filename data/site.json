@@ -4,6 +4,7 @@
   "homeTitle": "AI Trip Planner for Morocco",
   "defaultLang": "en",
   "aiEnabled": false,
+  "hiddenGemsEnabled": false,
   "description": {
     "aiOn": "Plan your Morocco trip with an AI assistant. Explore {n} destinations, interactive maps and custom itineraries.",
     "aiOff": "Plan your Morocco trip: explore {n} destinations, interactive maps and custom itineraries, with answers from our Morocco travel guide."

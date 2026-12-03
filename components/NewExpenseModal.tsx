@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { isValidIce, normaliseIce } from '../services/vat';
 import { reportError } from '../services/telemetry';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles, Loader2, DollarSign, Receipt, FileText, Upload, Camera } from 'lucide-react';
@@ -27,6 +28,7 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
   const [amount, setAmount] = useState('');
   const [merchant, setMerchant] = useState('');
   const [category, setCategory] = useState('Meals');
+  const [ice, setIce] = useState('');
   const [justification, setJustification] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
@@ -95,10 +97,16 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
       onShowNotification?.('Enter an amount above 0 and a merchant.', 'error');
       return;
     }
+    const supplierIce = normaliseIce(ice);
+    if (!isValidIce(supplierIce)) {
+      onShowNotification?.('The supplier ICE has 15 digits. Leave it empty if the invoice does not show it.', 'error');
+      return;
+    }
     // Status and policy compliance are set by the database, not the browser.
-    onSubmit({ amount: value, merchant: merchant.trim(), category, date: new Date().toISOString().split('T')[0], currency: 'MAD', taxAmount, receiptUrl: receiptPath });
+    onSubmit({ amount: value, merchant: merchant.trim(), category, date: new Date().toISOString().split('T')[0], currency: 'MAD', taxAmount, receiptUrl: receiptPath, supplierIce });
     setReceiptPath(undefined);
     setTaxAmount(0);
+    setIce('');
     onClose();
   };
 
@@ -202,6 +210,23 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
                   placeholder="e.g., Cafe de Paris"
                 />
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="expense-ice" className="block text-sm font-bold text-slate-700 mb-2">
+                Supplier ICE <span className="font-normal text-slate-500">(optional, 15 digits on the invoice)</span>
+              </label>
+              <input
+                id="expense-ice"
+                inputMode="numeric"
+                autoComplete="off"
+                value={ice}
+                onChange={(e) => setIce(e.target.value)}
+                aria-describedby="expense-ice-help"
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:border-transparent outline-none transition-all"
+                placeholder="e.g., 001234567000089"
+              />
+              <p id="expense-ice-help" className="text-xs text-slate-500 mt-1">Needed to deduct VAT on business purchases. Hotel, meal and travel VAT is not deductible in Morocco.</p>
             </div>
 
             <div>

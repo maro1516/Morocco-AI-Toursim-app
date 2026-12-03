@@ -63,7 +63,7 @@ await phone.addInitScript(() => {
 await journey('1 home: hero, explore tabs and first-visit tips', phone, async (page) => {
   await page.addInitScript(() => localStorage.removeItem('mat_onboarded_v1'));
   await go(page, '/');
-  await expectVisible(page.getByRole('heading', { level: 1, name: 'Plan Your Trip to Morocco with AI' }), 'H1');
+  await expectVisible(page.getByRole('heading', { level: 1, name: /^Plan Your Trip to Morocco( with AI)?$/ }), 'H1');
   await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips');
   await page.getByRole('button', { name: 'Skip' }).first().click();
   await page.getByRole('button', { name: 'City Guides' }).first().click();
@@ -85,9 +85,10 @@ await journey('3 planner: generate a day-by-day plan', phone, async (page) => {
   await go(page, '/');
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('button', { name: 'Trip Planner' }).click();
-  await expectVisible(page.getByRole('heading', { name: 'AI Trip Planner' }), 'planner heading');
+  await expectVisible(page.getByRole('heading', { name: /^(AI )?Trip Planner$/ }), 'planner heading');
   await scan(page, 'planner');
-  await page.getByRole('button', { name: /Generate My Itinerary/ }).click();
+  // MSJ-238: the one-tap path is the main one now; the full form stays under "Customise every detail".
+  await page.getByRole('button', { name: 'Build my trip now' }).click();
   await expectVisible(page.getByRole('button', { name: 'Share Plan' }), 'generated plan', 40_000);
   await expectVisible(page.getByText('Sign in to save this trip to your account.'), 'guest save hint');
 });
@@ -153,7 +154,10 @@ await journey('9 demo profiles: finance, employee virtual cards, admin business 
   await scan(page, 'profiles');
   await page.getByRole('button', { name: /^Finance manager/ }).click();
   await expectVisible(page.getByText('Demo: Finance manager.'), 'demo banner');
-  await expectVisible(page.getByText(/This screen runs on sample data/), 'sample data note on VAT');
+  // MSJ-34: the finance profile opens the VAT report, built from real expenses (no sample figures).
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'VAT report' }), 'VAT report');
+  if (await page.getByText('Nomad Restaurant').count()) throw new Error('old sample VAT data is still shown');
+  await scan(page, 'VAT report');
   await page.getByRole('button', { name: 'Switch profile' }).click();
   await page.getByRole('button', { name: /^Employee on a business trip/ }).click();
   await page.getByRole('button', { name: 'Open menu' }).click();
@@ -184,6 +188,7 @@ await journey('10 feedback dialog opens from the footer and validates (nothing i
 
 await journey('11 planner: split costs with your group, live exchange-rate credit', phone, async (page) => {
   await go(page, '/planner');
+  await page.getByRole('button', { name: 'Customise every detail' }).click();
   await page.getByRole('button', { name: 'Split costs with your group' }).click();
   const dlg = page.getByRole('dialog', { name: 'Split costs with your group' });
   await expectVisible(dlg, 'split dialog');
@@ -218,6 +223,36 @@ await journey('12 travel kit: vaccination and eSIM kept on the device', phone, a
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('button', { name: 'Travel kit' }).filter({ visible: true }).first().click();
   await expectVisible(page.getByText('Hepatitis A'), 'kept after reload');
+});
+
+await journey('13 decide fast: home → ready-made trip → itinerary with route, in 2 taps (MSJ-238/242)', phone, async (page) => {
+  await go(page, '/');
+  const t0 = Date.now();
+  await page.getByRole('button', { name: /7 days: the imperial cities/ }).click(); // tap 1
+  await page.waitForURL((u) => u.pathname === '/planner' && u.searchParams.get('trip') === 'imperial-7', { timeout: 10_000 });
+  await expectVisible(page.getByRole('button', { name: 'Share Plan' }), 'itinerary built without a second tap', 40_000);
+  for (const city of ['Rabat', 'Meknès', 'Fès']) await expectVisible(page.getByRole('heading', { name: city, exact: true }).first(), `itinerary visits ${city}`);
+  await expectVisible(page.locator('.day-pin').first(), 'numbered stop pins on the map');
+  if (await page.locator('.leaflet-overlay-pane path').count() < 1) throw new Error('route line missing');
+  const secs = (Date.now() - t0) / 1000;
+  if (secs > 30) throw new Error(`took ${secs.toFixed(1)} s (target < 30 s)`);
+  await scan(page, 'planner after quick trip');
+  // MSJ-244: the postcard is made in the browser and saved (headless Chromium has no share sheet).
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 20_000 }),
+    page.getByRole('button', { name: 'Share as postcard' }).click(),
+  ]);
+  const file = await download.path();
+  const size = (await import('node:fs')).statSync(file).size;
+  if (size > 400_000 || size < 20_000) throw new Error(`postcard size ${size} bytes (expected 20-400 KB)`);
+  // A mood from home works the same way.
+  await go(page, '/');
+  await page.getByRole('button', { name: /Build a 7-day trip for Ocean/ }).click();
+  await expectVisible(page.getByRole('button', { name: 'Share Plan' }), 'mood trip built', 40_000);
+  // Surprise me reveals a destination.
+  await go(page, '/');
+  await page.getByRole('button', { name: 'Surprise me' }).click();
+  await expectVisible(page.getByText('How about…'), 'surprise card');
 });
 
 await browser.close();

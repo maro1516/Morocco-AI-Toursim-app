@@ -1,0 +1,10 @@
+{
+  "_comment": "Operator details shown in the footer and at the top of /privacy and /terms. Leave a value empty until it is confirmed (MSJ-129). Nothing is shown while companyName is empty.",
+  "companyName": "",
+  "legalForm": "",
+  "rcNumber": "",
+  "iceNumber": "",
+  "address": "",
+  "supportEmail": "support@moroccoaitour.com",
+  "privacyEmail": "privacy@moroccoaitour.com"
+}

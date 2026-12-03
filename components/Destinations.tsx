@@ -1,0 +1,574 @@
+
+import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { pageTitle } from '../services/brand';
+import { useI18n } from '../services/i18n';
+import { useCities, reloadCities } from '../services/cityService';
+import { citySlug } from '../services/slug';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { aiService } from '../services/aiService';
+import { dataService } from '../services/dataService';
+import { nearestTo } from '../services/geo';
+import { useInView } from '../hooks/useInView';
+import type { DestinationMapProps } from './organisms/DestinationMap';
+import { reportError, track } from '../services/telemetry';
+import { City, Place, ReservationItem } from '../types';
+import { MapPin, Plus, Check, Info, X, ShoppingCart, Calendar, Loader2, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search } from 'lucide-react';
+import { SmartImage } from './SmartImage';
+import { PhotoCredit } from './atoms/PhotoCredit';
+import { openAssistant } from './TravelAssistant';
+
+import { User } from '../types';
+
+const DestinationMap = lazy(() => import('./organisms/DestinationMap'));
+
+/** Loads the map (and Leaflet) only when its slot comes near the screen; nothing at all without coordinates. */
+const LazyDestinationMap: React.FC<DestinationMapProps> = (props) => {
+  const [ref, seen] = useInView<HTMLDivElement>();
+  const { t } = useI18n();
+  if (!props.city.coordinates) return null;
+  const placeholder = <div className="mt-8 h-64 rounded-3xl bg-slate-50 border border-slate-100 flex items-center justify-center text-xs text-slate-400">{t('map.loading')}</div>;
+  return <div ref={ref} data-map-slot="">{seen ? <Suspense fallback={placeholder}><DestinationMap {...props} /></Suspense> : placeholder}</div>;
+};
+
+interface DestinationsProps {
+  roadmap: string[];
+  onAddToRoadmap: (cityId: string) => void;
+  onRemoveFromRoadmap: (cityId: string) => void;
+  onAddToReservations: (item: ReservationItem) => void;
+  activeRole?: User['role'];
+  onShowNotification?: (message: string, type?: any) => void;
+  /** Rendered as its own page (/destinations): owns the page H1 and document title. */
+  standalone?: boolean;
+  /** Opens this destination on load (/destinations/<slug>). */
+  initialCitySlug?: string;
+  /** Called when a destination is opened or closed, to keep the URL in step. */
+  onCityChange?: (city: City | null) => void;
+  /** "Plan a trip to <Name>": opens the planner with this destination pre-selected. */
+  onPlanTrip?: (city: City) => void;
+}
+
+export const Destinations: React.FC<DestinationsProps> = ({ 
+  roadmap, 
+  onAddToRoadmap, 
+  onRemoveFromRoadmap,
+  onAddToReservations,
+  activeRole = 'user',
+  onShowNotification,
+  standalone = false,
+  initialCitySlug,
+  onCityChange,
+  onPlanTrip,
+}) => {
+  const [selectedCity, setSelectedCityState] = useState<City | null>(null);
+  const { t } = useI18n();
+  const setSelectedCity = (city: City | null) => { setSelectedCityState(city); onCityChange?.(city); };
+  const [dynamicPlaces, setDynamicPlaces] = useState<Place[]>([]);
+  const [dynamicCityDetails, setDynamicCityDetails] = useState<Partial<City> | null>(null);
+  const [loadingPlaces, setLoadingPlaces] = useState(false);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [isAddPlaceModalOpen, setIsAddPlaceModalOpen] = useState(false);
+  const [newPlace, setNewPlace] = useState({ name: '', category: 'Hotel', description: '', price: '' });
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<City[]>([]);
+  const cities = useCities();
+
+  // Deep link: /destinations/<slug> opens that destination (and follows back/forward).
+  useEffect(() => {
+    if (!initialCitySlug) { setSelectedCityState(null); return; }
+    const match = cities.find((c) => citySlug(c) === initialCitySlug);
+    if (match) setSelectedCityState(match);
+  }, [initialCitySlug, cities]);
+
+  const metaCity = standalone ? selectedCity : null;
+  useDocumentMeta(
+    metaCity ? pageTitle(`${metaCity.name} Travel Guide: Things to Do & Best Time`) : pageTitle(`Morocco Destinations: ${cities.length} Places to Visit`),
+    metaCity?.description ?? `Explore ${cities.length} destinations in Morocco by region: imperial cities, the Sahara, the Atlas Mountains, the Atlantic coast and the north.`,
+    metaCity ? `/destinations/${citySlug(metaCity)}` : '/destinations',
+    standalone,
+  );
+  const [isSearching, setIsSearching] = useState(false);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
+      return;
+    }
+    
+    setIsSearching(true);
+    try {
+      const results = await aiService.searchCities(searchQuery);
+      setSearchResults(results);
+      if (!results.length) onShowNotification?.(t('dest.noMatch', { q: searchQuery }), 'info');
+    } catch (error) {
+      reportError(error, 'destination search');
+      onShowNotification?.(t('dest.searchFailed'), 'error');
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const displayedCities = searchResults.length > 0 ? searchResults : cities;
+
+  useEffect(() => {
+    if (selectedCity) track('destination_opened', { city: selectedCity.id });
+    if (selectedCity) {
+      const loadData = async () => {
+        setLoadingPlaces(true);
+        setLoadingDetails(true);
+        setDynamicPlaces([]);
+        setDynamicCityDetails(null);
+        
+        try {
+          // Fetch both in parallel
+          const [places, details] = await Promise.all([
+            aiService.cityPlaces(selectedCity),
+            aiService.cityDetails(selectedCity)
+          ]);
+          setDynamicPlaces(places);
+          setDynamicCityDetails(details);
+        } catch (error) {
+          reportError(error, 'destination details');
+          onShowNotification?.(t('dest.detailsFailed', { city: selectedCity.name }), 'info');
+        } finally {
+          setLoadingPlaces(false);
+          setLoadingDetails(false);
+        }
+      };
+      loadData();
+    }
+  }, [selectedCity]);
+
+  const handleAddReservation = (city: City, place: Place) => {
+    const newItem: ReservationItem = {
+      id: Math.random().toString(36).substr(2, 9),
+      cityId: city.id,
+      placeId: place.id,
+      name: place.name,
+      price: place.price,
+      category: place.category,
+      date: new Date().toISOString().split('T')[0] // Default to today for now
+    };
+    onAddToReservations(newItem);
+    onShowNotification?.(t('dest.added', { name: place.name }), 'success');
+  };
+
+  /** Admins and hotel managers add a curated place; it is saved to the database for everyone. */
+  const handleAddPlace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedCity || !newPlace.name.trim()) return;
+    try {
+      const place = await dataService.addPlace(selectedCity, {
+        name: newPlace.name.trim(),
+        category: newPlace.category as Place['category'],
+        description: newPlace.description.trim(),
+        price: Number(newPlace.price) || 0,
+      });
+      setDynamicPlaces((prev) => [place, ...prev]);
+      setIsAddPlaceModalOpen(false);
+      setNewPlace({ name: '', category: 'Hotel', description: '', price: '' });
+      onShowNotification?.(`${place.name} added to ${selectedCity.name}.`, 'success');
+      reloadCities();
+    } catch (err) {
+      onShowNotification?.(err instanceof Error ? err.message : 'Could not add the place.', 'error');
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
+      <div className="mb-8 md:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8">
+        <div>
+          {React.createElement(standalone ? 'h1' : 'h2', { className: 'text-3xl md:text-4xl font-serif font-bold text-slate-900 mb-3 md:mb-4' }, standalone ? t('dest.titleStandalone') : t('dest.title'))}
+          <p className="text-slate-600 text-sm md:text-base max-w-2xl">
+            {t('dest.subtitle')}
+          </p>
+        </div>
+        
+        <form onSubmit={handleSearch} className="relative w-full md:w-96">
+          <input 
+            type="text" 
+            placeholder={t('dest.search')}
+            aria-label={t('dest.search')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 md:py-4 bg-white rounded-2xl border border-slate-200 focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all shadow-sm text-sm md:text-base"
+          />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+          {isSearching && (
+            <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold animate-spin" />
+          )}
+        </form>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        {displayedCities.map((city) => {
+          const isInRoadmap = roadmap.includes(city.id!);
+          
+          return (
+            <motion.div 
+              key={city.id}
+              layout
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="group bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500"
+            >
+              <div className="relative h-64 overflow-hidden">
+                <SmartImage 
+                  src={city.image!} 
+                  alt={city.name!} 
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+                <div className="absolute bottom-6 left-6 text-white">
+                  <div className="flex items-center gap-2 mb-1">
+                    <MapPin className="w-4 h-4 text-gold" />
+                    <span className="text-xs font-bold uppercase tracking-widest">{city.category}</span>
+                  </div>
+                  <h2 className="text-2xl font-bold font-serif">{city.name}</h2>
+                </div>
+                <button 
+                  onClick={() => isInRoadmap ? onRemoveFromRoadmap(city.id!) : onAddToRoadmap(city.id!)}
+                  aria-label={`${isInRoadmap ? t('dest.removeRoadmap') : t('dest.addRoadmap')}: ${city.name}`}
+                  aria-pressed={isInRoadmap}
+                  className={`absolute top-6 end-6 p-3 rounded-2xl backdrop-blur-md transition-all ${
+                    isInRoadmap 
+                      ? 'bg-cedar text-white shadow-lg shadow-cedar/20' 
+                      : 'bg-white/20 text-white hover:bg-white/40'
+                  }`}
+                >
+                  {isInRoadmap ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                </button>
+              </div>
+              
+              <div className="p-8">
+                <p className="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">
+                  {city.description}
+                </p>
+                
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {city.tags?.map(tag => (
+                    <span key={tag} className="text-[10px] font-bold text-slate-600 uppercase tracking-wider bg-slate-50 px-2 py-1 rounded-lg">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="pt-6 border-t border-slate-50 flex justify-between items-center">
+                  <div className="flex items-center gap-1 text-slate-900 font-bold">
+                    <span className="text-xs text-slate-500 font-normal me-1">Budget:</span>
+                    {city.budget}
+                  </div>
+                  <button 
+                    onClick={() => setSelectedCity(city as City)}
+                    className="flex items-center gap-2 text-gold text-sm font-bold hover:underline"
+                  >
+                    <Info className="w-4 h-4" />
+                    {t('dest.details')}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      <AnimatePresence>
+        {selectedCity && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedCity(null)}
+              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative bg-white md:rounded-[40px] shadow-2xl w-full max-w-4xl h-full md:h-auto md:max-h-[90vh] overflow-hidden flex flex-col"
+            >
+              <div className="relative h-64 md:h-72 shrink-0">
+                <SmartImage src={selectedCity.image} className="w-full h-full object-cover" alt={selectedCity.name} />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+                <button 
+                  onClick={() => setSelectedCity(null)}
+                  aria-label={t('common.close')}
+                  className="absolute top-4 end-4 md:top-8 md:end-8 p-2 md:p-3 bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-2xl text-white transition-all"
+                >
+                  <X className="w-5 h-5 md:w-6 md:h-6" />
+                </button>
+                <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 text-white">
+                  <h3 className="text-3xl md:text-4xl font-serif font-bold mb-2">{selectedCity.name}</h3>
+                  <div className="flex items-center gap-3 md:gap-4">
+                    <span className="px-2 py-1 bg-white/20 backdrop-blur-md rounded-lg text-[10px] md:text-xs font-bold uppercase tracking-widest">
+                      {selectedCity.category}
+                    </span>
+                    <span className="text-white/80 text-[10px] md:text-sm flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4" /> {selectedCity.region ?? 'Morocco'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <PhotoCredit src={selectedCity.image} className="px-6 md:px-10 pt-2" />
+              {onPlanTrip && (
+                <div className="flex flex-col sm:flex-row gap-3 px-6 md:px-10 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => onPlanTrip(selectedCity)}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gold px-5 py-3 text-sm font-bold text-white shadow-lg shadow-gold/20 hover:bg-cedar transition-colors"
+                  >
+                    <Calendar className="w-4 h-4" aria-hidden="true" />
+                    {t('dest.planTrip', { name: selectedCity.name })}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAssistant('advice', t('dest.advisorQuestion', { name: selectedCity.name }))}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-gold hover:text-gold-deep transition-colors"
+                  >
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                    {t('dest.askAdvisor', { name: selectedCity.name })}
+                  </button>
+                </div>
+              )}
+
+              <div className="p-6 md:p-10 overflow-y-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
+                  <div className="lg:col-span-2">
+                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-3 md:mb-4">About the City</h4>
+                    {loadingDetails ? (
+                      <div className="h-20 flex items-center gap-3 text-slate-400">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span className="text-sm">Fetching city insights...</span>
+                      </div>
+                    ) : (
+                      <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
+                        {dynamicCityDetails?.description || selectedCity.description}
+                      </p>
+                    )}
+                    
+                    <div className="flex justify-between items-center mb-4 md:mb-6">
+                      <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 flex items-center gap-2">
+                        Best Places & Hotels
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                      </h4>
+                      {(activeRole === 'admin' || activeRole === 'hotel_manager') && (
+                        <button 
+                          onClick={() => setIsAddPlaceModalOpen(true)}
+                          className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] md:text-xs font-bold hover:bg-emerald-100 transition-all"
+                        >
+                          <Plus className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                          Add Place
+                        </button>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-4 md:space-y-6">
+                      {loadingPlaces ? (
+                        <div className="flex flex-col items-center justify-center py-12 md:py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                          <Loader2 className="w-6 h-6 md:w-8 md:h-8 text-gold animate-spin mb-4" />
+                          <p className="text-slate-500 text-sm font-medium">Fetching real-time recommendations...</p>
+                          
+                        </div>
+                      ) : dynamicPlaces.length > 0 ? (
+                        dynamicPlaces.map(place => (
+                          <motion.div 
+                            key={place.id} 
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="flex flex-col sm:flex-row gap-4 md:gap-6 p-4 md:p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group"
+                          >
+                            <div className="relative w-full sm:w-32 h-48 sm:h-32 shrink-0 rounded-2xl overflow-hidden">
+                              <SmartImage 
+                                src={place.image} 
+                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
+                                alt={place.name} 
+                              />
+                            </div>
+                            <div className="flex-1">
+                              <div className="flex justify-between items-start mb-2">
+                                <h5 className="font-bold text-slate-900 text-sm md:text-base">{place.name}</h5>
+                                <span className={`text-[9px] md:text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
+                                  place.category === 'Hotel' ? 'bg-cedar/10 text-cedar' :
+                                  place.category === 'Restaurant' ? 'bg-amber-50 text-amber-600' :
+                                  'bg-gold/10 text-gold-deep'
+                                }`}>
+                                  {place.category}
+                                </span>
+                              </div>
+                              <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
+                              <div className="flex justify-between items-center">
+                                <span className="font-bold text-slate-900 text-sm md:text-base">{place.category === 'Landmark' ? t('dest.landmark') : place.price > 0 ? t('dest.fromPrice', { price: String(place.price) }) : t('dest.free')}</span>
+                                <div className="flex gap-2">
+                                  {place.category !== 'Landmark' && <button 
+                                    onClick={() => handleAddReservation(selectedCity, place)}
+                                    className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white rounded-xl text-[10px] md:text-xs font-bold hover:bg-gold transition-all"
+                                  >
+                                    <ShoppingCart className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                                    {t('dest.reserve')}
+                                  </button>}
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))
+                      ) : (
+                        <p className="text-slate-400 italic text-sm">No specific places listed yet for this city.</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-4 md:mb-6">{t('dest.highlights')}</h4>
+                    {loadingDetails ? (
+                      <div className="space-y-4">
+                        {[1, 2, 3].map(i => (
+                          <div key={i} className="h-4 bg-slate-100 rounded-full animate-pulse w-3/4" />
+                        ))}
+                      </div>
+                    ) : (
+                      <ul className="space-y-3 md:space-y-4">
+                        {(dynamicCityDetails?.highlights || selectedCity.highlights).map(h => (
+                          <li key={h} className="flex items-center gap-3 text-slate-600 text-xs md:text-sm">
+                            <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-gold" />
+                            {h}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <LazyDestinationMap city={selectedCity} nearby={nearestTo(selectedCity, cities)} onOpen={setSelectedCity} />
+
+                    <div className="mt-8 md:mt-10 p-5 md:p-6 bg-gold/5 rounded-3xl border border-gold/10">
+                      <h5 className="font-bold text-cedar mb-2 flex items-center gap-2 text-sm md:text-base">
+                        <Calendar className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                        {t('dest.planVisit')}
+                      </h5>
+                      <p className="text-[10px] md:text-xs text-slate-600 leading-relaxed">
+                        {t('dest.planHint')}
+                      </p>
+                      {onPlanTrip && (
+                        <button
+                          type="button"
+                          onClick={() => onPlanTrip(selectedCity)}
+                          className="w-full mt-4 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm bg-slate-900 text-white hover:bg-cedar transition-colors"
+                        >
+                          {t('dest.planTrip', { name: selectedCity.name })}
+                        </button>
+                      )}
+                      <button 
+                        onClick={() => {
+                          roadmap.includes(selectedCity.id) 
+                            ? onRemoveFromRoadmap(selectedCity.id) 
+                            : onAddToRoadmap(selectedCity.id);
+                        }}
+                        className={`w-full mt-4 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm transition-all ${
+                          roadmap.includes(selectedCity.id)
+                            ? 'bg-white text-cedar border border-cedar/20'
+                            : 'bg-gold text-white shadow-lg shadow-gold/20 hover:bg-cedar'
+                        }`}
+                      >
+                        {roadmap.includes(selectedCity.id) ? t('dest.removeRoadmap') : t('dest.addRoadmap')}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isAddPlaceModalOpen && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsAddPlaceModalOpen(false)}
+              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative w-full max-w-lg bg-white rounded-[40px] shadow-2xl overflow-hidden"
+            >
+              <div className="p-8 md:p-10">
+                <div className="flex justify-between items-center mb-8">
+                  <h3 className="text-2xl font-serif font-bold text-slate-900">Add New Place</h3>
+                  <button onClick={() => setIsAddPlaceModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-all">
+                    <X className="w-6 h-6 text-slate-400" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleAddPlace} className="space-y-6">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Place Name</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={newPlace.name}
+                      onChange={(e) => setNewPlace({ ...newPlace, name: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all"
+                      placeholder="e.g. Royal Mansour"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Category</label>
+                      <select 
+                        value={newPlace.category}
+                        onChange={(e) => setNewPlace({ ...newPlace, category: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all"
+                      >
+                        <option value="Hotel">Hotel</option>
+                        <option value="Restaurant">Restaurant</option>
+                        <option value="Landmark">Landmark</option>
+                        <option value="Experience">Experience</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Price ($)</label>
+                      <input 
+                        type="number" 
+                        required
+                        value={newPlace.price}
+                        onChange={(e) => setNewPlace({ ...newPlace, price: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all"
+                        placeholder="250"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Description</label>
+                    <textarea 
+                      rows={3}
+                      value={newPlace.description}
+                      onChange={(e) => setNewPlace({ ...newPlace, description: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all resize-none"
+                      placeholder="Describe this amazing place..."
+                    />
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-gold transition-all shadow-lg shadow-slate-900/10"
+                  >
+                    Create Place
+                  </button>
+                </form>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};

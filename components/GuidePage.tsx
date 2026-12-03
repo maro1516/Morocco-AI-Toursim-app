@@ -1,0 +1,90 @@
+import React from 'react';
+import { useI18n } from '../services/i18n';
+import { pageTitle } from '../services/brand';
+import guides from '../data/guides.json';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { SmartImage } from './SmartImage';
+import { PhotoCredit } from './atoms/PhotoCredit';
+import { RichText } from './atoms/RichText';
+
+export interface Guide {
+  datePublished: string;
+  dateModified: string;
+  slug: string; title: string; metaTitle: string; description: string; city: string; image: string; intro: string;
+  sections: { heading: string; paragraphs?: string[]; list?: string[] }[];
+  faq: { q: string; a: string }[];
+}
+export const GUIDES = guides as Guide[];
+
+type Go = (tab: string, opts?: { city?: string; guide?: string }) => void;
+const link = 'text-cedar font-semibold underline underline-offset-2 hover:text-gold';
+
+/** One travel guide (same text as the pre-rendered /guides/<slug> page). */
+export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
+  const { t, lang } = useI18n();
+  const g = GUIDES.find((x) => x.slug === slug);
+  useDocumentMeta(g?.metaTitle ?? pageTitle('Travel guides'), g?.description ?? '', g ? `/guides/${g.slug}` : '/guides');
+  if (!g) return <GuidesIndex go={go} />;
+  return (
+    <article className="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-14 text-slate-700">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-500 mb-4">
+        <button type="button" className="hover:text-gold" onClick={() => go('home')}>Home</button> ›{' '}
+        <button type="button" className="hover:text-gold" onClick={() => go('guides')}>Travel guides</button>
+      </nav>
+      <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-3 leading-tight">{g.title}</h1>
+      <p className="text-sm text-slate-500 mb-6">
+        {t('guide.byline', { date: new Date(`${g.dateModified}T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
+      </p>
+      <figure className="mb-8">
+        <div className="relative rounded-3xl overflow-hidden aspect-video bg-slate-100">
+          <SmartImage src={g.image} alt={g.title} eager className="w-full h-full object-cover" />
+        </div>
+        <figcaption><PhotoCredit src={g.image} className="mt-2" /></figcaption>
+      </figure>
+      <p className="text-lg leading-relaxed mb-8">{g.intro}</p>
+      {g.sections.map((s) => (
+        <section key={s.heading} className="mb-8">
+          <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">{s.heading}</h2>
+          {s.paragraphs?.map((p) => <p key={p.slice(0, 40)} className="mb-3 leading-relaxed"><RichText text={p} /></p>)}
+          {s.list && <ul className="list-disc pl-6 space-y-2">{s.list.map((l) => <li key={l.slice(0, 40)}><RichText text={l} /></li>)}</ul>}
+        </section>
+      ))}
+      <div className="flex flex-wrap gap-3 my-10">
+        <button type="button" onClick={() => go('destinations', { city: g.city })} className="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold hover:bg-cedar">See the destination</button>
+        <button type="button" onClick={() => go('planner')} className="px-5 py-3 rounded-2xl bg-gold text-white font-bold hover:bg-cedar">Plan this trip with AI</button>
+      </div>
+      <section>
+        <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">Frequently asked questions</h2>
+        {g.faq.map((f) => (
+          <details key={f.q} className="mb-3 rounded-2xl bg-white border border-slate-100 p-4">
+            <summary className="font-semibold cursor-pointer text-slate-900">{f.q}</summary>
+            <p className="mt-2">{f.a}</p>
+          </details>
+        ))}
+      </section>
+    </article>
+  );
+};
+
+export const GuidesIndex: React.FC<{ go: Go }> = ({ go }) => {
+  useDocumentMeta(pageTitle('Morocco Travel Guides'), 'Practical Morocco travel guides: Marrakech in 3 days, how to plan a Sahara desert trip, and the best time to visit each region.', '/guides');
+  return (
+    <div className="max-w-5xl mx-auto px-4 md:px-6 py-10 md:py-14">
+      <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-4">Morocco travel guides</h1>
+      <p className="text-slate-600 mb-8 max-w-2xl">Practical answers to the questions travellers ask most when planning Morocco.</p>
+      <div className="grid md:grid-cols-3 gap-6">
+        {GUIDES.map((g) => (
+          <a key={g.slug} href={`/guides/${g.slug}`} onClick={(e) => { e.preventDefault(); go('guide', { guide: g.slug }); }}
+            className="group block bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-lg transition-shadow">
+            <div className="aspect-video bg-slate-100"><SmartImage src={g.image} alt={g.title} className="w-full h-full object-cover" /></div>
+            <div className="p-5">
+              <h2 className="font-serif font-bold text-lg text-slate-900 group-hover:text-cedar">{g.title}</h2>
+              <p className="text-sm text-slate-600 mt-2 line-clamp-3">{g.description}</p>
+              <span className={`${link} text-sm inline-block mt-3`}>Read the guide</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+};

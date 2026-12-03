@@ -1,0 +1,51 @@
+{
+  "name": "morocco-ai-tour",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/lint-content.mjs && vite build && node scripts/prerender.mjs && node scripts/build-sitemap.mjs",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit && node scripts/lint-content.mjs",
+    "test": "vitest run",
+    "seed:gen": "node scripts/gen-morocco-seed.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "check:sitemap": "node scripts/check-sitemap.mjs",
+    "lint:content": "node scripts/lint-content.mjs",
+    "photo-credits": "node scripts/photo-credits.mjs"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource-variable/open-sans": "^5.1.1",
+    "@fontsource-variable/playfair-display": "^5.1.1",
+    "@fontsource/great-vibes": "^5.1.1",
+    "@supabase/supabase-js": "^2.49.4",
+    "date-fns": "^4.1.0",
+    "framer-motion": "11.15.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "0.469.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "react-leaflet": "^5.0.0",
+    "recharts": "2.15.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/leaflet": "^1.9.21",
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "autoprefixer": "^10.4.20",
+    "axe-core": "^4.10.2",
+    "jsdom": "^28.1.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^4.0.18"
+  }
+}

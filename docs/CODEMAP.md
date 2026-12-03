@@ -1,0 +1,147 @@
+# CODEMAP — where everything is
+
+One row per source file. Use this instead of exploring the repo. Update a row when you change a file.
+
+| File | Purpose | Lines |
+| --- | --- | --- |
+| `App.tsx` | Root: routing between sections, global state, layout | 542 |
+| `components/AITooltip.tsx` | AITooltip UI | 93 |
+| `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
+| `components/AuditManagement.tsx` | Audit log viewer | 384 |
+| `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
+| `components/BazaarSection.tsx` | Bazaar marketplace section | 348 |
+| `components/BookingModal.tsx` | Booking request flow (pending, no payment taken) | 208 |
+| `components/BrowseStalls.tsx` | Stall directory and filters | 316 |
+| `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
+| `components/CityCard.tsx` | City card with AI insights | 219 |
+| `components/CorporateEventHub.tsx` | CorporateEventHub UI | 161 |
+| `components/Dashboard.tsx` | Traveller dashboard on real Supabase data | 578 |
+| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy map | 574 |
+| `components/EcoTour.tsx` | EcoTour UI | 167 |
+| `components/FlightStatus.tsx` | FlightStatus UI | 264 |
+| `components/Footer.tsx` | Footer, newsletter, social banners | 561 |
+| `components/GlobalSearch.tsx` | AI-assisted global search | 124 |
+| `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
+| `components/ImageEditor.tsx` | ImageEditor UI | 345 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: inputs, AI call, map, save | 868 |
+| `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
+| `components/Navbar.tsx` | Navbar UI | 354 |
+| `components/NewExpenseModal.tsx` | New expense with AI categorisation | 222 |
+| `components/NotificationProvider.tsx` | Notification context + WebSocket client | 238 |
+| `components/PolicyBuilder.tsx` | Travel policy editor with AI suggestions | 298 |
+| `components/ReservationBasket.tsx` | ReservationBasket UI | 119 |
+| `components/SmartImage.tsx` | SmartImage UI | 96 |
+| `components/SpendManagement.tsx` | Spend overview and approvals | 535 |
+| `components/TeamOnboarding.tsx` | TeamOnboarding UI | 259 |
+| `components/TourBuilder.tsx` | Custom tour builder | 255 |
+| `components/TravelAssistant.tsx` | Floating Morocco assistant (AI chat with history, sources, guide fallback) | 254 |
+| `components/VatRecovery.tsx` | VAT recovery UI (mock) | 205 |
+| `components/VirtualCards.tsx` | Virtual card list (mock) | 181 |
+| `components/atoms/Badge.tsx` | Badge UI | 21 |
+| `components/atoms/ConfirmModal.tsx` | ConfirmModal UI | 80 |
+| `components/atoms/Notification.tsx` | NotificationType UI | 46 |
+| `components/atoms/RichText.tsx` | Safe renderer for AI Markdown (bold, bullets) | 34 |
+| `components/fintech/TourPay.tsx` | Payment UI (mock) | 189 |
+| `components/map/MapKit.tsx` | Shared Leaflet setup: icons, tiles, FitToPoints, Morocco view | 46 |
+| `components/molecules/ExpenseRow.tsx` | ExpenseRow UI | 60 |
+| `components/molecules/ExperienceGrid.tsx` | ExperienceCard UI | 195 |
+| `components/molecules/VirtualCard.tsx` | Card tile with masked number | 52 |
+| `components/organisms/CulturalEvents.tsx` | CulturalEvents UI | 29 |
+| `components/organisms/FoodExperiences.tsx` | FoodExperiences UI | 30 |
+| `components/organisms/RiadCollection.tsx` | RiadCollection UI | 36 |
+| `components/organisms/RoadmapVisual.tsx` | Product roadmap visual | 382 |
+| `components/organisms/SaharaTreks.tsx` | SaharaTreks UI | 30 |
+| `constants.tsx` | Static content: hero images, cities, stalls, categories (seed source) | 179 |
+| `data/morocco.json` | 40 Morocco destinations / 50 places (single source of truth) | 1685 |
+| `data/morocco.ts` | Typed export of the dataset + the 12 regions | 12 |
+| `data/stalls.json` | Seed marketplace stalls | 50 |
+| `firebase.json` | Firebase Hosting config (SPA rewrite, cache and security headers) | 16 |
+| `hooks/useAuth.ts` | Current user + view role from the session store | 30 |
+| `hooks/useReservations.ts` | useReservations UI | 31 |
+| `hooks/useRoadmap.test.ts` | UI | 37 |
+| `hooks/useRoadmap.ts` | useRoadmap UI | 29 |
+| `hooks/useStalls.ts` | Live marketplace stalls with bundled fallback | 11 |
+| `imageRegistry.ts` | Image URL registry used by SmartImage | 35 |
+| `index.tsx` | Entry: mounts App, registers service worker | 54 |
+| `postcss.config.js` | postcss | 3 |
+| `public/service-worker.js` | Offline shell + bounded map-tile cache; never caches data/AI | 72 |
+| `scripts/gen-morocco-seed.mjs` | Generates supabase/seed/morocco_seed.sql from data/*.json | 39 |
+| `services/aiClient.ts` | Transport to the `ai` Edge Function, typed AiError codes | 40 |
+| `services/aiService.ts` | Every AI feature, with automatic fallback to the offline guide | 115 |
+| `services/analytics.ts` | Booking series, mix, revenue and CSV export for dashboards | 37 |
+| `services/budgetUtils.ts` | Budget maths and currency conversion | 68 |
+| `services/cityService.ts` | Morocco destinations: bundled data, live Supabase copy, useCities(), findCity() | 77 |
+| `services/dataService.ts` | All database access (stalls, bookings, expenses, cards, itineraries, audit, users, places, applications) | 245 |
+| `services/guide.ts` | Offline Morocco guide: chat answers, itineraries, search, spend summary | 164 |
+| `services/imageService.ts` | Image generation/editing + cache | 89 |
+| `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
+| `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
+| `services/securityService.ts` | Card number masking | 4 |
+| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles) | 109 |
+| `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
+| `services/travelPolicyService.ts` | Booking compliance check | 29 |
+| `supabase/functions/ai/gemini.ts` | Minimal Gemini REST client | 68 |
+| `supabase/functions/ai/index.ts` | AI Edge Function: auth, rate limit, usage log, task router | 74 |
+| `supabase/functions/ai/tasks.ts` | AI task prompts and validation | 179 |
+| `supabase/functions/ai/tasks_test.ts` | tasks_test | 40 |
+| `tailwind.config.js` | tailwind | 26 |
+| `types.ts` | Shared TypeScript types for all entities | 225 |
+| `vite.config.ts` | Vite build config | 30 |
+| `vitest.config.ts` | Test runner config | 12 |
+
+Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
+| components/SavedTripModal.tsx | Saved trip view: days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |
+| components/molecules/ItineraryDays.tsx | Read-only day-by-day list of an itinerary | done |
+| components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
+| components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally | done |
+| components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |
+| components/atoms/AiQuotaLine.tsx | AI questions left this hour (ai_usage, RLS own rows) | done |
+| data/faq.json | Help topics EN/FR/AR: support chat + /faq + prerender | done |
+| scripts/e2e.mjs | Playwright core journeys + axe scan (`npm run e2e`, E2E_BASE) | done |
+| `components/NotFound.tsx` | Real 404 screen (MSJ-165) | 37 |
+| `components/CreditsPage.tsx` | /credits: photo authors and licences (MSJ-158) | 33 |
+| `components/atoms/PhotoCredit.tsx` | Caption under a photo (never an overlay) | 29 |
+| `components/atoms/LegalIdentity.tsx` | Legal identity block from config/legal.ts (empty until MSJ-129) | 6 |
+| `components/organisms/DestinationMap.tsx` | Lazy destination map: place, landmarks, 5 nearest destinations (MSJ-167) | 79 |
+| `components/InstallAppBanner.tsx` | Install banner, only from the 2nd visit (MSJ-171) | 69 |
+| `components/LegalPage.tsx` | Privacy/terms renderer for data/legal.json (tables, draft badge) | 71 |
+| `config/legal.ts` | Typed legal entity fields (data/legal-entity.json) | 27 |
+| `data/site.json` | Brand name, site URL (single source for titles) | 6 |
+| `data/sahara.json` | Sahara mode content (pre-rendered and in-app) | 43 |
+| `data/legal-entity.json` | Company identity, empty until MSJ-129 | 10 |
+| `data/photo-credits.json` | Commons author/licence per photo (npm run photo-credits) | 1 |
+| `services/brand.ts` | BRAND, pageTitle(), HOME_TITLE | 9 |
+| `services/geo.ts` | Straight-line km and nearest places | 22 |
+| `services/route.ts` | Paths <-> tabs (pushState/popstate); /planner?dest handled by the planner | 29 |
+| `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
+| `scripts/prerender.mjs` | Static HTML for every public page, 404, sahara, credits, planner; guards | 337 |
+| `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166) | 35 |
+| `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
+| `scripts/lint-content.mjs` | Content lint (duplicates, conflicts, gaps incl. missing coordinates) → docs/content-gaps.md | 103 |
+| `scripts/content.mjs` | Shared content helpers (nameKey, thingsToSee, commonsDirect) | 39 |
+| `scripts/photo-credits.mjs` | Fetches Commons author/licence (needs Commons access) | 37 |
+| `scripts/photo-files.mjs` | Lists every photo file used | 28 |
+| `scripts/e2e.mjs` | 8 journeys + axe (local or E2E_BASE) | 159 |
+| `e2e/prod-smoke.spec.ts` | Playwright smoke of key routes (MSJ-156) | 74 |
+| `e2e/consent.spec.ts` | Playwright: no analytics before consent (MSJ-163) | 53 |
+| `playwright.config.ts` | Playwright config, baseURL from E2E_BASE | 17 |
+| `supabase/migrations/20261201000008_owner_admin.sql` | Owner admin role (NOT applied: owner runs it) | 7 |
+| `supabase/migrations/20261201000009_booking_adult_confirmation.sql` | 18+ confirmation on bookings (applied) | 27 |
+| `supabase/migrations/20261201000010_analytics_plan_from_destination.sql` | Allows plan_from_destination event (applied) | 6 |
+| `services/fx.ts` | Live MAD/EUR/USD rates (ExchangeRate-API, cached 24h) with fallback | 53 |
+| `services/csvImport.ts` | Expense CSV import parser (MSJ-77) | 59 |
+| `services/expenseExport.ts` | Export columns/template, CSV for Excel, totals (MSJ-39/71) | 48 |
+| `services/splitCosts.ts` | Group cost split: shares and fewest transfers (MSJ-54) | 33 |
+| `services/experiments.ts` | A/B variants, consent-gated exposure (MSJ-79) | 46 |
+| `data/experiments.json` | Experiment registry (all off by default) | 8 |
+| `components/FeedbackDialog.tsx` | Rate Morocco AI Tour dialog (MSJ-61) | 68 |
+| `components/AdminCompanies.tsx` | Admin: companies and invites (MSJ-40) | 100 |
+| `components/ExpenseExportDialog.tsx` | Export dialog and printable report | 90 |
+| `components/SplitCostsDialog.tsx` | Split costs with your group | 50 |
+| `components/molecules/CompanyPolicyCard.tsx` | Company travel limits editor (MSJ-16) | 106 |
+| `scripts/deploy.sh` | Build, deploy, smoke test, auto rollback | 23 |
+| `supabase/tests/rls_isolation.sql` | Rolled-back RLS/storage isolation checks | 66 |
+| `.github/workflows/ci.yml` | CI: lint, unit, build, e2e (runs once on GitHub) | 30 |
+| `docs/HANDOVER.md` | Handover and deployment guide | 47 |
+| `docs/security/review-s2.md` | Security review S2-09 | 51 |
+| `docs/gates/TRL6.md` | TRL6 gate check | 14 |

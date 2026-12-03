@@ -1,0 +1,50 @@
+[
+  {
+    "id": "1",
+    "name": "Atlas Ceramics",
+    "owner": "Hassan Belkhayat",
+    "description": "Hand-painted Zellige and traditional pottery from the Safi region.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco,_Safi_ceramic_vessel_Jobbana.JPG?width=720",
+    "rating": 4.9,
+    "products": [
+      {
+        "id": "p1",
+        "name": "Zellige Plate",
+        "price": 45,
+        "category": "Pottery",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco,_Safi_ceramic_vessel_Jobbana.JPG?width=720"
+      },
+      {
+        "id": "p2",
+        "name": "Tajine Pot",
+        "price": 60,
+        "category": "Cookware",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_food_tagine.jpg?width=720"
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Berber Weavers",
+    "owner": "Fatima Zohra",
+    "description": "Authentic Beni Ourain rugs and hand-woven textiles using natural dyes.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Berber_carpets.JPG?width=720",
+    "rating": 4.8,
+    "products": [
+      {
+        "id": "p3",
+        "name": "Beni Ourain Rug",
+        "price": 450,
+        "category": "Home",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_berber_rugs_.jpg?width=720"
+      },
+      {
+        "id": "p4",
+        "name": "Silk Cushion",
+        "price": 35,
+        "category": "Decor",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Berber_carpet_from_Morocco.jpg?width=720"
+      }
+    ]
+  }
+]

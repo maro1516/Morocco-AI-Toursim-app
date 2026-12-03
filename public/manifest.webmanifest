@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Morocco AI Tour",
+  "short_name": "Morocco AI Tour",
+  "description": "Plan your trip to Morocco: 40 destinations, maps, an AI travel assistant, Sahara mode for no-signal areas, and local artisans.",
+  "lang": "en",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3ED",
+  "theme_color": "#0F4C3A",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Sahara mode", "short_name": "Sahara", "url": "/sahara", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

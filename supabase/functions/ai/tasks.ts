@@ -1,0 +1,183 @@
+// One entry per AI feature: validate input, build the prompt, shape the output.
+// Offline fallbacks live in the client (services/guide.ts), not here.
+import { generate, parseJson, Turn } from './gemini.ts';
+
+export class BadRequest extends Error {}
+
+const str = (v: unknown, name: string, max: number): string => {
+  if (typeof v !== 'string' || !v.trim()) throw new BadRequest(`${name} is required`);
+  return v.trim().slice(0, max);
+};
+const strArr = (v: unknown, max = 20): string[] =>
+  Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, max).map((x) => x.slice(0, 100)) : [];
+
+const GUIDE = `You are the Morocco AI Tour assistant, an expert guide to Morocco: its 12 regions, cities,
+culture, food, history, transport, etiquette and seasons. Answer warmly and concisely (under 180 words
+unless asked for detail), with concrete names of places. Prices in MAD when relevant. If a question is
+not about travel or Morocco, answer briefly and steer back to trip planning. Never invent opening hours
+or prices you are unsure of; say they should be checked locally.`;
+
+/** Languages the app offers besides English; anything else gets English. */
+const LANGUAGE_NAME: Record<string, string> = { fr: 'French', ar: 'Arabic' };
+
+const ITINERARY_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    title: { type: 'STRING' },
+    summary: { type: 'STRING' },
+    itinerary: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          day: { type: 'NUMBER' },
+          location: { type: 'STRING' },
+          activities: { type: 'ARRAY', items: { type: 'STRING' } },
+          tips: { type: 'STRING' },
+          commuteTime: { type: 'STRING' },
+          commuteFees: { type: 'STRING' },
+          coordinates: { type: 'OBJECT', properties: { lat: { type: 'NUMBER' }, lng: { type: 'NUMBER' } }, required: ['lat', 'lng'] },
+          hotel: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' }, price: { type: 'STRING' } } },
+          bar: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' } } },
+          monument: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' } } },
+          event: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' }, time: { type: 'STRING' } } },
+        },
+        required: ['day', 'location', 'activities', 'tips', 'coordinates'],
+      },
+    },
+    culturalAdvice: { type: 'ARRAY', items: { type: 'STRING' } },
+  },
+  required: ['title', 'summary', 'itinerary', 'culturalAdvice'],
+};
+
+type Handler = (p: Record<string, unknown>) => Promise<{ data: unknown; tokens?: number }>;
+
+export const TASKS: Record<string, { guestAllowed: boolean; run: Handler }> = {
+  chat: {
+    guestAllowed: true,
+    run: async (p) => {
+      const question = str(p.question, 'question', 2000);
+      const context = typeof p.context === 'string' ? p.context.slice(0, 4000) : '';
+      const history: Turn[] = Array.isArray(p.history)
+        ? (p.history as Turn[])
+            .filter((t) => (t.role === 'user' || t.role === 'model') && typeof t.text === 'string')
+            .slice(-10)
+            .map((t) => ({ role: t.role, text: t.text.slice(0, 2000) }))
+        : [];
+      const r = await generate(question, {
+        system: context ? `${GUIDE}\n\nTask context: ${context}` : GUIDE,
+        history,
+        search: !context, // live facts for open questions; app context needs none
+      });
+      return { data: { text: r.text, sources: r.sources }, tokens: r.tokens };
+    },
+  },
+
+  itinerary: {
+    guestAllowed: false,
+    run: async (p) => {
+      const duration = Number(p.duration);
+      if (!Number.isInteger(duration) || duration < 1 || duration > 30) throw new BadRequest('duration must be 1-30');
+      const cities = Array.isArray(p.citiesContext) ? p.citiesContext.slice(0, 60) : [];
+      const roadmap = strArr(p.roadmapCities);
+      const prompt = `Create a ${duration}-day Morocco itinerary.
+Season: ${String(p.season ?? 'any').slice(0, 30)}. Budget: ${String(p.budget ?? 'mid-range').slice(0, 30)}.
+Style: ${String(p.style ?? 'culture').slice(0, 30)}. Interests: ${strArr(p.interests).join(', ') || 'general'}.
+${p.isBusinessTrip ? `Business trip: only ${Math.min(Math.max(Number(p.businessHours) || 4, 1), 24)} free hours per day, keep it compact.` : ''}
+${roadmap.length ? `Must include: ${roadmap.join(', ')}.` : ''}
+Known destinations with coordinates (prefer these, reuse their coordinates exactly): ${JSON.stringify(cities)}
+Rules: order stops to minimise driving; give realistic commute time and cost (MAD) from the previous stop;
+one main location per day with its lat/lng; suggest a hotel (with price in MAD), a lounge or cafe, a monument
+and a timed event or activity; 3-5 concrete activities per day; 4-6 cultural tips.
+${LANGUAGE_NAME[String(p.language)] ? `Write every text field in ${LANGUAGE_NAME[String(p.language)]}; keep place names in their usual spelling.` : ''}`;
+      const r = await generate(prompt, { system: GUIDE, json: true, schema: ITINERARY_SCHEMA });
+      const data = parseJson<{ itinerary: unknown[] }>(r.text);
+      if (!Array.isArray(data?.itinerary) || !data.itinerary.length) throw new Error('malformed_itinerary');
+      return { data, tokens: r.tokens };
+    },
+  },
+
+  'city-insights': {
+    guestAllowed: true,
+    run: async (p) => {
+      const city = str(p.cityName, 'cityName', 100);
+      const r = await generate(
+        `Give a short local's guide to ${city}, Morocco: 3 must-see sights, 2 authentic places to eat, 1 tip
+to avoid crowds or scams, and the best season to visit. Markdown bullet list, under 160 words.`,
+        { system: GUIDE, search: true },
+      );
+      return { data: { insights: r.text, sources: r.sources }, tokens: r.tokens };
+    },
+  },
+
+  'city-places': {
+    guestAllowed: true,
+    run: async (p) => {
+      const city = str(p.cityName, 'cityName', 100);
+      const r = await generate(
+        `List 6 real, well-known places in ${city}, Morocco: 2 activities, 2 hotels or riads, 2 restaurants.
+JSON array of {"name","description" (max 25 words),"price" (number, typical cost in USD),"category" ("Activity"|"Hotel"|"Restaurant")}.`,
+        { json: true },
+      );
+      const list = parseJson<unknown[]>(r.text);
+      return { data: Array.isArray(list) ? list.slice(0, 12) : [], tokens: r.tokens };
+    },
+  },
+
+  'city-details': {
+    guestAllowed: true,
+    run: async (p) => {
+      const city = str(p.cityName, 'cityName', 100);
+      const r = await generate(
+        `Describe ${city}, Morocco for travellers. JSON {"description" (max 40 words),"highlights" (5 strings),
+"tags" (4 strings),"budget" ("$"|"$$"|"$$$")}.`,
+        { json: true },
+      );
+      return { data: parseJson(r.text), tokens: r.tokens };
+    },
+  },
+
+  'search-cities': {
+    guestAllowed: true,
+    run: async (p) => {
+      const q = str(p.query, 'query', 200);
+      const r = await generate(
+        `Which 3-5 real Moroccan cities or towns best match "${q}"? JSON array of {"name","description"
+(max 25 words),"category","region","coordinates":{"lat","lng"},"highlights" (3 strings),"tags" (3 strings)}.`,
+        { json: true },
+      );
+      const list = parseJson<unknown[]>(r.text);
+      return { data: Array.isArray(list) ? list.slice(0, 5) : [], tokens: r.tokens };
+    },
+  },
+
+  'analyze-spending': {
+    guestAllowed: false,
+    run: async (p) => {
+      const expenses = Array.isArray(p.expenses) ? p.expenses.slice(0, 200) : [];
+      const role = String(p.role ?? 'user').slice(0, 40);
+      const r = await generate(
+        `Analyse these travel expenses in Morocco for a ${role}. Expenses: ${JSON.stringify(expenses)}.
+Policy: ${JSON.stringify(p.policy ?? null)}. JSON {"summary" (string),"byCategory" ({category: total}),
+"violations" (string array),"suggestions" (string array),"vatEstimate" (number, Moroccan TVA in MAD)}.`,
+        { json: true },
+      );
+      return { data: parseJson(r.text), tokens: r.tokens };
+    },
+  },
+
+  'parse-receipt': {
+    guestAllowed: false,
+    run: async (p) => {
+      const img = p.image as { mimeType?: string; data?: string } | undefined;
+      if (!img?.data || !/^image\/(png|jpe?g|webp|heic)$/.test(img.mimeType ?? '')) throw new BadRequest('image (png/jpeg/webp) is required');
+      if (img.data.length > 7_000_000) throw new BadRequest('image too large (max ~5 MB)');
+      const r = await generate(
+        `Read this receipt. JSON {"merchant","date" (YYYY-MM-DD),"total" (number),"currency" (ISO code),
+"tax" (number, 0 if absent),"category" ("Hotel"|"Meal"|"Transport"|"Flight"|"Activity"|"Other")}.`,
+        { json: true, image: { mimeType: img.mimeType!, data: img.data } },
+      );
+      return { data: parseJson(r.text), tokens: r.tokens };
+    },
+  },
+};

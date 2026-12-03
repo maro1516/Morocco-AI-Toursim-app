@@ -1,0 +1,15 @@
+{
+  "brand": "Morocco AI Tour",
+  "url": "https://moroccoaitour.com",
+  "homeTitle": "AI Trip Planner for Morocco",
+  "defaultLang": "en",
+  "aiEnabled": false,
+  "description": {
+    "aiOn": "Plan your Morocco trip with an AI assistant. Explore {n} destinations, interactive maps and custom itineraries.",
+    "aiOff": "Plan your Morocco trip: explore {n} destinations, interactive maps and custom itineraries, with answers from our Morocco travel guide."
+  },
+  "manifest": {
+    "aiOn": "Plan your trip to Morocco: {n} destinations, maps, an AI travel assistant, Sahara mode for no-signal areas, and local artisans.",
+    "aiOff": "Plan your trip to Morocco: {n} destinations, maps, a travel guide assistant, Sahara mode for no-signal areas, and local artisans."
+  }
+}

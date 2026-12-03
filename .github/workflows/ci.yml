@@ -1,0 +1,30 @@
+# S1-12 (MSJ-29): type check, unit tests, build, and the end-to-end journeys on every push and pull request.
+name: CI
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap uses git dates
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end journeys (local preview)
+        run: |
+          npx vite preview --port 4173 &
+          npx wait-on http://localhost:4173
+          node scripts/e2e.mjs

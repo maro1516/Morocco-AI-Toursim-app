@@ -1,0 +1,275 @@
+{
+  "updated": "1 December 2026",
+  "privacy": [
+    {
+      "title": "Who we are",
+      "body": [
+        "Morocco AI Tour (moroccoaitour.com) is a travel planning platform for Morocco. The operating company's full legal details will be published here before any paid service opens.",
+        "Privacy contact: privacy@moroccoaitour.com."
+      ]
+    },
+    {
+      "title": "What we collect and why",
+      "body": [
+        [
+          "Account: email, name and password (passwords are handled by our authentication provider and never visible to us), and a profile picture if you add one (stored publicly so it can be shown, and deleted with your account). Purpose: to give you an account.",
+          "Your activity: favourites, saved itineraries and booking requests. Purpose: to provide the features you use.",
+          "Seller applications: business name, description and contact email. Purpose: to review and publish your stall.",
+          "Questions to the AI assistant: sent to Google's Gemini API to produce an answer once the AI is switched on (see \"AI answers and Google\"). We store only a usage counter (time, feature, size), not your question.",
+          "Usage analytics, only if you accept: pages and features used, with a random session id. Purpose: to improve the service.",
+          "Error reports: technical error messages, page address, app version and browser type, without your content. Purpose: to keep the service working.",
+          "Feedback you choose to send: a rating from 1 to 5, an optional comment and the page you were on. Purpose: to improve the service.",
+          "Company invitations: when a company admin invites you, your email address and the role you are invited to. Purpose: to add you to that company when you sign up. Deleted after 90 days."
+        ]
+      ]
+    },
+    {
+      "title": "Legal basis for each use",
+      "draft": true,
+      "body": [
+        "Under Moroccan Law 09-08, each use of your data needs a reason that the law accepts. This is ours for each purpose:",
+        {
+          "table": {
+            "head": [
+              "Purpose",
+              "Data",
+              "Legal basis"
+            ],
+            "rows": [
+              [
+                "Your account",
+                "Email, name, password (kept by our sign-in provider)",
+                "Contract: needed to give you an account"
+              ],
+              [
+                "Trips, favourites and booking requests",
+                "What you save and the requests you send",
+                "Contract: needed for the features you use"
+              ],
+              [
+                "Seller applications",
+                "Business name, description, contact email",
+                "Steps you ask us to take before an agreement"
+              ],
+              [
+                "AI answers",
+                "Your question, and a usage counter",
+                "Contract for the answer; legitimate interest for the counter (limiting abuse and cost)"
+              ],
+              [
+                "Usage analytics",
+                "Pages and features used, a random session id",
+                "Consent, only if you click \"Accept analytics\""
+              ],
+              [
+                "Error reports",
+                "Error message, page, app version, browser type",
+                "Legitimate interest: keeping the service working and secure"
+              ],
+              [
+                "Feedback",
+                "Rating, optional comment, page",
+                "Legitimate interest: improving the service (you choose to send it)"
+              ],
+              [
+                "Security log",
+                "Actions such as sign-in, saving a trip, deleting an account",
+                "Legitimate interest: security; legal obligation where the law requires records"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "AI answers and Google",
+      "draft": true,
+      "body": [
+        "[ai-off] The AI assistant is not switched on yet. Until it is, every answer comes from our built-in Morocco guide and your questions are not sent to Google.",
+        "[ai-on] The AI assistant is switched on: your questions are sent to Google's paid Gemini API to produce an answer.",
+        "When we switch it on, we will use Google's paid Gemini API. Under Google's terms for paid use, Google does not use your questions or the answers to improve its products; it keeps them for a limited time to detect abuse and to meet legal requirements. Google's free tier is different: there, questions may be used to improve Google's products and may be read by human reviewers, which is why we will not use it. Terms: https://ai.google.dev/gemini-api/terms",
+        "Please do not enter personal details such as passport numbers, phone numbers or health information in the chat."
+      ]
+    },
+    {
+      "title": "Who processes your data, and where",
+      "draft": true,
+      "body": [
+        {
+          "table": {
+            "head": [
+              "Provider",
+              "What it does",
+              "Where"
+            ],
+            "rows": [
+              [
+                "Supabase",
+                "Database, sign-in and file storage",
+                "European Union (Ireland)"
+              ],
+              [
+                "Google (Firebase Hosting)",
+                "Delivers the website",
+                "Google's global network"
+              ],
+              [
+                "Google (Gemini API)",
+                "AI answers, once switched on",
+                "Google data centres"
+              ],
+              [
+                "CARTO",
+                "Map tiles, loaded by your browser",
+                "Google Cloud regions in the European Economic Area, North America, Australia and Japan"
+              ],
+              [
+                "ExchangeRate-API",
+                "Currency exchange rates for the trip budget, loaded by your browser at most once a day; no personal data is sent",
+                "Provider's servers (see exchangerate-api.com)"
+              ],
+              [
+                "Wikimedia Foundation",
+                "Destination photos, loaded by your browser from Wikimedia Commons",
+                "United States, with caching sites in other regions"
+              ]
+            ]
+          }
+        },
+        "Map data comes from OpenStreetMap contributors; your browser does not contact OpenStreetMap itself. Providers that your browser contacts directly (CARTO, Wikimedia, ExchangeRate-API) see your IP address.",
+        "We do not sell your data and we do not use advertising trackers."
+      ]
+    },
+    {
+      "title": "Transfers outside Morocco",
+      "draft": true,
+      "body": [
+        "Our database is in the European Union, and some providers above process data in other countries. Law 09-08 requires a declaration to the CNDP (Commission Nationale de contrôle de la protection des Données à caractère Personnel) and an authorisation for these transfers. These are being prepared and have not been filed yet; they will be in place before any paid service opens."
+      ]
+    },
+    {
+      "title": "How long we keep it",
+      "body": [
+        [
+          "Account data: until you delete your account.",
+          "Usage analytics: 13 months. Error reports: 90 days. AI usage counters: 12 months. Feedback: 24 months. Company invitations: 90 days.",
+          "Records that the law requires us to keep (for example accounting records of paid services) are kept for the legal period."
+        ]
+      ]
+    },
+    {
+      "title": "Your rights",
+      "body": [
+        "Under Law 09-08 you may access, correct and object to the processing of your data, and ask for its deletion. In your dashboard you can download all your data and delete your account at any time. For anything else, write to privacy@moroccoaitour.com. You may also contact the CNDP (www.cndp.ma)."
+      ]
+    },
+    {
+      "title": "Storage on your device",
+      "body": [
+        "We use your browser's storage to keep you signed in and to remember your preferences and privacy choice. There are no advertising cookies. You can change your analytics choice at any time with \"Privacy choices\" in the footer."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "title": "The service",
+      "body": [
+        "Morocco AI Tour helps you discover Morocco, plan itineraries with an AI planner, use offline tools such as Sahara mode, and send booking requests to local providers and artisans in the Grand Bazaar. By using the site you accept these terms."
+      ]
+    },
+    {
+      "title": "AI suggestions",
+      "body": [
+        "Itineraries and answers are generated automatically and may contain mistakes. Check opening hours, prices, travel conditions and safety information with official sources before you travel."
+      ]
+    },
+    {
+      "title": "Bookings and payments",
+      "body": [
+        "A booking made on the platform is a request to the provider, who confirms availability. No payment is taken on the platform at this time; the provider tells you how to pay. Your contract for the service is with the provider."
+      ]
+    },
+    {
+      "title": "Cancelling a booking request",
+      "draft": true,
+      "body": [
+        "A booking on Morocco AI Tour is a request, not a purchase. You can cancel a request free of charge from your dashboard (Bookings) or by writing to support@moroccoaitour.com, as long as the provider has not confirmed it.",
+        "Once the provider has confirmed your request, their own cancellation policy applies, because your contract for the service is with them. The platform takes no payment, so it holds no money to refund; any refund is a matter between you and the provider."
+      ]
+    },
+    {
+      "title": "Sellers",
+      "body": [
+        "Artisans, businesses and guides apply to appear in the Bazaar. We review applications and may decline or remove a listing that is misleading, unlawful or unsafe."
+      ]
+    },
+    {
+      "title": "Your account and conduct",
+      "body": [
+        [
+          "Keep your password secret and give accurate information.",
+          "Do not misuse the service: no automated scraping, no attempts to access other people's data, no unlawful or offensive content.",
+          "You must be 18 or older to request bookings. You confirm this by ticking a box on each booking request; we do not ask for your date of birth."
+        ]
+      ]
+    },
+    {
+      "title": "Ending your account",
+      "draft": true,
+      "body": [
+        "You can delete your account at any time from your dashboard (My data & privacy). Deletion is immediate and cannot be undone. You can download all your data first from the same place.",
+        [
+          "Deleted straight away: your profile, favourites, saved trips, booking requests, seller applications, uploaded files and AI usage counters.",
+          "Kept without any link to you: anonymous usage analytics (deleted after 13 months), error reports (deleted after 90 days) and security log entries such as \"account deleted\".",
+          "Kept for the legal period: records the law requires us to keep, such as accounting records of paid services (there are none yet)."
+        ],
+        "We may suspend or close an account that breaks these terms, for example by misuse of the service or unlawful content. We will tell you why by email, unless the law prevents it, and you can reply to contest the decision."
+      ]
+    },
+    {
+      "title": "Liability",
+      "body": [
+        "We provide the platform with care but cannot guarantee it is uninterrupted or error-free. To the extent permitted by Moroccan law, we are not liable for the services delivered by providers or for decisions made on the basis of AI suggestions."
+      ]
+    },
+    {
+      "title": "Prices and information",
+      "body": [
+        "Prices, opening hours and descriptions shown on the platform are indicative and come from providers or public sources. The price that applies is the one the provider confirms to you before the service. We correct errors as soon as we learn about them."
+      ]
+    },
+    {
+      "title": "Content and intellectual property",
+      "body": [
+        "The platform, its design and our texts belong to Morocco AI Tour. Destination photos come from Wikimedia Commons under free licences; each large photo carries its credit underneath, and every photo is listed with its author and licence on the Photo credits page (/credits). Maps use OpenStreetMap data and CARTO tiles. You keep the rights to what you write (reviews, applications) and allow us to display it on the service."
+      ]
+    },
+    {
+      "title": "Links to other sites",
+      "body": [
+        "We link to maps, photo pages and provider websites that we do not control. Their own terms and privacy policies apply when you use them."
+      ]
+    },
+    {
+      "title": "Contact",
+      "body": [
+        "Questions about these terms: support@moroccoaitour.com."
+      ]
+    },
+    {
+      "title": "Complaints and disputes",
+      "draft": true,
+      "body": [
+        "If something goes wrong, write to support@moroccoaitour.com first. We answer every complaint and try to solve it with you.",
+        "If we cannot agree, the dispute goes before the competent Moroccan courts. These terms are governed by Moroccan law."
+      ],
+      "todoCounsel": "TODO-COUNSEL (MSJ-131): name the court city; confirm consumer rules under Law 31-08; check whether a mediation step is required."
+    },
+    {
+      "title": "Changes and law",
+      "body": [
+        "We may update these terms; the date below shows the latest version. These terms are governed by Moroccan law."
+      ]
+    }
+  ]
+}

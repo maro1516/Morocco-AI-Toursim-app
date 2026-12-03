@@ -1,0 +1,43 @@
+{
+  "source": "GOV.UK foreign travel advice for Morocco (emergency numbers)",
+  "emergency": [
+    {
+      "label": "Ambulance & fire (Protection civile)",
+      "number": "15",
+      "alt": "150"
+    },
+    {
+      "label": "Police (in towns)",
+      "number": "19",
+      "alt": "190"
+    },
+    {
+      "label": "Royal Gendarmerie (rural areas & desert)",
+      "number": "177"
+    },
+    {
+      "label": "Emergency from a mobile phone",
+      "number": "112"
+    }
+  ],
+  "tips": [
+    "Drink before you are thirsty: carry at least 3–4 litres of water per person per day in the heat.",
+    "Days are hot but nights are cold, especially from November to March: bring a warm layer.",
+    "Cover your head and neck; a cheche (scarf) also protects from sand when the wind rises.",
+    "Tell your camp or riad your route and return time. Mobile coverage is patchy in the dunes.",
+    "In a sandstorm, stop, cover your face, and wait. Do not drive or walk off the track.",
+    "Use licensed guides and drivers; agree prices before you leave."
+  ],
+  "packing": [
+    "Water (3–4 L/day)",
+    "Sunscreen & sunglasses",
+    "Hat or cheche scarf",
+    "Warm layer for the night",
+    "Power bank",
+    "Headlamp",
+    "Cash in dirhams",
+    "Copy of passport",
+    "Basic first-aid kit",
+    "Closed shoes"
+  ]
+}

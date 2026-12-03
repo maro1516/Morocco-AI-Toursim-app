@@ -1,0 +1,64 @@
+@import '@fontsource-variable/open-sans';
+@import '@fontsource-variable/open-sans/wght-italic.css';
+@import '@fontsource-variable/playfair-display';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+@import '@fontsource/great-vibes';
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #F6F3ED;
+  color: #1e293b;
+}
+.font-serif { font-family: 'Playfair Display Variable', 'Playfair Display', serif; }
+.font-script { font-family: 'Great Vibes', cursive; }
+.glass-effect {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.gradient-morocco { background: linear-gradient(135deg, #C65B39 0%, #C8A25A 100%); }
+.zellige-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l15 15-15 15-15-15zM0 30l15 15-15 15-15-15zM60 30l15 15-15 15-15-15zM30 60l15 15-15 15-15-15z' fill='%23C8A25A' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+.hide-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.hide-scrollbar, .no-scrollbar, .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.leaflet-container { z-index: 0 !important; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+html { background-color: #F6F3ED; color-scheme: light; }
+.leaflet-touch-hint { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.45); color: #fff; font: 600 14px/1.2 'Open Sans Variable', sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.leaflet-touch-hint.show { opacity: 1; }
+
+/* Pre-rendered page content (scripts/prerender.mjs): readable before the app starts. */
+.seo-page { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; font-family: 'Open Sans Variable', system-ui, sans-serif; color: #334155; line-height: 1.6; }
+.seo-page h1 { font: 700 2rem/1.2 Georgia, serif; color: #0f172a; margin: 16px 0; }
+.seo-page h2 { font: 700 1.35rem/1.3 Georgia, serif; color: #0f172a; margin: 28px 0 8px; }
+.seo-page h3 { font-size: 1.05rem; color: #0f172a; margin: 16px 0 4px; }
+.seo-page a { color: #0F4C3A; text-decoration: underline; text-underline-offset: 2px; }
+.seo-page ul { padding-left: 20px; }
+.seo-page li { margin: 6px 0; }
+.seo-nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+.seo-nav .seo-brand { font: 700 1.2rem Georgia, serif; color: #8C6A1C; text-decoration: none; margin-right: auto; }
+.seo-crumbs { font-size: .85rem; color: #64748b; margin-top: 12px; }
+.seo-meta { font-size: .9rem; color: #64748b; }
+.seo-hero { width: 100%; height: auto; border-radius: 16px; background: #E9D8B4; aspect-ratio: 16 / 9; object-fit: cover; }
+.seo-footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: .85rem; }
+.seo-page table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 1rem; }
+.seo-page th, .seo-page td { border: 1px solid #e2e8f0; padding: .45rem .6rem; text-align: start; vertical-align: top; }
+.seo-page thead th { background: #f8fafc; }
+.seo-page table { background: #fff; }
+.seo-page .seo-byline { color: #64748b; font-size: .9rem; margin: -.25rem 0 1rem; }
+.seo-page .seo-cta { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; margin: 0 0 1.5rem; }
+.seo-page .seo-btn { background: #8C6A1C; color: #fff; padding: .7rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; }
+
+/* MSJ-39: printing an expense report shows only the report. */
+@media print {
+  body:has(#print-report) > *:not(#print-report) { display: none !important; }
+  #print-report { display: block !important; }
+}

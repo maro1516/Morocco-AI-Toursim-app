@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moroccoaitour.com/sitemap.xml

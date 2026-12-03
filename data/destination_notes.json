@@ -1,0 +1,52 @@
+{
+  "marrakech": {
+    "whyGo": "Marrakech is Morocco's most famous city and the easiest place to start a trip. Inside the red ramparts of the medina, souks, riads, palaces and the endless spectacle of Jemaa el-Fnaa sit a short walk apart, while the new town of Guéliz offers cafés, galleries and modern hotels. The High Atlas is close enough for a day in the mountains, and the city is the usual starting point for trips to the desert.",
+    "tips": ["Stay in a riad inside the medina for atmosphere, or in Guéliz for wider streets and modern hotels.", "Visit palaces and museums at opening time and rest at midday in summer.", "Agree taxi fares before you set off, or ask for the meter."],
+    "guide": "marrakech-in-3-days"
+  },
+  "fes": {
+    "whyGo": "Fès el-Bali, the old medina of Fès, is one of the largest car-free urban areas in the world and a UNESCO World Heritage site. Founded in the 9th century, it holds the University of al-Qarawiyyin, richly decorated madrasas, and the Chouara tannery, where leather is still dyed in stone vats. It is the spiritual and craft capital of Morocco and feels less touristic than Marrakech.",
+    "tips": ["Hire an official guide for your first half-day: the medina's lanes are hard to navigate.", "See the tanneries from a leather shop terrace in the morning, when the vats are most colourful.", "Combine with Meknès and Volubilis, about an hour away."]
+  },
+  "chefchaouen": {
+    "whyGo": "Chefchaouen is a small town in the Rif Mountains, famous for its medina painted in shades of blue. Founded in the 15th century, it is calm, compact and ideal for photographers and walkers. Trails lead into the surrounding hills and to the Akchour waterfalls, and the view from the Spanish Mosque at sunset over the blue roofs is a highlight.",
+    "tips": ["Arrive the day before and explore early in the morning, before day-trippers.", "Winter is the rainy season in the Rif: bring a waterproof layer.", "It is about three hours from Tangier and four from Fès by road."]
+  },
+  "merzouga": {
+    "whyGo": "Merzouga is the gateway to Erg Chebbi, Morocco's most spectacular sand dunes, which rise up to 150 metres in places. Most visitors come for a camel trek at sunset and a night in a desert camp, followed by sunrise from the top of a dune. The nearby village of Khamlia is known for its Gnawa music.",
+    "tips": ["Plan three days and two nights from Marrakech, or start from Fès for a shorter drive.", "Nights are cold from December to February; days are very hot in summer.", "Save your trip and emergency numbers before you go: mobile coverage is patchy in the dunes."],
+    "guide": "sahara-desert-trip"
+  },
+  "essaouira": {
+    "whyGo": "Essaouira is a relaxed, fortified port on the Atlantic, with an 18th-century medina listed by UNESCO, whitewashed houses with blue shutters, and a busy fishing harbour. Its steady trade winds make it a centre for kitesurfing and windsurfing, and it hosts the Gnaoua World Music Festival. It is a welcome change of pace after Marrakech.",
+    "tips": ["Eat freshly grilled fish at the stalls by the port.", "Bring a jacket: it is windy and cool even in summer.", "It is about three hours from Marrakech by road."]
+  },
+  "rabat": {
+    "whyGo": "Rabat, Morocco's capital, is green, orderly and pleasant to walk. Its modern capital and historic city are listed by UNESCO together. The unfinished Hassan Tower and the Mausoleum of Mohammed V, the blue-and-white Kasbah of the Udayas above the river, and the Roman and Merinid ruins of Chellah can all be seen in a day or two, with fewer crowds than in the imperial cities.",
+    "tips": ["The tram links the main sights and the city of Salé across the river.", "Rabat is on the high-speed train line between Tangier and Casablanca.", "Have mint tea at the Café Maure in the Kasbah gardens."]
+  },
+  "casablanca": {
+    "whyGo": "Casablanca is Morocco's economic capital and the arrival point for many international flights. Its main sight is the Hassan II Mosque, built over the ocean, which is one of the few mosques in Morocco open to non-Muslims on guided tours. The city also has striking Art Deco and Mauresque architecture downtown and a long seafront corniche.",
+    "tips": ["Book the Hassan II Mosque tour times in advance and dress modestly.", "One full day covers the main sights for most visitors.", "Trains connect the airport to the city centre and to the rest of the country."]
+  },
+  "tangier": {
+    "whyGo": "Tangier faces Spain across the Strait of Gibraltar and has long been a meeting point of Africa and Europe. Its hilltop Kasbah, cafés with sea views and literary history give it a character all its own. Nearby, Cap Spartel marks the meeting of the Atlantic and the Mediterranean, and the Caves of Hercules open onto the ocean.",
+    "tips": ["The high-speed train reaches Casablanca in a little over two hours.", "Ferries cross to Tarifa and Algeciras in Spain.", "Combine with Asilah and Chefchaouen for a northern loop."]
+  },
+  "agadir": {
+    "whyGo": "Agadir is Morocco's main beach resort, rebuilt after the 1960 earthquake around a long, sheltered sandy bay. It has a mild climate all year, a lively seafront promenade and the Souk El Had market. The ruined Agadir Oufella kasbah on the hill gives the best view of the bay, and the surf villages of Taghazout and Tamraght are just north.",
+    "tips": ["Visit Souk El Had for produce, spices and argan products.", "Go up to Agadir Oufella at sunset.", "Taroudant and Paradise Valley make easy day trips."]
+  },
+  "ouarzazate": {
+    "whyGo": "Ouarzazate, often called the door of the desert, sits between the High Atlas and the Sahara. It is known for its film studios, where many international productions have been shot, and for the Taourirt Kasbah, a former residence of the Glaoui family. It is a natural stop on the way to the Dadès Valley, the Todra Gorge and the dunes.",
+    "tips": ["Visit Aït Ben Haddou, about 30 kilometres away, early or late in the day.", "The drive from Marrakech crosses the Tizi n'Tichka pass and takes about four hours.", "Nights are cold in winter; days are hot in summer."]
+  },
+  "meknes": {
+    "whyGo": "Meknès was the imperial capital of Sultan Moulay Ismail in the 17th century, and its historic city is listed by UNESCO. The monumental Bab Mansour gate, the vast granaries and stables, and a quieter medina make it a rewarding stop. The Roman ruins of Volubilis and the holy town of Moulay Idriss are about 30 kilometres away.",
+    "tips": ["Meknès is about an hour from Fès by train or road.", "Pair it with Volubilis for a full day.", "Lahdim Square comes alive in the evening."]
+  },
+  "ait-ben-haddou": {
+    "whyGo": "Aït Ben Haddou is a fortified village of earthen houses rising above a river on the old caravan route between the Sahara and Marrakech. Listed by UNESCO, it is one of the best-preserved ksars in Morocco and has appeared in many films and series. Climb to the granary at the top for the view over the valley.",
+    "tips": ["Arrive early in the morning or late in the afternoon for softer light and fewer groups.", "It is about 30 kilometres from Ouarzazate.", "Wear good shoes: the paths are steep and uneven."]
+  }
+}

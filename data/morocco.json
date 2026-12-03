@@ -1,0 +1,1743 @@
+[
+  {
+    "id": "mar-01",
+    "name": "Marrakech",
+    "slug": "marrakech",
+    "category": "Imperial City",
+    "description": "The Red City, famous for its vibrant souks, palaces, and the lively Jemaa el-Fnaa square.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marrakesh_Jemaa_El_Fna.jpg?width=960",
+    "coordinates": {
+      "lat": 31.6295,
+      "lng": -7.9811
+    },
+    "budget": "$$",
+    "unesco": true,
+    "tags": [
+      "Culture",
+      "Nightlife",
+      "Shopping"
+    ],
+    "highlights": [
+      "Jemaa el-Fnaa",
+      "Bahia Palace",
+      "Majorelle Garden"
+    ],
+    "climate": {
+      "spring": {
+        "high": 27,
+        "low": 13,
+        "rain_days": 8
+      },
+      "summer": {
+        "high": 37,
+        "low": 20,
+        "rain_days": 1
+      },
+      "autumn": {
+        "high": 28,
+        "low": 15,
+        "rain_days": 5
+      },
+      "winter": {
+        "high": 19,
+        "low": 7,
+        "rain_days": 7
+      }
+    },
+    "places": [
+      {
+        "id": "p-mar-01",
+        "name": "La Mamounia Tea",
+        "description": "Experience the legendary luxury of La Mamounia with a traditional afternoon tea.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_tea_glasses.jpg?width=720",
+        "price": 45,
+        "category": "Restaurant"
+      },
+      {
+        "id": "p-mar-02",
+        "name": "Hot Air Balloon Flight",
+        "description": "Sunrise flight over the Marrakech palm groves and Atlas Mountains.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Village_d%27Imlil.JPG?width=720",
+        "price": 220,
+        "category": "Activity"
+      },
+      {
+        "id": "lm-mar-1",
+        "name": "Jemaa el-Fnaa",
+        "description": "Main square of the medina: storytellers, food stalls and musicians from dusk.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.6258,
+          "lng": -7.9891
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Djemaa_el_Fna.jpg?width=720"
+      },
+      {
+        "id": "lm-mar-2",
+        "name": "Koutoubia Mosque",
+        "description": "12th-century Almohad mosque whose minaret is the city landmark.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.6237,
+          "lng": -7.9936
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Koutoubia_Mosque,Marrakech,Morocco.jpg?width=720"
+      },
+      {
+        "id": "lm-mar-3",
+        "name": "Bahia Palace",
+        "description": "19th-century palace with carved cedar ceilings and courtyard gardens.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.6216,
+          "lng": -7.9831
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bahia_Palace.jpg?width=720"
+      },
+      {
+        "id": "lm-mar-4",
+        "name": "Jardin Majorelle",
+        "description": "Cobalt-blue garden created by Jacques Majorelle, later restored by Yves Saint Laurent.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.6417,
+          "lng": -8.0033
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marrakech_Majorelle_Garden_2011.jpg?width=720"
+      }
+    ],
+    "region": "Marrakech-Safi",
+    "unescoSite": "Medina of Marrakesh",
+    "unescoYear": 1985
+  },
+  {
+    "id": "fes-02",
+    "name": "Fès",
+    "slug": "fes",
+    "category": "Imperial City",
+    "description": "The cultural capital, home to the world's oldest university and a labyrinthine medieval medina.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Medina_of_Fes,_Marocco.jpg?width=960",
+    "coordinates": {
+      "lat": 34.0181,
+      "lng": -5.0078
+    },
+    "budget": "$",
+    "unesco": true,
+    "tags": [
+      "History",
+      "Artisans",
+      "Architecture"
+    ],
+    "highlights": [
+      "Al Quaraouiyine",
+      "Chouara Tannery",
+      "Fes el-Bali"
+    ],
+    "climate": {
+      "spring": {
+        "high": 24,
+        "low": 11,
+        "rain_days": 9
+      },
+      "summer": {
+        "high": 35,
+        "low": 18,
+        "rain_days": 1
+      },
+      "autumn": {
+        "high": 26,
+        "low": 14,
+        "rain_days": 6
+      },
+      "winter": {
+        "high": 16,
+        "low": 6,
+        "rain_days": 10
+      }
+    },
+    "places": [
+      {
+        "id": "p-fes-01",
+        "name": "Medina Food Tour",
+        "description": "A guided culinary journey through the hidden gems of Fes el-Bali.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marrakesh_spices.jpg?width=720",
+        "price": 65,
+        "category": "Activity"
+      },
+      {
+        "id": "lm-fes-1",
+        "name": "Bab Bou Jeloud",
+        "description": "The Blue Gate, main entrance to Fès el-Bali.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 34.0617,
+          "lng": -4.9838
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Bou_Jeloud_(Fes,_Marocco).jpg?width=720"
+      },
+      {
+        "id": "lm-fes-2",
+        "name": "Al Quaraouiyine",
+        "description": "Mosque and university founded in 859.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 34.0648,
+          "lng": -4.9733
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/University_karaouiyine_fes.jpg?width=720"
+      },
+      {
+        "id": "lm-fes-3",
+        "name": "Chouara Tannery",
+        "description": "Medieval leather tannery seen from surrounding terraces.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 34.0662,
+          "lng": -4.9708
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chouara_Tannery,_Fes_(8947682350).jpg?width=720"
+      }
+    ],
+    "region": "Fès-Meknès",
+    "unescoSite": "Medina of Fez",
+    "unescoYear": 1981
+  },
+  {
+    "id": "chf-03",
+    "name": "Chefchaouen",
+    "slug": "chefchaouen",
+    "category": "Mountain Town",
+    "description": "The Blue Pearl, nestled in the Rif Mountains, known for its stunning blue-washed buildings.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chefchaouen_(Blue_City).jpg?width=960",
+    "coordinates": {
+      "lat": 35.1713,
+      "lng": -5.2699
+    },
+    "budget": "$",
+    "unesco": false,
+    "tags": [
+      "Photography",
+      "Hiking",
+      "Relaxation"
+    ],
+    "highlights": [
+      "Blue Medina",
+      "Ras El Maa Waterfall",
+      "Rif Mountains"
+    ],
+    "climate": {
+      "spring": {
+        "high": 22,
+        "low": 10,
+        "rain_days": 10
+      },
+      "summer": {
+        "high": 30,
+        "low": 18,
+        "rain_days": 1
+      },
+      "autumn": {
+        "high": 24,
+        "low": 13,
+        "rain_days": 7
+      },
+      "winter": {
+        "high": 15,
+        "low": 6,
+        "rain_days": 12
+      }
+    },
+    "places": [
+      {
+        "id": "p-chf-01",
+        "name": "Rif Mountain Hike",
+        "description": "A guided trek to the Spanish Mosque for the best sunset views of the blue city.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg?width=720",
+        "price": 30,
+        "category": "Activity"
+      },
+      {
+        "id": "lm-chf-1",
+        "name": "Outa el Hammam Square",
+        "description": "Central square of the blue medina beside the Kasbah.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 35.1688,
+          "lng": -5.2636
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chefchaouen_Street_B.jpg?width=720"
+      },
+      {
+        "id": "lm-chf-2",
+        "name": "Akchour Waterfalls",
+        "description": "Hiking trail to waterfalls and God's Bridge in Talassemtane National Park.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 35.236,
+          "lng": -5.173
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Akchour_Waterfalls.jpg?width=720"
+      }
+    ],
+    "region": "Tanger-Tétouan-Al Hoceïma"
+  },
+  {
+    "id": "mer-04",
+    "name": "Merzouga",
+    "slug": "merzouga",
+    "category": "Desert",
+    "description": "The gateway to the Erg Chebbi dunes, offering an authentic Sahara desert experience.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg?width=960",
+    "coordinates": {
+      "lat": 31.0992,
+      "lng": -3.9986
+    },
+    "budget": "$$$",
+    "unesco": false,
+    "tags": [
+      "Adventure",
+      "Stargazing",
+      "Camping"
+    ],
+    "highlights": [
+      "Erg Chebbi Dunes",
+      "Camel Trekking",
+      "Berber Camps"
+    ],
+    "climate": {
+      "spring": {
+        "high": 29,
+        "low": 14,
+        "rain_days": 2
+      },
+      "summer": {
+        "high": 42,
+        "low": 24,
+        "rain_days": 0
+      },
+      "autumn": {
+        "high": 31,
+        "low": 16,
+        "rain_days": 2
+      },
+      "winter": {
+        "high": 18,
+        "low": 4,
+        "rain_days": 3
+      }
+    },
+    "places": [
+      {
+        "id": "p-mer-01",
+        "name": "Luxury Desert Camp",
+        "description": "An overnight stay in a high-end Berber tent with traditional dinner and music.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_sahara.jpg?width=720",
+        "price": 150,
+        "category": "Hotel"
+      },
+      {
+        "id": "lm-mer-1",
+        "name": "Erg Chebbi Dunes",
+        "description": "Sand dunes rising up to 150 m, reached by camel or 4x4.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.148,
+          "lng": -3.975
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Erg_Chebbi_Sand_Dunes_(4804570558).jpg?width=720"
+      }
+    ],
+    "region": "Drâa-Tafilalet"
+  },
+  {
+    "id": "ess-05",
+    "name": "Essaouira",
+    "slug": "essaouira",
+    "category": "Coastal City",
+    "description": "A breezy port city with historic ramparts, famous for its art, music, and fresh seafood.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ramparts_of_Essaouira.JPG?width=960",
+    "coordinates": {
+      "lat": 31.5085,
+      "lng": -9.7595
+    },
+    "budget": "$$",
+    "unesco": true,
+    "tags": [
+      "Surf",
+      "Art",
+      "Seafood"
+    ],
+    "highlights": [
+      "Skala de la Ville",
+      "Essaouira Beach",
+      "Medina Port"
+    ],
+    "climate": {
+      "spring": {
+        "high": 20,
+        "low": 14,
+        "rain_days": 4
+      },
+      "summer": {
+        "high": 24,
+        "low": 18,
+        "rain_days": 0
+      },
+      "autumn": {
+        "high": 23,
+        "low": 16,
+        "rain_days": 3
+      },
+      "winter": {
+        "high": 18,
+        "low": 12,
+        "rain_days": 7
+      }
+    },
+    "places": [
+      {
+        "id": "p-ess-01",
+        "name": "Heure Bleue Palais",
+        "description": "A Relais & Châteaux property offering a blend of African, European, and Arabic styles.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_du_Figuier_courtyard_-_Essaouira_188.jpg?width=720",
+        "price": 280,
+        "category": "Hotel"
+      },
+      {
+        "id": "p-ess-02",
+        "name": "Kite Surfing Lesson",
+        "description": "Professional coaching for all levels on the windy shores of Essaouira bay.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ramparts_of_Essaouira.JPG?width=720",
+        "price": 55,
+        "category": "Activity"
+      },
+      {
+        "id": "p-ess-03",
+        "name": "Gnaoua Festival Experience",
+        "description": "VIP access to the world-renowned Gnaoua World Music Festival (Seasonal).",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gnaoua_(Gnawa)_musicians_performing_during_the_2010_Gnaoua_festival_in_the_city_of_Essaouira,_Morocco.jpg?width=720",
+        "price": 120,
+        "category": "Activity"
+      },
+      {
+        "id": "lm-ess-1",
+        "name": "Skala de la Ville",
+        "description": "18th-century sea bastion with bronze cannons.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.516,
+          "lng": -9.772
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Essaouira_Citadel.jpg?width=720"
+      }
+    ],
+    "region": "Marrakech-Safi",
+    "unescoSite": "Medina of Essaouira (formerly Mogador)",
+    "unescoYear": 2001
+  },
+  {
+    "id": "rab-06",
+    "name": "Rabat",
+    "slug": "rabat",
+    "category": "Imperial City",
+    "description": "The capital city of Morocco, blending modern culture with historic landmarks like the Hassan Tower.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco_-_Kasbah_of_the_Udayas.jpg?width=960",
+    "coordinates": {
+      "lat": 34.0209,
+      "lng": -6.8416
+    },
+    "budget": "$$",
+    "unesco": true,
+    "tags": [
+      "Politics",
+      "History",
+      "Gardens"
+    ],
+    "highlights": [
+      "Hassan Tower",
+      "Oudaya Kasbah",
+      "Chellah"
+    ],
+    "climate": {
+      "spring": {
+        "high": 21,
+        "low": 12,
+        "rain_days": 8
+      },
+      "summer": {
+        "high": 27,
+        "low": 18,
+        "rain_days": 0
+      },
+      "autumn": {
+        "high": 24,
+        "low": 15,
+        "rain_days": 6
+      },
+      "winter": {
+        "high": 17,
+        "low": 8,
+        "rain_days": 10
+      }
+    },
+    "places": [
+      {
+        "id": "p-rab-01",
+        "name": "La Tour Hassan Palace",
+        "description": "A historic luxury hotel reflecting the grandeur of Moroccan architecture.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_monceau.jpg?width=720",
+        "price": 240,
+        "category": "Hotel"
+      },
+      {
+        "id": "p-rab-02",
+        "name": "Bouregreg Kayaking",
+        "description": "Paddle along the Bouregreg river with views of the Oudaya Kasbah and Hassan Tower.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco_-_Kasbah_of_the_Udayas.jpg?width=720",
+        "price": 25,
+        "category": "Activity"
+      },
+      {
+        "id": "p-rab-03",
+        "name": "Dinarjat Restaurant",
+        "description": "Fine dining in a 17th-century mansion in the heart of the Rabat Medina.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_food_tagine.jpg?width=720",
+        "price": 60,
+        "category": "Restaurant"
+      },
+      {
+        "id": "lm-rab-1",
+        "name": "Hassan Tower",
+        "description": "Unfinished 12th-century minaret beside the Mausoleum of Mohammed V.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 34.024,
+          "lng": -6.8225
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan_Tower,_Rabat_(%D8%B5%D9%88%D9%85%D8%B9%D8%A9_%D8%AD%D8%B3%D8%A7%D9%86).jpg?width=720"
+      },
+      {
+        "id": "lm-rab-2",
+        "name": "Kasbah of the Udayas",
+        "description": "Blue-and-white kasbah above the Bouregreg river mouth.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 34.0315,
+          "lng": -6.836
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah_des_Oudayas_%C3%A0_Rabat.jpg?width=720"
+      },
+      {
+        "id": "lm-rab-3",
+        "name": "Chellah",
+        "description": "Roman and Merinid ruins in a walled garden.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 34.0067,
+          "lng": -6.8211
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ruins_of_Shella_Rabat.jpg?width=720"
+      }
+    ],
+    "region": "Rabat-Salé-Kénitra",
+    "unescoSite": "Rabat, Modern Capital and Historic City: a Shared Heritage",
+    "unescoYear": 2012
+  },
+  {
+    "id": "cas-07",
+    "name": "Casablanca",
+    "slug": "casablanca",
+    "category": "Coastal City",
+    "description": "The economic hub of Morocco, home to the magnificent Hassan II Mosque and modern architecture.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunrise_in_Casablanca_with_Hassan_II_Mosque.jpg?width=960",
+    "coordinates": {
+      "lat": 33.5731,
+      "lng": -7.5898
+    },
+    "budget": "$$",
+    "unesco": false,
+    "tags": [
+      "Business",
+      "Architecture",
+      "Shopping"
+    ],
+    "highlights": [
+      "Hassan II Mosque",
+      "La Corniche",
+      "Habous Quarter"
+    ],
+    "climate": {
+      "spring": {
+        "high": 21,
+        "low": 13,
+        "rain_days": 7
+      },
+      "summer": {
+        "high": 26,
+        "low": 20,
+        "rain_days": 0
+      },
+      "autumn": {
+        "high": 24,
+        "low": 17,
+        "rain_days": 5
+      },
+      "winter": {
+        "high": 18,
+        "low": 9,
+        "rain_days": 9
+      }
+    },
+    "places": [
+      {
+        "id": "p-cas-01",
+        "name": "Four Seasons Hotel",
+        "description": "Modern luxury on the oceanfront, adjacent to the Anfa Place Shopping Center.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunrise_in_Casablanca_with_Hassan_II_Mosque.jpg?width=720",
+        "price": 350,
+        "category": "Hotel"
+      },
+      {
+        "id": "p-cas-02",
+        "name": "Hassan II Mosque Tour",
+        "description": "Guided architectural tour of one of the largest and most beautiful mosques in the world.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan_II_Mosque_Plaza.jpg?width=720",
+        "price": 12,
+        "category": "Activity"
+      },
+      {
+        "id": "p-cas-03",
+        "name": "Rick's Café",
+        "description": "A recreation of the bar made famous by Humphrey Bogart in the movie 'Casablanca'.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_food_tagine.jpg?width=720",
+        "price": 75,
+        "category": "Restaurant"
+      },
+      {
+        "id": "lm-cas-1",
+        "name": "Hassan II Mosque",
+        "description": "Mosque on the Atlantic with one of the tallest minarets in the world.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 33.6086,
+          "lng": -7.6327
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Open_Area_of_Hassan_II_Mosque_-_Casablanca_Morocco.jpg?width=720"
+      }
+    ],
+    "region": "Casablanca-Settat"
+  },
+  {
+    "id": "tan-08",
+    "name": "Tangier",
+    "slug": "tangier",
+    "category": "Coastal City",
+    "description": "The gateway to Africa, a historic port city with a rich literary and international heritage.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Une_vue_de_la_Kasbah_de_Tanger,_Maroc.jpg?width=960",
+    "coordinates": {
+      "lat": 35.7595,
+      "lng": -5.834
+    },
+    "budget": "$$",
+    "unesco": false,
+    "tags": [
+      "Literature",
+      "Port",
+      "International"
+    ],
+    "highlights": [
+      "Hercules Caves",
+      "Cape Spartel",
+      "Grand Socco"
+    ],
+    "climate": {
+      "spring": {
+        "high": 20,
+        "low": 12,
+        "rain_days": 9
+      },
+      "summer": {
+        "high": 28,
+        "low": 19,
+        "rain_days": 1
+      },
+      "autumn": {
+        "high": 23,
+        "low": 16,
+        "rain_days": 7
+      },
+      "winter": {
+        "high": 16,
+        "low": 9,
+        "rain_days": 11
+      }
+    },
+    "places": [
+      {
+        "id": "p-tan-01",
+        "name": "El Minzah Hotel",
+        "description": "A legendary hotel that has hosted celebrities and royalty since 1930.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_Maroc_031.JPG?width=720",
+        "price": 180,
+        "category": "Hotel"
+      },
+      {
+        "id": "p-tan-02",
+        "name": "Hercules Caves Trip",
+        "description": "Explore the mythical caves where Hercules is said to have rested.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Cave_of_Hercules,_Tangiers,_Morroco.jpg?width=720",
+        "price": 15,
+        "category": "Activity"
+      },
+      {
+        "id": "p-tan-03",
+        "name": "Le Salon Bleu",
+        "description": "A charming rooftop cafe overlooking the Strait of Gibraltar.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_tea_glasses.jpg?width=720",
+        "price": 25,
+        "category": "Restaurant"
+      },
+      {
+        "id": "lm-tng-1",
+        "name": "Kasbah Museum",
+        "description": "Former sultan's palace in the Kasbah overlooking the Strait of Gibraltar.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 35.788,
+          "lng": -5.813
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah_de_Tanger_7.jpg?width=720"
+      },
+      {
+        "id": "lm-tng-2",
+        "name": "Cap Spartel",
+        "description": "Lighthouse where the Atlantic meets the Mediterranean.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 35.7917,
+          "lng": -5.9244
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lighthouse_of_Cape_Spartel.jpg?width=720"
+      },
+      {
+        "id": "lm-tng-3",
+        "name": "Caves of Hercules",
+        "description": "Sea caves with an opening shaped like Africa.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 35.76,
+          "lng": -5.939
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_caves_of_Hercules,_Morocco.jpg?width=720"
+      }
+    ],
+    "region": "Tanger-Tétouan-Al Hoceïma"
+  },
+  {
+    "id": "aga-09",
+    "name": "Agadir",
+    "slug": "agadir",
+    "category": "Coastal City",
+    "description": "A modern resort city known for its wide sandy beaches and year-round sunshine.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beach_Agadir.jpg?width=960",
+    "coordinates": {
+      "lat": 30.4278,
+      "lng": -9.5981
+    },
+    "budget": "$$",
+    "unesco": false,
+    "tags": [
+      "Resort",
+      "Beach",
+      "Sun"
+    ],
+    "highlights": [
+      "Agadir Beach",
+      "Souk El Had",
+      "Kasbah Ruins"
+    ],
+    "climate": {
+      "spring": {
+        "high": 23,
+        "low": 13,
+        "rain_days": 3
+      },
+      "summer": {
+        "high": 27,
+        "low": 18,
+        "rain_days": 0
+      },
+      "autumn": {
+        "high": 26,
+        "low": 16,
+        "rain_days": 3
+      },
+      "winter": {
+        "high": 20,
+        "low": 8,
+        "rain_days": 5
+      }
+    },
+    "places": [
+      {
+        "id": "p-aga-01",
+        "name": "Sofitel Thalassa Sea & Spa",
+        "description": "A serene sanctuary dedicated to well-being and luxury on Agadir's golden sands.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beach_Agadir.jpg?width=720",
+        "price": 260,
+        "category": "Hotel"
+      },
+      {
+        "id": "p-aga-02",
+        "name": "Taghazout Surf Day",
+        "description": "World-class surfing experience in the nearby village of Taghazout.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Taghazout_village_.jpg?width=720",
+        "price": 45,
+        "category": "Activity"
+      },
+      {
+        "id": "p-aga-03",
+        "name": "Crocoparc Visit",
+        "description": "Discover over 300 Nile crocodiles in a lush botanical garden.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beach_Agadir.jpg?width=720",
+        "price": 10,
+        "category": "Activity"
+      },
+      {
+        "id": "lm-aga-1",
+        "name": "Agadir Oufella",
+        "description": "Hilltop kasbah ruins with views over the bay.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 30.43,
+          "lng": -9.638
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/South_view_sea_side_from_Kasbah_of_Agadir_Oufella.jpg?width=720"
+      }
+    ],
+    "region": "Souss-Massa"
+  },
+  {
+    "id": "ouar-10",
+    "name": "Ouarzazate",
+    "slug": "ouarzazate",
+    "category": "Desert",
+    "description": "The 'Hollywood of Morocco', a desert city famous for its film studios and historic kasbahs.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah_Taourirt_Ouarzazate.jpg?width=960",
+    "coordinates": {
+      "lat": 30.9335,
+      "lng": -6.937
+    },
+    "budget": "$$",
+    "unesco": false,
+    "tags": [
+      "Cinema",
+      "History",
+      "Oasis"
+    ],
+    "highlights": [
+      "Atlas Studios",
+      "Taourirt Kasbah",
+      "Cinema Museum"
+    ],
+    "climate": {
+      "spring": {
+        "high": 28,
+        "low": 12,
+        "rain_days": 2
+      },
+      "summer": {
+        "high": 38,
+        "low": 22,
+        "rain_days": 1
+      },
+      "autumn": {
+        "high": 29,
+        "low": 15,
+        "rain_days": 2
+      },
+      "winter": {
+        "high": 17,
+        "low": 5,
+        "rain_days": 3
+      }
+    },
+    "places": [
+      {
+        "id": "p-ouar-01",
+        "name": "Berbere Palace",
+        "description": "A favorite among film stars, this hotel offers a majestic setting and top-tier service.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah_Taourirt_Ouarzazate.jpg?width=720",
+        "price": 190,
+        "category": "Hotel"
+      },
+      {
+        "id": "p-ouar-02",
+        "name": "Ait Ben Haddou Tour",
+        "description": "Visit the UNESCO-listed ksar that has served as a backdrop for numerous Hollywood epics.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ait_Ben_Addou.jpg?width=720",
+        "price": 40,
+        "category": "Activity"
+      },
+      {
+        "id": "p-ouar-03",
+        "name": "Fint Oasis Excursion",
+        "description": "A hidden paradise of palm trees and traditional life just outside the city.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Date_palms_in_the_desert_outside_Zagora,_Morocco_(5491995474).jpg?width=720",
+        "price": 35,
+        "category": "Activity"
+      },
+      {
+        "id": "lm-oua-1",
+        "name": "Taourirt Kasbah",
+        "description": "Former Glaoui kasbah in the town centre.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 30.918,
+          "lng": -6.907
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Panorama_of_Taourirt_Kasbah,_Ouarzazate,_Morocco.jpg?width=720"
+      },
+      {
+        "id": "lm-oua-2",
+        "name": "Atlas Film Studios",
+        "description": "Film studios used by many international productions.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 30.9447,
+          "lng": -6.9506
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Atlas_Film_Studios_Ouarzazate_Morocco.JPG?width=720"
+      }
+    ],
+    "region": "Drâa-Tafilalet"
+  },
+  {
+    "id": "mek-11",
+    "name": "Meknès",
+    "slug": "meknes",
+    "category": "Imperial City",
+    "region": "Fès-Meknès",
+    "description": "Imperial capital of Moulay Ismail, known for monumental gates and granaries.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Mansour_Meknes_2018_2.jpg?width=960",
+    "coordinates": {
+      "lat": 33.8935,
+      "lng": -5.5473
+    },
+    "unesco": true,
+    "tags": [
+      "History",
+      "Architecture"
+    ],
+    "highlights": [
+      "Bab Mansour",
+      "Heri es-Souani",
+      "Place el-Hedim"
+    ],
+    "places": [
+      {
+        "id": "lm-mek-1",
+        "name": "Bab Mansour",
+        "description": "Monumental gate completed in 1732, facing Place el-Hedim.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 33.8936,
+          "lng": -5.5653
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mekn%C3%A8s_-_Bab_Mansour.JPG?width=720"
+      }
+    ],
+    "unescoSite": "Historic City of Meknes",
+    "unescoYear": 1996
+  },
+  {
+    "id": "vol-12",
+    "name": "Volubilis & Moulay Idriss",
+    "slug": "volubilis-moulay-idriss",
+    "category": "Imperial City",
+    "region": "Fès-Meknès",
+    "description": "Roman city ruins with mosaics, beside the holy town of Moulay Idriss Zerhoun.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Volubilis_Longshot_II.jpg?width=960",
+    "coordinates": {
+      "lat": 34.0739,
+      "lng": -5.5547
+    },
+    "unesco": true,
+    "tags": [
+      "History",
+      "Archaeology"
+    ],
+    "highlights": [
+      "Roman mosaics",
+      "Triumphal arch",
+      "Moulay Idriss Zerhoun"
+    ],
+    "places": [
+      {
+        "id": "lm-vol-1",
+        "name": "Volubilis Archaeological Site",
+        "description": "Best-preserved Roman ruins in Morocco.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 34.0739,
+          "lng": -5.5547
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Volubilis,Morocco.jpg?width=720"
+      }
+    ],
+    "unescoSite": "Archaeological Site of Volubilis",
+    "unescoYear": 1997
+  },
+  {
+    "id": "tet-13",
+    "name": "Tétouan",
+    "slug": "tetouan",
+    "category": "Imperial City",
+    "region": "Tanger-Tétouan-Al Hoceïma",
+    "description": "Andalusian-influenced medina at the foot of the Rif.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/M%C3%A9dina_de_T%C3%A9touan.jpg?width=960",
+    "coordinates": {
+      "lat": 35.5785,
+      "lng": -5.3684
+    },
+    "unesco": true,
+    "tags": [
+      "Culture",
+      "Artisans"
+    ],
+    "highlights": [
+      "Tétouan medina",
+      "Royal Palace square",
+      "Artisan school"
+    ],
+    "places": [],
+    "unescoSite": "Medina of Tétouan (formerly known as Titawin)",
+    "unescoYear": 1997
+  },
+  {
+    "id": "asi-14",
+    "name": "Asilah",
+    "slug": "asilah",
+    "category": "Coastal City",
+    "region": "Tanger-Tétouan-Al Hoceïma",
+    "description": "Whitewashed Atlantic town known for its murals and arts festival.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Asilah_seafront.jpg?width=960",
+    "coordinates": {
+      "lat": 35.465,
+      "lng": -6.035
+    },
+    "unesco": false,
+    "tags": [
+      "Art",
+      "Beach"
+    ],
+    "highlights": [
+      "Ramparts",
+      "Street murals",
+      "Paradise Beach"
+    ],
+    "places": []
+  },
+  {
+    "id": "lar-15",
+    "name": "Larache",
+    "slug": "larache",
+    "category": "Coastal City",
+    "region": "Tanger-Tétouan-Al Hoceïma",
+    "description": "Atlantic port near the ruins of ancient Lixus.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Larache_seafront.jpg?width=960",
+    "coordinates": {
+      "lat": 35.1932,
+      "lng": -6.1557
+    },
+    "unesco": false,
+    "tags": [
+      "History",
+      "Beach"
+    ],
+    "highlights": [
+      "Lixus ruins",
+      "Balcón Atlántico",
+      "Old medina"
+    ],
+    "places": []
+  },
+  {
+    "id": "alh-16",
+    "name": "Al Hoceima",
+    "slug": "al-hoceima",
+    "category": "Coastal City",
+    "region": "Tanger-Tétouan-Al Hoceïma",
+    "description": "Mediterranean bay framed by the Rif and a national park.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Al_Hoceima%27s_beach_Morocco.jpg?width=960",
+    "coordinates": {
+      "lat": 35.2517,
+      "lng": -3.9372
+    },
+    "unesco": false,
+    "tags": [
+      "Beach",
+      "Nature"
+    ],
+    "highlights": [
+      "Quemado beach",
+      "Al Hoceima National Park",
+      "Cala Iris"
+    ],
+    "places": []
+  },
+  {
+    "id": "ifr-17",
+    "name": "Ifrane",
+    "slug": "ifrane",
+    "category": "Mountain Town",
+    "region": "Fès-Meknès",
+    "description": "Alpine-style town in the Middle Atlas, a ski and forest getaway.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ifrane_City_Morocco.jpg?width=960",
+    "coordinates": {
+      "lat": 33.5228,
+      "lng": -5.1106
+    },
+    "unesco": false,
+    "tags": [
+      "Nature",
+      "Mountains"
+    ],
+    "highlights": [
+      "Stone lion",
+      "Michlifen ski area",
+      "Cedar forests"
+    ],
+    "places": []
+  },
+  {
+    "id": "azr-18",
+    "name": "Azrou",
+    "slug": "azrou",
+    "category": "Mountain Town",
+    "region": "Fès-Meknès",
+    "description": "Middle Atlas town near cedar forests home to Barbary macaques.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Azrou.jpg?width=960",
+    "coordinates": {
+      "lat": 33.4342,
+      "lng": -5.2219
+    },
+    "unesco": false,
+    "tags": [
+      "Nature",
+      "Wildlife"
+    ],
+    "highlights": [
+      "Cedar forest",
+      "Barbary macaques",
+      "Artisan cooperative"
+    ],
+    "places": []
+  },
+  {
+    "id": "iml-19",
+    "name": "Imlil & Toubkal",
+    "slug": "imlil-toubkal",
+    "category": "Mountain Town",
+    "region": "Marrakech-Safi",
+    "description": "Trailhead village for Jebel Toubkal, North Africa's highest peak (4,167 m).",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Village_d%27Imlil.JPG?width=960",
+    "coordinates": {
+      "lat": 31.137,
+      "lng": -7.919
+    },
+    "unesco": false,
+    "tags": [
+      "Adventure",
+      "Hiking"
+    ],
+    "highlights": [
+      "Toubkal ascent",
+      "Berber villages",
+      "Mizane valley"
+    ],
+    "places": [
+      {
+        "id": "lm-iml-1",
+        "name": "Jebel Toubkal Summit",
+        "description": "Highest peak in North Africa, 4,167 m.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.0597,
+          "lng": -7.915
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jebel_Toubkal_summit_panorama.jpg?width=720"
+      }
+    ]
+  },
+  {
+    "id": "ouz-20",
+    "name": "Ouzoud Falls",
+    "slug": "ouzoud-falls",
+    "category": "Mountain Town",
+    "region": "Béni Mellal-Khénifra",
+    "description": "Tallest waterfalls in Morocco, about 110 m, with olive groves and macaques.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ouzoud_waterfalls_In_spring-Morocco.jpg?width=960",
+    "coordinates": {
+      "lat": 32.0153,
+      "lng": -6.7194
+    },
+    "unesco": false,
+    "tags": [
+      "Nature",
+      "Day trip"
+    ],
+    "highlights": [
+      "Waterfall viewpoints",
+      "Boat rides",
+      "Macaques"
+    ],
+    "places": []
+  },
+  {
+    "id": "bml-21",
+    "name": "Béni Mellal",
+    "slug": "beni-mellal",
+    "category": "Mountain Town",
+    "region": "Béni Mellal-Khénifra",
+    "description": "Agricultural city below the Middle Atlas with the Ain Asserdoun spring.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ain_Asserdoun_Beni_Mellal.jpg?width=960",
+    "coordinates": {
+      "lat": 32.3373,
+      "lng": -6.3498
+    },
+    "unesco": false,
+    "tags": [
+      "Nature"
+    ],
+    "highlights": [
+      "Ain Asserdoun",
+      "Kasbah Ras el-Ain",
+      "Bin el-Ouidane lake"
+    ],
+    "places": []
+  },
+  {
+    "id": "mid-22",
+    "name": "Midelt",
+    "slug": "midelt",
+    "category": "Mountain Town",
+    "region": "Drâa-Tafilalet",
+    "description": "High-plateau town between the Middle and High Atlas, known for apples and fossils.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ahouli,the_deserted_town,_midelt.jpg?width=960",
+    "coordinates": {
+      "lat": 32.6852,
+      "lng": -4.7451
+    },
+    "unesco": false,
+    "tags": [
+      "Nature",
+      "Adventure"
+    ],
+    "highlights": [
+      "Cirque de Jaffar",
+      "Fossil markets",
+      "Kasbah Myriem"
+    ],
+    "places": []
+  },
+  {
+    "id": "tin-23",
+    "name": "Tinghir & Todra Gorge",
+    "slug": "tinghir-todra-gorge",
+    "category": "Desert",
+    "region": "Drâa-Tafilalet",
+    "description": "Oasis town at the mouth of the Todra Gorge, with cliffs up to 300 m.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Togra_Gorge.JPG?width=960",
+    "coordinates": {
+      "lat": 31.5147,
+      "lng": -5.5328
+    },
+    "unesco": false,
+    "tags": [
+      "Adventure",
+      "Nature"
+    ],
+    "highlights": [
+      "Todra Gorge",
+      "Palm oasis",
+      "Rock climbing"
+    ],
+    "places": [
+      {
+        "id": "lm-tin-1",
+        "name": "Todra Gorge",
+        "description": "Narrow limestone canyon popular for walking and climbing.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.59,
+          "lng": -5.59
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Garganta_de_Todra_(1983)_07.jpg?width=720"
+      }
+    ]
+  },
+  {
+    "id": "dad-24",
+    "name": "Dadès Valley",
+    "slug": "dades-valley",
+    "category": "Desert",
+    "region": "Drâa-Tafilalet",
+    "description": "Valley of kasbahs and winding gorge roads near Boumalne Dadès.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_zigzagging_road_of_the_Dades_Gorge_in_southern_Morocco.jpg?width=960",
+    "coordinates": {
+      "lat": 31.3707,
+      "lng": -5.9893
+    },
+    "unesco": false,
+    "tags": [
+      "Adventure",
+      "Photography"
+    ],
+    "highlights": [
+      "Dadès Gorge",
+      "Road of a Thousand Kasbahs",
+      "Monkey Fingers rocks"
+    ],
+    "places": []
+  },
+  {
+    "id": "abh-25",
+    "name": "Aït Ben Haddou",
+    "slug": "ait-ben-haddou",
+    "category": "Desert",
+    "region": "Drâa-Tafilalet",
+    "description": "Fortified earthen village (ksar) on the old caravan route, a UNESCO site.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/A%C3%AFt_Benhaddou_view_from_above.jpg?width=960",
+    "coordinates": {
+      "lat": 31.047,
+      "lng": -7.129
+    },
+    "unesco": true,
+    "tags": [
+      "History",
+      "Photography"
+    ],
+    "highlights": [
+      "Ksar viewpoint",
+      "Film locations",
+      "Ounila valley"
+    ],
+    "places": [
+      {
+        "id": "lm-abh-1",
+        "name": "Ksar of Aït Ben Haddou",
+        "description": "Earthen ksar listed by UNESCO in 1987.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 31.047,
+          "lng": -7.129
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ksar_A%C3%AFt_Benhaddou,_Marocco_(%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8,_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93).jpg?width=720"
+      }
+    ],
+    "unescoSite": "Ksar of Ait-Ben-Haddou",
+    "unescoYear": 1987
+  },
+  {
+    "id": "zag-26",
+    "name": "Zagora",
+    "slug": "zagora",
+    "category": "Desert",
+    "region": "Drâa-Tafilalet",
+    "description": "Drâa Valley gateway to the desert, famous for the \"Tombouctou 52 jours\" sign.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Date_palms_in_the_desert_outside_Zagora,_Morocco_(5491995474).jpg?width=960",
+    "coordinates": {
+      "lat": 30.3324,
+      "lng": -5.8384
+    },
+    "unesco": false,
+    "tags": [
+      "Desert",
+      "Culture"
+    ],
+    "highlights": [
+      "Drâa Valley palms",
+      "Tinfou dunes",
+      "Tamegroute library"
+    ],
+    "places": []
+  },
+  {
+    "id": "err-27",
+    "name": "Errachidia",
+    "slug": "errachidia",
+    "category": "Desert",
+    "region": "Drâa-Tafilalet",
+    "description": "Regional capital on the road to the Ziz Valley and Erg Chebbi.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ziz_Valley_in_the_desert_of_Morocco.jpg?width=960",
+    "coordinates": {
+      "lat": 31.9314,
+      "lng": -4.4249
+    },
+    "unesco": false,
+    "tags": [
+      "Desert",
+      "Nature"
+    ],
+    "highlights": [
+      "Ziz Valley",
+      "Hassan Addakhil dam",
+      "Blue Spring of Meski"
+    ],
+    "places": []
+  },
+  {
+    "id": "tar-28",
+    "name": "Taroudant",
+    "slug": "taroudant",
+    "category": "Imperial City",
+    "region": "Souss-Massa",
+    "description": "Walled market town in the Souss valley, nicknamed \"little Marrakech\".",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Taroudant_City_Walls_2011.jpg?width=960",
+    "coordinates": {
+      "lat": 30.4703,
+      "lng": -8.877
+    },
+    "unesco": false,
+    "tags": [
+      "Culture",
+      "Shopping"
+    ],
+    "highlights": [
+      "Ramparts",
+      "Berber souk",
+      "Argan cooperatives"
+    ],
+    "places": []
+  },
+  {
+    "id": "taf-29",
+    "name": "Tafraoute",
+    "slug": "tafraoute",
+    "category": "Mountain Town",
+    "region": "Souss-Massa",
+    "description": "Anti-Atlas village among pink granite boulders and almond groves.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tafraoute_rochers_(5)_1336.JPG?width=960",
+    "coordinates": {
+      "lat": 29.7203,
+      "lng": -8.9727
+    },
+    "unesco": false,
+    "tags": [
+      "Nature",
+      "Hiking"
+    ],
+    "highlights": [
+      "Ameln valley",
+      "Painted rocks",
+      "Almond blossom"
+    ],
+    "places": []
+  },
+  {
+    "id": "tgz-30",
+    "name": "Taghazout",
+    "slug": "taghazout",
+    "category": "Coastal City",
+    "region": "Souss-Massa",
+    "description": "Fishing village turned surf capital north of Agadir.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Panorama_beach_at_Taghazout.jpg?width=960",
+    "coordinates": {
+      "lat": 30.545,
+      "lng": -9.709
+    },
+    "unesco": false,
+    "tags": [
+      "Surf",
+      "Beach"
+    ],
+    "highlights": [
+      "Anchor Point",
+      "Paradise Valley",
+      "Surf schools"
+    ],
+    "places": []
+  },
+  {
+    "id": "sif-31",
+    "name": "Sidi Ifni",
+    "slug": "sidi-ifni",
+    "category": "Coastal City",
+    "region": "Guelmim-Oued Noun",
+    "description": "Art-deco former Spanish town near the Legzira arches.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Legzira_beach_near_Sidi_Ifni.jpg?width=960",
+    "coordinates": {
+      "lat": 29.3797,
+      "lng": -10.173
+    },
+    "unesco": false,
+    "tags": [
+      "Beach",
+      "History"
+    ],
+    "highlights": [
+      "Legzira beach",
+      "Art-deco quarter",
+      "Paragliding"
+    ],
+    "places": []
+  },
+  {
+    "id": "gue-32",
+    "name": "Guelmim",
+    "slug": "guelmim",
+    "category": "Desert",
+    "region": "Guelmim-Oued Noun",
+    "description": "Gateway to the Sahara, historic camel market town.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guelmim_porte.JPG?width=960",
+    "coordinates": {
+      "lat": 28.987,
+      "lng": -10.0574
+    },
+    "unesco": false,
+    "tags": [
+      "Desert",
+      "Culture"
+    ],
+    "highlights": [
+      "Camel market",
+      "Abaynou hot springs",
+      "Fort Bou Jerif"
+    ],
+    "places": []
+  },
+  {
+    "id": "lay-33",
+    "name": "Laâyoune",
+    "slug": "laayoune",
+    "category": "Desert",
+    "region": "Laâyoune-Sakia El Hamra",
+    "description": "Largest city of the southern provinces, near Atlantic dunes and lagoons.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Laayoune,Saguia-el-Hamra.jpg?width=960",
+    "coordinates": {
+      "lat": 27.1253,
+      "lng": -13.1625
+    },
+    "unesco": false,
+    "tags": [
+      "Desert",
+      "Nature"
+    ],
+    "highlights": [
+      "Place Mechouar",
+      "Foum El Oued beach",
+      "Naila lagoon"
+    ],
+    "places": []
+  },
+  {
+    "id": "dak-34",
+    "name": "Dakhla",
+    "slug": "dakhla",
+    "category": "Coastal City",
+    "region": "Dakhla-Oued Ed-Dahab",
+    "description": "Peninsula on a 40 km lagoon, a world kitesurfing destination.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kitesurf-Dakhla-Morocco_(4).JPG?width=960",
+    "coordinates": {
+      "lat": 23.6848,
+      "lng": -15.958
+    },
+    "unesco": false,
+    "tags": [
+      "Kitesurf",
+      "Nature"
+    ],
+    "highlights": [
+      "Kitesurf lagoon",
+      "Dragon Island",
+      "White Dune"
+    ],
+    "places": []
+  },
+  {
+    "id": "jad-35",
+    "name": "El Jadida",
+    "slug": "el-jadida",
+    "category": "Coastal City",
+    "region": "Casablanca-Settat",
+    "description": "Portuguese fortified city of Mazagan, a UNESCO site.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/El_Jadida,_Mazagan.jpg?width=960",
+    "coordinates": {
+      "lat": 33.2316,
+      "lng": -8.5007
+    },
+    "unesco": true,
+    "tags": [
+      "History",
+      "Beach"
+    ],
+    "highlights": [
+      "Portuguese Cistern",
+      "Ramparts",
+      "Sidi Bouzid beach"
+    ],
+    "places": [
+      {
+        "id": "lm-jad-1",
+        "name": "Portuguese City (Mazagan)",
+        "description": "16th-century fortress and underground cistern.",
+        "category": "Landmark",
+        "price": 0,
+        "coordinates": {
+          "lat": 33.2565,
+          "lng": -8.501
+        },
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portuguese_Cistern_of_El_Jadida,_Morocco.jpg?width=720"
+      }
+    ],
+    "unescoSite": "Portuguese City of Mazagan (El Jadida)",
+    "unescoYear": 2004
+  },
+  {
+    "id": "saf-36",
+    "name": "Safi",
+    "slug": "safi",
+    "category": "Coastal City",
+    "region": "Marrakech-Safi",
+    "description": "Atlantic port and pottery capital of Morocco.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Palace_of_the_sea_(SAFI-Morocco).jpg?width=960",
+    "coordinates": {
+      "lat": 32.2994,
+      "lng": -9.2372
+    },
+    "unesco": false,
+    "tags": [
+      "Artisans",
+      "Surf"
+    ],
+    "highlights": [
+      "Potters' hill",
+      "Portuguese sea castle",
+      "Surf breaks"
+    ],
+    "places": []
+  },
+  {
+    "id": "ouj-37",
+    "name": "Oujda",
+    "slug": "oujda",
+    "category": "Imperial City",
+    "region": "Oriental",
+    "description": "Eastern capital near the Algerian border, known for Andalusian music.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Oujda.baba_sidi_abdel_wahab.jpg?width=960",
+    "coordinates": {
+      "lat": 34.6814,
+      "lng": -1.9086
+    },
+    "unesco": false,
+    "tags": [
+      "Culture",
+      "History"
+    ],
+    "highlights": [
+      "Bab Sidi Abdelouahab",
+      "Medina",
+      "Sidi Yahya oasis"
+    ],
+    "places": []
+  },
+  {
+    "id": "sai-38",
+    "name": "Saïdia",
+    "slug": "saidia",
+    "category": "Coastal City",
+    "region": "Oriental",
+    "description": "\"Blue Pearl\" of the Mediterranean with a 14 km sandy beach.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Saidia_MOROCCO_BEACH.jpg?width=960",
+    "coordinates": {
+      "lat": 35.085,
+      "lng": -2.239
+    },
+    "unesco": false,
+    "tags": [
+      "Beach",
+      "Relaxation"
+    ],
+    "highlights": [
+      "14 km beach",
+      "Moulouya estuary",
+      "Marina"
+    ],
+    "places": []
+  },
+  {
+    "id": "nad-39",
+    "name": "Nador",
+    "slug": "nador",
+    "category": "Coastal City",
+    "region": "Oriental",
+    "description": "Mediterranean city on the Marchica lagoon.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Corniche_de_Nador_(Marchica).jpg?width=960",
+    "coordinates": {
+      "lat": 35.1681,
+      "lng": -2.9335
+    },
+    "unesco": false,
+    "tags": [
+      "Beach",
+      "Nature"
+    ],
+    "highlights": [
+      "Marchica lagoon",
+      "Gourougou mountain",
+      "Corniche"
+    ],
+    "places": []
+  },
+  {
+    "id": "ken-40",
+    "name": "Kénitra",
+    "slug": "kenitra",
+    "category": "Coastal City",
+    "region": "Rabat-Salé-Kénitra",
+    "description": "River city near Mehdia beach and the Sidi Boughaba lake reserve.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mehdia_beach,_kenitra,_Morocco.jpg?width=960",
+    "coordinates": {
+      "lat": 34.261,
+      "lng": -6.5802
+    },
+    "unesco": false,
+    "tags": [
+      "Beach",
+      "Nature"
+    ],
+    "highlights": [
+      "Mehdia beach",
+      "Sidi Boughaba reserve",
+      "Kasbah of Mehdia"
+    ],
+    "places": []
+  }
+]

@@ -1,0 +1,291 @@
+{
+  "email": "support@moroccoaitour.com",
+  "topics": [
+    {
+      "id": "payment",
+      "words": [
+        "pay",
+        "paying",
+        "payment",
+        "card",
+        "price",
+        "refund",
+        "paiement",
+        "payer",
+        "rembours",
+        "prix",
+        "دفع",
+        "الدفع",
+        "ثمن",
+        "استرجاع"
+      ],
+      "question": {
+        "en": "How do I pay?",
+        "fr": "Comment payer ?",
+        "ar": "كيف أدفع؟"
+      },
+      "answer": {
+        "en": "No payment is taken on the platform yet. Once the provider confirms your request, they tell you how to pay (cash, transfer or card on site). Refunds and cancellations follow the provider's own terms.",
+        "fr": "Aucun paiement n'est encore pris sur la plateforme. Une fois votre demande confirmée, le prestataire vous indique comment payer (espèces, virement ou carte sur place). Les remboursements et annulations suivent ses propres conditions.",
+        "ar": "لا يتم أي دفع على المنصة حاليًا. بعد أن يؤكد مقدم الخدمة طلبك، يخبرك بطريقة الدفع (نقدًا أو بتحويل أو بالبطاقة في عين المكان). تخضع الاستردادات والإلغاءات لشروط مقدم الخدمة."
+      }
+    },
+    {
+      "id": "cancel",
+      "words": [
+        "cancel",
+        "annul",
+        "change my booking",
+        "modify",
+        "modifier",
+        "إلغاء",
+        "الغاء",
+        "تعديل"
+      ],
+      "question": {
+        "en": "How do I cancel or change a booking?",
+        "fr": "Comment annuler ou modifier une réservation ?",
+        "ar": "كيف ألغي أو أعدّل حجزًا؟"
+      },
+      "answer": {
+        "en": "Until the provider confirms it, you can cancel a request free of charge: **Dashboard → Bookings → Cancel request**. After confirmation, the provider's own cancellation policy applies; write to us with the booking details if you need help.",
+        "fr": "Tant que le prestataire ne l'a pas confirmée, vous pouvez annuler une demande gratuitement : **Tableau de bord → Réservations → Cancel request**. Après confirmation, la politique d'annulation du prestataire s'applique ; écrivez-nous avec les détails si vous avez besoin d'aide.",
+        "ar": "يمكنك إلغاء الطلب مجانًا ما دام مقدم الخدمة لم يؤكده: **لوحة التحكم ← الحجوزات ← Cancel request**. بعد التأكيد تُطبَّق سياسة الإلغاء الخاصة بمقدم الخدمة؛ راسلنا بتفاصيل الحجز إذا احتجت إلى مساعدة."
+      }
+    },
+    {
+      "id": "booking",
+      "words": [
+        "book",
+        "booking",
+        "reserve",
+        "reservation",
+        "réserv",
+        "request",
+        "حجز",
+        "احجز",
+        "الحجز"
+      ],
+      "question": {
+        "en": "How do I book?",
+        "fr": "Comment réserver ?",
+        "ar": "كيف أحجز؟"
+      },
+      "answer": {
+        "en": "To book, open a destination or experience and tap **Reserve**. This sends a request to the provider, who confirms availability. You can follow its status in your **Dashboard → Bookings**. You need to be signed in.",
+        "fr": "Pour réserver, ouvrez une destination ou une expérience et touchez **Réserver**. Une demande est envoyée au prestataire, qui confirme la disponibilité. Suivez son statut dans **Tableau de bord → Réservations**. Il faut être connecté.",
+        "ar": "للحجز، افتح وجهة أو تجربة واضغط **احجز**. يُرسَل طلب إلى مقدم الخدمة الذي يؤكد التوفر. تابع حالته في **لوحة التحكم ← الحجوزات**. يجب أن تكون مسجّل الدخول."
+      }
+    },
+    {
+      "id": "account",
+      "words": [
+        "sign up",
+        "signup",
+        "register",
+        "create account",
+        "confirm",
+        "verification",
+        "inscri",
+        "compte",
+        "تسجيل",
+        "إنشاء حساب",
+        "حساب"
+      ],
+      "question": {
+        "en": "How do I create an account?",
+        "fr": "Comment créer un compte ?",
+        "ar": "كيف أنشئ حسابًا؟"
+      },
+      "answer": {
+        "en": "Tap **Sign In → Sign Up**, enter your name, email and a password of 8+ characters, then open the confirmation link we email you. You can also use **Sign in with Google**.",
+        "fr": "Touchez **Se connecter → S'inscrire**, saisissez votre nom, votre e-mail et un mot de passe de 8 caractères minimum, puis ouvrez le lien de confirmation reçu par e-mail. Vous pouvez aussi utiliser **Se connecter avec Google**.",
+        "ar": "اضغط **تسجيل الدخول ← إنشاء حساب**، وأدخل اسمك وبريدك الإلكتروني وكلمة مرور من 8 أحرف على الأقل، ثم افتح رابط التأكيد الذي نرسله إليك. يمكنك أيضًا استخدام **تسجيل الدخول عبر Google**."
+      }
+    },
+    {
+      "id": "password",
+      "words": [
+        "password",
+        "forgot",
+        "reset",
+        "mot de passe",
+        "login",
+        "log in",
+        "sign in",
+        "connexion",
+        "كلمة المرور",
+        "كلمة السر",
+        "نسيت"
+      ],
+      "question": {
+        "en": "I forgot my password",
+        "fr": "J'ai oublié mon mot de passe",
+        "ar": "نسيت كلمة المرور"
+      },
+      "answer": {
+        "en": "On the Sign In window tap **Forgot password?**, enter your email and follow the link we send. If you signed up with Google, use **Sign in with Google** instead.",
+        "fr": "Dans la fenêtre de connexion, touchez **Mot de passe oublié ?**, saisissez votre e-mail et suivez le lien envoyé. Si vous vous êtes inscrit avec Google, utilisez plutôt **Se connecter avec Google**.",
+        "ar": "في نافذة تسجيل الدخول اضغط **نسيت كلمة المرور؟**، وأدخل بريدك الإلكتروني واتبع الرابط الذي نرسله. إذا سجّلت عبر Google، فاستخدم **تسجيل الدخول عبر Google**."
+      }
+    },
+    {
+      "id": "privacy",
+      "words": [
+        "delete",
+        "data",
+        "privacy",
+        "gdpr",
+        "export",
+        "download my",
+        "supprimer",
+        "données",
+        "حذف",
+        "بيانات",
+        "الخصوصية"
+      ],
+      "question": {
+        "en": "How do I download or delete my data?",
+        "fr": "Comment télécharger ou supprimer mes données ?",
+        "ar": "كيف أحمّل بياناتي أو أحذفها؟"
+      },
+      "answer": {
+        "en": "You can download all your data or delete your account at any time from **Dashboard → My data & privacy**. Our Privacy policy (footer) explains what we keep and why.",
+        "fr": "Vous pouvez télécharger toutes vos données ou supprimer votre compte à tout moment depuis **Tableau de bord → My data & privacy**. Notre politique de confidentialité (pied de page) explique ce que nous conservons et pourquoi.",
+        "ar": "يمكنك تحميل كل بياناتك أو حذف حسابك في أي وقت من **لوحة التحكم ← My data & privacy**. تشرح سياسة الخصوصية (أسفل الصفحة) ما نحتفظ به ولماذا."
+      }
+    },
+    {
+      "id": "seller",
+      "words": [
+        "sell",
+        "seller",
+        "stall",
+        "artisan",
+        "shop",
+        "vendor",
+        "bazaar",
+        "guide licence",
+        "vendre",
+        "boutique",
+        "بيع",
+        "حرفي",
+        "متجر"
+      ],
+      "question": {
+        "en": "How do I sell on the Bazaar?",
+        "fr": "Comment vendre sur le Bazar ?",
+        "ar": "كيف أبيع في السوق؟"
+      },
+      "answer": {
+        "en": "Artisans, guides and businesses can apply from **Bazaar → Apply to join** (or \"Host a Stall\" in the footer). Our team reviews each application and replies by email.",
+        "fr": "Artisans, guides et entreprises peuvent postuler depuis **Bazar → Apply to join** (ou « Host a Stall » en pied de page). Notre équipe étudie chaque candidature et répond par e-mail.",
+        "ar": "يمكن للحرفيين والمرشدين والشركات التقدّم من **السوق ← Apply to join** (أو «Host a Stall» أسفل الصفحة). يراجع فريقنا كل طلب ويرد عبر البريد الإلكتروني."
+      }
+    },
+    {
+      "id": "sahara",
+      "words": [
+        "offline",
+        "no signal",
+        "sahara mode",
+        "without internet",
+        "desert mode",
+        "hors ligne",
+        "sans réseau",
+        "بدون انترنت",
+        "بدون إنترنت",
+        "دون اتصال",
+        "الصحراء"
+      ],
+      "question": {
+        "en": "Can I use the app offline?",
+        "fr": "Puis-je utiliser l'application hors ligne ?",
+        "ar": "هل يمكنني استخدام التطبيق دون اتصال؟"
+      },
+      "answer": {
+        "en": "Yes. Open **Sahara mode** from the menu. Before you leave, tap **Save trip pack**: your destinations and itinerary are stored on your phone, and the nearest-towns finder, emergency numbers and checklist work without signal. A saved trip can also be stored with its **Offline** button.",
+        "fr": "Oui. Ouvrez **Mode Sahara** depuis le menu. Avant de partir, touchez **Save trip pack** : vos destinations et votre itinéraire sont enregistrés sur le téléphone, et la recherche des villes proches, les numéros d'urgence et la liste de contrôle fonctionnent sans réseau. Un voyage enregistré peut aussi être gardé avec son bouton **Offline**.",
+        "ar": "نعم. افتح **وضع الصحراء** من القائمة. قبل الانطلاق اضغط **Save trip pack**: تُحفَظ وجهاتك وبرنامج رحلتك على هاتفك، وتعمل خاصية أقرب المدن وأرقام الطوارئ وقائمة التحقق دون شبكة. ويمكن أيضًا حفظ رحلة محفوظة بزر **Offline**."
+      }
+    },
+    {
+      "id": "install",
+      "words": [
+        "install",
+        "app",
+        "download the app",
+        "home screen",
+        "application",
+        "pwa",
+        "installer",
+        "تثبيت",
+        "تطبيق"
+      ],
+      "question": {
+        "en": "How do I install the app?",
+        "fr": "Comment installer l'application ?",
+        "ar": "كيف أثبّت التطبيق؟"
+      },
+      "answer": {
+        "en": "Morocco AI Tour installs like an app. On Android, tap **Install app** when offered (or Chrome menu → Install app). On iPhone, open the site in Safari, tap **Share → Add to Home Screen**.",
+        "fr": "Morocco AI Tour s'installe comme une application. Sur Android, touchez **Installer l'application** quand c'est proposé (ou menu Chrome → Installer l'application). Sur iPhone, ouvrez le site dans Safari puis **Partager → Sur l'écran d'accueil**.",
+        "ar": "يُثبَّت Morocco AI Tour مثل أي تطبيق. على أندرويد اضغط **تثبيت التطبيق** عند ظهوره (أو قائمة Chrome ← تثبيت التطبيق). على آيفون افتح الموقع في Safari ثم **مشاركة ← إضافة إلى الشاشة الرئيسية**."
+      }
+    },
+    {
+      "id": "ai",
+      "words": [
+        "the ai",
+        "ai answer",
+        "ai is",
+        "chatbot",
+        "wrong answer",
+        "limit",
+        "gemini",
+        "not working",
+        "l'ia",
+        "erreur",
+        "ذكاء",
+        "خطأ"
+      ],
+      "question": {
+        "en": "Are the AI answers reliable?",
+        "fr": "Les réponses de l'IA sont-elles fiables ?",
+        "ar": "هل إجابات الذكاء الاصطناعي موثوقة؟"
+      },
+      "answer": {
+        "en": "Answers are generated automatically and can contain mistakes, so check opening hours and prices before you go. There is an hourly limit on AI questions; when it is reached or the AI is unavailable, answers come from our built-in Morocco guide.",
+        "fr": "Les réponses sont générées automatiquement et peuvent contenir des erreurs : vérifiez horaires et prix avant de partir. Le nombre de questions à l'IA est limité par heure ; une fois la limite atteinte ou si l'IA est indisponible, les réponses viennent de notre guide intégré.",
+        "ar": "تُولَّد الإجابات تلقائيًا وقد تحتوي على أخطاء، فتحقّق من المواعيد والأسعار قبل الذهاب. عدد الأسئلة محدود في الساعة؛ وعند بلوغ الحد أو تعذّر الذكاء الاصطناعي تأتي الإجابات من دليلنا المدمج."
+      }
+    },
+    {
+      "id": "contact",
+      "words": [
+        "contact",
+        "human",
+        "email",
+        "support",
+        "help me",
+        "agent",
+        "complaint",
+        "réclamation",
+        "aide",
+        "تواصل",
+        "مساعدة",
+        "شكوى"
+      ],
+      "question": {
+        "en": "How do I contact you?",
+        "fr": "Comment vous contacter ?",
+        "ar": "كيف أتواصل معكم؟"
+      },
+      "answer": {
+        "en": "You can write to us at **support@moroccoaitour.com**. Include your account email and, for a booking, the destination and date.",
+        "fr": "Écrivez-nous à **support@moroccoaitour.com**. Indiquez l'e-mail de votre compte et, pour une réservation, la destination et la date.",
+        "ar": "راسلنا على **support@moroccoaitour.com**. اذكر البريد الإلكتروني لحسابك، وفي حالة الحجز الوجهة والتاريخ."
+      }
+    }
+  ]
+}

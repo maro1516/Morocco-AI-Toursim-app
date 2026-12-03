@@ -1,0 +1,234 @@
+// End-to-end check of the core journeys + accessibility scan (axe, WCAG 2.1 A/AA).
+// Usage: npm run build && npx vite preview --port 4173 &  then  npm run e2e
+//        E2E_BASE=https://moroccoaitour.com npm run e2e   (against the live site)
+// Needs Playwright with Chromium (`npx playwright install chromium` on a fresh machine).
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require('playwright');
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const BASE = process.env.E2E_BASE ?? 'http://localhost:4173';
+
+const results = [];
+const a11y = [];
+
+async function journey(name, ctx, fn) {
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await fn(page);
+    if (errors.length) throw new Error(`page errors: ${errors.join(' | ')}`);
+    results.push({ name, ok: true });
+  } catch (err) {
+    results.push({ name, ok: false, error: String(err.message ?? err).split('\n')[0] });
+    await page.screenshot({ path: `e2e-fail-${name.replace(/\W+/g, '-')}.png` }).catch(() => {});
+  } finally {
+    await page.close();
+  }
+}
+
+/** Runs axe on the current page; keeps serious and critical violations. */
+async function scan(page, label, context = 'document') {
+  await page.waitForTimeout(1500); // let entrance animations finish: half-faded text reads as low contrast
+  await page.addScriptTag({ content: AXE });
+  const res = await page.evaluate(async (ctx) =>
+    // eslint-disable-next-line no-undef
+    (await axe.run(ctx === 'document' ? document : document.querySelector(ctx), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) })),
+  context);
+  a11y.push({ page: label, violations: res });
+}
+
+const go = (page, path) => page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45_000 }).catch(() => {});
+const expectVisible = async (locator, what, timeout = 10_000) => {
+  await locator.first().waitFor({ state: 'visible', timeout }).catch(() => { throw new Error(`not visible: ${what}`); });
+};
+
+const browser = await chromium.launch();
+// bypassCSP only lets the test inject axe; the site's own Content-Security-Policy stays as deployed.
+const phone = await browser.newContext({ ...devices['Pixel 7'], bypassCSP: true });
+// English, privacy choice made, first-visit tips seen: each journey starts like a returning visitor.
+await phone.addInitScript(() => {
+  if (!sessionStorage.getItem('e2e-init')) {
+    localStorage.setItem('mat_lang', 'en');
+    localStorage.setItem('mat_consent_v1', 'denied');
+    localStorage.setItem('mat_onboarded_v1', '1');
+    sessionStorage.setItem('e2e-init', '1');
+  }
+});
+
+await journey('1 home: hero, explore tabs and first-visit tips', phone, async (page) => {
+  await page.addInitScript(() => localStorage.removeItem('mat_onboarded_v1'));
+  await go(page, '/');
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'Plan Your Trip to Morocco with AI' }), 'H1');
+  await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips');
+  await page.getByRole('button', { name: 'Skip' }).first().click();
+  await page.getByRole('button', { name: 'City Guides' }).first().click();
+  await scan(page, 'home');
+});
+
+await journey('2 destinations: deep link opens a city', phone, async (page) => {
+  await go(page, '/destinations/fes');
+  await expectVisible(page.getByRole('heading', { name: 'Highlights' }), 'city highlights');
+  await expectVisible(page.getByRole('button', { name: /Add to Roadmap|Remove from Roadmap/ }), 'roadmap button');
+  // MSJ-167: the map loads when scrolled near, with the destination, landmarks and nearby places.
+  await page.locator('[data-map-slot]').first().scrollIntoViewIfNeeded();
+  await expectVisible(page.getByRole('region', { name: 'Map of Fès and nearby places' }).locator('.leaflet-container'), 'destination map');
+  await expectVisible(page.getByText('Nearby:'), 'nearby list');
+  await scan(page, 'destination detail');
+});
+
+await journey('3 planner: generate a day-by-day plan', phone, async (page) => {
+  await go(page, '/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Trip Planner' }).click();
+  await expectVisible(page.getByRole('heading', { name: 'AI Trip Planner' }), 'planner heading');
+  await scan(page, 'planner');
+  await page.getByRole('button', { name: /Generate My Itinerary/ }).click();
+  await expectVisible(page.getByRole('button', { name: 'Share Plan' }), 'generated plan', 40_000);
+  await expectVisible(page.getByText('Sign in to save this trip to your account.'), 'guest save hint');
+});
+
+await journey('4 help chat answers a platform question offline-style', phone, async (page) => {
+  await go(page, '/');
+  await page.getByRole('button', { name: 'Open the travel assistant' }).click();
+  await page.getByRole('tab', { name: 'Help & support' }).click();
+  await page.getByRole('button', { name: 'How do I pay?' }).click();
+  await expectVisible(page.getByText(/No payment is taken on the platform yet/), 'local support answer');
+});
+
+await journey('5 FAQ from the footer', phone, async (page) => {
+  await go(page, '/');
+  await page.locator('footer a[href="/faq"]').click();
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'Frequently asked questions' }), 'FAQ H1');
+  await page.getByText('How do I book?').click();
+  await expectVisible(page.getByText(/sends a request to the provider/), 'FAQ answer');
+  await scan(page, 'faq');
+});
+
+await journey('6 language switch to French and Arabic', phone, async (page) => {
+  await go(page, '/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Français' }).click();
+  await expectVisible(page.getByRole('button', { name: 'Planificateur' }), 'French menu');
+  await page.getByRole('button', { name: 'العربية' }).click();
+  if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('Arabic is not right-to-left');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (overflow > 1) throw new Error(`page scrolls sideways by ${overflow}px in Arabic`);
+  await page.getByRole('button', { name: 'English' }).click();
+});
+
+await journey('7 Sahara mode page', phone, async (page) => {
+  await go(page, '/sahara');
+  await expectVisible(page.getByRole('heading', { level: 1 }), 'Sahara H1');
+  await scan(page, 'sahara');
+});
+
+await journey('8 destination CTA opens the planner with that city (3 destinations) and pre-fills the advisor', phone, async (page) => {
+  for (const slug of ['fes', 'marrakech', 'chefchaouen']) {
+    await go(page, `/destinations/${slug}`);
+    const cta = page.getByRole('button', { name: /^Plan a trip to / }).first();
+    await expectVisible(cta, `plan CTA on ${slug}`);
+    const name = (await cta.innerText()).replace(/^Plan a trip to /, '').trim();
+    await cta.click();
+    await page.waitForURL((u) => u.pathname === '/planner' && u.searchParams.get('dest') === slug, { timeout: 10_000 });
+    await expectVisible(page.getByRole('status').filter({ hasText: `Your trip starts with ${name}` }), `planner pre-selects ${name}`);
+    if (await page.getByRole('button', { name: /Book|Pay/ }).count()) throw new Error('booking or payment button on the planner');
+  }
+  await go(page, '/destinations/fes');
+  await page.getByRole('button', { name: /^Ask the advisor about / }).first().click();
+  const box = page.locator('#chat-input');
+  await expectVisible(box, 'chat input');
+  if (!/I'm planning to visit Fès/.test(await box.inputValue())) throw new Error('advisor question not pre-filled');
+});
+
+await journey('9 demo profiles: finance, employee virtual cards, admin business plan, exit', phone, async (page) => {
+  await go(page, '/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'View as a profile' }).click();
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'See the app as another user' }), 'profiles page');
+  await scan(page, 'profiles');
+  await page.getByRole('button', { name: /^Finance manager/ }).click();
+  await expectVisible(page.getByText('Demo: Finance manager.'), 'demo banner');
+  await expectVisible(page.getByText(/This screen runs on sample data/), 'sample data note on VAT');
+  await page.getByRole('button', { name: 'Switch profile' }).click();
+  await page.getByRole('button', { name: /^Employee on a business trip/ }).click();
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Virtual cards', exact: true }).filter({ visible: true }).first().click();
+  await expectVisible(page.getByText(/This screen runs on sample data/), 'sample data note on cards');
+  await scan(page, 'virtual cards (demo)');
+  await page.getByRole('button', { name: 'Switch profile' }).click();
+  await page.getByRole('button', { name: /^Admin/ }).click();
+  await expectVisible(page.getByRole('heading', { level: 1, name: /Business plan/ }), 'business plan');
+  await scan(page, 'business plan');
+  await page.getByRole('button', { name: 'Exit demo' }).click();
+  if (await page.getByText(/^Demo:/).count()) throw new Error('demo banner still shown after exit');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  if (await page.getByRole('button', { name: 'Virtual cards', exact: true }).filter({ visible: true }).count()) throw new Error('company tools still in the menu after exit');
+});
+
+await journey('10 feedback dialog opens from the footer and validates (nothing is sent)', phone, async (page) => {
+  await go(page, '/');
+  await page.locator('footer').getByRole('button', { name: 'Rate Morocco AI Tour' }).click();
+  const dlg = page.getByRole('dialog', { name: 'How is Morocco AI Tour working for you?' });
+  await expectVisible(dlg, 'feedback dialog');
+  await dlg.getByRole('button', { name: 'Send feedback' }).click();
+  await expectVisible(dlg.getByRole('alert').filter({ hasText: 'Pick a rating' }), 'rating required');
+  // The page behind the dimmed overlay is scanned on its own in journey 1.
+  await scan(page, 'feedback dialog', '[role="dialog"][aria-modal="true"]');
+  await dlg.getByRole('button', { name: 'Close' }).first().click();
+});
+
+await journey('11 planner: split costs with your group, live exchange-rate credit', phone, async (page) => {
+  await go(page, '/planner');
+  await page.getByRole('button', { name: 'Split costs with your group' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Split costs with your group' });
+  await expectVisible(dlg, 'split dialog');
+  const names = dlg.getByLabel('Name');
+  const paid = dlg.getByLabel(/^Paid/);
+  await names.nth(0).fill('Amina'); await paid.nth(0).fill('900');
+  await names.nth(1).fill('Ben'); await paid.nth(1).fill('300');
+  await expectVisible(dlg.getByText('Ben pays Amina'), 'settlement');
+  await scan(page, 'split dialog', '[role="dialog"][aria-modal="true"]');
+  await dlg.getByRole('button', { name: 'Close' }).click();
+  await expectVisible(page.getByText(/Exchange rates:/), 'exchange-rate line');
+});
+
+await journey('12 travel kit: vaccination and eSIM kept on the device', phone, async (page) => {
+  await go(page, '/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Travel kit' }).filter({ visible: true }).first().click();
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'Travel kit' }), 'travel kit');
+  await expectVisible(page.getByText(/Stored on this device only/), 'device-only notice');
+  await page.getByLabel('Vaccine').fill('Hepatitis A');
+  await page.getByLabel('Date given').fill('2026-10-01');
+  await page.getByRole('button', { name: 'Add' }).first().click();
+  await expectVisible(page.getByText('Hepatitis A'), 'vaccination listed');
+  await page.getByLabel('Provider').fill('Test eSIM');
+  await page.getByLabel('Data (GB)').fill('10');
+  await page.getByLabel('Starts').fill('2026-12-01');
+  await page.getByLabel('Ends').fill('2027-01-01');
+  await page.getByRole('button', { name: 'Add' }).nth(1).click();
+  await expectVisible(page.getByText(/10 GB left \/ 10 GB/), 'eSIM balance');
+  await scan(page, 'travel kit');
+  await page.reload();
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Travel kit' }).filter({ visible: true }).first().click();
+  await expectVisible(page.getByText('Hepatitis A'), 'kept after reload');
+});
+
+await browser.close();
+
+let failed = 0;
+for (const r of results) {
+  console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.ok ? '' : `  → ${r.error}`}`);
+  if (!r.ok) failed++;
+}
+for (const p of a11y) {
+  console.log(`a11y ${p.page}: ${p.violations.length ? p.violations.map((v) => `${v.impact} ${v.id} (${v.help}) ${v.nodes.join(', ')}`).join('\n    ') : 'no serious issues'}`);
+  failed += p.violations.length ? 1 : 0;
+}
+process.exit(failed ? 1 : 0);

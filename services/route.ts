@@ -1,0 +1,29 @@
+// Address bar ⇄ screen. Only screens that deserve a shareable, indexable URL
+// get one; the rest stay at "/" (they are app tools, not pages).
+
+export type Route =
+  | { tab: 'home' }
+  | { tab: 'privacy' | 'terms' | 'sahara' | 'profile' | 'faq' | 'credits' | 'planner' }
+  | { tab: 'destinations'; city?: string }
+  | { tab: 'guide'; guide: string }
+  | { tab: 'guides' }
+  | { tab: 'notfound' };
+
+const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner'] as const;
+
+export function parsePath(pathname: string): Route {
+  const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  if (parts[0] === 'destinations' && parts.length <= 2) return { tab: 'destinations', city: parts[1] };
+  if (parts[0] === 'guides' && parts.length <= 2) return parts[1] ? { tab: 'guide', guide: parts[1] } : { tab: 'guides' };
+  if (parts.length === 0) return { tab: 'home' };
+  const simple = SIMPLE.find((t) => t === parts[0]);
+  // Anything else is a broken link: show "Page not found" rather than the home page (MSJ-165).
+  return simple && parts.length === 1 ? { tab: simple } : { tab: 'notfound' };
+}
+
+export function pathFor(tab: string, opts: { city?: string; guide?: string } = {}): string {
+  if (tab === 'destinations') return opts.city ? `/destinations/${opts.city}` : '/destinations';
+  if (tab === 'guide' && opts.guide) return `/guides/${opts.guide}`;
+  if (tab === 'guides') return '/guides';
+  return (SIMPLE as readonly string[]).includes(tab) ? `/${tab}` : '/';
+}

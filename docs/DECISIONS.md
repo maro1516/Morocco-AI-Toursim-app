@@ -1,0 +1,80 @@
+# Architecture decisions (ADRs)
+
+Newest last. Add one whenever direction changes; never rewrite an accepted one, supersede it.
+
+## ADR-001 Supabase is the only backend — accepted 2026-11-08
+Replaces three disagreeing backends (Express in-memory, Django/Postgres, Firestore) plus
+localStorage. Supabase gives Postgres with RLS, Auth, Storage, Realtime and Edge Functions.
+Project `bdketbmewlhnjbdzlkhb`, region eu-west-1 (Ireland): the EU is the closest region and
+the most likely to satisfy CNDP transfer rules (to confirm with counsel, L-03).
+Consequence: `server.ts`, `backend/`, Firebase, Docker/nginx/App Engine/Netlify are deleted in S1-10.
+
+## ADR-002 Lovable edits and hosts the frontend — accepted 2026-11-08
+Code is imported into Lovable and synced to GitHub. Claude Code personas work on the GitHub
+repo; Lovable's agent is used for mostly-visual changes. Lovable connects to the Supabase project above.
+
+## ADR-003 Supabase Auth with roles in their own table — accepted 2026-11-08
+Email and Google sign-in. Roles live in `user_roles` (users cannot edit them). Manager roles
+(finance_manager, travel_manager) apply only within the manager's own company; `admin` is platform-wide.
+Fixes a Firestore-rules gap where finance managers could read every company's expenses.
+
+## ADR-004 All AI calls go through Edge Functions — accepted 2026-11-08
+The Gemini key lives in Supabase secrets, never in the browser. Each function verifies the
+user's JWT and records calls in `ai_usage` for rate limiting and cost tracking.
+
+## ADR-005 Payments — open, decided in L-01/L-02
+Stripe is excluded: it does not onboard Moroccan-registered companies. Candidates: CMI via a
+Moroccan bank (weeks to certify) or a merchant-of-record service that accepts Moroccan sellers.
+Depends on the revenue model (L-01). Card data never touches our servers (hosted payment pages).
+
+## ADR-006 Separation of duties in the database — accepted 2026-11-08
+Nobody approves their own expense; travellers cannot confirm their own bookings; cardholders
+can only freeze or unfreeze; the audit log is append-only. Enforced by guard triggers and
+verified by `supabase/tests/rls_isolation_test.sql` (29/29 passing on 2026-11-08).
+
+## ADR-007 Autonomous by default; human work deferred and tracked in Jira — accepted 2026-11-08
+Agents never wait on administrative work mid-sprint. Every human task lives in Jira epic MSJ-95,
+scheduled at the latest gate that needs it, with a workaround until then (email sign-in before
+Google sign-in, provider-agnostic payments with a sandbox adapter, Lovable subdomain before the
+domain, free Supabase before Pro). Marouane is interrupted only for a blocking payment, with the
+link, the amount, why and why work cannot continue. Trade-off accepted: deferring payment onboarding
+adds its lead time (CMI: weeks) to the TRL8 date.
+
+## ADR-008 Lovable dropped; Google Cloud Run hosts the app; Supabase until scale — accepted 2026-11-30
+Supersedes ADR-002. Claude Code builds and previews directly (no Lovable editor or hosting).
+- **Now → TRL8 beta:** Supabase free tier for Postgres, Auth, Storage, Realtime (no rework of the
+  29/29 RLS model). App + API (Express, AI proxy) packaged with the existing Dockerfile for Cloud Run.
+- **TRL9 / mass production:** move the backend to Google Cloud (Cloud Run + Cloud SQL Postgres) for
+  FinOps control, decided on real cost data at that time (Cloud SQL has no free tier).
+- **Portability rules until then:** plain Postgres SQL in migrations; app code talks to the data
+  layer through `services/` (no supabase-js calls inside components); RLS policies read the JWT
+  `sub` claim through one helper so the auth provider can be swapped; no Supabase-only extensions.
+- Domain moroccoaitour.com stays registered at Lovable; its DNS records will point at Cloud Run.
+- Tailwind is compiled at build time and fonts are self-hosted (the Tailwind Play CDN and Google
+  Fonts links were removed from index.html).
+
+## ADR-009 Firebase Hosting for the static app; one AI function with an offline guide — accepted 2026-12-01
+Supersedes the Cloud Run part of ADR-008 for now (no billing account needed). The app is a static
+Vite build on Firebase Hosting (free Spark plan), project `gen-lang-client-0843107815`, domain
+moroccoaitour.com (registered at Spaceship, DNS A @ 199.36.158.100, CNAME www). Supabase stays the backend.
+- All AI goes through one Edge Function `ai` (tasks: chat, itinerary, city-insights, city-places,
+  city-details, search-cities, analyze-spending, parse-receipt). Guests may use chat and city tasks
+  (20/hour per hashed IP); signed-in users 60/hour. Usage in `ai_usage`.
+- When AI is unavailable (no key, offline, rate limit, error) the client answers from
+  `services/guide.ts`, built on the Morocco dataset, and says so in the UI.
+- Route ordering is deterministic (nearest neighbour + 2-opt in `routeUtils.optimizeRoute`), not AI.
+- Artisans apply via `stall_applications`; admins approve with `review_stall_application()` (atomic).
+- Bookings are requests (status pending); no payment is taken until a provider is chosen (ADR-005).
+
+## ADR-010 Business model: Evaneos-style marketplace, FareHarbor-style sales, Nomad List way of working — accepted 2026-12-01
+Owner's decision (Marouane, 2026-12-01).
+- **Business model (Evaneos):** travellers plan for free with the AI planner, which brings the traffic. Revenue comes
+  from local agencies, riads and bazaar sellers: listing, qualified leads, a white-label planner subscription,
+  or a commission on confirmed trips.
+- **Sales model (FareHarbor):** sell a simple tool to local providers first; bookings stay requests until a
+  payment provider is chosen (ADR-005). No payment UI until then.
+- **Way of working (Nomad List):** small, shipped often, measured; build only what the numbers ask for.
+- **Moat:** Moroccan data (destinations, partners, real prices), local partners, Darija and French.
+- **Validate before building more (human tasks):** talk to 10 agencies, sell a paid pilot to 3, check that SEO
+  traffic converts (plan_from_destination, itinerary_generated, booking_requested), and keep or drop the
+  commission after 60 days. Prices are never shown on the site until a partner has given them.

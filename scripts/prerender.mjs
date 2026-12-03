@@ -1,0 +1,352 @@
+// Pre-renders every public page to static HTML after `vite build` (SEO-1..6, MSJ-145..150).
+// Crawlers get a real page per URL: its own title, description, canonical, one H1,
+// readable text, internal links and JSON-LD. The React app then takes over the page.
+// Content comes from the same data files the app uses (no copies).
+import fs from 'node:fs';
+import path from 'node:path';
+import { commonsDirect, thingsToSee } from './content.mjs';
+import { listCommonsFiles } from './photo-files.mjs';
+
+const SITE = 'https://moroccoaitour.com';
+const DIST = path.resolve('dist');
+const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
+const cities = read('data/morocco.json');
+const guides = read('data/guides.json');
+const notes = read('data/destination_notes.json');
+const legal = read('data/legal.json');
+// MSJ-181: one flag (data/site.json aiEnabled) drives every public claim about the AI.
+const SITE_CFG = read('data/site.json');
+const AI_ON = SITE_CFG.aiEnabled === true;
+const aiText = (t) => { const m = /^\[ai-(on|off)\] /.exec(t); return !m ? t : (m[1] === 'on') === AI_ON ? t.slice(m[0].length) : null; };
+const fillN = (t) => t.replace('{n}', String(cities.length));
+const entity = read('data/legal-entity.json');
+const site = read('data/site.json');
+const BRAND = site.brand;
+const sahara = read('data/sahara.json');
+const faqData = read('data/faq.json');
+const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+
+const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const md = (s = '') => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const slugify = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const citySlug = (c) => c.slug ?? slugify(c.name);
+const bySlug = new Map(cities.map((c) => [citySlug(c), c]));
+
+function km(a, b) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+}
+
+/** Plain-language best season, derived from the climate figures in morocco.json. */
+function bestTime(c) {
+  const cl = c.climate;
+  if (!cl) return null;
+  const hot = cl.summer.high >= 35, cold = cl.winter.low <= 3, mild = cl.summer.high <= 29;
+  const parts = [];
+  if (hot) parts.push(`Summer is hot (highs around ${cl.summer.high}°C), so spring (March to May) and autumn (September to November) are the most comfortable seasons.`);
+  else if (mild) parts.push(`Summers stay mild (highs around ${cl.summer.high}°C), which makes ${c.name} a good choice even in July and August.`);
+  else parts.push(`Spring and autumn are pleasant; summer highs reach about ${cl.summer.high}°C.`);
+  parts.push(cold
+    ? `Winter nights are cold, down to about ${cl.winter.low}°C, so bring warm layers from December to February.`
+    : `Winters are mild, with days around ${cl.winter.high}°C and nights near ${cl.winter.low}°C.`);
+  return parts.join(' ');
+}
+
+function nearest(c, n = 5) {
+  return cities.filter((o) => o !== c)
+    .map((o) => ({ o, d: km(c.coordinates, o.coordinates) }))
+    .sort((a, b) => a.d - b.d).slice(0, n);
+}
+
+// ---------- layout ----------
+const nav = `<nav class="seo-nav" aria-label="Main"><a href="/" class="seo-brand">Morocco AI Tour</a>
+<a href="/destinations">Destinations</a><a href="/guides">Travel guides</a><a href="/sahara">Sahara mode</a></nav>`;
+const footer = `<footer class="seo-footer"><p><a href="/destinations">All destinations</a> · <a href="/guides">Travel guides</a> ·
+${guides.map((g) => `<a href="/guides/${g.slug}">${esc(g.title)}</a>`).join(' · ')}</p>
+<p><a href="/credits">Photo credits</a> · <a href="mailto:support@moroccoaitour.com">Contact</a> · <a href="mailto:privacy@moroccoaitour.com">Privacy requests</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · Destination photos: Wikimedia Commons contributors · Maps © OpenStreetMap contributors</p></footer>`;
+const crumbs = (items) => `<nav class="seo-crumbs" aria-label="Breadcrumb">${items.map(([name, url], i) =>
+  i === items.length - 1 ? `<span>${esc(name)}</span>` : `<a href="${url}">${esc(name)}</a> › `).join('')}</nav>`;
+const crumbLd = (items) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })),
+});
+const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+const faqHtml = (faq) => `<section><h2>Frequently asked questions</h2>${faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>`;
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Morocco AI Tour', url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: 'support@moroccoaitour.com' };
+
+/** Content files each page is built from (the sitemap's lastmod comes from their last change). */
+function sourcesFor(url, extra) {
+  const base = url === '/' ? ['data/morocco.json', 'data/guides.json', 'data/destination_notes.json']
+    : url.startsWith('/destinations') ? ['data/morocco.json', 'data/destination_notes.json']
+    : url.startsWith('/guides') ? ['data/guides.json']
+    : url === '/privacy' || url === '/terms' ? ['data/legal.json']
+    : url === '/faq' ? ['data/faq.json']
+    : url === '/sahara' ? ['data/sahara.json'] : [];
+  return [...new Set([...base, ...extra, 'scripts/prerender.mjs'])];
+}
+
+function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [] }) {
+  const canonical = SITE + url;
+  const head = `<!--seo:head-->
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
+    ${fileName === '404.html' ? '' : `<link rel="canonical" href="${canonical}" />`}${noindex ? '\n    <meta name="robots" content="noindex, follow" />' : ''}
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:url" content="${canonical}" />
+    <meta property="og:image" content="${esc(commonsDirect(image ?? 'https://commons.wikimedia.org/wiki/Special:FilePath/Koutoubia_Mosque,Marrakech,Morocco.jpg?width=1200'))}" />
+    <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORG, ...ld] }).replace(/</g, '\\u003c')}</script>
+    <!--/seo:head-->`;
+  const html = template
+    .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, head)
+    .replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, `<!--seo:body--><div class="seo-page">${nav}<main>${body}</main>${footer}</div><!--/seo:body-->`);
+  const file = fileName ?? (url === '/' ? 'index.html' : `${url.slice(1)}.html`);
+  fs.mkdirSync(path.dirname(path.join(DIST, file)), { recursive: true });
+  fs.writeFileSync(path.join(DIST, file), html);
+  const text = body.replace(/<[^>]+>/g, ' ');
+  return { url, title, noindex, sources: sourcesFor(url, sources), words: text.split(/\s+/).filter(Boolean).length, h1: (body.match(/<h1[\s>]/g) ?? []).length };
+}
+
+// ---------- pages ----------
+const out = [];
+const FEATURED = Object.keys(notes);
+
+const homeFaq = [
+  { q: 'Is Morocco AI Tour free to use?', a: 'Yes. Exploring destinations, planning itineraries, the maps, Sahara mode and the assistant are free. Bookings are requests to local providers, who confirm and tell you how to pay.' },
+  { q: 'How does the AI trip planner work?', a: 'Choose how many days you have, your interests, budget and season, or add cities to your roadmap. The planner proposes a day-by-day itinerary with a route map, which you can save and share.' },
+  { q: 'Does the app work without internet in the desert?', a: 'Yes. Save a trip pack in Sahara mode before you leave. Your destinations, itinerary, emergency numbers, packing list and a GPS nearest-town finder then work offline.' },
+  { q: 'Can I install it on my phone?', a: 'Yes. On Android tap Install app; on iPhone open the site in Safari and choose Share, then Add to Home Screen.' },
+  { q: 'How many destinations are covered?', a: `${cities.length} destinations across all 12 regions of Morocco, from Tangier and Chefchaouen in the north to Merzouga, Agadir and Dakhla in the south.` },
+];
+out.push(page({
+  url: '/',
+  title: `${site.homeTitle} | ${BRAND}`,
+  description: fillN(AI_ON ? SITE_CFG.description.aiOn : SITE_CFG.description.aiOff),
+  ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', publisher: { '@id': `${SITE}/#org` } }, faqLd(homeFaq)],
+  body: `<h1>Plan Your Trip to Morocco with AI</h1>
+<p class="seo-cta"><a class="seo-btn" href="/planner">Plan my Morocco trip</a> <a href="/destinations">Browse all ${cities.length} destinations</a></p>
+<p>Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the AI trip planner turn your choices into a day-by-day itinerary with a route map.</p>
+<h2>What you can do</h2>
+<ul>
+<li><strong>Plan a trip with AI:</strong> tell the planner how many days you have, your interests, budget and season, and get a realistic itinerary that groups nearby places and avoids long detours.</li>
+<li><strong>Build your own tour:</strong> pick cities on the map and the tour builder orders them into the shortest route.</li>
+<li><strong>Explore destinations:</strong> every destination has photos, highlights, landmarks, climate and nearby places.</li>
+<li><strong>Ask the travel advisor:</strong> ${AI_ON ? 'questions about food, transport, safety, customs or the best season get an AI answer in seconds' : 'questions about food, transport, safety, customs or the best season are answered from our Morocco travel guide (AI answers are coming)'}, and a help mode answers questions about bookings and your account.</li>
+<li><strong>Travel offline with Sahara mode:</strong> save your trip on your phone before heading to the desert or the mountains, with emergency numbers and a GPS nearest-town finder that work without signal.</li>
+<li><strong>Meet local artisans:</strong> the Grand Bazaar presents potters, weavers and other makers, who can apply to join.</li>
+</ul>
+<h2>Popular destinations</h2>
+<ul class="seo-cards">${FEATURED.map((s) => bySlug.get(s)).filter(Boolean).map((c) => `<li><a href="/destinations/${citySlug(c)}"><strong>${esc(c.name)}</strong></a>: ${esc(c.description)}</li>`).join('')}</ul>
+<p><a href="/destinations">See all ${cities.length} destinations in Morocco</a></p>
+<h2>Travel guides</h2>
+<ul>${guides.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a>: ${esc(g.description)}</li>`).join('')}</ul>
+${faqHtml(homeFaq)}`,
+}));
+
+// Destinations index, grouped by region
+const regions = [...new Set(cities.map((c) => c.region))];
+out.push(page({
+  url: '/destinations',
+  title: `Morocco Destinations: ${cities.length} Places to Visit | ${BRAND}`,
+  description: `Explore ${cities.length} destinations in Morocco by region: imperial cities, the Sahara, the Atlas Mountains, the Atlantic coast and the north.`,
+  ld: [crumbLd([['Home', '/'], ['Destinations', '/destinations']]), {
+    '@type': 'ItemList', itemListElement: cities.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/destinations/${citySlug(c)}`, name: c.name })),
+  }],
+  body: `${crumbs([['Home', '/'], ['Destinations', '/destinations']])}
+<h1>Destinations in Morocco</h1>
+<p>Morocco packs an astonishing variety into one country: imperial cities with medieval medinas, Berber villages in the High Atlas, kasbahs and palm groves on the road to the Sahara, surf towns and fortified ports on the Atlantic, and the blue town of Chefchaouen in the Rif. Browse all ${cities.length} destinations by region below, then add your favourites to your roadmap and let the AI planner build the itinerary.</p>
+${regions.map((r) => `<section><h2>${esc(r)}</h2><ul>${cities.filter((c) => c.region === r).map((c) => `<li><a href="/destinations/${citySlug(c)}">${esc(c.name)}</a>: ${esc(c.description)}</li>`).join('')}</ul></section>`).join('')}`,
+}));
+
+// One page per destination
+for (const c of cities) {
+  const slug = citySlug(c);
+  const note = notes[slug];
+  const places = c.places ?? [];
+  const landmarks = places.filter((p) => p.category === 'Landmark');
+  const others = places.filter((p) => p.category !== 'Landmark');
+  const near = nearest(c);
+  const season = bestTime(c);
+  const guide = note?.guide ? guides.find((g) => g.slug === note.guide) : guides.find((g) => g.city === slug);
+  const faq = [
+    ...(season ? [{ q: `When is the best time to visit ${c.name}?`, a: season }] : []),
+    { q: `What are the main things to see in ${c.name}?`, a: `${thingsToSee(c).join(', ')}.` },
+    { q: `What is near ${c.name}?`, a: `The closest destinations are ${near.slice(0, 3).map(({ o, d }) => `${o.name} (about ${d} km in a straight line)`).join(', ')}.` },
+    // MSJ-182: name the inscribed property and year (UNESCO World Heritage List); no answer without them.
+    ...(c.unescoSite && c.unescoYear ? [{ q: `Is ${c.name} a UNESCO World Heritage site?`, a: `Yes. “${c.unescoSite}” was inscribed on the UNESCO World Heritage List in ${c.unescoYear}.` }] : []),
+  ];
+  const trail = [['Home', '/'], ['Destinations', '/destinations'], [c.name, `/destinations/${slug}`]];
+  const title = `${c.name} Travel Guide: Things to Do & Best Time | ${BRAND}`;
+  const description = `${c.description} Highlights, landmarks, best time to visit and nearby places in ${c.name}, ${c.region}.`.slice(0, 300);
+  // MSJ-168: the planner opens with this destination already picked. Planning only, never a booking or payment.
+  const planCta = `<p class="seo-cta"><a class="seo-btn" href="/planner?dest=${encodeURIComponent(slug)}">Plan a trip to ${esc(c.name)}</a></p>`;
+  out.push(page({
+    // Destinations without hand-written notes stay out of the index until they are written (MSJ-149).
+    url: `/destinations/${slug}`, title, description, image: c.image, noindex: !note,
+    ld: [crumbLd(trail), {
+      '@type': 'TouristDestination', name: c.name, description: c.description, url: `${SITE}/destinations/${slug}`, image: c.image,
+      geo: { '@type': 'GeoCoordinates', latitude: c.coordinates.lat, longitude: c.coordinates.lng },
+      containedInPlace: { '@type': 'AdministrativeArea', name: `${c.region}, Morocco` },
+      includesAttraction: landmarks.map((l) => ({ '@type': 'TouristAttraction', name: l.name, description: l.description })),
+    }, faqLd(faq)],
+    body: `${crumbs(trail)}
+<h1>${esc(c.name)} travel guide</h1>
+<img src="${esc(c.image)}" alt="${esc(`${c.name}, Morocco`)}" width="960" height="540" class="seo-hero" />
+<p class="seo-meta">${esc(c.region)} · ${esc(c.category ?? '')}${c.unesco ? ' · UNESCO World Heritage' : ''}${c.budget ? ` · Budget: ${esc(c.budget)}` : ''}</p>
+${planCta}
+<p>${esc(c.description)}</p>
+${note ? `<h2>Why visit ${esc(c.name)}</h2><p>${esc(note.whyGo)}</p>` : ''}
+<h2>Highlights</h2><ul>${c.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+${landmarks.length ? `<h2>Landmarks to see</h2>${landmarks.map((l) => `<h3>${esc(l.name)}</h3><p>${esc(l.description)}</p>`).join('')}` : ''}
+${others.length ? `<h2>Experiences and places to stay</h2><ul>${others.map((p) => `<li><strong>${esc(p.name)}</strong> (${esc(p.category)}): ${esc(p.description)}</li>`).join('')}</ul>` : ''}
+${season ? `<h2>Best time to visit</h2><p>${esc(season)}</p>` : ''}
+${planCta}
+${note?.tips ? `<h2>Practical tips</h2><ul>${note.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+<h2>Nearby destinations</h2><ul>${near.map(({ o, d }) => `<li><a href="/destinations/${citySlug(o)}">${esc(o.name)}</a>, about ${d} km away in a straight line: ${esc(o.description)}</li>`).join('')}</ul>
+${guide ? `<p>Read our guide: <a href="/guides/${guide.slug}">${esc(guide.title)}</a></p>` : ''}
+${faqHtml(faq)}`,
+  }));
+}
+
+// Guides
+out.push(page({
+  url: '/guides',
+  title: `Morocco Travel Guides | ${BRAND}`,
+  description: 'Practical Morocco travel guides: Marrakech in 3 days, how to plan a Sahara desert trip, and the best time to visit each region.',
+  ld: [crumbLd([['Home', '/'], ['Travel guides', '/guides']])],
+  body: `${crumbs([['Home', '/'], ['Travel guides', '/guides']])}
+<h1>Morocco travel guides</h1>
+<p>Our guides answer the questions travellers ask most when planning Morocco: how long to stay, how to reach the desert, and when to go. Each guide links to the destinations it mentions, so you can add them to your roadmap and let the AI planner do the rest.</p>
+${guides.map((g) => `<section><h2><a href="/guides/${g.slug}">${esc(g.title)}</a></h2><p>${esc(g.description)}</p><p>${esc(g.intro)}</p></section>`).join('')}`,
+}));
+for (const g of guides) {
+  const trail = [['Home', '/'], ['Travel guides', '/guides'], [g.title, `/guides/${g.slug}`]];
+  const city = bySlug.get(g.city);
+  out.push(page({
+    url: `/guides/${g.slug}`, title: g.metaTitle, description: g.description, image: g.image,
+    ld: [crumbLd(trail), { '@type': 'Article', headline: g.title, description: g.description, image: [commonsDirect(g.image)], author: { '@type': 'Organization', name: `${BRAND} team`, url: SITE }, publisher: { '@id': `${SITE}/#org` }, mainEntityOfPage: `${SITE}/guides/${g.slug}`, datePublished: g.datePublished, dateModified: g.dateModified }, faqLd(g.faq)],
+    body: `${crumbs(trail)}
+<h1>${esc(g.title)}</h1>
+<p class="seo-byline">By the ${BRAND} team · Updated <time datetime="${g.dateModified}">${new Date(g.dateModified + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>
+<img src="${esc(g.image)}" alt="${esc(g.title)}" width="1200" height="675" class="seo-hero" />
+<p>${esc(g.intro)}</p>
+${g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${md(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((l) => `<li>${md(l)}</li>`).join('')}</ul>` : ''}`).join('')}
+${city ? `<p>Destination page: <a href="/destinations/${g.city}">${esc(city.name)} travel guide</a>.</p>` : ''}
+${faqHtml(g.faq)}`,
+  }));
+}
+
+// Legal
+const legalBlock = (b) => Array.isArray(b) ? `<ul>${b.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`
+  : typeof b === 'object' ? `<table><thead><tr>${b.table.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map((r) => `<tr>${r.map((c, j) => j === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+  : `<p>${esc(b).replace(/(https:\/\/[^\s)<]+)/g, '<a href="$1" rel="noopener">$1</a>')}</p>`;
+const legalBody = (sections) => sections.map((s) => `<h2>${esc(s.title)}${s.draft ? ' <small>(draft pending legal review)</small>' : ''}</h2>${s.body.map((b) => (typeof b === 'string' ? (aiText(b) === null ? '' : legalBlock(aiText(b))) : legalBlock(b))).join('')}`).join('');
+// Operator identity (MSJ-159): only once the company details are filled in (MSJ-129).
+const identity = entity.companyName.trim()
+  ? `<p>${esc([[entity.companyName, entity.legalForm].filter(Boolean).join(' '), entity.rcNumber && `RC ${entity.rcNumber}`, entity.iceNumber && `ICE ${entity.iceNumber}`, entity.address].filter(Boolean).join(' · '))}</p>` : '';
+const contactLine = `<p>Contact: <a href="mailto:${entity.supportEmail}">${entity.supportEmail}</a> · Privacy requests: <a href="mailto:${entity.privacyEmail}">${entity.privacyEmail}</a></p>`;
+out.push(page({ url: '/privacy', title: `Privacy Policy | ${BRAND}`, description: 'How Morocco AI Tour collects, uses and protects your personal data, and how to exercise your rights under Moroccan Law 09-08.', body: `<h1>Privacy Policy</h1><p>Last updated ${esc(legal.updated)}</p>${identity}${contactLine}${legalBody(legal.privacy)}` }));
+// FAQ: the same answers as the in-app help chat (data/faq.json), English for search engines.
+{
+  const plain = (txt) => txt.replace(/\*\*/g, '');
+  const qa = faqData.topics.map((tp) => ({ q: tp.question.en, a: plain(tp.answer.en) }));
+  out.push(page({
+    url: '/faq',
+    title: `FAQ: Booking, Payment & Offline Use | ${BRAND}`,
+    description: 'Answers about booking requests, payment, accounts, privacy, offline Sahara mode, installing the app and AI answers on Morocco AI Tour.',
+    body: `${crumbs([['Home', '/'], ['FAQ', '/faq']])}<h1>Frequently asked questions</h1>
+<p>How booking, payment, your account, offline use and the AI work on Morocco AI Tour. Still stuck? Write to <a href="mailto:${faqData.email}">${faqData.email}</a>.</p>
+${qa.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join('')}`,
+    ld: [faqLd(qa), crumbLd([['Home', '/'], ['FAQ', '/faq']])],
+  }));
+}
+out.push(page({ url: '/terms', title: `Terms of Service | ${BRAND}`, description: 'The terms for using Morocco AI Tour: AI suggestions, booking requests, sellers, accounts and liability.', body: `<h1>Terms of Service</h1><p>Last updated ${esc(legal.updated)}</p>${identity}${contactLine}${legalBody(legal.terms)}` }));
+
+// Trip planner: the app screen; this static version is what readers without JavaScript see.
+out.push(page({
+  url: '/planner', noindex: true,
+  title: `AI Trip Planner | ${BRAND}`,
+  description: 'Tell the planner how many days you have, your budget and interests: it builds a day-by-day Morocco itinerary with a route map.',
+  body: `${crumbs([['Home', '/'], ['Trip planner', '/planner']])}<h1>AI trip planner for Morocco</h1>
+<p>Choose how many days you have, your budget, your travel style and what you like. The planner builds a day-by-day itinerary across Morocco with a route map, places to stay and cultural tips. It is free.</p>
+<p>The planner runs in your browser: please enable JavaScript to use it. Meanwhile, browse <a href="/destinations">all ${cities.length} destinations</a> or read our <a href="/guides">travel guides</a>.</p>`,
+}));
+
+// Sahara mode: the app screen works offline; this is its readable, indexable version.
+out.push(page({
+  url: '/sahara',
+  title: `Sahara Mode: Travel Offline | ${BRAND}`,
+  description: 'Save your trip for the desert and mountains: offline itinerary, GPS nearest towns, emergency numbers and a packing list.',
+  body: `${crumbs([['Home', '/'], ['Sahara mode', '/sahara']])}<h1>Sahara mode: your trip without signal</h1>
+<p>In the desert and the High Atlas, mobile coverage is patchy. Sahara mode keeps what you need on your phone: save your trip pack before you leave, and your destinations, your itinerary, the distance to the nearest towns, the emergency numbers and your packing checklist keep working with no connection. Install the app on your phone so it opens like any other app.</p>
+<h2>How it works</h2>
+<p>Open Sahara mode while you still have signal and tap “Save trip pack”. It stores the destinations in your roadmap and your last itinerary on the device. Offline, the GPS of your phone still works without data, so the page can tell you which towns are closest and how far they are.</p>
+<h2>Emergency numbers in Morocco</h2>
+<ul>${sahara.emergency.map((e) => `<li><strong>${esc(e.number)}</strong>${e.alt ? ` or ${esc(e.alt)}` : ''}: ${esc(e.label)}</li>`).join('')}</ul>
+<p>Source: ${esc(sahara.source)}.</p>
+<h2>Desert essentials</h2>
+<ul>${sahara.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+<h2>Packing checklist</h2>
+<ul>${sahara.packing.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+<p>Planning the trip itself? Read <a href="/guides/sahara-desert-trip">how to plan a Sahara desert trip</a> or see <a href="/destinations/merzouga">Merzouga</a> and <a href="/destinations/zagora">Zagora</a>.</p>`,
+  ld: [crumbLd([['Home', '/'], ['Sahara mode', '/sahara']])],
+}));
+
+// Photo credits (MSJ-158): every Commons photo with author and licence once
+// `npm run photo-credits` has filled data/photo-credits.json. Also written as JSON for the app screen.
+{
+  const credits = read('data/photo-credits.json');
+  const rows = listCommonsFiles().map((p) => {
+    const c = credits[p.file];
+    return { file: p.file, usedFor: p.usedFor, filePage: c?.filePage ?? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}`, author: c?.author, licence: c?.licence, licenceUrl: c?.licenceUrl };
+  });
+  fs.writeFileSync(path.join(DIST, 'photo-list.json'), JSON.stringify(rows));
+  out.push(page({
+    url: '/credits', noindex: true,
+    title: `Photo Credits | ${BRAND}`,
+    description: 'Author and licence of every photo on Morocco AI Tour, from Wikimedia Commons.',
+    body: `${crumbs([['Home', '/'], ['Photo credits', '/credits']])}<h1>Photo credits</h1>
+<p>The photos on Morocco AI Tour come from Wikimedia Commons, under free licences. Each one is listed below with its author and licence; follow a name to open the original file.</p>
+<ul>${rows.map((r) => `<li><strong>${esc(r.usedFor.join(' · '))}</strong>: <a href="${esc(r.filePage)}" rel="noopener">${esc(r.file.replace(/_/g, ' '))}</a> — ${r.author ? `${esc(r.author)}, ${esc(r.licence)}` : 'author and licence on the file page'}</li>`).join('')}</ul>`,
+  }));
+}
+
+// 404: served by Firebase with HTTP status 404 for any unknown URL (MSJ-165). Not in the sitemap.
+out.push(page({
+  url: '/404', file: '404.html', noindex: true,
+  title: `Page not found | ${BRAND}`,
+  description: 'This page does not exist. Browse Morocco destinations, travel guides or plan a trip.',
+  body: `<h1>Page not found</h1><p>This link is broken or the page has moved. Here are the best places to continue:</p>
+<ul><li><a href="/destinations">All 40 destinations</a></li><li><a href="/guides">Travel guides</a></li><li><a href="/">Plan my trip</a></li></ul>`,
+}));
+
+// Page list for scripts/build-sitemap.mjs (runs next in `npm run build`).
+// MSJ-181: the installed-app description follows the same AI flag.
+{
+  const mf = path.join(DIST, 'manifest.webmanifest');
+  if (fs.existsSync(mf)) {
+    const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
+    m.description = fillN(AI_ON ? SITE_CFG.manifest.aiOn : SITE_CFG.manifest.aiOff);
+    fs.writeFileSync(mf, JSON.stringify(m, null, 2));
+  }
+}
+fs.writeFileSync(path.join(DIST, 'pages.json'), JSON.stringify(out.map(({ url, noindex, sources }) => ({ url, noindex, sources })), null, 1));
+
+const bad = out.filter((p) => p.h1 !== 1);
+const thin = out.filter((p) => !p.noindex && p.words < (p.url === '/' ? 600 : 300));
+console.log(`prerendered ${out.length} pages (${out.filter((p) => !p.noindex).length} indexable); min words ${Math.min(...out.map((p) => p.words))}; home ${out[0].words} words`);
+if (thin.length) console.log('under target:', thin.map((p) => `${p.url} (${p.words})`).join(', '));
+const offBrand = out.filter((p) => !p.title.endsWith(` | ${BRAND}`));
+if (offBrand.length) { console.error('titles not ending with "| ' + BRAND + '":', offBrand.map((p) => `${p.url}: ${p.title}`).join('; ')); process.exit(1); }
+if (bad.length) { console.error('pages without exactly one H1:', bad.map((p) => p.url).join(', ')); process.exit(1); }
+
+// Give the service worker a new version on every build, so installed apps fetch
+// the new release and drop the old cached files instead of keeping them.
+{
+  const sw = path.join(DIST, 'service-worker.js');
+  const build = Date.now().toString(36);
+  fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = 'b-${build}';`));
+  console.log(`service worker version b-${build}`);
+}

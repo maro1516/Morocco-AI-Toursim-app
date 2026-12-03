@@ -1,0 +1,99 @@
+import React, { useEffect, useState } from 'react';
+import { HERO_IMAGES } from '../constants';
+import { SmartImage } from './SmartImage';
+import { useI18n } from '../services/i18n';
+import { Download } from 'lucide-react';
+import { openAssistant } from './TravelAssistant';
+import { promptInstall, useInstallState } from '../services/install';
+import { useExperiment } from '../services/experiments';
+
+interface HeroCarouselProps {
+  setActiveTab?: (tab: any) => void;
+}
+
+const SLIDE_MS = 6000;
+
+/**
+ * Home banner. All slides are stacked and cross-faded with CSS, so the next photo
+ * is already loaded when it appears and the banner never fades through black.
+ * The background is a warm sand gradient that shows while the first photo loads.
+ */
+export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
+  const { t } = useI18n();
+  // MSJ-79: prepared A/B test on the main button; off by default, so everyone sees the control.
+  const heroCta = useExperiment('home-hero-cta');
+  const install = useInstallState();
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    const timer = setInterval(() => setCurrent((prev) => (prev + 1) % HERO_IMAGES.length), SLIDE_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  const slide = HERO_IMAGES[current];
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      className="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-gradient-to-br from-[#E9D8B4] via-[#D9A86C] to-[#C65B39] flex items-center justify-center py-24"
+    >
+      {HERO_IMAGES.map((img, i) => (
+        <div
+          key={img.url}
+          aria-hidden={i !== current}
+          className={`absolute inset-0 transition-opacity duration-[1200ms] ease-in-out ${i === current ? 'opacity-100' : 'opacity-0'}`}
+        >
+          <SmartImage src={img.url} alt={t(img.titleKey)} eager={i === 0} className="w-full h-full object-cover object-center" />
+        </div>
+      ))}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60 pointer-events-none" />
+
+      <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
+        <h1 className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">{t('hero.h1')}</h1>
+        <div key={current} className="w-full max-w-7xl mx-auto animate-[fadeUp_0.8s_ease-out]">
+          <p className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-black text-white mb-4 sm:mb-6 drop-shadow-2xl leading-tight tracking-tight">
+            {t(slide.titleKey)}
+          </p>
+          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-white/90 font-light max-w-4xl mx-auto drop-shadow-lg mb-8 sm:mb-12">
+            {t(slide.subtitleKey)}
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
+          <button
+            onClick={() => setActiveTab?.('planner')}
+            className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-gold hover:bg-cedar text-white rounded-full font-bold shadow-2xl transition-all hover:scale-105 text-sm sm:text-base uppercase tracking-widest"
+          >
+            {heroCta === 'start-free-plan' ? t('hero.planFree') : t('hero.plan')}
+          </button>
+          <button
+            onClick={() => openAssistant('advice')}
+            className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 glass-effect text-slate-900 rounded-full font-bold transition-all hover:bg-white text-sm sm:text-base uppercase tracking-widest"
+          >
+            {t('hero.advisor')}
+          </button>
+        </div>
+        {install === 'available' && (
+          <button type="button" onClick={() => promptInstall()}
+            className="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white/90 underline-offset-4 hover:underline">
+            <Download className="h-4 w-4" aria-hidden="true" /> {t('hero.install')}
+          </button>
+        )}
+      </div>
+
+      <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 sm:start-10 sm:translate-x-0 flex gap-2 sm:gap-3">
+        {HERO_IMAGES.map((img, i) => (
+          <button
+            key={img.url}
+            type="button"
+            aria-label={t('hero.show', { title: t(img.titleKey) })}
+            aria-current={current === i}
+            onClick={() => setCurrent(i)}
+            className={`h-1.5 rounded-full transition-all duration-500 ${current === i ? 'w-12 bg-white' : 'w-4 bg-white/40'}`}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};

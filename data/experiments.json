@@ -1,0 +1,8 @@
+{
+  "home-hero-cta": {
+    "active": false,
+    "variants": ["plan-my-trip", "start-free-plan"],
+    "goal": "itinerary_generated",
+    "note": "Ready to run: wording of the main hero button. Turn on only after enough consented traffic (see docs/ops/experiments.md)."
+  }
+}

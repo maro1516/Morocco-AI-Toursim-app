@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, AlertCircle, Info, Bell, Clock } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import { subscribeSession } from '../services/session';
+import { useI18n } from '../services/i18n';
 
 export interface Notification {
   id: string;
@@ -88,6 +89,7 @@ export const useNotifications = () => {
 };
 
 const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (id: string) => void }> = ({ notifications, onDismiss }) => {
+  const { t } = useI18n();
   return (
     <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none">
       <AnimatePresence>
@@ -114,11 +116,14 @@ const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (i
               <h4 className="text-sm font-bold text-slate-800 leading-tight">{notif.title}</h4>
               <p className="text-xs text-slate-500 mt-0.5 line-clamp-1 group-hover:line-clamp-3 transition-all duration-300">{notif.message}</p>
             </div>
+            {/* MSJ-211 follow-up: the dismiss button needs a name (axe button-name), 3:1 icon contrast and a 32 px target. */}
             <button 
+              type="button"
               onClick={() => onDismiss(notif.id)}
-              className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors ml-auto shrink-0"
+              aria-label={`${t('common.close')}: ${notif.title}`}
+              className="min-w-[32px] min-h-[32px] flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors ml-auto shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </motion.div>
         ))}

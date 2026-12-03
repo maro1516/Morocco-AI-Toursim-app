@@ -5,6 +5,7 @@
 
 ## Live
 - https://moroccoaitour.com (Firebase Hosting). Deploy = merge to `master` (deploy-prod.yml: tests, build, SEO, smoke, rollback).
+- Release v1.1.0 (2026-12-03): preprod promoted (map MSJ-249). Branch `release/v1.1.0`; rollback point `release/v1.0.1`.
 - `preprod` → pp.moroccoaitour.com is blocked: preprod secret `FIREBASE_SERVICE_ACCOUNT` missing (ADR-012). CI `test` runs.
 - Supabase: all 25 repo migrations applied in production (checked 2026-12-03). Org still on the **Free** plan.
 - AI off (`data/site.json` aiEnabled false). `ai` function answers not_configured until the Gemini key (MSJ-124).
@@ -35,5 +36,4 @@
 - Supabase project: bdketbmewlhnjbdzlkhb (eu-west-1, Free plan) · org uddkpruirzlobzalbive
 - Firebase project: gen-lang-client-0843107815 · Domain: moroccoaitour.com (Spaceship DNS)
 - Jira: moroccosojourn.atlassian.net, project MSJ (map in docs/JIRA.md) · Done transition 51
-- Tests: `npx vitest run`, `npm run e2e` (needs `npx vite preview --port 4173`), Deno `supabase/functions/ai/tasks_test.ts`,
-  SQL `sudo -u postgres bash supabase/tests/run-local.sh <file>`
+- Tests: `npx vitest run` · `npm run e2e` (after `npx vite preview --port 4173`) · Deno `supabase/functions/ai/tasks_test.ts` · SQL `supabase/tests/run-local.sh`

@@ -19,7 +19,7 @@ export class AiError extends Error {
 /** Shown when the guide answered instead of the AI, in the user's language. */
 export const aiErrorText = (code: AiErrorCode): string => t(`ai.${code}` as Key);
 
-/** Hourly AI limits; must match LIMIT_PER_HOUR in supabase/functions/ai/index.ts. */
+/** Hourly AI limits; must match LIMIT_PER_HOUR in supabase/functions/ai/ratelimit.ts (guests also share a global cap there). */
 export const AI_LIMIT_PER_HOUR = { user: 60, guest: 20 } as const;
 
 /** Whether the AI answered recently ('on'), is switched off ('off'), or has not been tried. */

@@ -18,10 +18,12 @@ const PAGES = [
   '/sahara',
   '/faq',
 ];
-mkdirSync('lh', { recursive: true });
+const OUT = process.env.LH_OUT || 'lighthouse-summary';
+const LH_DIR = process.env.LH_DIR || 'lh';
+mkdirSync(LH_DIR, { recursive: true });
 const rows = [];
 for (const path of PAGES) {
-  const file = `lh/${path === '/' ? 'home' : path.slice(1).replace(/\//g, '_')}.json`;
+  const file = `${LH_DIR}/${path === '/' ? 'home' : path.slice(1).replace(/\//g, '_')}.json`;
   try {
     execFileSync(
       'npx',
@@ -69,6 +71,6 @@ const md = [
   '',
   `Acceptance (MSJ-210): SEO 100, accessibility ≥ 95, LCP < 2.5 s on every page → ${rows.every(pass) ? 'PASS' : 'FAIL'}`,
 ].join('\n');
-writeFileSync('lighthouse-summary.md', md + '\n');
-writeFileSync('lighthouse-summary.json', JSON.stringify(rows, null, 2));
+writeFileSync(`${OUT}.md`, md + '\n');
+writeFileSync(`${OUT}.json`, JSON.stringify(rows, null, 2));
 console.log(md);

@@ -1,3 +1,17 @@
+      - name: Build master as the baseline (same server, same runner)
+        run: |
+          git worktree add ../base origin/master
+          cd ../base && npm ci && npm run build
+      - name: Lighthouse, master build vs this branch build
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node scripts/serve-dist.mjs dist 4174 &
+          node scripts/serve-dist.mjs ../base/dist 4175 &
+          sleep 2
+          LH_OUT=base LH_DIR=lh-base node scripts/lighthouse-prod.mjs http://localhost:4175
+          LH_OUT=branch LH_DIR=lh-branch node scripts/lighthouse-prod.mjs http://localhost:4174
+          { echo '## master build (baseline)'; cat base.md; echo; echo '## this branch'; cat branch.md; } >> "$GITHUB_STEP_SUMMARY"
 # TRL8 qualification evidence against production (MSJ-66 load test, MSJ-210 Lighthouse).
 # Run on demand, or by pushing a branch named qualify/<anything>. Not scheduled: the load test
 # uses part of the Firebase Spark daily download quota (see scripts/load/k6-trl8.js).

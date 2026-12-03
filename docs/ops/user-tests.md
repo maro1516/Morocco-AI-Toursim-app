@@ -15,6 +15,7 @@ says "test" in the message.
 | 4 | "You will be in the desert without network. Get ready for that." | Opens Sahara mode, downloads the trip pack | |
 | 5 | Business only: "Add a 450 MAD dinner with a receipt photo." | Expense saved with receipt | |
 | 6 | Business only: "Is that expense within your company policy?" | Opens Eligibility & value | |
+| 6b | Finance only: "Your accountant wants last quarter's VAT. How much can be deducted? Send them the file." | Opens the VAT report, picks the quarter, downloads the CSV (MSJ-34) | 3 min |
 | 7 | Partners only: "See what it would cost to list your place." | Reaches the partner plans (after MSJ-196) | |
 | 8 | "Tell us what you think, inside the site." | Sends feedback from the app | |
 

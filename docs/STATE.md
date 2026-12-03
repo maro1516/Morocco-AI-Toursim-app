@@ -105,3 +105,12 @@ H3 MSJ-124 Gemini key · H2 MSJ-123 GitHub link · H14 MSJ-135 Google OAuth · S
 ## 2026-12-03 Preprod environment
 - Branch `preprod` (from `evol1`, MSJ-218 included) auto-deploys to https://pp.moroccoaitour.com via `.github/workflows/deploy-preprod.yml`.
 - Blocked until the one-time setup in ADR-012 is done (Firebase site `moroccoaitour-pp`, DNS, secret `FIREBASE_SERVICE_ACCOUNT`, Supabase redirect URL).
+
+## 2026-12-03 (night) — TRL 8 qualification (branch `trl8-gate-work`, PR #6 into preprod)
+- MSJ-34 VAT report: real expenses, CGI 2026 rules in Postgres (migration 024 `vat_rules`, `expenses.supplier_ice`, view `vat_lines`), CSV; mock screen removed; ExpenseInsights says "VAT on receipts". **Migration 024 NOT applied to production** (needs owner approval); the screen says "not switched on yet" until then.
+- MSJ-66 load test on production PASS: 50 users, pages p95 102 ms, data p95 199 ms, AI function 234 ms (docs/ops/load-test.md).
+- MSJ-210 SEO: crawl in CI (0 errors, 23 indexable pages, min 306 words); /planner indexable; LCP fixes (direct Wikimedia thumbnails + srcset, preconnect, lazy card map, eager first cards, no first-paint fades, static home hero). Production LCP was 3.2-5.9 s; re-measure after deploy (qualify workflow).
+- MSJ-211 UX: 60-screen sweep (scripts/ux-review.mjs): 0 axe serious, 0 overflow; contrast, 44 px targets, WCAG 2.5.3 language names, AI-off wording (`aiKey()`). Open: Arabic/French strings (MSJ-205/206).
+- Gates: TRL6 CI now PASS (GitHub linked); TRL8.md evidence pack (MSJ-212); TRL9.md tracker. All agent lines green; the rest is owner work (MSJ-183..188).
+- Tests: 194 Vitest, e2e 12/12, SQL VAT 17/17 + approvals 34/34 on local Postgres (`sudo -u postgres bash supabase/tests/run-local.sh <file>`).
+- Not possible from this session: deploy (no Firebase credentials), production migrations (approval), artifacts download (network).

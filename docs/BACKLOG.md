@@ -53,7 +53,7 @@ adds to the TRL8 date. A merchant of record or the affiliate model shortens it.
 - [ ] **S1-09** Seed `stalls` (and cities if moved to the database) from `constants.tsx` — owner: backend-engineer · deps: S1-01 · accept: directory renders from the database
 - [ ] **S1-10** Delete the retired stack: `server.ts`, `backend/`, `services/firebase.ts`, `firestore.rules`, `firebase*.json`, Docker/nginx/`app.yaml`/`netlify.toml`, `metadata.json`, `*.cjs` scripts, superseded docs; drop unused packages — owner: cto · deps: S1-06, S1-07, S1-08 · accept: build passes; `grep -ri firebase` finds nothing in source
 - [ ] **S1-11** Extend the isolation test to storage (receipts) and run it in CI against staging — owner: qa-engineer · deps: S1-06 · accept: test in CI, all PASS
-- [ ] **S1-12** GitHub Actions: tsc, vitest, build on every push — owner: devops-sre · deps: H2 (write the workflow now, it runs once GitHub is linked) · accept: green badge on main
+- [x] **S1-12** GitHub Actions: tsc, vitest, build on every push — owner: devops-sre · deps: H2 (write the workflow now, it runs once GitHub is linked) · accept: green badge on main — evidence: CI green on master (47003522409) and preprod (47005204678), 2026-12-03
 - [ ] **S1-14** Update tests for the new data layer; keep all passing — owner: qa-engineer · deps: S1-06 · accept: suite passes, no network calls in unit tests
 - [ ] **S1-15** `/gate-check 1` — owner: qa-engineer → ceo · deps: all above · accept: `docs/gates/TRL6.md` all PASS, signed
 
@@ -93,7 +93,7 @@ support channel live; runbooks written.
 - [ ] **S3-04** Transactional email: custom SMTP for auth emails; booking and payment confirmations — owner: backend-engineer · deps: H11 (Supabase built-in email until then) · accept: emails arrive from the domain, pass SPF/DKIM
 - [ ] **S3-05** Paid Supabase plan, backups verified, restore drill to a scratch project — owner: devops-sre · deps: H13 (Pro plan needed for backups) · accept: restore completed; time recorded in runbook
 - [ ] **S3-06** Custom domain, TLS, security headers (CSP, HSTS) — owner: devops-sre · deps: H11 (Supabase built-in email until then) · accept: securityheaders-style check grade A or B
-- [ ] **S3-07** Load test: target 50 concurrent users; p95 < 2 s for data calls, < 15 s for AI calls — owner: devops-sre + qa-engineer · deps: S3-06 · accept: report in `docs/ops/load-test.md`
+- [x] **S3-07** Load test: target 50 concurrent users; p95 < 2 s for data calls, < 15 s for AI calls — owner: devops-sre + qa-engineer · deps: S3-06 · accept: report in `docs/ops/load-test.md` — evidence: 2026-12-03 prod run 47012780009: pages p95 102 ms, data p95 199 ms, AI function 234 ms (model answer re-measured after MSJ-184 B1)
 - [ ] **S3-08** SLOs (availability 99.5%, error rate < 1%), uptime monitoring, alerting, status page — owner: devops-sre · deps: S2-02 · accept: test alert reaches Marouane
 - [ ] **S3-09** Runbooks: incident, rollback, key rotation, data breach notification — owner: devops-sre + cco-dpo · deps: S3-08 · accept: four runbooks in `docs/runbooks/`
 - [ ] **S3-10** Support: WhatsApp Business or email support, FAQ — owner: customer-success · deps: H11 (Supabase built-in email until then) · accept: a test ticket is answered within the stated time

@@ -118,6 +118,9 @@ const en = {
   'footer.photosSuffix': 'contributors, under free licences (credit on each photo). Maps © OpenStreetMap contributors, © CARTO.',
   'footer.tagline': 'Empowering local artisans and explorers through smart, AI-driven tourism experiences in the heart of North Africa.',
   'planner.subtitle': 'Tell us your preferences and let our AI craft your dream Moroccan adventure optimized for budget and travel time.',
+  // MSJ-211: wording while the AI is switched off (data/site.json aiEnabled = false); see aiKey().
+  'hero.h1.off': 'Plan Your Trip to Morocco', 'planner.title.off': 'Trip Planner',
+  'planner.subtitle.off': 'Tell us your preferences and the planner builds your Moroccan trip from our travel guide, optimized for budget and travel time.',
   'planner.duration': 'Duration (Days)',
   'planner.budget': 'Budget Level',
   'planner.budget.backpacker': 'Backpacker',
@@ -411,6 +414,8 @@ const fr: Dict = {
   'footer.photosSuffix': '(contributeurs), sous licences libres (crédit sur chaque photo). Cartes © contributeurs OpenStreetMap, © CARTO.',
   'footer.tagline': 'Au service des artisans locaux et des voyageurs, grâce à des expériences touristiques intelligentes guidées par l’IA, au cœur de l’Afrique du Nord.',
   'planner.subtitle': 'Indiquez vos préférences : notre IA prépare votre voyage au Maroc en optimisant le budget et les temps de trajet.',
+  'hero.h1.off': 'Planifiez votre voyage au Maroc', 'planner.title.off': 'Planificateur de voyage',
+  'planner.subtitle.off': 'Indiquez vos préférences : le planificateur prépare votre voyage à partir de notre guide du Maroc, en optimisant le budget et les temps de trajet.',
   'planner.duration': 'Durée (jours)',
   'planner.budget': 'Budget',
   'planner.budget.backpacker': 'Routard',
@@ -702,6 +707,8 @@ const ar: Dict = {
   'footer.photosSuffix': '(المساهمون)، برخص حرة (الإشارة إلى المصدر على كل صورة). الخرائط © مساهمو OpenStreetMap، © CARTO.',
   'footer.tagline': 'في خدمة الحرفيين المحليين والمستكشفين عبر تجارب سياحية ذكية يقودها الذكاء الاصطناعي في قلب شمال إفريقيا.',
   'planner.subtitle': 'أخبرنا بتفضيلاتك وسيُعدّ الذكاء الاصطناعي رحلتك المغربية مع مراعاة الميزانية ومدة التنقل.',
+  'hero.h1.off': 'خطّط لرحلتك إلى المغرب', 'planner.title.off': 'مخطط الرحلات',
+  'planner.subtitle.off': 'أخبرنا بتفضيلاتك وسيُعدّ المخطط رحلتك المغربية من دليلنا السياحي، مع مراعاة الميزانية ومدة التنقل.',
   'planner.duration': 'المدة (بالأيام)',
   'planner.budget': 'مستوى الميزانية',
   'planner.budget.backpacker': 'اقتصادي',
@@ -921,6 +928,12 @@ export const missingKeys = (l: Lang): Key[] => (Object.keys(en) as Key[]).filter
 export function t(key: Key, vars: Record<string, string> = {}, l: Lang = lang): string {
   const raw = DICTS[l][key] ?? en[key];
   return raw.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+}
+
+/** MSJ-211: the key's "AI switched off" variant when the AI flag is off and that variant exists. */
+export function aiKey(key: Key, aiOn: boolean): Key {
+  const off = `${key}.off` as Key;
+  return !aiOn && off in en ? off : key;
 }
 
 /** Re-renders the component when the language changes; returns t() and the language. */

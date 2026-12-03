@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { City } from '../types';
 import { Heart, Sparkles, Map as MapIcon, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
@@ -7,8 +7,7 @@ import { dataService } from '../services/dataService';
 import { useAuth } from '../hooks/useAuth';
 import { RichText } from './atoms/RichText';
 import { aiService } from '../services/aiService';
-import { MapContainer, Marker, Popup } from 'react-leaflet';
-import { BaseTiles } from './map/MapKit';
+const CityCardMap = lazy(() => import('./CityCardMap'));
 import { motion, AnimatePresence } from 'framer-motion';
 
 
@@ -61,19 +60,9 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
   return (
     <article className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group bg-slate-100 flex flex-col">
       {isInteractiveMap ? (
-        <MapContainer
-          center={[city.coordinates.lat, city.coordinates.lng]}
-          zoom={13}
-          zoomControl
-          attributionControl={false}
-          className="absolute inset-0 z-0"
-          style={{ height: '100%', width: '100%' }}
-        >
-          <BaseTiles />
-          <Marker position={[city.coordinates.lat, city.coordinates.lng]}>
-            <Popup><strong className="font-serif">{city.name}</strong></Popup>
-          </Marker>
-        </MapContainer>
+        <Suspense fallback={<div className="absolute inset-0 bg-slate-100" aria-hidden="true" />}>
+          <CityCardMap lat={city.coordinates.lat} lng={city.coordinates.lng} name={city.name} />
+        </Suspense>
       ) : (
         <SmartImage src={city.image} alt={`${city.name}, Morocco`} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
       )}

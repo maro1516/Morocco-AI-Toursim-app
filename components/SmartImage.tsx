@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { imageService } from '../services/imageService';
 import { themePhoto } from '../data/photos';
+import { commonsThumb, type CommonsWidth } from '../services/commons';
 
 // Shown if both the photo and its theme fallback fail (offline, blocked host):
 // a warm sand gradient instead of a broken-image icon or a black box.
@@ -12,14 +13,18 @@ interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   prompt?: string;
   /** Load immediately (above-the-fold images such as the home banner). */
   eager?: boolean;
+  /** Wikimedia thumbnail width to request (MSJ-210); defaults to 1280 when eager, else 960. */
+  thumbWidth?: CommonsWidth;
 }
 
 /** Image with admin overrides, a subject-matched fallback and a no-network placeholder. */
-export const SmartImage: React.FC<SmartImageProps> = ({ src, alt, prompt, eager, className, ...props }) => {
-  const resolve = () => {
+export const SmartImage: React.FC<SmartImageProps> = ({ src, alt, prompt, eager, thumbWidth, className, ...props }) => {
+  const original = () => {
     const override = src ? imageService.getImages().find((i) => i.defaultUrl === src || i.id === src)?.currentUrl : undefined;
     return override || src || themePhoto(alt || prompt || '');
   };
+  // Direct Wikimedia thumbnail first (no redirect, no third-party cookie); the original link if it fails.
+  const resolve = () => commonsThumb(original(), thumbWidth ?? (eager ? 1280 : 960)) ?? original();
   const [imgSrc, setImgSrc] = useState<string>(resolve);
   const [attempt, setAttempt] = useState(0);
 
@@ -31,8 +36,11 @@ export const SmartImage: React.FC<SmartImageProps> = ({ src, alt, prompt, eager,
   }, [src, alt, prompt]);
 
   const onError = () => {
-    if (attempt === 0) { setAttempt(1); setImgSrc(themePhoto(alt || prompt || '')); }
-    else if (attempt === 1) { setAttempt(2); setImgSrc(OFFLINE_PLACEHOLDER); }
+    const direct = resolve();
+    const orig = original();
+    if (attempt === 0 && direct !== orig) { setAttempt(1); setImgSrc(orig); }
+    else if (attempt <= 1) { setAttempt(2); setImgSrc(themePhoto(alt || prompt || '')); }
+    else if (attempt === 2) { setAttempt(3); setImgSrc(OFFLINE_PLACEHOLDER); }
   };
 
   return (

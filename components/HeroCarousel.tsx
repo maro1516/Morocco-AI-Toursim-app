@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HERO_IMAGES } from '../constants';
 import { SmartImage } from './SmartImage';
-import { useI18n } from '../services/i18n';
+import { aiKey, useI18n } from '../services/i18n';
+import { AI_ENABLED } from '../services/brand';
 import { Download } from 'lucide-react';
 import { openAssistant } from './TravelAssistant';
 import { promptInstall, useInstallState } from '../services/install';
@@ -24,6 +25,9 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
   const heroCta = useExperiment('home-hero-cta');
   const install = useInstallState();
   const [current, setCurrent] = useState(0);
+  const changed = useRef(false);
+  const first = useRef(current);
+  if (current !== first.current) changed.current = true;
 
   useEffect(() => {
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -51,8 +55,9 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
-        <h1 className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">{t('hero.h1')}</h1>
-        <div key={current} className="w-full max-w-7xl mx-auto animate-[fadeUp_0.8s_ease-out]">
+        <h1 className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">{t(aiKey('hero.h1', AI_ENABLED))}</h1>
+        {/* MSJ-210: no fade on the first slide at load (it is the largest paint); fade on slide changes only. */}
+        <div key={current} className={`w-full max-w-7xl mx-auto ${changed.current ? 'animate-[fadeUp_0.8s_ease-out]' : ''}`}>
           <p className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-black text-white mb-4 sm:mb-6 drop-shadow-2xl leading-tight tracking-tight">
             {t(slide.titleKey)}
           </p>
@@ -82,7 +87,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
         )}
       </div>
 
-      <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 sm:start-10 sm:translate-x-0 flex gap-2 sm:gap-3">
+      <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 sm:start-10 sm:translate-x-0 flex gap-0 sm:gap-1">
         {HERO_IMAGES.map((img, i) => (
           <button
             key={img.url}
@@ -90,8 +95,10 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
             aria-label={t('hero.show', { title: t(img.titleKey) })}
             aria-current={current === i}
             onClick={() => setCurrent(i)}
-            className={`h-1.5 rounded-full transition-all duration-500 ${current === i ? 'w-12 bg-white' : 'w-4 bg-white/40'}`}
-          />
+            className="h-11 min-w-[44px] flex items-center justify-center"
+          >
+            <span aria-hidden="true" className={`block h-1.5 rounded-full transition-all duration-500 ${current === i ? 'w-12 bg-white' : 'w-4 bg-white/60'}`} />
+          </button>
         ))}
       </div>
     </section>

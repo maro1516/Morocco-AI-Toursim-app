@@ -204,14 +204,16 @@ export const Destinations: React.FC<DestinationsProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        {displayedCities.map((city) => {
+        {displayedCities.map((city, index) => {
           const isInRoadmap = roadmap.includes(city.id!);
+          // MSJ-210: the first row is the largest paint on a phone: no fade-in, photo loaded first.
+          const firstRow = index < 3;
           
           return (
             <motion.div 
               key={city.id}
               layout
-              initial={{ opacity: 0, y: 20 }}
+              initial={firstRow ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="group bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500"
             >
@@ -219,6 +221,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
                 <SmartImage 
                   src={city.image!} 
                   alt={city.name!} 
+                  eager={index < 2}
+                  thumbWidth={960}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
@@ -263,9 +267,9 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   </div>
                   <button 
                     onClick={() => setSelectedCity(city as City)}
-                    className="flex items-center gap-2 text-gold text-sm font-bold hover:underline"
+                    className="flex items-center gap-2 min-h-[44px] px-2 -mx-2 text-gold text-sm font-bold hover:underline"
                   >
-                    <Info className="w-4 h-4" />
+                    <Info className="w-4 h-4" aria-hidden="true" />
                     {t('dest.details')}
                   </button>
                 </div>
@@ -391,9 +395,9 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             <div className="flex-1">
                               <div className="flex justify-between items-start mb-2">
                                 <h5 className="font-bold text-slate-900 text-sm md:text-base">{place.name}</h5>
-                                <span className={`text-[9px] md:text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
+                                <span className={`text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
                                   place.category === 'Hotel' ? 'bg-cedar/10 text-cedar' :
-                                  place.category === 'Restaurant' ? 'bg-amber-50 text-amber-600' :
+                                  place.category === 'Restaurant' ? 'bg-amber-50 text-amber-800' :
                                   'bg-gold/10 text-gold-deep'
                                 }`}>
                                   {place.category}

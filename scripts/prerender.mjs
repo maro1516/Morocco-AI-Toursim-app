@@ -141,9 +141,9 @@ out.push(page({
   title: `${site.homeTitle} | ${BRAND}`,
   description: fillN(AI_ON ? SITE_CFG.description.aiOn : SITE_CFG.description.aiOff),
   ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', publisher: { '@id': `${SITE}/#org` } }, faqLd(homeFaq)],
-  body: `<h1>Plan Your Trip to Morocco with AI</h1>
+  body: `<h1>${AI_ON ? 'Plan Your Trip to Morocco with AI' : 'Plan Your Trip to Morocco'}</h1>
 <p class="seo-cta"><a class="seo-btn" href="/planner">Plan my Morocco trip</a> <a href="/destinations">Browse all ${cities.length} destinations</a></p>
-<p>Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the AI trip planner turn your choices into a day-by-day itinerary with a route map.</p>
+<p>Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the ${AI_ON ? 'AI ' : ''}trip planner turn your choices into a day-by-day itinerary with a route map.</p>
 <h2>What you can do</h2>
 <ul>
 <li><strong>Plan a trip with AI:</strong> tell the planner how many days you have, your interests, budget and season, and get a realistic itinerary that groups nearby places and avoids long detours.</li>
@@ -214,7 +214,7 @@ for (const c of cities) {
     }, faqLd(faq)],
     body: `${crumbs(trail)}
 <h1>${esc(c.name)} travel guide</h1>
-<img src="${esc(c.image)}" alt="${esc(`${c.name}, Morocco`)}" width="960" height="540" class="seo-hero" />
+<img src="${esc(commonsDirect(c.image, 960))}" fetchpriority="high" alt="${esc(`${c.name}, Morocco`)}" width="960" height="540" class="seo-hero" />
 <p class="seo-meta">${esc(c.region)} · ${esc(c.category ?? '')}${c.unesco ? ' · UNESCO World Heritage' : ''}${c.budget ? ` · Budget: ${esc(c.budget)}` : ''}</p>
 ${planCta}
 <p>${esc(c.description)}</p>
@@ -251,7 +251,7 @@ for (const g of guides) {
     body: `${crumbs(trail)}
 <h1>${esc(g.title)}</h1>
 <p class="seo-byline">By the ${BRAND} team · Updated <time datetime="${g.dateModified}">${new Date(g.dateModified + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>
-<img src="${esc(g.image)}" alt="${esc(g.title)}" width="1200" height="675" class="seo-hero" />
+<img src="${esc(commonsDirect(g.image, 1280))}" fetchpriority="high" alt="${esc(g.title)}" width="1200" height="675" class="seo-hero" />
 <p>${esc(g.intro)}</p>
 ${g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${md(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((l) => `<li>${md(l)}</li>`).join('')}</ul>` : ''}`).join('')}
 ${city ? `<p>Destination page: <a href="/destinations/${g.city}">${esc(city.name)} travel guide</a>.</p>` : ''}
@@ -285,15 +285,43 @@ ${qa.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join('')}`,
 }
 out.push(page({ url: '/terms', title: `Terms of Service | ${BRAND}`, description: 'The terms for using Morocco AI Tour: AI suggestions, booking requests, sellers, accounts and liability.', body: `<h1>Terms of Service</h1><p>Last updated ${esc(legal.updated)}</p>${identity}${contactLine}${legalBody(legal.terms)}` }));
 
-// Trip planner: the app screen; this static version is what readers without JavaScript see.
-out.push(page({
-  url: '/planner', noindex: true,
-  title: `AI Trip Planner | ${BRAND}`,
-  description: 'Tell the planner how many days you have, your budget and interests: it builds a day-by-day Morocco itinerary with a route map.',
-  body: `${crumbs([['Home', '/'], ['Trip planner', '/planner']])}<h1>AI trip planner for Morocco</h1>
-<p>Choose how many days you have, your budget, your travel style and what you like. The planner builds a day-by-day itinerary across Morocco with a route map, places to stay and cultural tips. It is free.</p>
+// Trip planner: the app screen; this static version is what crawlers and readers without JavaScript see.
+// MSJ-210: indexable (it was noindex and thin), with how it works, what it does not do, and an FAQ.
+// Every statement follows the AI flag (data/site.json aiEnabled): no AI claim while the AI is off.
+{
+  const plannerFaq = [
+    { q: 'Is the trip planner free?', a: 'Yes. Planning a trip, saving it and taking it offline cost nothing. You only pay a local provider if you book something with them.' },
+    { q: 'Can I book through the planner?', a: 'You can send a booking request to a local provider from a destination or activity. The provider confirms it and tells you how to pay; the planner itself never takes a payment.' },
+    { q: AI_ON ? 'What happens if the AI is unavailable?' : 'Does the planner use AI?', a: AI_ON
+      ? 'The planner then builds your itinerary from our built-in Morocco guide and tells you that it did, so you always get a plan.'
+      : 'Not yet. Itineraries are built from our Morocco guide data (destinations, landmarks, distances and seasons). AI suggestions will be added later.' },
+    { q: 'Can I use my itinerary without a connection?', a: 'Yes. Save the trip, then open Sahara mode: the itinerary, emergency numbers and nearest towns work offline in the desert and the mountains.' },
+  ];
+  const plannerName = AI_ON ? 'AI trip planner' : 'Trip planner';
+  out.push(page({
+    url: '/planner',
+    title: `${AI_ON ? 'AI ' : ''}Morocco Trip Planner: Day-by-Day Itinerary | ${BRAND}`,
+    description: fitDescription('Tell the planner how many days you have, your budget and your interests: it builds a free day-by-day Morocco itinerary with a route map.'),
+    ld: [
+      crumbLd([['Home', '/'], ['Trip planner', '/planner']]),
+      { '@type': 'WebApplication', name: `${BRAND} ${plannerName.toLowerCase()}`, url: `${SITE}/planner`, applicationCategory: 'TravelApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, inLanguage: ['en', 'fr', 'ar'] },
+      faqLd(plannerFaq),
+    ],
+    body: `${crumbs([['Home', '/'], ['Trip planner', '/planner']])}<h1>${AI_ON ? 'AI trip planner' : 'Trip planner'} for Morocco</h1>
+<p>Choose how many days you have, your budget, your travel style and what you like. The planner builds a day-by-day itinerary across Morocco with a route map, places to stay and cultural tips. It is free, and it works in English, French and Arabic.</p>
+<h2>How it works</h2>
+<ol>
+<li><strong>Pick your trip length and budget.</strong> From a weekend to several weeks; the days are spread evenly between the places you choose.</li>
+<li><strong>Choose places or let the planner suggest them.</strong> Start from any of our ${cities.length} destinations in ${new Set(cities.map((c) => c.region)).size} regions, from Tangier and Chefchaouen in the north to Merzouga and Dakhla in the south.</li>
+<li><strong>Get your itinerary and map.</strong> Each day lists what to see, how far the next stop is and practical tips. ${AI_ON ? 'The AI writes the plan; if it is unavailable, the built-in guide does and the planner says so.' : 'The plan is built from our Morocco guide data.'}</li>
+<li><strong>Save it, share it, take it offline.</strong> Saved trips open in Sahara mode without a connection.</li>
+</ol>
+<h2>What the planner does not do</h2>
+<p>It does not sell tickets or take payments. When you want a riad, a guide or an activity, you send a booking request to the local provider, who confirms it and tells you how to pay. Prices shown by providers are indicative until they confirm.</p>
+${plannerFaq.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join('')}
 <p>The planner runs in your browser: please enable JavaScript to use it. Meanwhile, browse <a href="/destinations">all ${cities.length} destinations</a> or read our <a href="/guides">travel guides</a>.</p>`,
-}));
+  }));
+}
 
 // Sahara mode: the app screen works offline; this is its readable, indexable version.
 out.push(page({

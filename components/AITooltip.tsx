@@ -33,10 +33,11 @@ export const AITooltip: React.FC<AITooltipProps> = ({ topic, context, children }
         onMouseEnter={handleOpen}
         onMouseLeave={() => setIsOpen(false)}
         onClick={() => setIsOpen(!isOpen)}
-        className="text-slate-400 hover:text-indigo-500 transition-colors focus:outline-none"
+        type="button"
+        className="p-1.5 -m-1 rounded-full text-slate-500 hover:text-indigo-600 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
         aria-label={`Explain ${topic}`}
       >
-        <HelpCircle className="w-4 h-4" />
+        <HelpCircle className="w-4 h-4" aria-hidden="true" />
       </button>
 
       <AnimatePresence>

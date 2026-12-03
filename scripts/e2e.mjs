@@ -63,7 +63,7 @@ await phone.addInitScript(() => {
 await journey('1 home: hero, explore tabs and first-visit tips', phone, async (page) => {
   await page.addInitScript(() => localStorage.removeItem('mat_onboarded_v1'));
   await go(page, '/');
-  await expectVisible(page.getByRole('heading', { level: 1, name: 'Plan Your Trip to Morocco with AI' }), 'H1');
+  await expectVisible(page.getByRole('heading', { level: 1, name: /^Plan Your Trip to Morocco( with AI)?$/ }), 'H1');
   await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips');
   await page.getByRole('button', { name: 'Skip' }).first().click();
   await page.getByRole('button', { name: 'City Guides' }).first().click();
@@ -85,7 +85,7 @@ await journey('3 planner: generate a day-by-day plan', phone, async (page) => {
   await go(page, '/');
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('button', { name: 'Trip Planner' }).click();
-  await expectVisible(page.getByRole('heading', { name: 'AI Trip Planner' }), 'planner heading');
+  await expectVisible(page.getByRole('heading', { name: /^(AI )?Trip Planner$/ }), 'planner heading');
   await scan(page, 'planner');
   await page.getByRole('button', { name: /Generate My Itinerary/ }).click();
   await expectVisible(page.getByRole('button', { name: 'Share Plan' }), 'generated plan', 40_000);
@@ -153,7 +153,10 @@ await journey('9 demo profiles: finance, employee virtual cards, admin business 
   await scan(page, 'profiles');
   await page.getByRole('button', { name: /^Finance manager/ }).click();
   await expectVisible(page.getByText('Demo: Finance manager.'), 'demo banner');
-  await expectVisible(page.getByText(/This screen runs on sample data/), 'sample data note on VAT');
+  // MSJ-34: the finance profile opens the VAT report, built from real expenses (no sample figures).
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'VAT report' }), 'VAT report');
+  if (await page.getByText('Nomad Restaurant').count()) throw new Error('old sample VAT data is still shown');
+  await scan(page, 'VAT report');
   await page.getByRole('button', { name: 'Switch profile' }).click();
   await page.getByRole('button', { name: /^Employee on a business trip/ }).click();
   await page.getByRole('button', { name: 'Open menu' }).click();

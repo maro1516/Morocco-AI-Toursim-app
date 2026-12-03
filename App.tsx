@@ -31,7 +31,8 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   credits: { title: pageTitle('Photo Credits'), description: 'Author and licence of every photo on Morocco AI Tour, from Wikimedia Commons.' },
   faq: { title: pageTitle('FAQ: Booking, Payment & Offline Use'), description: 'Answers about booking requests, payment, accounts, privacy, offline Sahara mode, installing the app and AI answers on Morocco AI Tour.' },
   terms: { title: pageTitle('Terms of Service'), description: 'The terms for using Morocco AI Tour: AI suggestions, booking requests, sellers, accounts and liability.' },
-  planner: { title: pageTitle('AI Trip Planner'), description: 'Get a day-by-day Morocco itinerary with a route map from your dates, interests and budget.' },
+  // MSJ-210: same title and description as the pre-rendered /planner page; no AI claim while the AI is off.
+  planner: { title: pageTitle(`${AI_ENABLED ? 'AI ' : ''}Morocco Trip Planner: Day-by-Day Itinerary`), description: 'Tell the planner how many days you have, your budget and your interests: it builds a free day-by-day Morocco itinerary with a route map.' },
   builder: { title: pageTitle('Tour Builder'), description: 'Pick Moroccan cities on the map and get the shortest route between them.' },
   sahara: { title: pageTitle('Sahara Mode: Travel Offline'), description: 'Save your trip for the desert and mountains: offline itinerary, GPS nearest towns, emergency numbers and a packing list.' },
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
@@ -64,7 +65,7 @@ import { OnboardingTips } from './components/OnboardingTips';
 import { NewPasswordModal } from './components/NewPasswordModal';
 import { useOnline } from './services/tripPack';
 import { useI18n } from './services/i18n';
-import { HOME_TITLE, pageTitle, siteDescription } from './services/brand';
+import { AI_ENABLED, HOME_TITLE, pageTitle, siteDescription } from './services/brand';
 const ProfilePage = lazy(() => import('./components/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const GuidePage = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidePage })));
 const GuidesIndex = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidesIndex })));

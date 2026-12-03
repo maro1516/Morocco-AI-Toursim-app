@@ -23,7 +23,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
   const { t } = useI18n();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const link = 'hover:text-gold transition-colors text-start';
+  const link = 'inline-flex items-center min-h-[44px] hover:text-gold transition-colors text-start';
   
   // Host Form State
   const [artisanName, setArtisanName] = useState('');
@@ -85,7 +85,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
         </div>
         <div>
           <h2 className="font-bold mb-6 text-slate-900 border-s-2 border-gold ps-3">{t('nav.home')}</h2>
-          <ul className="space-y-4 text-slate-500 text-sm">
+          <ul className="space-y-1 text-slate-500 text-sm">
             {([
               ['cities', 'explore.cities'], ['riads', 'footer.riads'], ['treks', 'explore.treks'],
               ['events', 'footer.events'], ['food', 'footer.food'],
@@ -101,7 +101,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
         </div>
         <div>
           <h2 className="font-bold mb-6 text-slate-900 border-s-2 border-gold ps-3">{t('footer.platform')}</h2>
-          <ul className="space-y-4 text-slate-500 text-sm">
+          <ul className="space-y-1 text-slate-500 text-sm">
             <li><button type="button" onClick={() => setActiveModal('about')} className={link}>{t('footer.about')}</button></li>
             <li><button type="button" onClick={() => { setActiveModal('host'); setHostSuccess(false); }} className={`${link} font-bold text-cedar hover:underline`}>{t('footer.host')}</button></li>
             <li><a href="/faq" onClick={(e) => { e.preventDefault(); setActiveTab('faq'); window.scrollTo(0, 0); }} className={link}>{t('footer.faq')}</a></li>
@@ -115,13 +115,13 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
         <LegalIdentity className="mb-1" />
         <p>© 2026 Morocco AI Tour. {t('footer.photosPrefix')} <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold">Wikimedia Commons</a> {t('footer.photosSuffix')}</p>
         </div>
-        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-          <a href="/credits" onClick={(e) => { e.preventDefault(); setActiveTab('credits'); window.scrollTo(0, 0); }} className="hover:text-gold transition-colors">{t('footer.credits')}</a>
-          <a href={`mailto:${LEGAL.supportEmail}`} className="hover:text-gold transition-colors">{t('footer.contact')}</a>
-          <a href={`mailto:${LEGAL.privacyEmail}`} className="hover:text-gold transition-colors">{t('footer.privacyRequests')}</a>
-          <a href="/privacy" onClick={(e) => { e.preventDefault(); setActiveTab('privacy'); window.scrollTo(0, 0); }} className="hover:text-gold transition-colors">{t('footer.privacy')}</a>
-          <a href="/terms" onClick={(e) => { e.preventDefault(); setActiveTab('terms'); window.scrollTo(0, 0); }} className="hover:text-gold transition-colors">{t('footer.terms')}</a>
-          <button type="button" onClick={resetConsent} className="hover:text-gold transition-colors font-semibold">{t('footer.choices')}</button>
+        <div className="flex flex-wrap justify-center gap-x-4">
+          <a href="/credits" onClick={(e) => { e.preventDefault(); setActiveTab('credits'); window.scrollTo(0, 0); }} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.credits')}</a>
+          <a href={`mailto:${LEGAL.supportEmail}`} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.contact')}</a>
+          <a href={`mailto:${LEGAL.privacyEmail}`} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.privacyRequests')}</a>
+          <a href="/privacy" onClick={(e) => { e.preventDefault(); setActiveTab('privacy'); window.scrollTo(0, 0); }} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.privacy')}</a>
+          <a href="/terms" onClick={(e) => { e.preventDefault(); setActiveTab('terms'); window.scrollTo(0, 0); }} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.terms')}</a>
+          <button type="button" onClick={resetConsent} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors font-semibold">{t('footer.choices')}</button>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
-import { useI18n, type Key } from '../services/i18n';
+import { aiKey, useI18n, type Key } from '../services/i18n';
+import { AI_ENABLED } from '../services/brand';
 import { aiService } from '../services/aiService';
 import { findCity, useCities } from '../services/cityService';
 import { citySlug } from '../services/slug';
@@ -252,8 +253,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   return (
     <div className="max-w-6xl mx-auto py-12 px-4">
       <div className="text-center mb-10 relative">
-        <h2 className="text-4xl font-bold font-serif mb-4 text-slate-900">{t('planner.title')}</h2>
-        <p className="text-slate-600 mb-6">{t('planner.subtitle')}</p>
+        <h2 className="text-4xl font-bold font-serif mb-4 text-slate-900">{t(aiKey('planner.title', AI_ENABLED))}</h2>
+        <p className="text-slate-600 mb-6">{t(aiKey('planner.subtitle', AI_ENABLED))}</p>
         {fromDest && (
           <p role="status" className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/5 px-4 py-2 text-sm font-semibold text-gold-deep">
             <MapPin className="h-4 w-4" aria-hidden="true" />
@@ -524,7 +525,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       ? <>Exchange rates: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-deep">Rates By Exchange Rate API</a>{fx.updated ? `, updated ${new Date(fx.updated).toLocaleDateString()}` : ''}</>
                       : 'Exchange rates: approximate (live rates unavailable)'}
                   </p>
-                  <button type="button" onClick={() => setSplitOpen(true)} className="mt-1 text-[11px] font-bold text-gold-deep underline hover:no-underline">Split costs with your group</button>
+                  <button type="button" onClick={() => setSplitOpen(true)} className="mt-1 inline-flex items-center min-h-[44px] text-xs font-bold text-gold-deep underline hover:no-underline">Split costs with your group</button>
                   <SplitCostsDialog open={splitOpen} onClose={() => setSplitOpen(false)} currency={currency} />
                 </div>
               </div>

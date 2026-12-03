@@ -59,6 +59,7 @@ const asAdmin = () => {
 
 import App from '../App';
 import { NotificationProvider } from '../components/NotificationProvider';
+import { AI_ENABLED } from '../services/brand';
 
 // Mock window.scrollTo to prevent errors in JSDOM environment
 window.scrollTo = vi.fn();
@@ -87,7 +88,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
 
   it('renders the welcome hero carousel of the Explore view by default', async () => {
     renderApp();
-    expect(screen.getByRole('heading', { level: 1, name: /Plan Your Trip to Morocco with AI/i })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: AI_ENABLED ? /Plan Your Trip to Morocco with AI/i : /^Plan Your Trip to Morocco$/i })).toBeDefined();
     expect(screen.getByText(/Iconic Destinations/i)).toBeDefined();
     expect(screen.getByText(/Popular Experiences/i)).toBeDefined();
   });
@@ -97,7 +98,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     const plannerBtns = screen.getAllByRole('button', { name: /Trip Planner/i });
     expect(plannerBtns.length).toBeGreaterThan(0);
     fireEvent.click(plannerBtns[0]);
-    expect((await screen.findAllByText(/AI Trip Planner/i))[0]).toBeDefined();
+    expect((await screen.findAllByRole('heading', { name: AI_ENABLED ? /AI Trip Planner/i : /^Trip Planner$/i }))[0]).toBeDefined();
   });
 
   it('navigates to Tour Architect and verifies elements', async () => {

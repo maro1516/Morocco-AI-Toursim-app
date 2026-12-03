@@ -24,6 +24,16 @@ import { openAssistant } from './TravelAssistant';
 import { User } from '../types';
 
 const DestinationMap = lazy(() => import('./organisms/DestinationMap'));
+// MSJ-249: the interactive map. Loaded only when its slot nears the screen; the reserved box stops layout jumps.
+const ExploreMap = lazy(() => import('./organisms/ExploreMap'));
+const LazyExploreMap: React.FC = () => {
+  const [ref, seen] = useInView<HTMLDivElement>();
+  return (
+    <div ref={ref} data-map-slot="explore" className="mt-12 md:mt-16 min-h-[460px]">
+      {seen && <Suspense fallback={<div className="h-[380px] rounded-3xl bg-slate-50" />}><ExploreMap /></Suspense>}
+    </div>
+  );
+};
 
 /** Loads the map (and Leaflet) only when its slot comes near the screen; nothing at all without coordinates. */
 const LazyDestinationMap: React.FC<DestinationMapProps> = (props) => {
@@ -204,6 +214,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
           )}
         </form>
       </div>
+
+      <LazyExploreMap />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
         {displayedCities.map((city, index) => {

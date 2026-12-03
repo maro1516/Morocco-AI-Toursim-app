@@ -38,3 +38,16 @@ Deno.test('missing key reports not_configured; bad receipt input is rejected', a
   Deno.env.set('GEMINI_API_KEY', 'test');
   await rejects(() => TASKS['parse-receipt'].run({ image: { mimeType: 'text/html', data: 'x' } }), BadRequest);
 });
+
+// MSJ-255: map_query keeps only names from the dataset the client sent, drops anything invented.
+Deno.test('map_query keeps only known city names and caps the reason', async () => {
+  Deno.env.set('GEMINI_API_KEY', 'test');
+  await rejects(() => TASKS.map_query.run({ query: 'beaches', cities: [] }), BadRequest);
+  await rejects(() => TASKS.map_query.run({ query: '   ', cities: [{ name: 'Fès' }] }), BadRequest);
+  fakeGemini('{"cities":["Agadir","Atlantis","Agadir"],"route":["Atlantis"],"reason":"' + 'x'.repeat(400) + '"}');
+  const r = await TASKS.map_query.run({ query: 'beaches near Agadir', cities: [{ name: 'Agadir' }, { name: 'Fès' }] });
+  const data = r.data as { cities: string[]; route: string[]; reason: string };
+  assertEquals(data.cities, ['Agadir']);
+  assertEquals(data.route, []);
+  assertEquals(data.reason.length, 300);
+});

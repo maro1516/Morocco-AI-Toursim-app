@@ -6,7 +6,7 @@ import { t, type Key } from './i18n';
 
 export type AiTask =
   | 'chat' | 'itinerary' | 'city-insights' | 'city-places' | 'city-details'
-  | 'search-cities' | 'analyze-spending' | 'parse-receipt';
+  | 'search-cities' | 'analyze-spending' | 'parse-receipt' | 'map_query';
 
 export type AiErrorCode = 'not_configured' | 'sign_in_required' | 'rate_limited' | 'offline' | 'failed';
 

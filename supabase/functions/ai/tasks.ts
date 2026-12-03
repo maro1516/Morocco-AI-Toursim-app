@@ -151,6 +151,39 @@ JSON array of {"name","description" (max 25 words),"price" (number, typical cost
     },
   },
 
+  // MSJ-255: "ask the map". Only names from the dataset the client sends are kept; anything else is dropped.
+  map_query: {
+    guestAllowed: true,
+    run: async (p) => {
+      const query = str(p.query, 'query', 300);
+      const names = Array.isArray(p.cities)
+        ? (p.cities as { name?: unknown }[]).slice(0, 60).map((c) => String(c?.name ?? '')).filter((n) => n && n.length <= 100)
+        : [];
+      if (!names.length) throw new BadRequest('cities is required');
+      const allowed = new Set(names);
+      const r = await generate(
+        `A traveller asks a Morocco map: "${query}".
+Choose destinations ONLY from this list: ${JSON.stringify(names)}.
+JSON {"cities": names matching the question (max 8), "route": the same kind of names in travel order, filled only when the
+question asks for days or a trip (otherwise empty), "reason": one sentence, max 200 characters, saying why}.
+Never write a name that is not in the list.`,
+        { system: GUIDE, json: true },
+      );
+      const data = parseJson<{ cities?: unknown; route?: unknown; reason?: unknown }>(r.text);
+      const keep = (v: unknown) => (Array.isArray(v)
+        ? [...new Set(v.filter((x): x is string => typeof x === 'string' && allowed.has(x)))].slice(0, 8)
+        : []);
+      return {
+        data: {
+          cities: keep(data?.cities),
+          route: keep(data?.route),
+          reason: typeof data?.reason === 'string' ? data.reason.slice(0, 300) : '',
+        },
+        tokens: r.tokens,
+      };
+    },
+  },
+
   'analyze-spending': {
     guestAllowed: false,
     run: async (p) => {

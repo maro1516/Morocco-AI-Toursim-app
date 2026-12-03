@@ -255,6 +255,24 @@ await journey('13 decide fast: home → ready-made trip → itinerary with route
   await expectVisible(page.getByText('How about…'), 'surprise card');
 });
 
+// MSJ-256: the map is the main way to explore. Ask it a trip, see the route, add it to the trip, tap a city.
+await journey('14 map: ask the map → route → add to trip', phone, async (page) => {
+  await go(page, '/destinations');
+  await page.locator('[data-explore-map]').scrollIntoViewIfNeeded();
+  await page.getByLabel('Ask the map').fill('3 days from Fes');
+  await page.getByRole('button', { name: 'Show on map' }).click();
+  await expectVisible(page.getByText('From our guide'), 'guide label on the answer');
+  await expectVisible(page.getByRole('button', { name: 'Add this route to my trip' }), 'route button');
+  await page.getByRole('button', { name: 'Add this route to my trip' }).click();
+  await expectVisible(page.locator('ol li', { hasText: 'Fès' }), 'route in my trip');
+  await page.getByRole('region', { name: 'Interactive map of Morocco' }).scrollIntoViewIfNeeded();
+  // The city list under the map (the marker is a button too, but the list works offline and without tiles).
+  await page.getByRole('list', { name: 'Interactive map of Morocco' }).getByRole('button', { name: 'Fès', exact: true }).click();
+  await expectVisible(page.getByRole('article', { name: 'Fès' }), 'guide card');
+  await expectVisible(page.getByRole('button', { name: 'In my trip' }), 'city already in trip');
+  await scan(page, 'map');
+});
+
 await browser.close();
 
 let failed = 0;

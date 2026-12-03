@@ -22,6 +22,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run audit:seo
       - run: npx playwright install --with-deps chromium
       - name: End-to-end journeys (local preview)
         run: |

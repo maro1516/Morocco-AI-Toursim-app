@@ -87,6 +87,22 @@ function sourcesFor(url, extra) {
   return [...new Set([...base, ...extra, 'scripts/prerender.mjs'])];
 }
 
+// MSJ-210: pick the first title variant that fits in 65 characters (else the shortest).
+function fitTitle(variants, max = 65) {
+  return variants.find((t) => t.length <= max) ?? [...variants].sort((a, b) => a.length - b.length)[0];
+}
+// MSJ-210: keep a description within 160 characters, cutting at a sentence or word boundary,
+// and add the suffix only when it still fits.
+function fitDescription(text, suffix = '', max = 160) {
+  const t = String(text).trim();
+  if ((t + suffix).length <= max) return t + suffix;
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const sentence = cut.lastIndexOf('. ');
+  if (sentence > 80) return cut.slice(0, sentence + 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…';
+}
+
 function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [] }) {
   const canonical = SITE + url;
   const head = `<!--seo:head-->
@@ -178,8 +194,13 @@ for (const c of cities) {
     ...(c.unescoSite && c.unescoYear ? [{ q: `Is ${c.name} a UNESCO World Heritage site?`, a: `Yes. “${c.unescoSite}” was inscribed on the UNESCO World Heritage List in ${c.unescoYear}.` }] : []),
   ];
   const trail = [['Home', '/'], ['Destinations', '/destinations'], [c.name, `/destinations/${slug}`]];
-  const title = `${c.name} Travel Guide: Things to Do & Best Time | ${BRAND}`;
-  const description = `${c.description} Highlights, landmarks, best time to visit and nearby places in ${c.name}, ${c.region}.`.slice(0, 300);
+  // MSJ-210: titles <= 65 and descriptions <= 160 characters, so search results do not cut them.
+  const title = fitTitle([
+    `${c.name} Travel Guide: Things to Do & Best Time | ${BRAND}`,
+    `${c.name}: Things to Do & Best Time | ${BRAND}`,
+    `${c.name} Travel Guide | ${BRAND}`,
+  ]);
+  const description = fitDescription(c.description, ` Highlights, landmarks, best time and nearby places in ${c.name}.`);
   // MSJ-168: the planner opens with this destination already picked. Planning only, never a booking or payment.
   const planCta = `<p class="seo-cta"><a class="seo-btn" href="/planner?dest=${encodeURIComponent(slug)}">Plan a trip to ${esc(c.name)}</a></p>`;
   out.push(page({

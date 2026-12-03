@@ -7,7 +7,8 @@ import { useAuth } from '../hooks/useAuth';
 import { RichText } from './atoms/RichText';
 import { AiQuotaLine } from './atoms/AiQuotaLine';
 import { track } from '../services/telemetry';
-import { t as translate, useI18n, getLang, type Lang } from '../services/i18n';
+import { t as translate, useI18n, getLang, aiKey, type Lang } from '../services/i18n';
+import { AI_ENABLED } from '../services/brand';
 
 interface Message {
   id: string;
@@ -142,7 +143,7 @@ export const TravelAssistant: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="font-bold text-sm">{mode === 'advice' ? t('chat.titleAdvice') : t('chat.tabSupport')}</h3>
-                  <p className="text-[10px] text-white/60">{mode === 'advice' ? t('chat.subtitle') : t('chat.subSupport', { email: SUPPORT_EMAIL })}</p>
+                  <p className="text-[10px] text-white/60">{mode === 'advice' ? t(aiKey('chat.subtitle', AI_ENABLED)) : t('chat.subSupport', { email: SUPPORT_EMAIL })}</p>
                 </div>
               </div>
               <button 

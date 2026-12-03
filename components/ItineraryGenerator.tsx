@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { aiKey, useI18n, type Key } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import { aiService } from '../services/aiService';
@@ -24,8 +24,15 @@ import {
 import { dataService } from '../services/dataService';
 import { User } from '../types';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapContainer, Marker, Popup, Polyline } from 'react-leaflet';
+import { MapContainer } from 'react-leaflet';
 import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from './map/MapKit';
+import { DrawnRoute, StopPins, stopsFrom } from './map/RouteAnimation';
+import { QuickStart } from './QuickStart';
+import { DarijaCard } from './DarijaCard';
+import { PassportStamps } from './PassportStamps';
+import { drawPostcard, sharePostcard } from '../services/postcard';
+import { mood as moodById, readyTrip, type Mood, type ReadyTrip, type Style } from '../services/quickTrips';
+import type { City } from '../types';
 
 
 
@@ -183,33 +190,95 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     if (profile?.budgetLevel) setBudget(profile.budgetLevel);
   }, [profile?.travelStyle, profile?.budgetLevel]);
 
-  const handleGenerate = async () => {
+  /** MSJ-238: quick paths pass their choices directly (state updates arrive after this call). */
+  type GenOverrides = { duration?: number; style?: Style; interests?: string[]; cities?: string[]; entry?: string };
+  const handleGenerate = async (over: GenOverrides = {}) => {
     setLoading(true);
     setResult(null);
     setSaveStatus('idle');
     setEmailStatus('idle');
     try {
+      const useStyle = over.style ?? style;
+      const useInterests = over.interests ?? selectedInterests;
       const { data, notice } = await aiService.generateItinerary({
-        duration,
+        duration: over.duration ?? duration,
         // No interest picked: plan from the travel style instead of refusing.
-        interests: selectedInterests.length ? selectedInterests : [STYLE_INTEREST[style]],
+        interests: useInterests.length ? useInterests : [STYLE_INTEREST[useStyle]],
         budget,
         season,
-        roadmapCities: includeRoadmap ? allRoadmapNames : [],
-        style,
+        roadmapCities: over.cities ?? (includeRoadmap ? allRoadmapNames : []),
+        style: useStyle,
         isBusinessTrip,
         businessHours,
         language: lang,
       });
       setResult(data);
       rememberItinerary(data);
-      track('itinerary_generated', { days: duration, style, source: notice ? 'guide' : 'ai' });
+      // entry: how the trip was started (form, build_now, mood:<id>, trip:<id>, surprise), for the decide-fast goal.
+      track('itinerary_generated', { days: over.duration ?? duration, style: useStyle, source: notice ? 'guide' : 'ai', entry: over.entry ?? 'form' });
+      // Bring the plan into view and say it is ready (screen readers hear the status).
+      setReadyNote(true);
+      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
       if (notice) onShowNotification?.(notice, "info");
     } catch (error) {
       console.error(error);
       onShowNotification?.(t('planner.genFailed'), "error");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ---------- MSJ-238/239/241: one-tap paths ----------
+  const resultRef = useRef<HTMLDivElement>(null);
+  const [readyNote, setReadyNote] = useState(false);
+  // The long form is folded away; it opens when the visitor arrives with a destination to edit.
+  const [showCustom, setShowCustom] = useState(() => Boolean(destParam) && new URLSearchParams(window.location.search).get('go') !== '1');
+  const quickMood = (m: Mood) => {
+    setStyle(m.style); setSelectedInterests(m.interests);
+    void handleGenerate({ style: m.style, interests: m.interests, cities: [], entry: `mood:${m.id}` });
+  };
+  const quickTrip = (trip: ReadyTrip) => {
+    setDuration(trip.days); setStyle(trip.style); setSelectedInterests(trip.interests); setCustomDestinations(trip.cities);
+    void handleGenerate({ duration: trip.days, style: trip.style, interests: trip.interests, cities: trip.cities, entry: `trip:${trip.id}` });
+  };
+  const quickCity = (c: City) => {
+    setCustomDestinations([c.name]);
+    void handleGenerate({ cities: [c.name], entry: 'surprise' });
+  };
+  // /planner?trip=<id> or ?mood=<id> (from the home page): build that trip straight away, once.
+  const [quickParam] = useState(() => {
+    const q = new URLSearchParams(window.location.search);
+    return { trip: readyTrip(q.get('trip')), mood: moodById(q.get('mood')), go: q.get('go') === '1' };
+  });
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current || !cities.length) return;
+    if (quickParam.trip) { autoRan.current = true; quickTrip(quickParam.trip); }
+    else if (quickParam.mood) { autoRan.current = true; quickMood(quickParam.mood); }
+    else if (quickParam.go) {
+      autoRan.current = true;
+      // ?dest=<slug>&go=1 (Surprise me on home) or ?go=1 (Build my trip now on home).
+      if (fromDest) void handleGenerate({ cities: [fromDest.name], entry: 'surprise' });
+      else void handleGenerate({ entry: 'build_now' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cities.length]);
+
+  // MSJ-244: draw the postcard in the browser, then share it (Web Share) or download it.
+  const [postcardBusy, setPostcardBusy] = useState(false);
+  const handlePostcard = async () => {
+    if (!result) return;
+    setPostcardBusy(true);
+    try {
+      const days = new Set(result.itinerary.map((d) => d.day)).size;
+      const blob = await drawPostcard(result, { headline: t('postcard.headline', { n: String(days) }), brand: 'moroccoaitour.com', dayWord: t('quick.day') });
+      const how = await sharePostcard(blob, `morocco-${days}-days.jpg`, t('postcard.shareText'), 'https://moroccoaitour.com/planner');
+      if (how === 'downloaded') onShowNotification?.(t('postcard.downloaded'), 'success');
+    } catch (e) {
+      console.error(e);
+      onShowNotification?.(t('postcard.failed'), 'error');
+    } finally {
+      setPostcardBusy(false);
     }
   };
 
@@ -288,7 +357,29 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl shadow-xl p-8 border border-slate-100 mb-12">
+      <div className="mb-6">
+        <QuickStart headingLevel="h2" busy={loading} onMood={quickMood} onTrip={quickTrip} onBuildNow={() => void handleGenerate({ entry: 'build_now' })} onPlanCity={quickCity} />
+      </div>
+      <p role="status" className="sr-only">{readyNote && result ? t('quick.ready') : ''}</p>
+      {result && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-white border border-slate-100 p-4"><PassportStamps compact /></div>
+          <DarijaCard />
+        </div>
+      )}
+
+      <div className="mb-12">
+        <button
+          type="button"
+          aria-expanded={showCustom}
+          aria-controls="planner-custom"
+          onClick={() => setShowCustom((v) => !v)}
+          className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-xl font-bold text-gold-deep hover:bg-ivoire"
+        >
+          {showCustom ? t('quick.hideCustom') : t('quick.customise')}
+          <span aria-hidden="true" className={`transition-transform ${showCustom ? 'rotate-180' : ''}`}>▾</span>
+        </button>
+      <div id="planner-custom" hidden={!showCustom} className="bg-white rounded-3xl shadow-xl p-8 border border-slate-100 mt-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
             <label htmlFor="planner-duration" className="block text-sm font-semibold text-slate-700 mb-2">{t('planner.duration')}</label>
@@ -577,7 +668,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         )}
 
         <button
-          onClick={handleGenerate}
+          onClick={() => void handleGenerate()}
           disabled={loading}
           className="w-full mt-10 bg-gold hover:bg-cedar text-white py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-gold/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
@@ -588,9 +679,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
           )}
         </button>
       </div>
+      </div>
 
       {result && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div ref={resultRef} className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="lg:col-span-2">
             <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
               <div className="bg-gold p-8 text-white">
@@ -637,6 +729,16 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                     >
                       <Share2 className="w-4 h-4" />
                       {t('planner.share')}
+                    </button>
+                    {/* MSJ-244: the itinerary as a postcard image to send to friends. */}
+                    <button
+                      type="button"
+                      onClick={() => void handlePostcard()}
+                      disabled={postcardBusy}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white text-gold-deep rounded-xl text-sm font-bold hover:bg-ivoire transition-all disabled:opacity-60"
+                    >
+                      <span aria-hidden="true">💌</span>
+                      {postcardBusy ? t('postcard.making') : t('postcard.share')}
                     </button>
                   </div>
                 )}
@@ -805,21 +907,9 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                 >
                   <BaseTiles />
                   <FitToPoints points={polylinePositions} />
-                  {result.itinerary.map((item, idx) => (
-                    item.coordinates && (
-                      <Marker key={idx} position={[item.coordinates.lat, item.coordinates.lng]}>
-                        <Popup>
-                          <div className="p-1">
-                            <p className="font-bold text-slate-900 mb-1">Day {item.day}: {item.location}</p>
-                            <p className="text-[10px] text-slate-500">{item.tips.substring(0, 60)}...</p>
-                          </div>
-                        </Popup>
-                      </Marker>
-                    )
-                  ))}
-                  {polylinePositions.length > 1 && (
-                    <Polyline positions={polylinePositions} color="#C8A25A" weight={3} opacity={0.6} dashArray="10, 10" />
-                  )}
+                  {/* MSJ-242: the route draws itself; numbered stop pins drop in along it. */}
+                  <StopPins stops={stopsFrom(result.itinerary)} dayWord={t('quick.day')} />
+                  <DrawnRoute key={result.title + result.itinerary.length} stops={stopsFrom(result.itinerary)} />
                 </MapContainer>
               </div>
 

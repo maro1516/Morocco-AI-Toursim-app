@@ -31,6 +31,17 @@ body {
 .hide-scrollbar, .no-scrollbar, .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .leaflet-container { z-index: 0 !important; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+/* MSJ-241 Surprise me: a short card flip. Only under motion-safe (see QuickStart). */
+@keyframes reveal { from { opacity: 0; transform: perspective(600px) rotateX(-12deg) translateY(8px); } to { opacity: 1; transform: none; } }
+/* MSJ-242: the itinerary route draws itself; markers drop in as the line reaches them. */
+@keyframes routeDraw { to { stroke-dashoffset: 0; } }
+@keyframes markerDrop { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+.route-draw { stroke-dasharray: var(--route-len); stroke-dashoffset: var(--route-len); animation: routeDraw 2s ease-in-out forwards; }
+.marker-drop { animation: markerDrop 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .route-draw { animation: none; stroke-dashoffset: 0; stroke-dasharray: none; }
+  .marker-drop { animation: none; }
+}
 html { background-color: #F6F3ED; color-scheme: light; }
 .leaflet-touch-hint { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.45); color: #fff; font: 600 14px/1.2 'Open Sans Variable', sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .leaflet-touch-hint.show { opacity: 1; }
@@ -62,3 +73,6 @@ html { background-color: #F6F3ED; color-scheme: light; }
   body:has(#print-report) > *:not(#print-report) { display: none !important; }
   #print-report { display: block !important; }
 }
+
+/* MSJ-242: numbered stop pins on the itinerary map (day numbers, e.g. "1–3"). */
+.day-pin { display: flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 9999px; background: #8C6A1C; color: #fff; font: 700 12px/1 "Open Sans Variable", "Open Sans", sans-serif; border: 2px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); white-space: nowrap; }

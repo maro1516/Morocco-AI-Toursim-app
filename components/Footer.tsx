@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useI18n } from '../services/i18n';
+import { useI18n, aiKey } from '../services/i18n';
+import { AI_ENABLED } from '../services/brand';
 import { LEGAL } from '../config/legal';
 import { LegalIdentity } from './atoms/LegalIdentity';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -80,7 +81,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
             </div>
           </div>
           <p className="text-slate-500 max-w-sm mb-8">
-            {t('footer.tagline')}
+            {t(aiKey('footer.tagline', AI_ENABLED))}
           </p>
         </div>
         <div>

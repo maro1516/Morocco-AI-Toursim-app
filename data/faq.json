@@ -250,14 +250,14 @@
         "خطأ"
       ],
       "question": {
-        "en": "Are the AI answers reliable?",
-        "fr": "Les réponses de l'IA sont-elles fiables ?",
-        "ar": "هل إجابات الذكاء الاصطناعي موثوقة؟"
+        "en": "Are the answers reliable? Is the AI on?",
+        "fr": "Les réponses sont-elles fiables ? L'IA est-elle active ?",
+        "ar": "هل الإجابات موثوقة؟ وهل الذكاء الاصطناعي مُفعَّل؟"
       },
       "answer": {
-        "en": "Answers are generated automatically and can contain mistakes, so check opening hours and prices before you go. There is an hourly limit on AI questions; when it is reached or the AI is unavailable, answers come from our built-in Morocco guide.",
-        "fr": "Les réponses sont générées automatiquement et peuvent contenir des erreurs : vérifiez horaires et prix avant de partir. Le nombre de questions à l'IA est limité par heure ; une fois la limite atteinte ou si l'IA est indisponible, les réponses viennent de notre guide intégré.",
-        "ar": "تُولَّد الإجابات تلقائيًا وقد تحتوي على أخطاء، فتحقّق من المواعيد والأسعار قبل الذهاب. عدد الأسئلة محدود في الساعة؛ وعند بلوغ الحد أو تعذّر الذكاء الاصطناعي تأتي الإجابات من دليلنا المدمج."
+        "en": "Answers are built automatically and can contain mistakes, so check opening hours and prices before you go. When the AI is switched off, over its hourly limit or unavailable, answers come from our built-in Morocco guide, and the chat tells you so.",
+        "fr": "Les réponses sont produites automatiquement et peuvent contenir des erreurs : vérifiez horaires et prix avant de partir. Quand l'IA est désactivée, au-delà de sa limite horaire ou indisponible, les réponses viennent de notre guide du Maroc intégré, et le chat vous le signale.",
+        "ar": "تُنتَج الإجابات تلقائيًا وقد تحتوي على أخطاء، فتحقّق من المواعيد والأسعار قبل الذهاب. عندما يكون الذكاء الاصطناعي متوقفًا أو يتجاوز حده في الساعة أو يتعذّر، تأتي الإجابات من دليلنا المدمج عن المغرب، ويخبرك المساعد بذلك."
       }
     },
     {

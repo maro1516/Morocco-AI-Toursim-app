@@ -8,6 +8,8 @@ import { commonsDirect, thingsToSee } from './content.mjs';
 import { listCommonsFiles } from './photo-files.mjs';
 
 const SITE = 'https://moroccoaitour.com';
+// MSJ-246: one sensory line per destination (data/senses.json).
+const SENSES = JSON.parse(fs.readFileSync(new URL('../data/senses.json', import.meta.url), 'utf8')).lines;
 const HERO_SAHARA = 'https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg'; // data/photos.ts HERO_PHOTOS.sahara
 const DIST = path.resolve('dist');
 const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
@@ -184,7 +186,7 @@ out.push(page({
   }],
   body: `${crumbs([['Home', '/'], ['Destinations', '/destinations']])}
 <h1>Destinations in Morocco</h1>
-<p>Morocco packs an astonishing variety into one country: imperial cities with medieval medinas, Berber villages in the High Atlas, kasbahs and palm groves on the road to the Sahara, surf towns and fortified ports on the Atlantic, and the blue town of Chefchaouen in the Rif. Browse all ${cities.length} destinations by region below, then add your favourites to your roadmap and let the AI planner build the itinerary.</p>
+<p>Morocco packs an astonishing variety into one country: imperial cities with medieval medinas, Berber villages in the High Atlas, kasbahs and palm groves on the road to the Sahara, surf towns and fortified ports on the Atlantic, and the blue town of Chefchaouen in the Rif. Browse all ${cities.length} destinations by region below, then add your favourites to your roadmap and let the ${AI_ON ? 'AI ' : ''}planner build the itinerary.</p>
 ${regions.map((r) => `<section><h2>${esc(r)}</h2><ul>${cities.filter((c) => c.region === r).map((c) => `<li><a href="/destinations/${citySlug(c)}">${esc(c.name)}</a>: ${esc(c.description)}</li>`).join('')}</ul></section>`).join('')}`,
 }));
 
@@ -226,6 +228,7 @@ for (const c of cities) {
     }, faqLd(faq)],
     body: `${crumbs(trail)}
 <h1>${esc(c.name)} travel guide</h1>
+${SENSES[c.name]?.en ? `<p class="seo-sense"><em>${esc(SENSES[c.name].en)}</em></p>` : ''}
 <img src="${esc(commonsDirect(c.image, 960))}" fetchpriority="high" alt="${esc(`${c.name}, Morocco`)}" width="960" height="540" class="seo-hero" />
 <p class="seo-meta">${esc(c.region)} · ${esc(c.category ?? '')}${c.unesco ? ' · UNESCO World Heritage' : ''}${c.budget ? ` · Budget: ${esc(c.budget)}` : ''}</p>
 ${planCta}
@@ -251,7 +254,7 @@ out.push(page({
   ld: [crumbLd([['Home', '/'], ['Travel guides', '/guides']])],
   body: `${crumbs([['Home', '/'], ['Travel guides', '/guides']])}
 <h1>Morocco travel guides</h1>
-<p>Our guides answer the questions travellers ask most when planning Morocco: how long to stay, how to reach the desert, and when to go. Each guide links to the destinations it mentions, so you can add them to your roadmap and let the AI planner do the rest.</p>
+<p>Our guides answer the questions travellers ask most when planning Morocco: how long to stay, how to reach the desert, and when to go. Each guide links to the destinations it mentions, so you can add them to your roadmap and let the ${AI_ON ? 'AI ' : ''}planner do the rest.</p>
 ${guides.map((g) => `<section><h2><a href="/guides/${g.slug}">${esc(g.title)}</a></h2><p>${esc(g.description)}</p><p>${esc(g.intro)}</p></section>`).join('')}`,
 }));
 for (const g of guides) {
@@ -295,7 +298,7 @@ ${qa.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join('')}`,
     ld: [faqLd(qa), crumbLd([['Home', '/'], ['FAQ', '/faq']])],
   }));
 }
-out.push(page({ url: '/terms', title: `Terms of Service | ${BRAND}`, description: 'The terms for using Morocco AI Tour: AI suggestions, booking requests, sellers, accounts and liability.', body: `<h1>Terms of Service</h1><p>Last updated ${esc(legal.updated)}</p>${identity}${contactLine}${legalBody(legal.terms)}` }));
+out.push(page({ url: '/terms', title: `Terms of Service | ${BRAND}`, description: `The terms for using Morocco AI Tour: ${AI_ON ? 'AI suggestions' : 'suggested itineraries'}, booking requests, sellers, accounts and liability.`, body: `<h1>Terms of Service</h1><p>Last updated ${esc(legal.updated)}</p>${identity}${contactLine}${legalBody(legal.terms)}` }));
 
 // Trip planner: the app screen; this static version is what crawlers and readers without JavaScript see.
 // MSJ-210: indexable (it was noindex and thin), with how it works, what it does not do, and an FAQ.

@@ -89,8 +89,8 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
   it('renders the welcome hero carousel of the Explore view by default', async () => {
     renderApp();
     expect(screen.getByRole('heading', { level: 1, name: AI_ENABLED ? /Plan Your Trip to Morocco with AI/i : /^Plan Your Trip to Morocco$/i })).toBeDefined();
-    expect(screen.getByText(/Iconic Destinations/i)).toBeDefined();
-    expect(screen.getByText(/Popular Experiences/i)).toBeDefined();
+    expect(screen.getByText(/Where Morocco wins hearts/i)).toBeDefined();
+    expect(screen.getByText(/Worth waking up early for/i)).toBeDefined();
   });
 
   it('navigates to Trip Planner and verifies elements', async () => {
@@ -269,7 +269,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     await waitFor(() => {
       expect(screen.getByText(/Try tagine/i)).toBeDefined();
     });
-    expect(screen.getAllByText(/comes from our Morocco guide/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/(built-in Morocco guide|our Morocco guide)/i).length).toBeGreaterThan(0);
 
     // A city question gets that city's guide entry, with its region.
     fireEvent.change(chatInput!, { target: { value: 'What can I see in Fes?' } });

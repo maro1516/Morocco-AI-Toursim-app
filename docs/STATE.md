@@ -114,3 +114,9 @@ H3 MSJ-124 Gemini key · H2 MSJ-123 GitHub link · H14 MSJ-135 Google OAuth · S
 - Gates: TRL6 CI now PASS (GitHub linked); TRL8.md evidence pack (MSJ-212); TRL9.md tracker. All agent lines green; the rest is owner work (MSJ-183..188).
 - Tests: 194 Vitest, e2e 12/12, SQL VAT 17/17 + approvals 34/34 on local Postgres (`sudo -u postgres bash supabase/tests/run-local.sh <file>`).
 - Not possible from this session: deploy (no Firebase credentials), production migrations (approval), artifacts download (network).
+
+## 2026-12-03 (afternoon) — Delight and fast decisions, epic MSJ-237 (branch `delight-p1`, PR #7, stacked on #6)
+- Done: MSJ-238 (3 ready-made trips + one-tap planner, form folded), 239 (mood chips), 240 (host voice, docs/brand/voice.md), 241 (Surprise me), 242 (route draws itself + stop pins), 243 (Darija phrase, draft), 244 (postcard), 245 (passport stamps), 246 (sensory lines, draft), 247 (live clock), 248 (hidden gem, migration 025).
+- Checks: Vitest 223/223, e2e 13/13 (journey 13: home → itinerary in 2 taps < 30 s), axe 0 serious, CI green on PR #7. Fixed in passing: notification dismiss button had no name.
+- Owner (MSJ-233): merge #6 then #7; apply migrations 024 and 025; deploy; proofread data/darija.json; fact-check data/senses.json.
+- Analytics: no new event names (DB check constraint); `itinerary_generated.entry` = form | build_now | mood:<id> | trip:<id> | surprise.

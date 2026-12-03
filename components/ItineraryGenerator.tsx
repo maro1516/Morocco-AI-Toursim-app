@@ -29,6 +29,8 @@ import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from './map/MapK
 import { DrawnRoute, StopPins, stopsFrom } from './map/RouteAnimation';
 import { QuickStart } from './QuickStart';
 import { DarijaCard } from './DarijaCard';
+import { PassportStamps } from './PassportStamps';
+import { drawPostcard, sharePostcard } from '../services/postcard';
 import { mood as moodById, readyTrip, type Mood, type ReadyTrip, type Style } from '../services/quickTrips';
 import type { City } from '../types';
 
@@ -262,6 +264,24 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cities.length]);
 
+  // MSJ-244: draw the postcard in the browser, then share it (Web Share) or download it.
+  const [postcardBusy, setPostcardBusy] = useState(false);
+  const handlePostcard = async () => {
+    if (!result) return;
+    setPostcardBusy(true);
+    try {
+      const days = new Set(result.itinerary.map((d) => d.day)).size;
+      const blob = await drawPostcard(result, { headline: t('postcard.headline', { n: String(days) }), brand: 'moroccoaitour.com', dayWord: t('quick.day') });
+      const how = await sharePostcard(blob, `morocco-${days}-days.jpg`, t('postcard.shareText'), 'https://moroccoaitour.com/planner');
+      if (how === 'downloaded') onShowNotification?.(t('postcard.downloaded'), 'success');
+    } catch (e) {
+      console.error(e);
+      onShowNotification?.(t('postcard.failed'), 'error');
+    } finally {
+      setPostcardBusy(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!result || !currentUser) return;
     setSaveStatus('saving');
@@ -341,6 +361,12 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         <QuickStart headingLevel="h2" busy={loading} onMood={quickMood} onTrip={quickTrip} onBuildNow={() => void handleGenerate({ entry: 'build_now' })} onPlanCity={quickCity} />
       </div>
       <p role="status" className="sr-only">{readyNote && result ? t('quick.ready') : ''}</p>
+      {result && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-white border border-slate-100 p-4"><PassportStamps compact /></div>
+          <DarijaCard />
+        </div>
+      )}
 
       <div className="mb-12">
         <button
@@ -703,6 +729,16 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                     >
                       <Share2 className="w-4 h-4" />
                       {t('planner.share')}
+                    </button>
+                    {/* MSJ-244: the itinerary as a postcard image to send to friends. */}
+                    <button
+                      type="button"
+                      onClick={() => void handlePostcard()}
+                      disabled={postcardBusy}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white text-gold-deep rounded-xl text-sm font-bold hover:bg-ivoire transition-all disabled:opacity-60"
+                    >
+                      <span aria-hidden="true">💌</span>
+                      {postcardBusy ? t('postcard.making') : t('postcard.share')}
                     </button>
                   </div>
                 )}

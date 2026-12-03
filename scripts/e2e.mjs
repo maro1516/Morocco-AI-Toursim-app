@@ -237,6 +237,14 @@ await journey('13 decide fast: home → ready-made trip → itinerary with route
   const secs = (Date.now() - t0) / 1000;
   if (secs > 30) throw new Error(`took ${secs.toFixed(1)} s (target < 30 s)`);
   await scan(page, 'planner after quick trip');
+  // MSJ-244: the postcard is made in the browser and saved (headless Chromium has no share sheet).
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 20_000 }),
+    page.getByRole('button', { name: 'Share as postcard' }).click(),
+  ]);
+  const file = await download.path();
+  const size = (await import('node:fs')).statSync(file).size;
+  if (size > 400_000 || size < 20_000) throw new Error(`postcard size ${size} bytes (expected 20-400 KB)`);
   // A mood from home works the same way.
   await go(page, '/');
   await page.getByRole('button', { name: /Build a 7-day trip for Ocean/ }).click();

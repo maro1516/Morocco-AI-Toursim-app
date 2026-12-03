@@ -8,6 +8,8 @@ import { commonsDirect, thingsToSee } from './content.mjs';
 import { listCommonsFiles } from './photo-files.mjs';
 
 const SITE = 'https://moroccoaitour.com';
+// MSJ-246: one sensory line per destination (data/senses.json).
+const SENSES = JSON.parse(fs.readFileSync(new URL('../data/senses.json', import.meta.url), 'utf8')).lines;
 const HERO_SAHARA = 'https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg'; // data/photos.ts HERO_PHOTOS.sahara
 const DIST = path.resolve('dist');
 const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
@@ -226,6 +228,7 @@ for (const c of cities) {
     }, faqLd(faq)],
     body: `${crumbs(trail)}
 <h1>${esc(c.name)} travel guide</h1>
+${SENSES[c.name]?.en ? `<p class="seo-sense"><em>${esc(SENSES[c.name].en)}</em></p>` : ''}
 <img src="${esc(commonsDirect(c.image, 960))}" fetchpriority="high" alt="${esc(`${c.name}, Morocco`)}" width="960" height="540" class="seo-hero" />
 <p class="seo-meta">${esc(c.region)} · ${esc(c.category ?? '')}${c.unesco ? ' · UNESCO World Heritage' : ''}${c.budget ? ` · Budget: ${esc(c.budget)}` : ''}</p>
 ${planCta}

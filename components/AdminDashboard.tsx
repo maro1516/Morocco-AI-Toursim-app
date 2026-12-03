@@ -16,6 +16,7 @@ import {
 import { ImageEditor } from './ImageEditor';
 import { AdminInsights } from './AdminInsights';
 import { AdminCompanies } from './AdminCompanies';
+import { AdminHiddenGem } from './AdminHiddenGem';
 
 type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images';
 
@@ -435,6 +436,8 @@ export const AdminDashboard: React.FC<{
         {activeTab === 'companies' && (
           <motion.div key="companies" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
             <AdminCompanies onNotify={onShowNotification} />
+            {/* MSJ-248: a person picks the weekly hidden gem. */}
+            <div className="mt-6"><AdminHiddenGem onNotify={onShowNotification} /></div>
           </motion.div>
         )}
 

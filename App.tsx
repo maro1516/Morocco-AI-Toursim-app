@@ -9,6 +9,9 @@ import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
 import { QuickStart } from './components/QuickStart';
 import { DarijaCard } from './components/DarijaCard';
+import { MoroccoClock } from './components/MoroccoClock';
+import { HiddenGemCard } from './components/HiddenGemCard';
+import { PassportStamps } from './components/PassportStamps';
 import { BookingModal } from './components/BookingModal';
 import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
@@ -221,7 +224,14 @@ const App: React.FC = () => {
                 onBuildNow={() => openPlanner('go=1')}
                 onPlanCity={(c) => openPlanner(`dest=${encodeURIComponent(citySlug(c))}&go=1`)}
               />
-              <DarijaCard />
+              <HiddenGemCard />
+              <div className="grid gap-3 sm:grid-cols-2 items-start">
+                <DarijaCard />
+                <div className="rounded-2xl bg-white border border-slate-100 p-4 grid gap-2">
+                  <MoroccoClock />
+                  <PassportStamps compact />
+                </div>
+              </div>
             </div>
             
             {/* Sub-navigation for Explore section */}

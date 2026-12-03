@@ -4,6 +4,7 @@ import { useI18n, type Key } from '../services/i18n';
 import { useCities } from '../services/cityService';
 import { DEFAULT_DAYS, MOODS, READY_TRIPS, bestSeason, pickSurprise, teaser, type Mood, type ReadyTrip } from '../services/quickTrips';
 import { SmartImage } from './SmartImage';
+import { senseFor } from '../services/senses';
 import type { City } from '../types';
 
 // MSJ-238/239/241 (epic MSJ-237): decide fast. One tap on a mood, a ready-made trip or
@@ -23,7 +24,7 @@ export interface QuickStartProps {
 }
 
 export const QuickStart: React.FC<QuickStartProps> = ({ onMood, onTrip, onBuildNow, onPlanCity, busy, headingLevel = 'h2', showBuildNow = true }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const cities = useCities();
   const [surprise, setSurprise] = useState<City | null>(null);
   const [flip, setFlip] = useState(0);
@@ -72,7 +73,7 @@ export const QuickStart: React.FC<QuickStartProps> = ({ onMood, onTrip, onBuildN
             <p className="text-xs font-bold uppercase tracking-widest text-gold-deep">{t('surprise.title')}</p>
             <p className="text-xl font-serif font-bold text-slate-900">{surprise.name}</p>
             <p className="text-xs text-slate-600">{surprise.region}{bestSeason(surprise) ? ` · ${t('surprise.best', { season: t(`season.${bestSeason(surprise)}` as Key) })}` : ''}</p>
-            <p className="text-sm text-slate-700 mt-1">{teaser(surprise)}</p>
+            <p className="text-sm text-slate-700 mt-1">{senseFor(surprise.name, lang) ?? teaser(surprise)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => onPlanCity(surprise)} className="min-h-[44px] inline-flex items-center gap-1 px-4 rounded-xl bg-gold text-white font-bold hover:bg-cedar">
                 {t('surprise.planIt')} <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />

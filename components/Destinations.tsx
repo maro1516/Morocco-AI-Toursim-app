@@ -29,7 +29,7 @@ const ExploreMap = lazy(() => import('./organisms/ExploreMap'));
 const LazyExploreMap: React.FC = () => {
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
-    <div ref={ref} data-map-slot="explore" className="mt-12 md:mt-16 min-h-[460px]">
+    <div ref={ref} data-explore-map className="mt-12 md:mt-16 min-h-[460px]">
       {seen && <Suspense fallback={<div className="h-[380px] rounded-3xl bg-slate-50" />}><ExploreMap /></Suspense>}
     </div>
   );

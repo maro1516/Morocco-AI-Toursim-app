@@ -120,3 +120,15 @@ H3 MSJ-124 Gemini key · H2 MSJ-123 GitHub link · H14 MSJ-135 Google OAuth · S
 - Checks: Vitest 223/223, e2e 13/13 (journey 13: home → itinerary in 2 taps < 30 s), axe 0 serious, CI green on PR #7. Fixed in passing: notification dismiss button had no name.
 - Owner (MSJ-233): merge #6 then #7; apply migrations 024 and 025; deploy; proofread data/darija.json; fact-check data/senses.json.
 - Analytics: no new event names (DB check constraint); `itinerary_generated.entry` = form | build_now | mood:<id> | trip:<id> | surprise.
+
+## 2026-12-03 Map-AI — epic MSJ-249 (branch `map-ai`, PR into preprod)
+- Done: MSJ-250 ask the map (offline, `services/mapQuery.ts`), MSJ-251 tap a city → guide card + "Add to my trip", MSJ-252 trip route (DrawnRoute, StopPins), MSJ-253 mood/season/region filters, MSJ-254 Surprise me (pickSurprise), MSJ-255 `map_query` in the `ai` function (validated against the names the client sends, logged, rate limited), MSJ-256 lazy map, 44 px controls, e2e journey 14.
+- Checks: tsc clean, Vitest (new: test/mapQuery.test.ts, test/ExploreMap.test.tsx), Deno tasks_test 4/4, `npm run build` OK, `audit:seo` 0 errors, e2e 14/14 journeys (exit code 1 only from the a11y contrast item below).
+- AI stays off in production (`aiEnabled` false): the map answers from the guide and labels it "From our guide". With AI on, answers are labelled "AI suggestion".
+
+### Map-AI needs (outside this lane, not edited)
+- Owner: review FR/AR strings for `map.*` (written by the agent, not yet proofread by a native speaker).
+- Ops: redeploy the `ai` Edge Function so `map_query` is live (not deployed from this session).
+- Pre-existing, not from the map: e2e a11y `color-contrast` (serious) on the planner page after a quick trip (`.bg-white/20` text, journey 13). Blocks the e2e exit code.
+- Map tiles are not cached offline; the city list and guide card under the map do work offline.
+- No migrations in this branch; no DB objects added.

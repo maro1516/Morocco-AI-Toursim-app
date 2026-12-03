@@ -58,7 +58,7 @@ import { DemoBanner, SampleDataNote } from './components/atoms/DemoBanner';
 import { DEMO_PROFILES, ProfilesPage } from './components/ProfilesPage';
 
 /** Prototype screens on sample data (no card issuer, bank, airline or registry connected). */
-const SAMPLE_DATA_TABS = new Set(['eco', 'events', 'vat', 'cards', 'team', 'carbon', 'wallet', 'flight']);
+const SAMPLE_DATA_TABS = new Set(['eco', 'events', 'cards', 'team', 'carbon', 'wallet', 'flight']);
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { OnboardingTips } from './components/OnboardingTips';
 import { NewPasswordModal } from './components/NewPasswordModal';

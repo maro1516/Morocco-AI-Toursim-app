@@ -36,7 +36,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/TeamOnboarding.tsx` | TeamOnboarding UI | 259 |
 | `components/TourBuilder.tsx` | Custom tour builder | 255 |
 | `components/TravelAssistant.tsx` | Floating Morocco assistant (AI chat with history, sources, guide fallback) | 254 |
-| `components/VatRecovery.tsx` | VAT recovery UI (mock) | 205 |
+| `components/VatRecovery.tsx` | VAT report (MSJ-34): real expenses via view `vat_lines`, period filter, deductible/excluded/to-complete totals, CSV; "not switched on" state until migration 024 | 150 |
 | `components/VirtualCards.tsx` | Virtual card list (mock) | 181 |
 | `components/atoms/Badge.tsx` | Badge UI | 21 |
 | `components/atoms/ConfirmModal.tsx` | ConfirmModal UI | 80 |
@@ -149,3 +149,10 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `docs/HANDOVER.md` | Handover and deployment guide | 47 |
 | `docs/security/review-s2.md` | Security review S2-09 | 51 |
 | `docs/gates/TRL6.md` | TRL6 gate check | 14 |
+| `services/vat.ts` | VAT report helpers (MSJ-34): map `vat_lines` rows, periods, totals, CSV, ICE validation | 120 |
+| `supabase/migrations/20261203000024_vat_report.sql` | `vat_rules` (CGI 2026 rates and art. 106 exclusions), `expenses.supplier_ice`, view `vat_lines` (MSJ-34) | 70 |
+| `supabase/tests/shim.sql` · `run-local.sh` | Replay all migrations on local Postgres 16 and run SQL suites (`sudo -u postgres bash supabase/tests/run-local.sh <test.sql>`) | 90 |
+| `supabase/tests/vat_msj34_test.sql` | VAT rules and view: 17 checks (rates, art. 106, ICE, isolation) | 90 |
+| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210): words, titles, descriptions, canonical, H1, JSON-LD, alt, links; runs in CI | 170 |
+| `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
+| `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |

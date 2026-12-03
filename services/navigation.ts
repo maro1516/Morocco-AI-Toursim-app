@@ -42,7 +42,7 @@ const PREVIEW: NavItem[] = [
 const BUSINESS: NavItem[] = [
   { id: 'spend', label: 'Expenses', key: 'nav.expenses', icon: Wallet },
   { id: 'events', label: 'Company events', key: 'nav.events', icon: Briefcase },
-  { id: 'vat', label: 'VAT recovery', key: 'nav.vat', icon: Calculator },
+  { id: 'vat', label: 'VAT report', key: 'nav.vat', icon: Calculator },
   { id: 'cards', label: 'Virtual cards', key: 'nav.cards', icon: CreditCard },
   { id: 'team', label: 'Team', key: 'nav.team', icon: Users },
   { id: 'policy', label: 'Travel policy', key: 'nav.policy', icon: FileText },

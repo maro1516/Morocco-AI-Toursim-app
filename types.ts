@@ -160,6 +160,8 @@ export interface Expense {
   isCompliant: boolean;
   receiptUrl?: string;
   taxAmount: number;
+  /** MSJ-34: supplier ICE (15 digits) from the invoice; needed to deduct the VAT. */
+  supplierIce?: string | null;
   /** MSJ-218: which approvers the claim needs, and the stage it waits at (set by the database). */
   approvalPath?: 'manager' | 'finance' | 'manager_finance';
   approvalStep?: 'manager' | 'finance' | null;

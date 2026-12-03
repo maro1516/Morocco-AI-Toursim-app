@@ -111,7 +111,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
   it('hides company tools from travellers', () => {
     renderApp();
     openMoreMenu();
-    expect(screen.queryByRole('button', { name: /VAT recovery/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /VAT report/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /Expenses/i })).toBeNull();
   });
 
@@ -153,13 +153,13 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     expect((await screen.findAllByText(/Event Hub/i))[0]).toBeDefined();
   });
 
-  it('navigates to VAT Recovery from More Services', async () => {
+  it('navigates to the VAT report from More Services', async () => {
     asEmployee();
     renderApp();
     openMoreMenu();
-    const vatBtn = screen.getByRole('button', { name: /VAT recovery/i });
+    const vatBtn = screen.getByRole('button', { name: /VAT report/i });
     fireEvent.click(vatBtn);
-    expect((await screen.findAllByText(/VAT Recovery & TVA Automator/i))[0]).toBeDefined();
+    expect((await screen.findAllByRole('heading', { name: /VAT report/i }))[0]).toBeDefined();
   });
 
   it('navigates to Virtual Cards panel from More Services', async () => {

@@ -95,7 +95,8 @@ export const BusinessPlanPage: React.FC = () => (
           ['Bazaar and stall applications', 'Live'],
           ['Booking requests (no payment)', 'Live'],
           ['Expenses and travel policy', 'Live for business roles'],
-          ['Virtual cards, wallet, VAT recovery, team, company events, flight status, eco-tours, carbon offset', 'Preview on sample data: no card issuer, bank or registry connected'],
+          ['VAT report (Moroccan rates and deduction rules, CSV for the accountant)', 'Built; switched on when database migration 024 is applied'],
+          ['Virtual cards, wallet, team, company events, flight status, eco-tours, carbon offset', 'Preview on sample data: no card issuer, bank or registry connected'],
           ['Languages: English, French, Arabic (right-to-left)', 'Live'],
         ]}
       />

@@ -10,6 +10,7 @@ export interface WeeklyMetrics {
 // what each signed-in user can read or change; this layer only maps rows
 // (snake_case) to the app's types (camelCase).
 import { supabase, unwrap } from './supabaseClient';
+import { toVatLine, type VatLine } from './vat';
 import { getCurrentUser, refreshSession } from './session';
 import {
   AuditLog, Booking, City, Expense, Place, SavedItinerary, Stall, TravelPolicy, User, UserRole, VirtualCard,
@@ -35,7 +36,7 @@ const toBooking = (r: Row): Booking => ({
 const toExpense = (r: Row): Expense => ({
   id: r.id, userId: r.user_id, amount: Number(r.amount), currency: r.currency, category: r.category,
   date: r.expense_date, merchant: r.merchant, status: r.status, isCompliant: r.is_compliant,
-  receiptUrl: r.receipt_path ?? undefined, taxAmount: Number(r.tax_amount),
+  receiptUrl: r.receipt_path ?? undefined, taxAmount: Number(r.tax_amount), supplierIce: r.supplier_ice ?? null,
   approvalPath: r.approval_path ?? undefined, approvalStep: r.approval_step ?? null, approverId: r.approver_id ?? null,
 });
 const toCard = (r: Row): VirtualCard => ({
@@ -299,8 +300,18 @@ export const dataService = {
     const row = {
       amount: e.amount, currency: e.currency, category: e.category, merchant: e.merchant,
       expense_date: e.date, tax_amount: e.taxAmount ?? 0, receipt_path: e.receiptUrl ?? null,
+      // MSJ-34: only sent when given, so saving still works before migration 024 is applied.
+      ...(e.supplierIce ? { supplier_ice: e.supplierIce } : {}),
     };
     return toExpense(unwrap(await supabase.from('expenses').insert(row).select('*').single(), 'Saving expense'));
+  },
+  /** VAT per expense the caller may see (view vat_lines; rules in public.vat_rules). MSJ-34 */
+  async getVatLines(): Promise<VatLine[]> {
+    const rows = unwrap(
+      await supabase.from('vat_lines').select('*').order('expense_date', { ascending: false }),
+      'Loading the VAT report',
+    );
+    return rows.map(toVatLine);
   },
   /** Claims this person can decide right now (view approval_queue; RLS decides who sees what). MSJ-218 */
   async getApprovalQueue(): Promise<Expense[]> {

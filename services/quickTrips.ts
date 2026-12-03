@@ -92,7 +92,9 @@ export function pickSurprise(cities: City[], random: () => number = Math.random,
 /** Short teaser for the reveal card: the first sentence of the destination description, at most 140 characters. */
 export function teaser(city: City): string {
   const text = String(city.description ?? '').trim();
-  const first = text.split(/(?<=[.!?])\s/)[0] ?? text;
+  // No regex lookbehind: it is a syntax error on iOS Safari before 16.4 and would stop the whole bundle loading.
+  const m = /^.*?[.!?](?=\s|$)/.exec(text);
+  const first = m ? m[0] : text;
   if (first.length <= 140) return first;
   return first.slice(0, 139).replace(/\s+\S*$/, '') + '…';
 }

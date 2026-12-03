@@ -7,6 +7,8 @@ import { senseFor } from '../services/senses';
 vi.mock('../services/hiddenGems', async () => ({
   currentGem: vi.fn(),
 }));
+// The card is behind data/site.json hiddenGemsEnabled (off until migration 025); these tests switch it on.
+vi.mock('../services/brand', async (orig) => ({ ...(await orig<typeof import('../services/brand')>()), HIDDEN_GEMS_ENABLED: true }));
 const gems = await import('../services/hiddenGems');
 const { HiddenGemCard } = await import('../components/HiddenGemCard');
 

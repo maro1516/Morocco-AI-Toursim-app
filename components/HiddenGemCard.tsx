@@ -2,13 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Gem } from 'lucide-react';
 import { useI18n } from '../services/i18n';
 import { currentGem, type HiddenGem } from '../services/hiddenGems';
+import { HIDDEN_GEMS_ENABLED } from '../services/brand';
 
 // MSJ-248: this week's hidden gem, chosen by a person. Hidden when none is published (no placeholder),
 // and before migration 025 exists. Partner suggestions and paid placements are labelled.
 export const HiddenGemCard: React.FC = () => {
   const { t, lang } = useI18n();
   const [gem, setGem] = useState<HiddenGem | null>(null);
-  useEffect(() => { let live = true; void currentGem().then((g) => { if (live) setGem(g); }); return () => { live = false; }; }, []);
+  useEffect(() => {
+    if (!HIDDEN_GEMS_ENABLED) return; // off until migration 025 is applied (data/site.json hiddenGemsEnabled)
+    let live = true;
+    void currentGem().then((g) => { if (live) setGem(g); });
+    return () => { live = false; };
+  }, []);
   if (!gem) return null;
   const title = gem.title[lang] || gem.title.en;
   const body = gem.body[lang] || gem.body.en;

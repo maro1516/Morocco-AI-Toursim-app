@@ -124,6 +124,18 @@ for (const p of pages) {
 }
 for (const [t, ps] of titles) if (ps.length > 1) add('error', ps.join(', '), `duplicate title "${t}"`);
 
+// Content guards from the daily site audit (fail the build so they cannot come back):
+// FB-19 brand name, FB-20 vague UNESCO answer, FB-21 AI presented as live while it is off.
+const AI_ON = JSON.parse(readFileSync('data/site.json', 'utf8')).aiEnabled === true;
+for (const file of files) {
+  const html = readFileSync(file, 'utf8');
+  const path = pathOf(file);
+  if (/\bMorocco Tour\b/.test(html)) add('error', path, 'brand written "Morocco Tour" (must be "Morocco AI Tour") [MSJ-234]');
+  if (/listed by UNESCO or contains/i.test(html)) add('error', path, 'vague UNESCO answer; name the inscribed site and year [MSJ-235]');
+  if (!AI_ON && /\bAI planner\b|AI suggestions may|AI travel assistant/i.test(html.replace(/<script[\s\S]*?<\/script>/gi, '')))
+    add('error', path, 'presents AI as live while data/site.json aiEnabled is false [MSJ-236]');
+}
+
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ pages, findings }, null, 2));
 } else {

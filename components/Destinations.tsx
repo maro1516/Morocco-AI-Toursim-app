@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { pageTitle } from '../services/brand';
-import { useI18n } from '../services/i18n';
+import { pageTitle, AI_ENABLED } from '../services/brand';
+import { useI18n, aiKey } from '../services/i18n';
 import { useCities, reloadCities } from '../services/cityService';
 import { citySlug } from '../services/slug';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
@@ -459,7 +459,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         {t('dest.planVisit')}
                       </h5>
                       <p className="text-[10px] md:text-xs text-slate-600 leading-relaxed">
-                        {t('dest.planHint')}
+                        {t(aiKey('dest.planHint', AI_ENABLED))}
                       </p>
                       {onPlanTrip && (
                         <button

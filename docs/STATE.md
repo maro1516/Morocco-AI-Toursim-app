@@ -101,3 +101,7 @@ H3 MSJ-124 Gemini key · H2 MSJ-123 GitHub link · H14 MSJ-135 Google OAuth · S
 - Ops/docs: MSJ-9 security review (Edge Functions origin-limited, FK indexes, supabase/tests/rls_isolation.sql), MSJ-8 HANDOVER + scripts/deploy.sh, MSJ-112 runbooks, MSJ-120 postmortems, MSJ-151 SEO 100 on 5 pages.
 - Migrations 011–019 applied. Edge Functions: ai v3, account v4.
 - Open, owner: MSJ-111 alerting (scheduled-task prompt change needs approval; text in docs/ops/uptime-step.md), MSJ-29/45/44 need GitHub (MSJ-123), MSJ-101 gate needs MSJ-124/123.
+
+## 2026-12-03 Preprod environment
+- Branch `preprod` (from `evol1`, MSJ-218 included) auto-deploys to https://pp.moroccoaitour.com via `.github/workflows/deploy-preprod.yml`.
+- Blocked until the one-time setup in ADR-012 is done (Firebase site `moroccoaitour-pp`, DNS, secret `FIREBASE_SERVICE_ACCOUNT`, Supabase redirect URL).

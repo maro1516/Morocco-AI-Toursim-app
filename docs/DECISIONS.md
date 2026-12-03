@@ -98,3 +98,11 @@ step (finance approves), and nothing in the app could approve or reject it.
   the new manager. Claims waiting for a manager who has left go to finance. Currency conversion for the limit is
   not done (non-MAD always goes to two steps). Translations of the new screen are left for later (the spend screen is English-only).
 
+
+## ADR-012 Pre-production at pp.moroccoaitour.com (2026-12-03)
+- Branch `preprod` deploys on every push (GitHub Actions `deploy-preprod.yml`) to a second Firebase Hosting site
+  `moroccoaitour-pp` in the same project, mapped to `pp.moroccoaitour.com`. Production stays on `scripts/deploy.sh`.
+- Preprod is `noindex` (header + robots.txt) so it never competes with moroccoaitour.com in search.
+- Backend is the production Supabase project for now (Supabase branching needs a paid plan). Test with test accounts only.
+- One-time setup (owner): create the site, add the custom domain + DNS records, add secret `FIREBASE_SERVICE_ACCOUNT`,
+  add `https://pp.moroccoaitour.com/**` to Supabase Auth redirect URLs.

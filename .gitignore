@@ -34,3 +34,4 @@ supabase/.temp/
 e2e-fail-*.png
 test-results/
 .firebase/
+firebase.preprod.json

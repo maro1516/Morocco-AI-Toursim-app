@@ -1,0 +1,57 @@
+# Pre-production: every push to `preprod` is tested, built and deployed to https://pp.moroccoaitour.com
+# (Firebase Hosting site `moroccoaitour-pp` in project gen-lang-client-0843107815).
+# Production (moroccoaitour.com) is untouched: it still deploys only through scripts/deploy.sh.
+# Needs the repo secret FIREBASE_SERVICE_ACCOUNT (service-account JSON with the Firebase Hosting Admin role).
+# Backend: same Supabase project as production (no separate preprod database yet).
+name: Deploy preprod
+on:
+  push:
+    branches: [preprod]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-preprod
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PP_SITE: moroccoaitour-pp
+      PP_URL: https://pp.moroccoaitour.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap uses git dates
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Preprod hosting config (own site, never indexed)
+        run: |
+          jq --arg site "$PP_SITE" '.hosting.site = $site
+            | .hosting.headers += [{"source":"**","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]' \
+            firebase.json > firebase.preprod.json
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+      - name: Deploy to Firebase Hosting (preprod site)
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          [ -n "$SA" ] || { echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is missing"; exit 1; }
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@13 deploy --only hosting --config firebase.preprod.json \
+            --project gen-lang-client-0843107815 --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
+      - name: Smoke test
+        run: |
+          bad=0
+          for p in / /destinations /guides /faq; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$PP_SITE.web.app$p"); echo "$p $c"
+            [ "$c" = 200 ] || bad=1
+          done
+          exit $bad

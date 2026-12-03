@@ -81,6 +81,19 @@ H3 MSJ-124 Gemini key · H2 MSJ-123 GitHub link · H14 MSJ-135 Google OAuth · S
 - Wave 5 (prod): Playwright 5/5, e2e 8/8, axe 0 serious, 132 unit tests.
 - Demo profiles (late night): "View as a profile" for everyone (services/demo.ts, ProfilesPage, DemoBanner); Traveller, Employee, Finance manager, Travel manager, Artisan, Admin. Company tools and previews visible in a demo with a permanent "sample data" banner; writes blocked (DemoWriteBlocked); Admin/Audit consoles stay on the real role. New Business plan & specs page (BusinessPlanPage, admin profile). Preview screens: SampleDataNote, contrast/labels fixed, Team table fits phones, invented "+12% from last month" removed. e2e journey 9; 9/9 on production.
 
+## 2 Dec 2026 (evening) — MSJ-218 approvals (Perk benchmark epic MSJ-217), local only, not pushed
+- Migration 20261202000023: manager per employee (`profiles.manager_id`, set by `set_approval_manager`), company
+  MAD limit (`company_approval_rules`, default 500), routing trigger, `approval_queue` view, `decide_expense`,
+  `decide_expenses` (bulk, skips what the caller may not decide), audit log on every decision. ADR-011.
+- Verified on a local Postgres 16 with a Supabase shim, all 19 existing migrations replayed first:
+  `supabase/tests/approvals_msj218_test.sql` 34/34. Existing suites unchanged: rls_003 14/14, rls_004 14/14,
+  rls_isolation 28/29. Case 21 (bookings) was already failing: it predates the adult-confirmation check (migration 009).
+- App: `components/ApprovalInbox.tsx` inside Spend management; swipe and buttons, bulk, finance rules and approvers.
+  Vitest 160/160 (11 new, incl. swipe and axe), tsc clean, `npm run build` clean.
+- Not done: Playwright e2e on the live site (needs the migration applied and a second test account); translations;
+  submitter names in the queue (managers cannot read employee profiles yet).
+- To push: migration 20261202000023 has to be applied to Supabase before the app change goes live. Owner to confirm the 500 MAD default.
+
 ## 2 Dec 2026 — backlog push to 55% done (101/182)
 - Closed as superseded (retired Django/Docker/Cloud Run stack): MSJ-2, 6, 10, 11, 26, 27, 56, 85, 87, epic MSJ-97.
 - Verified and closed with production tests (rolled-back SQL, live checks): MSJ-5, 12, 13, 15, 19, 23, 25, 28, 32, 43, 47, 51, 55, 64, 83, 106, 149, 150, 20.

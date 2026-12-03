@@ -160,6 +160,10 @@ export interface Expense {
   isCompliant: boolean;
   receiptUrl?: string;
   taxAmount: number;
+  /** MSJ-218: which approvers the claim needs, and the stage it waits at (set by the database). */
+  approvalPath?: 'manager' | 'finance' | 'manager_finance';
+  approvalStep?: 'manager' | 'finance' | null;
+  approverId?: string | null;
 }
 
 export interface VirtualCard {

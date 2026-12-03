@@ -60,3 +60,19 @@ Other TRL7: MSJ-31, 32, 51, 78, 86. Other TRL8: MSJ-4 (Google sign-in), MSJ-34 (
 | H15 | MSJ-136 | Email sending account + DNS | TRL8 | free tier |
 | H16 | MSJ-137 | Support channel account | TRL8 | free |
 | H17 | MSJ-138 | Live payment + refund test | TRL8 | one small payment |
+
+## Perk benchmark (business travel gaps)
+| Item | Key |
+| --- | --- |
+| Epic: close the business-travel gaps | MSJ-217 |
+| Approvals: routing, bulk, swipe (ADR-011) | MSJ-218 |
+| Travel policy per group, hotel block list | MSJ-219 |
+| Spend dashboard, cost centres | MSJ-222 |
+| Card transactions, receipt matching | MSJ-220 |
+| Per diems and mileage | MSJ-221 |
+| Supplier invoices, duplicates | MSJ-223 |
+| AI receipts (behind the AI switch) | MSJ-224 |
+| Duty of care | MSJ-225 |
+| MFA and passkeys | MSJ-226 |
+| MCP server (read-only first) | MSJ-227 |
+

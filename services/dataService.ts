@@ -36,6 +36,7 @@ const toExpense = (r: Row): Expense => ({
   id: r.id, userId: r.user_id, amount: Number(r.amount), currency: r.currency, category: r.category,
   date: r.expense_date, merchant: r.merchant, status: r.status, isCompliant: r.is_compliant,
   receiptUrl: r.receipt_path ?? undefined, taxAmount: Number(r.tax_amount),
+  approvalPath: r.approval_path ?? undefined, approvalStep: r.approval_step ?? null, approverId: r.approver_id ?? null,
 });
 const toCard = (r: Row): VirtualCard => ({
   id: r.id, userId: r.user_id, lastFour: r.last_four, expiry: r.expiry,
@@ -300,6 +301,44 @@ export const dataService = {
       expense_date: e.date, tax_amount: e.taxAmount ?? 0, receipt_path: e.receiptUrl ?? null,
     };
     return toExpense(unwrap(await supabase.from('expenses').insert(row).select('*').single(), 'Saving expense'));
+  },
+  /** Claims this person can decide right now (view approval_queue; RLS decides who sees what). MSJ-218 */
+  async getApprovalQueue(): Promise<Expense[]> {
+    const rows = unwrap(
+      await supabase.from('approval_queue').select('*').order('expense_date', { ascending: true }),
+      'Loading approvals',
+    );
+    return rows.map(toExpense);
+  },
+  /** Approves or rejects claims in one call. Claims the caller may not decide are skipped, not errors. */
+  async decideExpenses(ids: string[], approve: boolean): Promise<{ decided: number; skipped: number }> {
+    if (isDemo()) throw new DemoWriteBlocked();
+    const res = unwrap(await supabase.rpc('decide_expenses', { p_ids: ids, p_approve: approve }), 'Saving decisions');
+    return { decided: Number(res.decided), skipped: Number(res.skipped) };
+  },
+  /** Finance managers: the people in their company and who approves each of them. */
+  async getCompanyApprovers(): Promise<{ id: string; name: string; email: string | null; managerId: string | null }[]> {
+    const rows = unwrap(await supabase.from('profiles').select('id,name,email,manager_id').order('name'), 'Loading team');
+    return rows.map((r: Row) => ({ id: r.id, name: r.name, email: r.email ?? null, managerId: r.manager_id ?? null }));
+  },
+  async setApprovalManager(userId: string, managerId: string | null): Promise<void> {
+    if (isDemo()) throw new DemoWriteBlocked();
+    unwrap(await supabase.rpc('set_approval_manager', { p_user: userId, p_manager: managerId }), 'Saving approver');
+  },
+  /** The company's MAD limit above which a manager is not enough (default 500 when no rule is saved). */
+  async getApprovalLimit(companyId: string): Promise<number> {
+    const row = unwrap(
+      await supabase.from('company_approval_rules').select('manager_limit').eq('company_id', companyId).maybeSingle(),
+      'Loading approval rules',
+    );
+    return row ? Number(row.manager_limit) : 500;
+  },
+  async saveApprovalLimit(companyId: string, limit: number): Promise<void> {
+    if (isDemo()) throw new DemoWriteBlocked();
+    unwrap(
+      await supabase.from('company_approval_rules').upsert({ company_id: companyId, manager_limit: limit }),
+      'Saving approval limit',
+    );
   },
   async getCards(): Promise<VirtualCard[]> {
     const rows = unwrap(await supabase.from('virtual_cards').select('*'), 'Loading cards');

@@ -41,6 +41,7 @@ import { ExpenseInsights } from './ExpenseInsights';
 import { CardsPanel } from './CardsPanel';
 import { AITooltip } from './AITooltip';
 import { NewExpenseModal } from './NewExpenseModal';
+import { ApprovalInbox } from './ApprovalInbox';
 
 interface SpendManagementProps {
   user: User;
@@ -336,6 +337,9 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
             </div>
           </motion.div>
         )}
+
+        {/* Approvals waiting for this person (MSJ-218); renders nothing when there is nothing to decide */}
+        <ApprovalInbox user={user} onShowNotification={onShowNotification} />
 
         {/* Main Content Tabs */}
         <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">

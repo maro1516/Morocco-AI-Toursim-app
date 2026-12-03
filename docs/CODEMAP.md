@@ -31,7 +31,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/PolicyBuilder.tsx` | Travel policy editor with AI suggestions | 298 |
 | `components/ReservationBasket.tsx` | ReservationBasket UI | 119 |
 | `components/SmartImage.tsx` | SmartImage UI | 96 |
-| `components/SpendManagement.tsx` | Spend overview and approvals | 535 |
+| `components/SpendManagement.tsx` | Spend overview; mounts the approvals inbox above the tabs | 546 |
+| `components/ApprovalInbox.tsx` | MSJ-218 approvals inbox: queue, bulk approve/reject, swipe, finance rules and approvers (`swipeOutcome`) | 358 |
 | `components/TeamOnboarding.tsx` | TeamOnboarding UI | 259 |
 | `components/TourBuilder.tsx` | Custom tour builder | 255 |
 | `components/TravelAssistant.tsx` | Floating Morocco assistant (AI chat with history, sources, guide fallback) | 254 |
@@ -71,7 +72,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/analytics.ts` | Booking series, mix, revenue and CSV export for dashboards | 37 |
 | `services/budgetUtils.ts` | Budget maths and currency conversion | 68 |
 | `services/cityService.ts` | Morocco destinations: bundled data, live Supabase copy, useCities(), findCity() | 77 |
-| `services/dataService.ts` | All database access (stalls, bookings, expenses, cards, itineraries, audit, users, places, applications) | 245 |
+| `services/dataService.ts` | All database access (stalls, bookings, expenses, approvals queue and decisions, cards, itineraries, audit, users, places, applications) | 403 |
 | `services/guide.ts` | Offline Morocco guide: chat answers, itineraries, search, spend summary | 164 |
 | `services/imageService.ts` | Image generation/editing + cache | 89 |
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
@@ -84,8 +85,11 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `supabase/functions/ai/index.ts` | AI Edge Function: auth, rate limit, usage log, task router | 74 |
 | `supabase/functions/ai/tasks.ts` | AI task prompts and validation | 179 |
 | `supabase/functions/ai/tasks_test.ts` | tasks_test | 40 |
+| `supabase/migrations/20261202000023_approval_routing.sql` | MSJ-218: manager per employee, company MAD limit, claim routing trigger, approval_queue view, decide/bulk/assign RPCs | 263 |
+| `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
+| `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
 | `tailwind.config.js` | tailwind | 26 |
-| `types.ts` | Shared TypeScript types for all entities | 225 |
+| `types.ts` | Shared TypeScript types for all entities (Expense carries approval stage fields) | 242 |
 | `vite.config.ts` | Vite build config | 30 |
 | `vitest.config.ts` | Test runner config | 12 |
 

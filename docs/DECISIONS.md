@@ -78,3 +78,23 @@ Owner's decision (Marouane, 2026-12-01).
 - **Validate before building more (human tasks):** talk to 10 agencies, sell a paid pilot to 3, check that SEO
   traffic converts (plan_from_destination, itinerary_generated, booking_requested), and keep or drop the
   commission after 60 days. Prices are never shown on the site until a partner has given them.
+
+## ADR-011 Approval routing decided in Postgres; decisions only through RPCs (MSJ-218) — accepted 2026-12-02
+Context: Perk (formerly TravelPerk) routes approvals by policy and amount. Until now a claim had one
+step (finance approves), and nothing in the app could approve or reject it.
+- **Routing (database trigger `expenses_route`, after the compliance check):** not compliant, or no manager
+  assigned → finance only. Under the company's MAD limit → manager only. At or above it, or in any currency
+  other than MAD (no FX rates in Postgres) → manager, then finance.
+- **Default limit: 500 MAD** per company (`company_approval_rules`, editable by finance managers). Placeholder
+  until the owner confirms the number.
+- **Who may decide:** the named manager at the manager stage, any finance manager at the finance stage. Nobody
+  decides their own claim, admins included. Enforced in `public.decide_expense` and `public.decide_expenses`.
+- **Bulk:** decides only the claims the caller may decide and reports the rest as skipped (max 200 per call).
+- **Routing fields are read-only to users:** `expenses_guard` refuses direct changes to the approval columns and
+  `profiles_guard` refuses a manager change outside `set_approval_manager` (finance managers only, same company).
+- **Audit and notice:** each decision writes `audit_logs` (`expense.approve` / `expense.reject`); the owner gets the
+  existing notification when a claim is approved or rejected.
+- **Not decided here:** an employee's manager is a single person; when they change, their waiting claims move to
+  the new manager. Claims waiting for a manager who has left go to finance. Currency conversion for the limit is
+  not done (non-MAD always goes to two steps). Translations of the new screen are left for later (the spend screen is English-only).
+

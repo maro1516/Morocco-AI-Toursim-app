@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { imageService } from '../services/imageService';
 import { themePhoto } from '../data/photos';
-import { commonsThumb, type CommonsWidth } from '../services/commons';
+import { COMMONS_WIDTHS, commonsThumb, type CommonsWidth } from '../services/commons';
 
 // Shown if both the photo and its theme fallback fail (offline, blocked host):
 // a warm sand gradient instead of a broken-image icon or a black box.
@@ -43,9 +43,16 @@ export const SmartImage: React.FC<SmartImageProps> = ({ src, alt, prompt, eager,
     else if (attempt === 2) { setAttempt(3); setImgSrc(OFFLINE_PLACEHOLDER); }
   };
 
+  // MSJ-210: let the browser pick a standard Wikimedia width for the screen (phones get 500 or 960 px).
+  const orig = original();
+  const responsive = attempt === 0 && imgSrc !== orig && !props.srcSet
+    ? { srcSet: COMMONS_WIDTHS.map((w) => `${commonsThumb(orig, w)} ${w}w`).join(', '), sizes: props.sizes ?? (eager ? '100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw') }
+    : {};
+
   return (
     <img
       src={imgSrc}
+      {...responsive}
       alt={alt ?? ''}
       className={`bg-[#E9D8B4] ${className ?? ''}`}
       onError={onError}

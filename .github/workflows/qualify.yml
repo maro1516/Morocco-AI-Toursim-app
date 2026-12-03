@@ -42,8 +42,34 @@ jobs:
             lighthouse-summary.md
             lighthouse-summary.json
             lh/*.json
+  lighthouse-build:
+    # The same 10 pages, built from this branch and served with gzip on the runner: shows the effect
+    # of a change before it is deployed (the agent sandbox cannot reach Wikimedia or other hosts).
+    if: github.event_name == 'push' || inputs.lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Lighthouse on the branch build
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node scripts/serve-dist.mjs dist 4174 &
+          sleep 2
+          node scripts/lighthouse-prod.mjs http://localhost:4174
+          { echo '## Branch build'; cat lighthouse-summary.md; } >> "$GITHUB_STEP_SUMMARY"
   load:
-    if: github.event_name == 'push' || inputs.load
+    if: github.event_name == 'workflow_dispatch' && inputs.load
     needs: lighthouse # one at a time, so Lighthouse timings are not skewed by the load
     runs-on: ubuntu-latest
     timeout-minutes: 15

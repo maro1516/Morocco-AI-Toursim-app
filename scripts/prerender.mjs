@@ -8,6 +8,7 @@ import { commonsDirect, thingsToSee } from './content.mjs';
 import { listCommonsFiles } from './photo-files.mjs';
 
 const SITE = 'https://moroccoaitour.com';
+const HERO_SAHARA = 'https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg'; // data/photos.ts HERO_PHOTOS.sahara
 const DIST = path.resolve('dist');
 const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
 const cities = read('data/morocco.json');
@@ -103,7 +104,7 @@ function fitDescription(text, suffix = '', max = 160) {
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…';
 }
 
-function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [] }) {
+function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [], hero = '' }) {
   const canonical = SITE + url;
   const head = `<!--seo:head-->
     <title>${esc(title)}</title>
@@ -117,7 +118,7 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
     <!--/seo:head-->`;
   const html = template
     .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, head)
-    .replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, `<!--seo:body--><div class="seo-page">${nav}<main>${body}</main>${footer}</div><!--/seo:body-->`);
+    .replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, `<!--seo:body-->${hero}<div class="seo-page">${nav}<main>${body}</main>${footer}</div><!--/seo:body-->`);
   const file = fileName ?? (url === '/' ? 'index.html' : `${url.slice(1)}.html`);
   fs.mkdirSync(path.dirname(path.join(DIST, file)), { recursive: true });
   fs.writeFileSync(path.join(DIST, file), html);
@@ -138,6 +139,17 @@ const homeFaq = [
 ];
 out.push(page({
   url: '/',
+  // MSJ-210: the app's first hero slide, painted from HTML and CSS before the JavaScript runs, so the
+  // largest paint does not wait for React. Same classes as components/HeroCarousel.tsx (keep in step).
+  hero: `<section class="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-gradient-to-br from-[#E9D8B4] via-[#D9A86C] to-[#C65B39] flex items-center justify-center py-24">
+<img src="${esc(commonsDirect(HERO_SAHARA, 960))}" srcset="${[500, 960, 1280].map((w) => `${esc(commonsDirect(HERO_SAHARA, w))} ${w}w`).join(', ')}" sizes="100vw" alt="" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-center" />
+<div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60"></div>
+<div class="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
+<p class="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">${AI_ON ? 'Plan Your Trip to Morocco with AI' : 'Plan Your Trip to Morocco'}</p>
+<div class="w-full max-w-7xl mx-auto"><p class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-black text-white mb-4 sm:mb-6 drop-shadow-2xl leading-tight tracking-tight">Sahara Gold</p>
+<p class="text-base sm:text-lg md:text-xl lg:text-2xl text-white/90 font-light max-w-4xl mx-auto drop-shadow-lg mb-8 sm:mb-12">Endless dunes and starlit nights</p></div>
+<a href="/planner" class="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-gold text-white rounded-full font-bold text-sm sm:text-base uppercase tracking-widest text-center">Plan my trip</a>
+</div></section>`,
   title: `${site.homeTitle} | ${BRAND}`,
   description: fillN(AI_ON ? SITE_CFG.description.aiOn : SITE_CFG.description.aiOff),
   ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', publisher: { '@id': `${SITE}/#org` } }, faqLd(homeFaq)],

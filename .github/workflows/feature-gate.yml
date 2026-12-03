@@ -1,0 +1,73 @@
+# Feature gate: every pull request into `preprod` (feature -> pre-production) and into `master`
+# (feature -> production) must pass before it can be merged. Checks, in order:
+#   1. type check, unit tests, build, SEO audit (the PR build)
+#   2. end-to-end journeys + accessibility scan on the PR build
+#   3. benchmark: Lighthouse (mobile) of the PR build against its base branch, with budgets and a regression rule
+#      (scripts/feature-gate.mjs). The result is written to the run summary.
+# Make "Feature gate" a required status check on `preprod` and `master` (Settings > Branches), so a red gate blocks the merge.
+# Merging into `master` is your decision: see docs/runbooks/promotion.md.
+name: Feature gate
+on:
+  pull_request:
+    branches: [preprod, master]
+permissions:
+  contents: read
+concurrency:
+  group: feature-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    name: Feature gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap uses git dates; the base branch is needed for the baseline build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types, unit tests, build, SEO audit (PR build)
+        run: |
+          npm run lint
+          npm test
+          npm run build
+          npm run audit:seo
+      - name: Baseline build (base branch)
+        run: |
+          git worktree add ../base "origin/${{ github.base_ref }}"
+          cd ../base && npm ci && npm run build
+      - name: End-to-end journeys (PR build)
+        run: |
+          npx playwright install --with-deps chromium
+          npx vite preview --port 4173 &
+          npx wait-on http://localhost:4173
+          node scripts/e2e.mjs
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: "Benchmark: PR build vs base branch (Lighthouse, mobile)"
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node scripts/serve-dist.mjs dist 4174 &
+          node scripts/serve-dist.mjs ../base/dist 4175 &
+          sleep 2
+          LH_OUT=base LH_DIR=lh-base node scripts/lighthouse-prod.mjs http://localhost:4175
+          LH_OUT=head LH_DIR=lh-head node scripts/lighthouse-prod.mjs http://localhost:4174
+          set +e
+          node scripts/feature-gate.mjs base.json head.json > gate-report.md
+          code=$?
+          cat gate-report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: feature-gate
+          path: |
+            gate-report.md
+            base.json
+            head.json
+            lh-base/*.json
+            lh-head/*.json

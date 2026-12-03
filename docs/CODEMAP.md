@@ -16,7 +16,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/CityCard.tsx` | City card with AI insights | 219 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI | 161 |
 | `components/Dashboard.tsx` | Traveller dashboard on real Supabase data | 578 |
-| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy map | 574 |
+| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249) | 597 |
 | `components/EcoTour.tsx` | EcoTour UI | 167 |
 | `components/FlightStatus.tsx` | FlightStatus UI | 264 |
 | `components/Footer.tsx` | Footer, newsletter, social banners | 561 |
@@ -67,8 +67,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `postcss.config.js` | postcss | 3 |
 | `public/service-worker.js` | Offline shell + bounded map-tile cache; never caches data/AI | 72 |
 | `scripts/gen-morocco-seed.mjs` | Generates supabase/seed/morocco_seed.sql from data/*.json | 39 |
-| `services/aiClient.ts` | Transport to the `ai` Edge Function, typed AiError codes | 40 |
-| `services/aiService.ts` | Every AI feature, with automatic fallback to the offline guide | 115 |
+| `services/aiClient.ts` | Transport to the `ai` Edge Function, typed AiError codes | 66 |
+| `services/aiService.ts` | Every AI feature, with automatic fallback to the offline guide; `mapQuery` (MSJ-255) keeps only dataset names | 136 |
 | `services/analytics.ts` | Booking series, mix, revenue and CSV export for dashboards | 37 |
 | `services/budgetUtils.ts` | Budget maths and currency conversion | 68 |
 | `services/cityService.ts` | Morocco destinations: bundled data, live Supabase copy, useCities(), findCity() | 77 |
@@ -83,8 +83,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
 | `supabase/functions/ai/gemini.ts` | Minimal Gemini REST client | 68 |
 | `supabase/functions/ai/index.ts` | AI Edge Function: auth, rate limit, usage log, task router | 74 |
-| `supabase/functions/ai/tasks.ts` | AI task prompts and validation | 179 |
-| `supabase/functions/ai/tasks_test.ts` | tasks_test | 40 |
+| `supabase/functions/ai/tasks.ts` | AI task prompts and validation; `map_query` (MSJ-255) keeps only names the client sent | 216 |
+| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation | 53 |
 | `supabase/migrations/20261202000023_approval_routing.sql` | MSJ-218: manager per employee, company MAD limit, claim routing trigger, approval_queue view, decide/bulk/assign RPCs | 263 |
 | `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
 | `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
@@ -107,6 +107,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/atoms/PhotoCredit.tsx` | Caption under a photo (never an overlay) | 29 |
 | `components/atoms/LegalIdentity.tsx` | Legal identity block from config/legal.ts (empty until MSJ-129) | 6 |
 | `components/organisms/DestinationMap.tsx` | Lazy destination map: place, landmarks, 5 nearest destinations (MSJ-167) | 79 |
+| `components/organisms/ExploreMap.tsx` | Interactive map (MSJ-249..256): ask the map, mood/season/region filters, Surprise me, city guide card, add to trip, trip route; lazy from Destinations | 237 |
 | `components/InstallAppBanner.tsx` | Install banner, only from the 2nd visit (MSJ-171) | 69 |
 | `components/LegalPage.tsx` | Privacy/terms renderer for data/legal.json (tables, draft badge) | 71 |
 | `config/legal.ts` | Typed legal entity fields (data/legal-entity.json) | 27 |
@@ -157,6 +158,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
 | `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
+| `services/mapQuery.ts` | Map brain (MSJ-250/253): offline question matching, filters, nearest-neighbour route over data/morocco.json; no AI | 139 |
 | `components/QuickStart.tsx` | One-tap trip panel on home and planner: moods, Surprise me reveal, Build my trip now, 3 ready-made trips (MSJ-238/239/241) | 150 |
 | `components/DarijaCard.tsx` · `data/darija.json` | Darija phrase of the day, 30 phrases, pronunciation; draft until native proofreading (MSJ-243, MSJ-207) | 60 |
 | `components/map/RouteAnimation.tsx` | Route that draws itself + numbered stop pins ("1–3"), CSS only, reduced-motion aware (MSJ-242) | 90 |

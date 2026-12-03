@@ -8,6 +8,7 @@ import {
   guideChat, guideCityDetails, guideCityInsights, guideItinerary, guidePlaces, guideSearch, guideSpending,
   ItineraryParams, SpendingAnalysis,
 } from './guide';
+import { parseMapQuery, type MapAnswer } from './mapQuery';
 
 export interface Source { uri: string; title?: string }
 export interface ChatTurn { role: 'user' | 'model'; text: string }
@@ -91,6 +92,26 @@ export const aiService = {
         image: getCities()[0].image, highlights: c.highlights ?? [], tags: c.tags ?? [], region: c.region,
         category: c.category, coordinates: c.coordinates, places: [],
       } as City));
+  },
+
+  /**
+   * "Ask the map" with the AI (MSJ-255). Names the AI returns are kept only when they are in the
+   * dataset; if nothing valid comes back, or the call fails, the guide answers and the notice says so.
+   */
+  mapQuery(text: string, cities: City[]) {
+    return withGuide<MapAnswer>(
+      async () => {
+        const r = await invokeAI<{ cities: string[]; route: string[]; reason: string }>('map_query', {
+          query: text, cities: cityContext(),
+        });
+        const pick = (names: string[]) => names.map((n) => findCity(n)).filter((c): c is City => Boolean(c));
+        const matched = pick(r.cities ?? []);
+        const route = pick(r.route ?? []);
+        if (!matched.length && !route.length) throw new AiError('failed', 'no_valid_city');
+        return { cities: [...new Set([...matched, ...route])], route, reason: String(r.reason ?? ''), source: 'ai' as const };
+      },
+      () => parseMapQuery(text, getCities()),
+    );
   },
 
   analyzeSpending(expenses: Expense[], role: string, policy: TravelPolicy | null) {

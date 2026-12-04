@@ -17,6 +17,8 @@ create function pg_temp.check(test text, got text, want text) returns void langu
   insert into r59 (test, passed, detail) values (test, coalesce(got, '<null>') like want, coalesce(got, '<null>'));
 $$;
 
+-- MSJ-291: admin is reserved to allow-listed emails; this fixture's admin is listed inside this rolled-back run.
+insert into private.iam_admin_allowlist (email, note) values ('admin@t59.local', 'test fixture') on conflict do nothing;
 insert into auth.users (id, email, aud, role) values
   ('a5900000-0000-4000-8000-00000000000a', 'a@t59.local', 'authenticated', 'authenticated'),
   ('b5900000-0000-4000-8000-00000000000b', 'b@t59.local', 'authenticated', 'authenticated'),

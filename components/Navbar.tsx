@@ -16,6 +16,7 @@ import { useI18n } from '../services/i18n';
 import { BRAND } from '../services/brand';
 import { useDemoRole } from '../services/demo';
 import { roleKey } from '../services/roles';
+import { can } from '../services/iam';
 
 interface NavbarProps {
   activeTab: string;
@@ -60,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   const [pendingRole, setPendingRole] = React.useState<User['role']>(activeRole);
 
   const visibleItems = PRIMARY_NAV;
-  const moreGroups = useMemo(() => secondaryNav(activeRole, !!currentUser, currentUser?.role), [activeRole, currentUser]);
+  const moreGroups = useMemo(() => secondaryNav(activeRole, !!currentUser, currentUser?.role, currentUser?.permissions ?? []), [activeRole, currentUser]);
 
   const handleValidateRole = () => {
     setActiveRole(pendingRole);
@@ -254,7 +255,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                       <LayoutDashboard className="w-4 h-4" />
                       {t('nav.dashboard')}
                     </button>
-                    {currentUser.role === 'admin' && (
+                    {can(currentUser, 'view_as.use') && (
                       <div className="px-4 py-2 border-t border-slate-100">
                         <label htmlFor="view-as" className="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">{t('role.viewAs')}</label>
                         <div className="space-y-2">

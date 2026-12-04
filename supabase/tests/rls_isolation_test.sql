@@ -276,7 +276,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
   execute 'set local role authenticated';
   begin
-    insert into public.bookings (type, item_name, booking_date, amount, customer_name) values ('hotel','Riad Yasmine','2026-12-01',1200,'Alice') returning id into v2; update public.bookings set status='confirmed' where id = v2;
+    insert into public.bookings (type, item_name, booking_date, amount, customer_name, adult_confirmed) values ('hotel','Riad Yasmine','2026-12-01',1200,'Alice',true) returning id into v2; update public.bookings set status='confirmed' where id = v2;
   exception when others then err := sqlerrm; end;
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
@@ -290,7 +290,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
   execute 'set local role authenticated';
   begin
-    insert into public.bookings (type, item_name, booking_date, amount, customer_name) values ('activity','Desert tour','2026-12-02',800,'Alice') returning id into v2; update public.bookings set status='cancelled' where id = v2;
+    insert into public.bookings (type, item_name, booking_date, amount, customer_name, adult_confirmed) values ('activity','Desert tour','2026-12-02',800,'Alice',true) returning id into v2; update public.bookings set status='cancelled' where id = v2;
   exception when others then err := sqlerrm; end;
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);

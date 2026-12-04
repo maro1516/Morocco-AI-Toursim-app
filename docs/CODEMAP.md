@@ -174,7 +174,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/senses.ts` · `data/senses.json` | One sensory line per destination, EN/FR/AR; draft until owner fact check (MSJ-246) | 15 |
 | `services/hiddenGems.ts` · `components/HiddenGemCard.tsx` · `components/AdminHiddenGem.tsx` | Hidden gem of the week: read current, admin schedules; card hidden when none (MSJ-248) | 150 |
 | `supabase/migrations/20261203000025_hidden_gems.sql` | `hidden_gems` table, RLS: public reads published started gems, admins write (MSJ-248); tests `supabase/tests/hidden_gems_msj248_test.sql` 5/5 | 35 |
-| `supabase/migrations/20261204000026_places_camp_and_venue_photos.sql` | 'Camp' place type, venue photos cleared, one spelling per place, Historic Town type (MSJ-277/279/281/287). NOT applied: owner approval | 25 |
+| `supabase/migrations/20261204000026_places_camp_and_venue_photos.sql` | 'Camp' place type, venue photos cleared, one spelling per place, Historic Town type (MSJ-277/279/281/287). Applied in production 2026-12-04 | 25 |
 | `supabase/migrations/20261204000027_partners_listings_calendars.sql` | Booking inventory (MSJ-259): partners, partner_private (contact), partner_members, listings (partner price), listing_days; RLS one policy per role, guards; tests `supabase/tests/partners_msj259_test.sql` 22/22. NOT applied: owner approval | 152 |
 | `supabase/migrations/20261204000028_booking_status_declined_expired.sql` | booking_status gains declined, expired (MSJ-260/261). NOT applied: owner approval | 5 |
 | `supabase/migrations/20261204000029_request_booking_rpc.sql` | bookings listing/date columns; `request_booking` (locks days, price from listing, instant→confirmed / request→pending+expires_at); units back on cancel/decline/expire; `availability_summary` (instant/request/none). Tests: booking_msj260_test.sql 17/17, booking_race.sh (50 parallel → 1). NOT applied | 143 |
@@ -186,9 +186,14 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/iam.ts` | Permission keys, `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291) | 75 |
 | `components/AdminIam.tsx` | Admin console tab "IAM & environments": admins, feature matrix, role × permission map (MSJ-291) | 125 |
 | `components/atoms/EnvBanner.tsx` | Environment pill on non-production builds (ADR-013) | 15 |
-| `components/BusinessPlanPage.tsx` | Admin-only business plan, loaded from `internal_documents` (RLS `business_plan.read`), block renderer (MSJ-292) | 105 |
-| `supabase/migrations/20261204000027_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). NOT applied in production: owner approval | 170 |
-| `supabase/migrations/20261204000028_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). NOT applied in production: owner approval | 40 |
+| `components/BusinessPlanPage.tsx` | Admin-only business plan, loaded from `internal_documents` (RLS `business_plan.read`), block renderer, Edit button with `business_plan.edit` (MSJ-292) | 110 |
+| `components/BusinessPlanEditor.tsx` | Structured editor: sections, paragraphs, lists, checklists, tables; history + restore; stale-copy error (MSJ-292) | 250 |
+| `services/internalDocs.ts` | Internal docs: load, `save_internal_document` RPC, versions, `docProblems` (same rules as migration 029) | 80 |
+| `supabase/migrations/20261204000029_internal_documents_editor.sql` | Body shape check, `internal_document_versions` history, `save_internal_document()` with stale-copy check (MSJ-292) | 110 |
+| `supabase/tests/doc_editor_msj292_test.sql` | 12 checks: save, stale copy refused, bad shape refused, history, permissions | 55 |
+| `test/BusinessPlanEditor.test.tsx` | Editor: permission gate, edit + save, new section, stale error, restore | 110 |
+| `supabase/migrations/20261204000027_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
+| `supabase/migrations/20261204000028_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |
 | `supabase/tests/iam_msj291_test.sql` | 20 checks: sole admin, allow-list, admin-only permissions, IAM RLS, business plan RLS | 70 |
 | `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
 | `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |

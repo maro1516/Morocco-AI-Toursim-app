@@ -1,18 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, CheckCircle2, Circle, Lock } from 'lucide-react';
-import { supabase } from '../services/supabaseClient';
+import { BookOpen, CheckCircle2, Circle, Lock, Pencil } from 'lucide-react';
+import { loadInternalDoc, type DocBlock as Block, type InternalDoc, type InternalDocBody } from '../services/internalDocs';
+import { useAuth } from '../hooks/useAuth';
+import { can } from '../services/iam';
+import { BusinessPlanEditor } from './BusinessPlanEditor';
 
 // Internal page (admin only, MSJ-291/292): the business model (ADR-010) and the functional specification.
 // The text is NOT in the JavaScript bundle: it lives in public.internal_documents, readable only with the
 // IAM permission business_plan.read (RLS). A visitor who forces this screen open gets nothing back.
 
-type Block =
-  | { type: 'p'; text: string }
-  | { type: 'list'; items: { label?: string; text: string }[] }
-  | { type: 'checklist'; items: { text: string; done: boolean }[] }
-  | { type: 'table'; head: string[]; rows: string[][] };
-interface DocSection { id: string; title: string; blocks: Block[] }
-export interface BusinessPlanDoc { kicker?: string; intro?: string; sections: DocSection[] }
+export type BusinessPlanDoc = InternalDocBody;
 
 const Section: React.FC<{ id: string; title: string; children: React.ReactNode }> = ({ id, title, children }) => (
   <section aria-labelledby={id} className="rounded-3xl border border-slate-100 bg-white p-6 md:p-8">
@@ -53,20 +50,20 @@ export const DocBlock: React.FC<{ block: Block }> = ({ block }) => {
   }
 };
 
-type State = { status: 'loading' } | { status: 'denied' } | { status: 'error'; message: string } | { status: 'ready'; title: string; doc: BusinessPlanDoc; updatedAt: string };
+type State = { status: 'loading' } | { status: 'denied' } | { status: 'error'; message: string } | { status: 'ready'; doc: InternalDoc };
 
 export const BusinessPlanPage: React.FC = () => {
+  const { currentUser } = useAuth();
   const [state, setState] = useState<State>({ status: 'loading' });
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const mayEdit = can(currentUser, 'business_plan.edit');
 
   useEffect(() => {
     let live = true;
-    supabase.from('internal_documents').select('title,body,updated_at').eq('slug', 'business-plan').maybeSingle()
-      .then(({ data, error }) => {
-        if (!live) return;
-        if (error) setState({ status: 'error', message: error.message });
-        else if (!data) setState({ status: 'denied' }); // RLS returns no row without business_plan.read
-        else setState({ status: 'ready', title: data.title, doc: data.body as BusinessPlanDoc, updatedAt: data.updated_at });
-      });
+    loadInternalDoc('business-plan')
+      .then((doc) => { if (live) setState(doc ? { status: 'ready', doc } : { status: 'denied' }); }) // RLS: no row without business_plan.read
+      .catch((e) => { if (live) setState({ status: 'error', message: (e as Error).message }); });
     return () => { live = false; };
   }, []);
 
@@ -83,14 +80,26 @@ export const BusinessPlanPage: React.FC = () => {
     );
   }
 
-  const { doc, title, updatedAt } = state;
+  const { doc: current } = state;
+  if (editing && mayEdit) {
+    return <BusinessPlanEditor doc={current} onCancel={() => setEditing(false)} onSaved={(doc) => { setState({ status: 'ready', doc }); setEditing(false); setSaved(true); }} />;
+  }
+  const { body: doc, title, updatedAt } = current;
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14 space-y-6">
       <header>
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-deep flex items-center gap-2"><BookOpen className="w-4 h-4" aria-hidden="true" />{doc.kicker ?? 'Internal'}</p>
+        <div className="flex items-start gap-3">
+          <p className="me-auto text-[11px] font-bold uppercase tracking-[0.2em] text-gold-deep flex items-center gap-2"><BookOpen className="w-4 h-4" aria-hidden="true" />{doc.kicker ?? 'Internal'}</p>
+          {mayEdit && (
+            <button type="button" onClick={() => { setSaved(false); setEditing(true); }} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <Pencil className="h-4 w-4" aria-hidden="true" />Edit
+            </button>
+          )}
+        </div>
         <h1 className="mt-2 text-3xl md:text-4xl font-serif font-bold text-slate-900">{title}</h1>
         {doc.intro && <p className="mt-3 max-w-3xl text-slate-600">{doc.intro}</p>}
         <p className="mt-2 text-xs text-slate-400">Admin only · last updated {new Date(updatedAt).toLocaleDateString()}</p>
+        {saved && <p role="status" className="mt-2 text-sm font-semibold text-cedar">Saved. The previous version is kept in History.</p>}
       </header>
       {doc.sections.map((s) => (
         <Section key={s.id} id={s.id} title={s.title}>

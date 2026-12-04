@@ -1,9 +1,13 @@
 # MSJ-124: on-demand check that the `ai` Edge Function answers with the Gemini key set.
 # Two guest calls (a map question and a chat question); each counts in ai_usage like any visitor call.
-# Run from the Actions tab or: gh workflow run ai-smoke.yml
+# Run from the Actions tab (Run workflow) or: gh workflow run ai-smoke.yml
 name: AI smoke test
 on:
   workflow_dispatch:
+  # Also runs once when this file changes on master (manual dispatch is not available to every token).
+  push:
+    branches: [master]
+    paths: ['.github/workflows/ai-smoke.yml']
 permissions:
   contents: read
 jobs:

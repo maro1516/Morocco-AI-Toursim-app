@@ -8,7 +8,7 @@
     "Essaouira": { "en": "Gulls over blue fishing boats and a sea wind that never quite stops.", "fr": "Des mouettes au-dessus des barques bleues et un vent marin qui ne s'arrête jamais vraiment.", "ar": "نوارس فوق قوارب الصيد الزرقاء، وريح بحرية لا تهدأ تقريبًا." },
     "Rabat": { "en": "Calm boulevards, the Hassan Tower and the white lanes of the Kasbah of the Udayas.", "fr": "Des boulevards paisibles, la tour Hassan et les ruelles blanches de la kasbah des Oudayas.", "ar": "شوارع هادئة، وصومعة حسان، والأزقة البيضاء لقصبة الأوداية." },
     "Casablanca": { "en": "The Hassan II Mosque rising over the Atlantic waves.", "fr": "La mosquée Hassan II qui se dresse au-dessus des vagues de l'Atlantique.", "ar": "مسجد الحسن الثاني يرتفع فوق أمواج المحيط الأطلسي." },
-    "Tangier": { "en": "Ferries crossing the Strait, with Spain on the horizon on clear days.", "fr": "Des ferries qui traversent le détroit, et l'Espagne à l'horizon par temps clair.", "ar": "عبّارات تعبر المضيق، وإسبانيا في الأفق حين يصفو الجو." },
+    "Tangier": { "en": "The old kasbah on its hill, looking out over the Strait.", "fr": "La vieille kasbah sur sa colline, face au détroit.", "ar": "القصبة القديمة على تلّها، مطلّة على المضيق." },
     "Agadir": { "en": "A long sandy bay, a seafront promenade and sunshine most of the year.", "fr": "Une longue baie de sable, une promenade en front de mer et du soleil presque toute l'année.", "ar": "خليج رملي طويل، وكورنيش على البحر، وشمس معظم أيام السنة." },
     "Ouarzazate": { "en": "Earthen kasbahs and film studios at the gateway to the Sahara.", "fr": "Des kasbahs en terre et des studios de cinéma aux portes du Sahara.", "ar": "قصبات طينية واستوديوهات سينمائية على أبواب الصحراء." },
     "Meknès": { "en": "The tiled gate of Bab Mansour and the vast walls of Moulay Ismail's capital.", "fr": "La porte en zellige de Bab Mansour et les immenses remparts de la capitale de Moulay Ismaïl.", "ar": "باب منصور المزخرف بالزليج، والأسوار الضخمة لعاصمة المولى إسماعيل." },
@@ -22,7 +22,7 @@
     "Imlil & Toubkal": { "en": "Walnut groves, mule paths and North Africa's highest peak above you.", "fr": "Des noyers, des sentiers muletiers et le plus haut sommet d'Afrique du Nord au-dessus de vous.", "ar": "بساتين الجوز، ومسالك البغال، وأعلى قمة في شمال إفريقيا فوقك." },
     "Ouzoud Falls": { "en": "Waterfalls tumbling about 110 m, with rainbows and curious macaques.", "fr": "Des cascades d'environ 110 m, des arcs-en-ciel et des macaques curieux.", "ar": "شلالات تهوي نحو 110 أمتار، مع أقواس قزح وقردة فضولية." },
     "Béni Mellal": { "en": "Olive and orange groves below the spring of Ain Asserdoun.", "fr": "Des oliveraies et des orangeraies sous la source d'Aïn Asserdoun.", "ar": "بساتين الزيتون والبرتقال أسفل عين أسردون." },
-    "Midelt": { "en": "Apple orchards on a high plain between the Middle and High Atlas.", "fr": "Des vergers de pommiers sur un haut plateau entre le Moyen et le Haut Atlas.", "ar": "بساتين التفاح على هضبة عالية بين الأطلس المتوسط والأطلس الكبير." },
+    "Midelt": { "en": "Ahouli, the abandoned mining village in the gorge near Midelt.", "fr": "Ahouli, le village minier abandonné dans les gorges près de Midelt.", "ar": "أحولي، قرية المناجم المهجورة في الخانق قرب ميدلت." },
     "Tinghir & Todra Gorge": { "en": "Canyon walls up to about 300 m high, squeezed into a narrow pass.", "fr": "Des parois de canyon d'environ 300 m de haut, resserrées en un étroit passage.", "ar": "جدران وادٍ يصل علوها إلى نحو 300 متر، تنضغط في ممر ضيق." },
     "Dadès Valley": { "en": "Hairpin bends, rose fields and the 'valley of a thousand kasbahs'.", "fr": "Des lacets, des champs de roses et la « vallée des mille kasbahs ».", "ar": "منعطفات حادة، وحقول ورد، و«وادي الألف قصبة»." },
     "Aït Ben Haddou": { "en": "A mud-brick ksar glowing at sunrise, seen in many films.", "fr": "Un ksar en pisé qui s'embrase au lever du soleil, vu dans de nombreux films.", "ar": "قصر من الطين يتوهج عند الشروق، ظهر في أفلام كثيرة." },
@@ -40,6 +40,6 @@
     "Oujda": { "en": "The eastern gateway city, with leafy boulevards and an old medina.", "fr": "La ville porte de l'Orient, ses boulevards arborés et sa vieille médina.", "ar": "مدينة بوابة الشرق، بشوارعها المشجّرة ومدينتها العتيقة." },
     "Saïdia": { "en": "A long fine-sand beach on the Mediterranean, the 'Blue Pearl'.", "fr": "Une longue plage de sable fin sur la Méditerranée, la « Perle bleue ».", "ar": "شاطئ طويل برمال ناعمة على المتوسط، «الجوهرة الزرقاء»." },
     "Nador": { "en": "The wide, calm Marchica lagoon on the Mediterranean.", "fr": "La lagune de Marchica, vaste et calme, au bord de la Méditerranée.", "ar": "بحيرة مارتشيكا الواسعة والهادئة على البحر المتوسط." },
-    "Kénitra": { "en": "The Sebou river, with the surf beach of Mehdia close by.", "fr": "L'oued Sebou, avec la plage de surf de Mehdia toute proche.", "ar": "نهر سبو، وشاطئ المهدية لركوب الأمواج على مقربة." }
+    "Kénitra": { "en": "Mehdia beach, where Kénitra goes to surf and swim.", "fr": "La plage de Mehdia, où Kénitra vient surfer et se baigner.", "ar": "شاطئ المهدية، حيث يقصد أهل القنيطرة ركوب الأمواج والسباحة." }
   }
 }

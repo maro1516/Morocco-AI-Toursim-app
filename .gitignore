@@ -36,3 +36,4 @@ test-results/
 .firebase/
 firebase.preprod.json
 ux/
+site-crawl-report.json

@@ -1,11 +1,14 @@
 import React from 'react';
 
-/** Renders the small Markdown subset AI answers use (**bold**, bullets, line breaks) without raw HTML. */
+/** Renders a small Markdown subset (**bold**, bullets, line breaks, destination links) without raw HTML. */
 export const RichText: React.FC<{ text: string; className?: string }> = ({ text, className }) => {
+  // **bold**, and [Name](/destinations/<slug>) links to our own destination pages only (MSJ-285).
   const inline = (line: string) =>
-    line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-      part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
-    );
+    line.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(\/destinations\/[a-z0-9-]+\))/g).map((part, i) => {
+      if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+      const link = part.match(/^\[([^\]]+)\]\((\/destinations\/[a-z0-9-]+)\)$/);
+      return link ? <a key={i} href={link[2]} className="underline underline-offset-2 hover:text-gold-deep">{link[1]}</a> : part;
+    });
 
   const blocks: React.ReactNode[] = [];
   let bullets: string[] = [];

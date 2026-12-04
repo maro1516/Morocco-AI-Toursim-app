@@ -16,9 +16,10 @@ export interface Place {
   id: string;
   name: string;
   description: string;
-  image: string;
+  /** Only set when the photo shows this place (MSJ-277); venue cards without one show an icon. */
+  image?: string;
   price: number;
-  category: 'Activity' | 'Hotel' | 'Restaurant' | 'Landmark';
+  category: 'Activity' | 'Hotel' | 'Camp' | 'Restaurant' | 'Landmark';
   coordinates?: { lat: number; lng: number };
 }
 

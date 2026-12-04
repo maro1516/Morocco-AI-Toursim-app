@@ -131,6 +131,17 @@ for (const file of files) {
   const html = readFileSync(file, 'utf8');
   const path = pathOf(file);
   if (/\bMorocco Tour\b/.test(html)) add('error', path, 'brand written "Morocco Tour" (must be "Morocco AI Tour") [MSJ-234]');
+  // FB-22: a destination may promise "best time" only if it shows a best-time section.
+  if (path.startsWith('/destinations/')) {
+    const head = (html.match(/<head[^>]*>([\s\S]*?)<\/head>/i) || [, ''])[1];
+    if (/best time/i.test(head) && !/<h2>Best time to visit<\/h2>/i.test(html)) add('error', path, 'title or description promises "best time" but the page has no best-time section [MSJ-274]');
+    if (/Imperial City/.test(html) && !['/destinations/fes', '/destinations/marrakech', '/destinations/meknes', '/destinations/rabat'].includes(path)) add('error', path, '"Imperial City" on a place that is not one of the four imperial cities [MSJ-281]');
+  }
+  if (/Special:FilePath/.test(html)) add('error', path, 'image via Special:FilePath redirect; use the direct upload.wikimedia.org file [MSJ-283]');
+  if (/Theme: [a-z]/.test(html)) add('error', path, 'internal theme key shown to visitors [MSJ-278]');
+  // FB-23: every pre-rendered page must come from the current template (brand app title + full footer).
+  if (!/<meta[^>]+name="apple-mobile-web-app-title"[^>]+content="Morocco AI Tour"/i.test(html)) add('error', path, 'apple-mobile-web-app-title is not "Morocco AI Tour" (stale template) [MSJ-275]');
+  if (!/<footer[\s\S]*href="\/credits"[\s\S]*<\/footer>/i.test(html)) add('error', path, 'footer has no Photo credits link (stale template) [MSJ-275]');
   if (/listed by UNESCO or contains/i.test(html)) add('error', path, 'vague UNESCO answer; name the inscribed site and year [MSJ-235]');
   if (!AI_ON && /\bAI planner\b|AI suggestions may|AI travel assistant/i.test(html.replace(/<script[\s\S]*?<\/script>/gi, '')))
     add('error', path, 'presents AI as live while data/site.json aiEnabled is false [MSJ-236]');

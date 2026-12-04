@@ -405,17 +405,23 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             className="flex flex-col sm:flex-row gap-4 md:gap-6 p-4 md:p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group"
                           >
                             <div className="relative w-full sm:w-32 h-48 sm:h-32 shrink-0 rounded-2xl overflow-hidden">
-                              <SmartImage 
-                                src={place.image} 
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
-                                alt={place.name} 
-                              />
+                              {place.image ? (
+                                <SmartImage
+                                  src={place.image}
+                                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                  alt={place.name}
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-slate-100 flex items-center justify-center" aria-hidden="true">
+                                  <MapPin className="w-8 h-8 text-cedar/60" />
+                                </div>
+                              )}
                             </div>
                             <div className="flex-1">
                               <div className="flex justify-between items-start mb-2">
                                 <h5 className="font-bold text-slate-900 text-sm md:text-base">{place.name}</h5>
                                 <span className={`text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
-                                  place.category === 'Hotel' ? 'bg-cedar/10 text-cedar' :
+                                  place.category === 'Hotel' || place.category === 'Camp' ? 'bg-cedar/10 text-cedar' :
                                   place.category === 'Restaurant' ? 'bg-amber-50 text-amber-800' :
                                   'bg-gold/10 text-gold-deep'
                                 }`}>

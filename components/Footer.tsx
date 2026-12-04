@@ -24,7 +24,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
   const { t } = useI18n();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const link = 'inline-flex items-center min-h-[44px] hover:text-gold transition-colors text-start';
+  const link = 'inline-flex items-center min-h-[44px] min-w-[44px] hover:text-gold transition-colors text-start';
   
   // Host Form State
   const [artisanName, setArtisanName] = useState('');
@@ -39,6 +39,14 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
   // Carbon Calculator State (Sustainability)
   const [flightHours, setFlightHours] = useState('4');
   const [offsetResult, setOffsetResult] = useState({ co2: 1.2, trees: 6, cost: 18 });
+
+  // MSJ-284: the static pages' footer links to /#privacy-choices; open the consent banner when the app loads with it.
+  useEffect(() => {
+    if (window.location.hash === '#privacy-choices') {
+      resetConsent();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
 
   // Auto-calculate carbon offsets on input change
   useEffect(() => {

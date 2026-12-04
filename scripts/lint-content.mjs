@@ -69,6 +69,31 @@ for (const c of cities) {
   if (!notes[slug]) gaps.push(`${slug} | no destination notes yet (page is noindex until MSJ-154)`);
 }
 
+// MSJ-277: a named venue (hotel, restaurant, activity) may only show a photo of itself, so no venue may reuse
+// a photo used by another venue or by a destination.
+const fileOf = (url) => url?.match(/Special:FilePath\/([^?]+)/)?.[1] ?? url;
+const photoUse = new Map();
+for (const c of cities) {
+  photoUse.set(fileOf(c.image), [...(photoUse.get(fileOf(c.image)) ?? []), c.name]);
+  for (const p of c.places ?? []) if (p.image && p.category !== 'Landmark') photoUse.set(fileOf(p.image), [...(photoUse.get(fileOf(p.image)) ?? []), `${p.name} (${c.name})`]);
+}
+for (const c of cities) for (const p of c.places ?? []) {
+  if (!p.image || p.category === 'Landmark') continue;
+  const users = photoUse.get(fileOf(p.image)) ?? [];
+  if (users.length > 1) errors.push(`${c.slug} | venue "${p.name}" shares its photo with ${users.filter((u) => u !== `${p.name} (${c.name})`).join(', ')}: use a photo of the venue or none`);
+}
+
+// MSJ-285: a guide links every destination it names in its sections (first mention is enough).
+const strip = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+for (const g of guides) {
+  const text = g.sections.flatMap((s) => [...(s.paragraphs ?? []), ...(s.list ?? [])]).join('\n');
+  for (const c of cities) {
+    const names = [...new Set([c.name, ...c.name.split(' & ')].flatMap((n) => [n, strip(n)]))];
+    const named = names.some((n) => new RegExp(`(?<![\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text));
+    if (named && !text.includes(`(/destinations/${c.slug})`)) errors.push(`guide ${g.slug} | names ${c.name} without linking /destinations/${c.slug}`);
+  }
+}
+
 // Guides: duplicate FAQ questions and the same height given differently across a guide and the destination it covers.
 for (const g of guides) {
   for (const d of dupes(g.faq.map((f) => f.q))) errors.push(`guide ${g.slug} | duplicate FAQ question: "${d}"`);

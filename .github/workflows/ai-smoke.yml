@@ -1,9 +1,15 @@
 # MSJ-124: on-demand check that the `ai` Edge Function answers with the Gemini key set.
 # Two guest calls (a map question and a chat question); each counts in ai_usage like any visitor call.
 # Run from the Actions tab (Run workflow) or: gh workflow run ai-smoke.yml
+# Tick 'skip_gemini' when running by hand to skip the Gemini calls for that run only. Pushes always run the full check.
 name: AI smoke test
 on:
   workflow_dispatch:
+    inputs:
+      skip_gemini:
+        description: 'Skip the Gemini check for this run only'
+        type: boolean
+        default: false
   # Also runs once when this file changes on master (manual dispatch is not available to every token).
   push:
     branches: [master]
@@ -17,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Call the ai function as a guest from our own origin
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_gemini) }}
         run: |
           set -a; . ./.env.production; set +a
           URL="$VITE_SUPABASE_URL/functions/v1/ai"
@@ -34,3 +41,6 @@ jobs:
           echo "chat: HTTP $code"; head -c 600 out.json; echo
           if [ "$code" != 200 ] || ! jq -e '(.text | length) > 10' out.json >/dev/null; then fail=1; fi
           exit $fail
+      - name: Gemini check skipped
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_gemini }}
+        run: echo "Gemini check skipped for this manual run (skip_gemini ticked). Not a pass: restore the check after the Gemini key is fixed."

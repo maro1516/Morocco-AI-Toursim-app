@@ -82,7 +82,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
 | `supabase/functions/ai/gemini.ts` | Minimal Gemini REST client | 68 |
-| `supabase/functions/ai/index.ts` | AI Edge Function: auth, rate limit, usage log, task router | 74 |
+| `supabase/functions/ai/index.ts` | AI Edge Function: auth, rate limit (rules in ratelimit.ts, fail closed), usage log, task router | 79 |
+| `supabase/functions/ai/ratelimit.ts` | MSJ-266: client IP from the platform-added X-Forwarded-For hop, per-user/guest/all-guests hourly limits, fail-closed decide() (tested by test/aiRateLimit.test.ts) | 34 |
 | `supabase/functions/ai/tasks.ts` | AI task prompts and validation; `map_query` (MSJ-255) keeps only names the client sent | 216 |
 | `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation | 53 |
 | `supabase/migrations/20261202000023_approval_routing.sql` | MSJ-218: manager per employee, company MAD limit, claim routing trigger, approval_queue view, decide/bulk/assign RPCs | 263 |
@@ -170,3 +171,5 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/senses.ts` · `data/senses.json` | One sensory line per destination, EN/FR/AR; draft until owner fact check (MSJ-246) | 15 |
 | `services/hiddenGems.ts` · `components/HiddenGemCard.tsx` · `components/AdminHiddenGem.tsx` | Hidden gem of the week: read current, admin schedules; card hidden when none (MSJ-248) | 150 |
 | `supabase/migrations/20261203000025_hidden_gems.sql` | `hidden_gems` table, RLS: public reads published started gems, admins write (MSJ-248); tests `supabase/tests/hidden_gems_msj248_test.sql` 5/5 | 35 |
+| `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
+| `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |

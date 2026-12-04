@@ -99,7 +99,7 @@ const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (i
             initial={{ opacity: 0, x: 50, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="pointer-events-auto group bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/60 p-3 max-w-sm flex gap-3 items-center"
+            className="pointer-events-auto group bg-white rounded-2xl shadow-xl border border-slate-200/60 p-3 max-w-sm flex gap-3 items-center"
           >
             <div className={`p-2 rounded-xl shrink-0 ${
               notif.type === 'success' ? 'bg-emerald-500 text-white' :
@@ -114,7 +114,7 @@ const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (i
             </div>
             <div className="flex-1 min-w-48 pr-4">
               <h4 className="text-sm font-bold text-slate-800 leading-tight">{notif.title}</h4>
-              <p className="text-xs text-slate-500 mt-0.5 line-clamp-1 group-hover:line-clamp-3 transition-all duration-300">{notif.message}</p>
+              <p className="text-xs text-slate-600 mt-0.5 line-clamp-1 group-hover:line-clamp-3 transition-all duration-300">{notif.message}</p>
             </div>
             {/* MSJ-211 follow-up: the dismiss button needs a name (axe button-name), 3:1 icon contrast and a 32 px target. */}
             <button 

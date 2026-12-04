@@ -51,10 +51,12 @@ const ExploreMap: React.FC = () => {
     .map((id) => cities.find((c) => c.id === id))
     .filter((c): c is City => Boolean(c?.coordinates));
   const routeCities = answer.route.length >= 2 ? answer.route : tripCities.length >= 2 ? tripCities : [];
+  const routeKey = routeCities.map((c) => c.id).join('|');
+  // Keyed on the ids, not the array: routeCities is a new array every render (MSJ-267).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const stops = useMemo(() => stopsFrom(routeCities.map((c, i) => ({
     day: i + 1, location: c.name, coordinates: c.coordinates, tips: c.description,
-  }))), [routeCities]);
-  const routeKey = routeCities.map((c) => c.id).join('|');
+  }))), [routeKey]);
 
   const points: [number, number][] = list
     .filter((c) => c.coordinates)
@@ -162,7 +164,8 @@ const ExploreMap: React.FC = () => {
             <Marker key={c.id} position={[c.coordinates!.lat, c.coordinates!.lng]} icon={cityIcon(answerIds.has(c.id))}
               title={c.name} alt={c.name} eventHandlers={{ click: () => select(c) }} />
           ))}
-          {answer.cities.filter((c) => c.coordinates && !shown.includes(c)).map((c) => (
+          {/* By id: the answer may hold city objects from before the live list loaded (MSJ-267). */}
+          {answer.cities.filter((c) => c.coordinates && !shownIds.has(c.id)).map((c) => (
             <Marker key={`a-${c.id}`} position={[c.coordinates!.lat, c.coordinates!.lng]} icon={cityIcon(true)}
               title={c.name} alt={c.name} eventHandlers={{ click: () => select(c) }} />
           ))}

@@ -8,7 +8,7 @@
 | Build | `.env.development` | `npm run build:preprod` → `.env.preprod` | `npm run build` → `.env.production` |
 | Git branch | feature branches | `preprod` | `master` |
 | Supabase | preprod project | `moroccoaitour-preprod` (`enxrdrnxymkzmdregfly`, free) | `bdketbmewlhnjbdzlkhb` |
-| Schema | — | CI: `supabase db push` + seed on every push to `preprod` | owner applies new migrations (connector / SQL editor) before merging to `master` |
+| Schema | — | CI: `scripts/db-migrate.mjs` (Management API, one token) + seed on every push to `preprod` | owner applies new migrations (connector / SQL editor) before merging to `master` |
 | Data | test data only | test data only | real users |
 | Search engines | — | `noindex`, robots `Disallow: /` | indexed |
 | Marker | blue "Development" pill | amber "Pre-production" pill | none |
@@ -43,9 +43,15 @@ rules in `services/navigation.ts`.
 | Audit | `admin.audit` | menu + route gate + RLS on the audit log |
 | Admin → IAM & environments | `iam.read` / `iam.manage` | RLS on the IAM tables |
 
-## Secrets (GitHub → Settings → Environments)
-| Environment | Secret | Used by |
-|---|---|---|
-| `preprod` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD_PREPROD` | `deploy-preprod.yml` database job |
-| `preprod`, `production` | `FIREBASE_SERVICE_ACCOUNT` (repo-level today) | Firebase deploys |
-`production` should require the owner's approval (Environment protection rule).
+## Secrets and repo settings (GitHub Free, private repo)
+GitHub Free on a private repo has **no protected branches, no environment secrets and no required reviewers**.
+So:
+| What | How |
+|---|---|
+| `SUPABASE_ACCESS_TOKEN` | **Repository** secret (Settings → Secrets and variables → Actions). Used only by `deploy-preprod.yml`; `scripts/db-migrate.mjs` refuses the production project. |
+| `FIREBASE_SERVICE_ACCOUNT` | Repository secret (already set). Both deploys. |
+| Branch protection | Stand-in: `branch-policy.yml` (PR into master only from `preprod`/`hotfix/*`, named work branches into preprod) + `scripts/merge-pr.sh`, which refuses red or running checks. Agents merge only with it. |
+| Production approval | Stand-in: production migrations are applied only with the owner's approval; code reaches `master` only through a green release PR. |
+| Auto-delete merged branches | Owner ticks it in Settings → General (session API cannot write repo settings). |
+
+GitHub Pro would turn the stand-ins into real protection rules; it is optional, not needed to work.

@@ -7,7 +7,7 @@ Full detail: [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md) (ADR-013).
 feat/MSJ-123-short-name ──PR──▶ preprod ──PR──▶ master
         (CI)                 (pp.moroccoaitour.com)   (moroccoaitour.com)
 ```
-1. Branch from `preprod`: `feat/`, `fix/`, `chore/` + Jira key (`feat/MSJ-291-iam`). Urgent prod fix: `hotfix/MSJ-n-…` from `master`.
+1. Branch from `preprod`: `feat/`, `fix/`, `chore/`, `docs/`, `test/` + Jira key (`feat/MSJ-291-iam`). Urgent prod fix: `hotfix/MSJ-n-…` from `master`.
 2. Open a PR into `preprod` with the template. CI (`ci.yml`) must be green: type check, unit tests, build, SEO audit,
    end-to-end journeys, SQL tests.
 3. Merge → `deploy-preprod.yml` migrates the preprod database and deploys pp.moroccoaitour.com.
@@ -16,6 +16,7 @@ feat/MSJ-123-short-name ──PR──▶ preprod ──PR──▶ master
 5. After a release, cut `release/vX.Y.Z` from `master` as the rollback point.
 
 ## Rules
+- Merge with `scripts/merge-pr.sh <n>`: it refuses a PR whose checks are red or still running (GitHub Free has no protected branches).
 - Never push to `master` or `preprod` directly. Merged branches are deleted.
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`), Jira key in the PR title.
 - Database changes = a new file in `supabase/migrations/` (never edit an applied one) + a SQL test.

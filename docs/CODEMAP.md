@@ -178,7 +178,9 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261204000027_partners_listings_calendars.sql` | Booking inventory (MSJ-259): partners, partner_private (contact), partner_members, listings (partner price), listing_days; RLS one policy per role, guards; tests `supabase/tests/partners_msj259_test.sql` 22/22. NOT applied: owner approval | 152 |
 | `supabase/migrations/20261204000028_booking_status_declined_expired.sql` | booking_status gains declined, expired (MSJ-260/261). NOT applied: owner approval | 5 |
 | `supabase/migrations/20261204000029_request_booking_rpc.sql` | bookings listing/date columns; `request_booking` (locks days, price from listing, instant→confirmed / request→pending+expires_at); units back on cancel/decline/expire; `availability_summary` (instant/request/none). Tests: booking_msj260_test.sql 17/17, booking_race.sh (50 parallel → 1). NOT applied | 143 |
-| `scripts/site-crawl.mjs` | Playwright phone crawl (390x844): dead links, broken images, alt, horizontal scroll, tap targets, console errors; `crawl` job in deploy-prod.yml (MSJ-288) | 111 |
+| `scripts/site-crawl.mjs` | Playwright phone crawl (390x844): dead links, broken images, alt, horizontal scroll, tap targets, console errors, invented numbers (MSJ-305); `crawl` job in deploy-prod.yml (MSJ-288) and on every PR in ci.yml (`CRAWL_ONLY=invented-number`) | 130 |
+| `scripts/invented-numbers.mjs` | MSJ-305 failure library: pattern table (price, rating, review, trust badge, availability, user counts) + `findInventedNumbers`; allow-list `/pricing` and `[data-price-verified]` | 45 |
+| `test/inventedNumbers.test.ts` | MSJ-305: every pattern has a failing case; false positives kept as passing cases | 60 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |
 | `config/environment.ts` | `APP_ENV` from `VITE_APP_ENV` (development / preprod / production), labels (ADR-013) | 25 |

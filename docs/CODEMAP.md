@@ -179,6 +179,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261204000028_booking_status_declined_expired.sql` | booking_status gains declined, expired (MSJ-260/261). NOT applied: owner approval | 5 |
 | `supabase/migrations/20261204000029_request_booking_rpc.sql` | bookings listing/date columns; `request_booking` (locks days, price from listing, instant→confirmed / request→pending+expires_at); units back on cancel/decline/expire; `availability_summary` (instant/request/none). Tests: booking_msj260_test.sql 17/17, booking_race.sh (50 parallel → 1). NOT applied | 143 |
 | `scripts/site-crawl.mjs` | Playwright phone crawl (390x844): dead links, broken images, alt, horizontal scroll, tap targets, console errors, invented numbers (MSJ-305); `crawl` job in deploy-prod.yml (MSJ-288) and on every PR in ci.yml (`CRAWL_ONLY=invented-number`) | 130 |
+| `scripts/ux-shots.mjs` | MSJ-306: before/after screenshots at 390×844 and 1366×850 + page height in phone screens (`npm run ux:shots -- <label> /path…`) | 40 |
 | `scripts/invented-numbers.mjs` | MSJ-305 failure library: pattern table (price, rating, review, trust badge, availability, user counts) + `findInventedNumbers`; allow-list `/pricing` and `[data-price-verified]` | 45 |
 | `test/inventedNumbers.test.ts` | MSJ-305: every pattern has a failing case; false positives kept as passing cases | 60 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |

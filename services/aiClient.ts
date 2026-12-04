@@ -3,6 +3,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import { t, type Key } from './i18n';
+import { AI_ENABLED } from './brand';
 
 export type AiTask =
   | 'chat' | 'itinerary' | 'city-insights' | 'city-places' | 'city-details'
@@ -39,6 +40,8 @@ export function onAiCall(cb: () => void): () => void {
 export const AI_TIMEOUT_MS = 25_000;
 
 export async function invokeAI<T>(task: AiTask, payload: Record<string, unknown> = {}): Promise<T> {
+  // The AI switch (data/site.json aiEnabled) is final: while it is off, no request leaves the browser.
+  if (!AI_ENABLED) { announce('off'); throw new AiError('not_configured'); }
   if (!isSupabaseConfigured) throw new AiError('not_configured');
   if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new AiError('offline');
 

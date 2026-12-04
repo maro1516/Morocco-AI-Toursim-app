@@ -55,8 +55,12 @@ while (queue.length) {
   visited.add(path);
   const page = await ctx.newPage();
   const consoleErrors = [];
-  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
+  const failed = [];
+  // "Failed to load resource" console lines carry no URL; report the request itself instead.
+  page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) consoleErrors.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => consoleErrors.push(e.message.slice(0, 200)));
+  page.on('requestfailed', (r) => failed.push(`${r.method()} ${r.url().slice(0, 140)} (${r.failure()?.errorText ?? 'failed'})`));
+  page.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.request().method()} ${r.url().slice(0, 140)} (status ${r.status()})`); });
   const res = await page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45000 }).catch((e) => { add(path, 'load', String(e.message).split('\n')[0]); return null; });
   if (!res) { await page.close(); continue; }
   if (res.status() >= 400) add(path, 'status', res.status());
@@ -80,7 +84,11 @@ while (queue.length) {
 
   if (info.overflow > 1) add(path, 'horizontal-scroll', `${info.overflow}px wider than the screen`);
   for (const t of info.small) add(path, 'tap-target', `"${t.text}" ${t.w}x${t.h}px (< ${MIN_TARGET})`);
-  for (const e of consoleErrors) if (!(LOCAL_ONLY && /ERR_|net::|Failed to load resource/.test(e))) add(path, 'console', e);
+  for (const e of consoleErrors) add(path, 'console', e);
+  for (const f of new Set(failed)) {
+    if (LOCAL_ONLY && !sameOrigin(f.split(' ')[1])) continue;
+    add(path, 'request', f);
+  }
 
   for (const img of info.imgs) {
     if (img.alt === null) add(path, 'img-alt', img.src.slice(0, 120));

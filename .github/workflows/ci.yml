@@ -35,9 +35,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Postgres 16
+      - name: Postgres 16 (preinstalled on the runner image; PGDG fallback)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-16 >/dev/null
+          if [ ! -x /usr/lib/postgresql/16/bin/initdb ]; then
+            sudo install -d /usr/share/postgresql-common/pgdg
+            sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-16
+          fi
+          /usr/lib/postgresql/16/bin/initdb --version
       - name: Replay migrations and run SQL tests
         run: |
           bash supabase/tests/run-local.sh supabase/tests/iam_msj291_test.sql supabase/tests/hidden_gems_msj248_test.sql \

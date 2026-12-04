@@ -73,6 +73,7 @@ import { NewPasswordModal } from './components/NewPasswordModal';
 import { useOnline } from './services/tripPack';
 import { useI18n } from './services/i18n';
 import { AI_ENABLED, HOME_TITLE, pageTitle, siteDescription } from './services/brand';
+import { priceText } from './services/pricing';
 const ProfilePage = lazy(() => import('./components/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const GuidePage = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidePage })));
 const GuidesIndex = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidesIndex })));
@@ -172,7 +173,7 @@ const App: React.FC = () => {
   // One bookable activity from each of the first cities that has one (real catalogue data).
   const featuredExperiences = cities
     .flatMap((c) => (c.places ?? []).filter((p) => p.category === 'Activity' || p.category === 'Hotel').slice(0, 1)
-      .map((p) => ({ title: p.name, category: p.category, image: p.image, city: c.name, price: p.price })))
+      .map((p) => ({ title: p.name, category: p.category, image: p.image, city: c.name, price: p.price, priceVerified: (p as any).priceVerified })))
     .slice(0, 3);
   const { roadmap, setRoadmap, addToRoadmap, removeFromRoadmap } = useRoadmap();
   const { reservations, addToReservations, removeFromReservations, clearReservations } = useReservations();
@@ -351,7 +352,7 @@ const App: React.FC = () => {
                         <div className="flex justify-between items-start">
                           <div>
                             <h4 className="text-xl font-bold text-slate-900 mb-1">{rec.title}</h4>
-                            <div className="text-xs font-bold text-slate-500">{rec.city} · from ${rec.price}</div>
+                            <div className="text-xs font-bold text-slate-500">{rec.city}, {priceText(rec, t('price.onRequest'))}</div>
                           </div>
                           <div className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-gold group-hover:text-white group-hover:border-gold transition-all">
                             <ArrowRight className="w-5 h-5" />
@@ -372,7 +373,8 @@ const App: React.FC = () => {
                       <div className="grid grid-cols-2 gap-4">
                         {['Intricate Architecture', 'Mint Tea Ceremonies', 'Andalusian Gardens', 'Secret Rooftops'].map(f => (
                           <div key={f} className="flex items-center gap-3 text-white/80 p-4 bg-white/5 rounded-2xl">
-                            <div className="w-6 h-6 rounded-full bg-green-700 flex items-center justify-center text-[10px]">✓</div>
+                            {/* MSJ-301: a decorative star motif, not a tick that looks like a checkbox. */}
+                            <span aria-hidden="true" className="text-gold text-lg leading-none">✦</span>
                             {f}
                           </div>
                         ))}

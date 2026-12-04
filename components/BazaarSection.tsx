@@ -8,11 +8,14 @@ import { useStalls } from '../hooks/useStalls';
 import { track } from '../services/telemetry';
 import { SmartImage } from './SmartImage';
 import { dataService } from '../services/dataService';
+import { useI18n } from '../services/i18n';
+import { priceText } from '../services/pricing';
 
 export const BazaarSection: React.FC<{ 
   onBook: (item: any) => void;
   onShowNotification?: (message: string, type?: any) => void;
 }> = ({ onBook, onShowNotification }) => {
+  const { t } = useI18n();
   const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
   const { currentUser } = useAuth();
   const stalls = useStalls();
@@ -177,7 +180,7 @@ export const BazaarSection: React.FC<{
                         <div>
                           <div className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">{product.category}</div>
                           <h4 className="font-bold text-slate-900">{product.name}</h4>
-                          <div className="text-xl font-black text-marrakech mt-1">${product.price}</div>
+                          <div className="text-sm font-bold text-marrakech mt-1">{priceText(product, t('price.onRequest'))}</div>
                         </div>
                         <button 
                           onClick={() => onBook({ ...product, stall: selectedStall.name })}

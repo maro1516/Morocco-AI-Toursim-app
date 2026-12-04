@@ -2,7 +2,7 @@
 import React from 'react';
 import { RIADS } from '../../constants';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
-import { MapPin, Star, Coffee, Wifi, Waves } from 'lucide-react';
+import { MapPin, Coffee, Wifi, Waves } from 'lucide-react';
 
 export const RiadCollection: React.FC = () => {
   return (
@@ -18,16 +18,10 @@ export const RiadCollection: React.FC = () => {
           image={riad.image}
           description={riad.description}
           price={riad.price}
-          rating={riad.rating}
           tags={riad.amenities}
-          badge={{
-            text: riad.availability,
-            variant: riad.availability === 'Available' ? 'success' : 
-                     riad.availability === 'Limited' ? 'warning' : 'error'
-          }}
+          // MSJ-303: seed ratings and availability are not real, so they are not shown.
           footerInfo={[
-            { icon: <MapPin className="w-3.5 h-3.5" />, text: riad.city },
-            { icon: <Star className="w-3.5 h-3.5" />, text: riad.rating.toString() }
+            { icon: <MapPin className="w-3.5 h-3.5" />, text: riad.city }
           ]}
         />
       ))}

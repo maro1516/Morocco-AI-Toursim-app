@@ -15,3 +15,7 @@ Core journeys (keep these five stable; QA tests them):
 Rules: every story has an owner persona and testable acceptance criteria. Cut features that
 do not serve a core journey or the revenue model. Mock features (VAT, wallet, TourPay) stay
 hidden from customers until they are real.
+
+UX reviews: use the `don-norman-principles-audit` skill (7 principles, severity, score) and `ui-design-review`
+(visual polish) on screenshots of the flow. Save the report in `docs/ux/<date>-<topic>.md`, file each clear
+finding as a Bug in Jira (label `audit-ux`, see the triage doc), and give each fix a failure-library test.

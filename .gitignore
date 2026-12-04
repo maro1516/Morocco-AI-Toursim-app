@@ -37,5 +37,5 @@ e2e-fail-*.png
 test-results/
 .firebase/
 firebase.preprod.json
-ux/
+/ux/
 site-crawl-report.json

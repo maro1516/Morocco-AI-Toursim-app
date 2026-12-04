@@ -3,6 +3,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { SmartImage } from '../SmartImage';
 import { Star, MapPin, Clock, Calendar, ArrowRight } from 'lucide-react';
+import { canShowPrice } from '../../services/pricing';
 
 interface ExperienceCardProps {
   title: string;
@@ -10,6 +11,8 @@ interface ExperienceCardProps {
   image: string;
   description: string;
   price?: number;
+  /** MSJ-297: true only for a partner-confirmed price. */
+  priceVerified?: boolean;
   rating?: number;
   tags?: string[];
   badge?: {
@@ -33,6 +36,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   image,
   description,
   price,
+  priceVerified,
   rating,
   tags,
   badge,
@@ -40,11 +44,10 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   onClick,
   reviews
 }) => {
-  // Use mock reviews if not provided, for demo
-  const finalReviews = reviews || {
-    tripadvisor: { rating: rating || 4.5, count: Math.floor(Math.random() * 500) + 50 },
-    trustpilot: { rating: rating ? Math.min(5, rating + 0.2) : 4.8, count: Math.floor(Math.random() * 300) + 20 }
-  };
+  // MSJ-303: never invent reviews or ratings. Third-party scores render only when real ones are passed in;
+  // the bundled seed rating is not a review, so it is not shown either.
+  const finalReviews = reviews ?? {};
+  void rating;
 
   return (
     <motion.div
@@ -64,12 +67,6 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
         
         <div className="absolute top-6 left-6 flex flex-col gap-2">
-          {rating && (
-            <div className="px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-xl flex items-center gap-1.5 text-white text-xs font-bold w-fit">
-              <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-              {rating}
-            </div>
-          )}
           {badge && (
             <div className={`px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider w-fit shadow-lg ${
               badge.variant === 'success' ? 'bg-emerald-500 text-white' :
@@ -82,9 +79,10 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
           )}
         </div>
 
-        {price && (
+        {/* MSJ-297: seed prices are never shown; a confirmed price arrives with partner listings. */}
+        {canShowPrice({ price, priceVerified }) && (
           <div className="absolute top-6 right-6 px-4 py-2 bg-white rounded-2xl shadow-lg text-slate-900 font-bold text-sm">
-            from ${price}
+            ${price}
           </div>
         )}
 

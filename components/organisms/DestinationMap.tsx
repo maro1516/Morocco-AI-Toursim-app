@@ -21,8 +21,13 @@ export interface DestinationMapProps {
   onOpen: (city: City) => void;
 }
 
-const DestinationMap: React.FC<DestinationMapProps> = ({ city, nearby, onOpen }) => {
+/** MSJ-280: only places within this straight-line distance are called "nearby". */
+export const NEAR_KM = 250;
+
+const DestinationMap: React.FC<DestinationMapProps> = ({ city, nearby: all, onOpen }) => {
   const { t } = useI18n();
+  const isNear = (all[0]?.km ?? Infinity) <= NEAR_KM;
+  const nearby = isNear ? all.filter((n) => n.km <= NEAR_KM) : all.slice(0, 3);
   if (!city.coordinates) return null;
   const here: [number, number] = [city.coordinates.lat, city.coordinates.lng];
   const landmarks = (city.places ?? []).filter((p) => p.coordinates);
@@ -61,7 +66,7 @@ const DestinationMap: React.FC<DestinationMapProps> = ({ city, nearby, onOpen })
       </div>
       {nearby.length > 0 && (
         <figcaption className="mt-3 text-xs text-slate-600">
-          <span className="font-semibold text-slate-800">{t('map.nearby')}</span>{' '}
+          <span className="font-semibold text-slate-800">{t(isNear ? 'map.nearby' : 'map.closest')}</span>{' '}
           {nearby.map(({ place, km }, i) => (
             <React.Fragment key={place.id}>
               {i > 0 && ' · '}

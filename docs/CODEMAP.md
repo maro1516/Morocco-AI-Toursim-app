@@ -41,7 +41,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/atoms/Badge.tsx` | Badge UI | 21 |
 | `components/atoms/ConfirmModal.tsx` | ConfirmModal UI | 80 |
 | `components/atoms/Notification.tsx` | NotificationType UI | 46 |
-| `components/atoms/RichText.tsx` | Safe renderer for AI Markdown (bold, bullets) | 34 |
+| `components/atoms/RichText.tsx` | Safe renderer for Markdown subset (bold, bullets, `/destinations/` links only, MSJ-285) | 37 |
 | `components/fintech/TourPay.tsx` | Payment UI (mock) | 189 |
 | `components/map/MapKit.tsx` | Shared Leaflet setup: icons, tiles, FitToPoints, Morocco view | 46 |
 | `components/molecules/ExpenseRow.tsx` | ExpenseRow UI | 60 |
@@ -107,7 +107,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/CreditsPage.tsx` | /credits: photo authors and licences (MSJ-158) | 33 |
 | `components/atoms/PhotoCredit.tsx` | Caption under a photo (never an overlay) | 29 |
 | `components/atoms/LegalIdentity.tsx` | Legal identity block from config/legal.ts (empty until MSJ-129) | 6 |
-| `components/organisms/DestinationMap.tsx` | Lazy destination map: place, landmarks, 5 nearest destinations (MSJ-167) | 79 |
+| `components/organisms/DestinationMap.tsx` | Lazy destination map: place, landmarks, nearest destinations; "nearby" only within 250 km, else 3 closest (MSJ-167, MSJ-280) | 84 |
 | `components/organisms/ExploreMap.tsx` | Interactive map (MSJ-249..256): ask the map, mood/season/region filters, Surprise me, city guide card, add to trip, trip route; lazy from Destinations | 237 |
 | `components/InstallAppBanner.tsx` | Install banner, only from the 2nd visit (MSJ-171) | 69 |
 | `components/LegalPage.tsx` | Privacy/terms renderer for data/legal.json (tables, draft badge) | 71 |
@@ -120,13 +120,13 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/geo.ts` | Straight-line km and nearest places | 22 |
 | `services/route.ts` | Paths <-> tabs (pushState/popstate); /planner?dest handled by the planner | 29 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
-| `scripts/prerender.mjs` | Static HTML for every public page, 404, sahara, credits, planner; guards | 337 |
+| `scripts/prerender.mjs` | Static HTML for every public page, 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287) | 439 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166) | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
-| `scripts/lint-content.mjs` | Content lint (duplicates, conflicts, gaps incl. missing coordinates) → docs/content-gaps.md | 103 |
-| `scripts/content.mjs` | Shared content helpers (nameKey, thingsToSee, commonsDirect) | 39 |
+| `scripts/lint-content.mjs` | Content lint (duplicates incl. alias spellings, conflicts, venue photos reused, unlinked destinations in guides, gaps) → docs/content-gaps.md | 128 |
+| `scripts/content.mjs` | Shared content helpers (nameKey with place aliases MSJ-279, thingsToSee, commonsDirect) | 41 |
 | `scripts/photo-credits.mjs` | Fetches Commons author/licence (needs Commons access) | 37 |
-| `scripts/photo-files.mjs` | Lists every photo file used | 28 |
+| `scripts/photo-files.mjs` | Lists every photo file used, with readable de-duplicated labels for /credits (MSJ-278) | 58 |
 | `scripts/e2e.mjs` | 8 journeys + axe (local or E2E_BASE) | 159 |
 | `e2e/prod-smoke.spec.ts` | Playwright smoke of key routes (MSJ-156) | 74 |
 | `e2e/consent.spec.ts` | Playwright: no analytics before consent (MSJ-163) | 53 |
@@ -155,7 +155,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261203000024_vat_report.sql` | `vat_rules` (CGI 2026 rates and art. 106 exclusions), `expenses.supplier_ice`, view `vat_lines` (MSJ-34) | 70 |
 | `supabase/tests/shim.sql` · `run-local.sh` | Replay all migrations on local Postgres 16 and run SQL suites (`sudo -u postgres bash supabase/tests/run-local.sh <test.sql>`) | 90 |
 | `supabase/tests/vat_msj34_test.sql` | VAT rules and view: 17 checks (rates, art. 106, ICE, isolation) | 90 |
-| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210): words, titles, descriptions, canonical, H1, JSON-LD, alt, links; runs in CI | 170 |
+| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210) + content guards: stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
 | `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
@@ -171,5 +171,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/senses.ts` · `data/senses.json` | One sensory line per destination, EN/FR/AR; draft until owner fact check (MSJ-246) | 15 |
 | `services/hiddenGems.ts` · `components/HiddenGemCard.tsx` · `components/AdminHiddenGem.tsx` | Hidden gem of the week: read current, admin schedules; card hidden when none (MSJ-248) | 150 |
 | `supabase/migrations/20261203000025_hidden_gems.sql` | `hidden_gems` table, RLS: public reads published started gems, admins write (MSJ-248); tests `supabase/tests/hidden_gems_msj248_test.sql` 5/5 | 35 |
+| `supabase/migrations/20261204000026_places_camp_and_venue_photos.sql` | 'Camp' place type, venue photos cleared, one spelling per place, Historic Town type (MSJ-277/279/281/287). NOT applied: owner approval | 25 |
+| `scripts/site-crawl.mjs` | Playwright phone crawl (390x844): dead links, broken images, alt, horizontal scroll, tap targets, console errors; `crawl` job in deploy-prod.yml (MSJ-288) | 111 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |

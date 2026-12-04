@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
       className="fixed top-0 left-0 w-full z-50 glass-effect border-b border-slate-200/50 shadow-lg h-16 md:h-20"
     >
       <div className="w-full h-full px-4 md:px-8 flex items-center justify-between">
-        <a href="/" aria-label={`${BRAND}, home`} className="flex-shrink-0 flex items-center gap-2 md:gap-3 cursor-pointer group" onClick={(e) => { e.preventDefault(); setActiveTab('home'); }}>
+        <a href="/" aria-label={`${BRAND}, home`} className="flex-shrink-0 flex items-center gap-2 md:gap-3 min-h-[44px] cursor-pointer group" onClick={(e) => { e.preventDefault(); setActiveTab('home'); }}>
           <div className="flex flex-col -space-y-1">
             <span className="text-[10px] md:text-xs font-bold tracking-[0.2em] text-cedar uppercase group-hover:text-gold transition-colors">Morocco</span>
             <span className="text-lg md:text-2xl font-serif font-black tracking-tight text-gold group-hover:text-cedar transition-colors">AI Tour</span>
@@ -197,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           <button 
             onClick={() => setIsBasketOpen(true)}
             aria-label={reservationsCount > 0 ? `${t('nav.basket')} (${reservationsCount})` : t('nav.basket')}
-            className="relative p-2 text-slate-500 hover:text-gold transition-all"
+            className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-slate-500 hover:text-gold transition-all"
           >
             <ShoppingBag className="w-5 h-5 md:w-6 h-6" />
             {reservationsCount > 0 && (
@@ -290,7 +290,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           ) : (
             <button 
               onClick={() => setIsAuthModalOpen(true)}
-              className="px-4 md:px-6 py-2 md:py-2.5 bg-slate-900 text-white rounded-full text-xs md:text-sm font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
+              className="min-h-[44px] px-4 md:px-6 py-2 md:py-2.5 bg-slate-900 text-white rounded-full text-xs md:text-sm font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
             >
               {t('nav.signIn')}
             </button>
@@ -298,7 +298,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-slate-500 hover:text-gold transition-all bg-slate-50 rounded-full"
+            className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-slate-500 hover:text-gold transition-all bg-slate-50 rounded-full"
             aria-label={isMobileMenuOpen ? t('nav.menuClose') : t('nav.menuOpen')}
             aria-expanded={isMobileMenuOpen}
           >

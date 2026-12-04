@@ -1,39 +1,38 @@
 # STATE — read first, keep under 40 lines
 
-**Current sprint:** 3 (TRL7 → TRL8), gate check MSJ-115 in progress  ·  **Updated:** 2026-12-03
+**Current sprint:** 3 (TRL7 → TRL8), gate check MSJ-115 in progress  ·  **Updated:** 2026-12-04
 **Mode:** autonomous. Human work is deferred and tracked in Jira epic MSJ-95 (ADR-007). Older run notes: git history.
 
 ## Live
-- https://moroccoaitour.com (Firebase Hosting). Deploy = merge to `master` (deploy-prod.yml: tests, build, SEO, smoke, rollback).
-- Release v1.1.0 (2026-12-03): preprod promoted (map MSJ-249). Branch `release/v1.1.0`; rollback point `release/v1.0.1`.
-- `preprod` → pp.moroccoaitour.com is blocked: preprod secret `FIREBASE_SERVICE_ACCOUNT` missing (ADR-012). CI `test` runs.
-- Supabase: all 25 repo migrations applied in production (checked 2026-12-03). Org still on the **Free** plan.
-- AI off (`data/site.json` aiEnabled false). `ai` function answers not_configured until the Gemini key (MSJ-124).
+- https://moroccoaitour.com. Deploy = branch → PR into `preprod` (CI test) → PR `preprod` → `master` → deploy-prod.yml
+  (tests, build, SEO, Firebase deploy, smoke test, auto-rollback) → `crawl` job (phone crawl of the live site, MSJ-288).
+- Live code: master 8cbfc14 (v1.1.0 + audit fixes, site feedback FB-22..36, map quick wins MSJ-258). Rollback point `release/v1.0.1`.
+- `preprod` site pp.moroccoaitour.com: Firebase site `moroccoaitour-pp` missing (MSJ-273); its deploy job always fails, CI test still runs.
+- Supabase: migrations 001-025 applied. **026-029 in repo, NOT applied** (owner). `ai` function v5 (map_query, MSJ-266 limits).
+- AI off (`data/site.json`); since 2026-12-04 the app sends no AI request at all while off. Org still on Free plan.
 
-## Last run (2026-12-03 evening)
-- MSJ-249 interactive map done (MSJ-250..256): `components/organisms/ExploreMap.tsx`, `services/mapQuery.ts`, task
-  `map_query` in the `ai` function. PR #8 merged into preprod; PR #9 preprod → master open (agent merge blocked).
-- Audit + plan "Map to booking in 60 seconds": https://claude.ai/artifact/Qbe3fLrroYy7EYGjRQNeuY
-- Found: no partner, listing or calendar tables; bookings are free-text `item_name` + date, no partner sees them.
-- New epic MSJ-257 (live availability, real-time confirmation): agent tickets MSJ-258..264, human MSJ-265 (under MSJ-95).
-- Compute decision: stay on Supabase, Pro ($25/month, checked today) before the first partner takes live bookings;
-  no Google Cloud migration now. MSJ-134 is marked done but the org is Free (comment added).
+## Last run (2026-12-04)
+- Shipped: MSJ-266/267/268/272 (PR #13/#14), FB-22..36 (PR #15/#16), crawl fixes (#17-#22: AI calls while off, favicon,
+  CSP connect-src for map tiles in the service worker), MSJ-258 (#23/#24). Jira closed with evidence.
+- Built, merged to preprod, not applied: 027 partners/listings/calendars (MSJ-259, 22/22), 028+029 request_booking +
+  availability_summary (MSJ-260, 17/17, 50-way race → 1 wins).
+- 026 (catalogue: Camp type, venue photos, spellings, Historic Town) waits for the owner: MSJ-277/279/281/287 stay open.
 
 ## Next tasks (in order)
-1. MSJ-258 map quick wins: starter chips, home "Where to?" card (no Leaflet on home), remembered dates — frontend.
-2. MSJ-259 partners, listings, listing_days + RLS (new migration, local tests, list in MSJ-233) — backend.
-3. MSJ-260 atomic hold/booking RPC + availability_summary (50 parallel requests → 1 wins) — backend.
-4. MSJ-261 expiry + alternatives, MSJ-262 partner reply links, then MSJ-263 partner inbox, MSJ-264 map booking.
-5. human: merge PR #9 · upgrade Supabase to Pro (MSJ-134/183) · 3 pilot partners (MSJ-265) · Gemini key (MSJ-124).
+1. human: run 026 in the Supabase SQL editor (then agent verifies and closes MSJ-277/279/281/287) · MSJ-270 leaked passwords.
+2. human: approve 027 → 028 → 029 (apply in this order) before any partner goes live.
+3. MSJ-261 expiry + alternatives (pg_cron) · MSJ-262 partner one-tap reply links — backend.
+4. MSJ-263 partner inbox · MSJ-264 map availability pins + "Book this route" (uses availability_summary) — frontend.
+5. human: Supabase Pro before live bookings (MSJ-134/183) · 3 pilot partners (MSJ-265) · Gemini key (MSJ-124) · MSJ-273.
 
 ## Blockers
-- Production promotion of the map: PR #9 needs the owner's merge.
-- Live bookings need Supabase Pro (Free pauses after 1 week idle, no backups) and real partners (MSJ-265).
-- e2e exits 1 on a pre-existing serious a11y contrast item: planner after a quick trip (`.bg-white/20`, journey 13).
-- `map_query` not live until the `ai` Edge Function is redeployed. FR/AR `map.*` strings need native proofreading.
+- Agent cannot apply production migrations (safety check): owner runs them. Live bookings also need Pro + real partners.
+- Pre-existing SQL test gaps: rls_003 #1,2,5 (expects seeded cities), rls_isolation #21 (no adult flag). Not caused by 027-029.
+- FR/AR strings added 2026-12-04 (map.*, when.*, whereTo.*, senses) need native proofreading (MSJ-207).
 
 ## Key references
 - Supabase project: bdketbmewlhnjbdzlkhb (eu-west-1, Free plan) · org uddkpruirzlobzalbive
 - Firebase project: gen-lang-client-0843107815 · Domain: moroccoaitour.com (Spaceship DNS)
 - Jira: moroccosojourn.atlassian.net, project MSJ (map in docs/JIRA.md) · Done transition 51
-- Tests: `npx vitest run` · `npm run e2e` (after `npx vite preview --port 4173`) · Deno `supabase/functions/ai/tasks_test.ts` · SQL `supabase/tests/run-local.sh`
+- Tests: `npx vitest run` · `npm run e2e` · `npm run crawl` · SQL `supabase/tests/run-local.sh <file>` and `booking_race.sh`
+  (run as the `postgres` user on a copy of supabase/ outside the home folder)

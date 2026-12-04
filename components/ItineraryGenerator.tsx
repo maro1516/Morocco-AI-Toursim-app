@@ -316,7 +316,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
   const handleResearchLocation = (location: string) => {
     const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(location + ' Morocco tourism attractions')}`;
-    window.open(searchUrl, '_blank');
+    window.open(searchUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -423,7 +423,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                 <button
                   key={s.id}
                   onClick={() => {
-                    setStyle(s.id as any);
+                    setStyle(s.id as typeof style);
                     if (s.id === 'business') setIsBusinessTrip(true);
                     else setIsBusinessTrip(false);
                   }}
@@ -657,7 +657,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       type="number"
                       aria-label={item.label}
                       value={budgetBreakdown.breakdown[item.key as keyof BudgetResult['breakdown']]}
-                      onChange={(e) => updateBreakdown(item.key as any, parseInt(e.target.value) || 0)}
+                      onChange={(e) => updateBreakdown(item.key as keyof BudgetResult['breakdown'], parseInt(e.target.value) || 0)}
                       className="w-full text-lg font-bold text-slate-900 bg-transparent border-none focus:ring-0 p-0"
                     />
                   </div>
@@ -689,13 +689,13 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-3xl font-serif font-bold mb-2">{result.title}</h3>
-                    <p className="opacity-90 leading-relaxed max-w-2xl">{result.summary}</p>
+                    <p className="leading-relaxed max-w-2xl">{result.summary}</p>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <div className="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
+                    <div className="bg-black/25 px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
                       {season}
                     </div>
-                    <div className="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
+                    <div className="bg-black/25 px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
                       {style}
                     </div>
                   </div>
@@ -721,11 +721,11 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       {emailStatus === 'sent' ? t('planner.emailed') : t('planner.email')}
                     </button>
                     </>) : (
-                      <p className="w-full text-sm text-white/80">{t('planner.signInToSave')}</p>
+                      <p className="w-full text-sm text-white">{t('planner.signInToSave')}</p>
                     )}
                     <button 
                       onClick={handleShare}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-gold/20 text-gold-deep rounded-xl text-sm font-bold hover:bg-gold/30 transition-all"
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all"
                     >
                       <Share2 className="w-4 h-4" />
                       {t('planner.share')}
@@ -825,7 +825,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Hotel className="w-4 h-4 text-marrakech" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Stay</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Stay</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.hotel.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.hotel.description}</p>
@@ -836,7 +836,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Landmark className="w-4 h-4 text-blue-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Visit</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Visit</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.monument.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.monument.description}</p>
@@ -846,7 +846,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Beer className="w-4 h-4 text-orange-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Evening</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Evening</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.bar.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.bar.description}</p>
@@ -856,7 +856,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <CalendarIcon className="w-4 h-4 text-emerald-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Event</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Event</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.event.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.event.description}</p>
@@ -917,7 +917,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                 <h4 className="text-xl font-serif font-bold mb-4">Route Insights</h4>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Total Distance (km)</span>
+                    <span className="text-sm text-white/75">Total Distance (km)</span>
                     <input 
                       type="number"
                       aria-label="Total Distance (km)"
@@ -927,7 +927,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                     />
                   </div>
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Travel Time (hours)</span>
+                    <span className="text-sm text-white/75">Travel Time (hours)</span>
                     <input 
                       type="number"
                       aria-label="Travel Time (hours)"
@@ -937,7 +937,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                     />
                   </div>
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Efficiency Score (%)</span>
+                    <span className="text-sm text-white/75">Efficiency Score (%)</span>
                     <div className="flex items-center gap-2">
                       <input
                         aria-label="Efficiency Score (%)" 
@@ -945,7 +945,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                         min="0" max="100"
                         value={routeInsights?.efficiencyScore || 0}
                         onChange={(e) => updateRouteInsights('efficiencyScore', parseInt(e.target.value) || 0)}
-                        className="w-12 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-gold"
+                        className="w-12 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-gold-soft"
                       />
                       <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
                         <div 
@@ -955,7 +955,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-white/40 leading-relaxed mt-4">
+                  <p className="text-xs text-white/75 leading-relaxed mt-4">
                     {routeInsights && routeInsights.efficiencyScore > 80 
                       ? "This route is highly optimized with minimal backtracking." 
                       : "We've balanced travel time with your preferred interests."}

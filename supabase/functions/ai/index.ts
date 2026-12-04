@@ -3,8 +3,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { isConfigured, MODEL } from './gemini.ts';
 import { BadRequest, TASKS } from './tasks.ts';
-
-const LIMIT_PER_HOUR = { user: 60, guest: 20 };
+import { clientIp, decide } from './ratelimit.ts';
 
 // Browsers may call this function only from our own sites (MSJ-9); other sites get our origin back and are refused.
 const ALLOWED_ORIGINS = new Set([
@@ -62,14 +61,17 @@ Deno.serve(withCors(async (req) => {
   if (!userId && !task.guestAllowed) return reply(401, { error: 'sign_in_required' });
   if (!isConfigured()) return reply(503, { error: 'not_configured' });
 
-  const ip = (req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
-  const clientKey = userId ? null : await sha256(`${ip}:${Deno.env.get('SUPABASE_URL')}`);
+  // MSJ-266: key guests on the platform-added hop (never the client-sent one), cap all guests together,
+  // and refuse the call if the counters cannot be read (fail closed).
+  const clientKey = userId ? null : await sha256(`${clientIp(req.headers)}:${Deno.env.get('SUPABASE_URL')}`);
   const since = new Date(Date.now() - 3600_000).toISOString();
-  const counter = admin.from('ai_usage').select('id', { count: 'exact', head: true }).gte('created_at', since);
-  const { count, error: countError } = await (userId ? counter.eq('user_id', userId) : counter.eq('client_key', clientKey));
-  if (countError) console.error('rate-limit count failed', countError.message);
-  if ((count ?? 0) >= (userId ? LIMIT_PER_HOUR.user : LIMIT_PER_HOUR.guest)) {
-    return reply(429, { error: 'rate_limited' });
+  const counter = () => admin.from('ai_usage').select('id', { count: 'exact', head: true }).gte('created_at', since);
+  const own = await (userId ? counter().eq('user_id', userId) : counter().eq('client_key', clientKey));
+  const allGuests = userId ? undefined : await counter().is('user_id', null);
+  const verdict = decide(Boolean(userId), own, allGuests);
+  if (!verdict.ok) {
+    if (verdict.status === 503) console.error('rate-limit count failed', String((own.error ?? allGuests?.error) ?? 'null count'));
+    return reply(verdict.status, { error: verdict.error });
   }
 
   try {

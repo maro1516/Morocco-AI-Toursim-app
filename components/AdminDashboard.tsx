@@ -307,7 +307,8 @@ export const AdminDashboard: React.FC<{
                           <button 
                             onClick={() => {
                               const select = document.getElementById(`role-select-${user.id}`) as HTMLSelectElement;
-                              handleUpdateUserRole(user.id, select.value as any);
+                              const role = USER_ROLES.find((r) => r === select.value);
+                              if (role) handleUpdateUserRole(user.id, role);
                             }}
                             className="p-1.5 bg-slate-900 text-white rounded-lg hover:bg-gold transition-all"
                             title="Validate Role Change"

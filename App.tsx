@@ -8,6 +8,7 @@ import { CityCard } from './components/CityCard';
 import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
 import { QuickStart } from './components/QuickStart';
+import { WhereToCard } from './components/molecules/WhereToCard';
 import { DarijaCard } from './components/DarijaCard';
 import { MoroccoClock } from './components/MoroccoClock';
 import { HiddenGemCard } from './components/HiddenGemCard';
@@ -117,6 +118,17 @@ const App: React.FC = () => {
     window.scrollTo(0, 0);
   }, []);
   const setActiveTab = useCallback((tab: Tab) => go(tab), [go]);
+  // MSJ-258: home "Where to?" opens /destinations scrolled to the interactive map (it mounts after the page transition).
+  const openMap = useCallback(() => {
+    go('destinations');
+    let tries = 0;
+    const scroll = () => {
+      const el = document.querySelector('[data-explore-map]');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (tries++ < 20) setTimeout(scroll, 100);
+    };
+    setTimeout(scroll, 100);
+  }, [go]);
 
   useEffect(() => {
     const onPop = () => {
@@ -224,6 +236,7 @@ const App: React.FC = () => {
                 onBuildNow={() => openPlanner('go=1')}
                 onPlanCity={(c) => openPlanner(`dest=${encodeURIComponent(citySlug(c))}&go=1`)}
               />
+              <WhereToCard onOpen={openMap} />
               <HiddenGemCard />
               <div className="grid gap-3 sm:grid-cols-2 items-start">
                 <DarijaCard />

@@ -27,7 +27,7 @@ export const normText = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '')
 const INTENTS: { words: string[]; tags: string[]; label: string }[] = [
   { words: ['beach', 'beaches', 'plage', 'plages', 'sea', 'ocean', 'coast', 'surf', 'kite'], tags: ['Beach', 'Surf', 'Kitesurf'], label: 'beaches' },
   { words: ['desert', 'sahara', 'dune', 'dunes', 'camel'], tags: ['Desert', 'Camping', 'Stargazing'], label: 'desert' },
-  { words: ['mountain', 'mountains', 'hike', 'hiking', 'trek', 'atlas', 'montagne'], tags: ['Hiking', 'Mountains', 'Nature'], label: 'mountains' },
+  { words: ['mountain', 'mountains', 'hike', 'hiking', 'trek', 'atlas', 'montagne', 'montagnes', 'randonnee'], tags: ['Hiking', 'Mountains', 'Nature'], label: 'mountains' },
   { words: ['food', 'eat', 'cuisine', 'seafood', 'manger'], tags: ['Food', 'Seafood'], label: 'food' },
   { words: ['medina', 'medinas', 'history', 'historic', 'culture', 'art', 'artisans', 'souk', 'souks'], tags: ['History', 'Culture', 'Architecture', 'Artisans'], label: 'culture' },
 ];

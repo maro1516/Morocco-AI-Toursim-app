@@ -1,6 +1,6 @@
 -- MSJ-292: internal documents live in the database behind IAM, not in the public JavaScript bundle.
 -- First document: the business plan and functional specification (moved from components/BusinessPlanPage.tsx).
--- Read needs business_plan.read, write needs business_plan.edit (both admin-only, see migration 027).
+-- Read needs business_plan.read, write needs business_plan.edit (both admin-only, see migration 030).
 create table if not exists public.internal_documents (
   slug       text primary key check (slug ~ '^[a-z0-9-]+$'),
   title      text not null check (length(title) between 3 and 200),

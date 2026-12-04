@@ -1,4 +1,4 @@
-// IAM on the client: the permission keys the database knows (migration 027) and a helper to read them.
+// IAM on the client: the permission keys the database knows (migration 030) and a helper to read them.
 // The database is the authority: these checks only decide what is drawn. Every protected row is
 // filtered by RLS with private.has_permission(), so hiding a button is never the only protection.
 import { supabase } from './supabaseClient';

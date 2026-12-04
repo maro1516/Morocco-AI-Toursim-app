@@ -35,7 +35,7 @@ export async function loadDocVersions(slug: string, limit = 20): Promise<DocVers
   return (data ?? []).map((v: { id: number; title: string; body: InternalDocBody; saved_at: string }) => ({ id: v.id, title: v.title, body: v.body, savedAt: v.saved_at }));
 }
 
-/** Same rules as private.valid_internal_doc in migration 029, so the editor can say what is wrong before saving. */
+/** Same rules as private.valid_internal_doc in migration 032, so the editor can say what is wrong before saving. */
 export function docProblems(title: string, body: InternalDocBody): string[] {
   const out: string[] = [];
   if (title.trim().length < 3 || title.trim().length > 200) out.push('Title: 3 to 200 characters.');

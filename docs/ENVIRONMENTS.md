@@ -22,7 +22,7 @@ opens it. New work ships as `envs: ['development', 'preprod']`; promoting it is 
 `'production'`, which then goes `preprod` → `master` like any change. Unlisted screens follow the role
 rules in `services/navigation.ts`.
 
-## Roles and IAM (migration 027)
+## Roles and IAM (migration 030)
 - **Roles** (`public.user_roles`): what kind of user someone is (traveller, employee, agency…).
 - **Permissions** (`public.iam_permissions`) and the **role → permission map** (`public.iam_role_permissions`):
   what a role may do. The app reads `public.my_permissions()`; RLS calls `private.has_permission()`.

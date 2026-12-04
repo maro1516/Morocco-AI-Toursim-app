@@ -188,12 +188,12 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/atoms/EnvBanner.tsx` | Environment pill on non-production builds (ADR-013) | 15 |
 | `components/BusinessPlanPage.tsx` | Admin-only business plan, loaded from `internal_documents` (RLS `business_plan.read`), block renderer, Edit button with `business_plan.edit` (MSJ-292) | 110 |
 | `components/BusinessPlanEditor.tsx` | Structured editor: sections, paragraphs, lists, checklists, tables; history + restore; stale-copy error (MSJ-292) | 250 |
-| `services/internalDocs.ts` | Internal docs: load, `save_internal_document` RPC, versions, `docProblems` (same rules as migration 029) | 80 |
-| `supabase/migrations/20261204000029_internal_documents_editor.sql` | Body shape check, `internal_document_versions` history, `save_internal_document()` with stale-copy check (MSJ-292) | 110 |
+| `services/internalDocs.ts` | Internal docs: load, `save_internal_document` RPC, versions, `docProblems` (same rules as migration 032) | 80 |
+| `supabase/migrations/20261204000032_internal_documents_editor.sql` | Body shape check, `internal_document_versions` history, `save_internal_document()` with stale-copy check (MSJ-292) | 110 |
 | `supabase/tests/doc_editor_msj292_test.sql` | 12 checks: save, stale copy refused, bad shape refused, history, permissions | 55 |
 | `test/BusinessPlanEditor.test.tsx` | Editor: permission gate, edit + save, new section, stale error, restore | 110 |
-| `supabase/migrations/20261204000027_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
-| `supabase/migrations/20261204000028_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |
+| `supabase/migrations/20261204000030_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
+| `supabase/migrations/20261204000031_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |
 | `supabase/tests/iam_msj291_test.sql` | 20 checks: sole admin, allow-list, admin-only permissions, IAM RLS, business plan RLS | 70 |
 | `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
 | `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |

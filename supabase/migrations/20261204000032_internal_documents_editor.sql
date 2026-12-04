@@ -2,7 +2,7 @@
 -- 1. The body shape is checked in Postgres, so a bad save can never break the page.
 -- 2. Every save keeps the previous version (history, restore).
 -- 3. Saves go through save_internal_document(), which refuses a save made on an outdated copy.
--- Security invoker everywhere: RLS (business_plan.edit / business_plan.read, migration 028) decides.
+-- Security invoker everywhere: RLS (business_plan.edit / business_plan.read, migration 031) decides.
 
 -- 1. Shape: { kicker?, intro?, sections: [{ id, title, blocks: [p | list | checklist | table] }] }
 create or replace function private.valid_internal_doc(_body jsonb)

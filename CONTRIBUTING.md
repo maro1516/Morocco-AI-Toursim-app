@@ -20,5 +20,5 @@ feat/MSJ-123-short-name ──PR──▶ preprod ──PR──▶ master
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`), Jira key in the PR title.
 - Database changes = a new file in `supabase/migrations/` (never edit an applied one) + a SQL test.
 - New screens start in `['development', 'preprod']` in `config/features.ts`; adding `'production'` is its own PR.
-- Admin-only things are IAM permissions (migration 027), checked in Postgres, never only in the UI.
+- Admin-only things are IAM permissions (migration 030), checked in Postgres, never only in the UI.
 - No secrets in the repo. Public Supabase URL/key per environment live in `.env.<mode>`.

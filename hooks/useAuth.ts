@@ -19,14 +19,15 @@ export const useAuth = () => {
     setRole(currentUser?.role ?? 'user');
   }, [currentUser?.id, currentUser?.role]);
 
+  const sessionReady = useSyncExternalStore(subscribeSession, isSessionReady, isSessionReady);
   const storedDemo = useDemoRole();
   const mayViewAs = can(currentUser, 'view_as.use');
   const demoRole = mayViewAs ? storedDemo : null;
 
   // A demo role left in this tab by a previous admin session is dropped once we know the account can't use it.
   useEffect(() => {
-    if (storedDemo && isSessionReady() && !mayViewAs) setDemoRole(null);
-  }, [storedDemo, mayViewAs]);
+    if (storedDemo && sessionReady && !mayViewAs) setDemoRole(null);
+  }, [storedDemo, sessionReady, mayViewAs]);
 
   /** A role the account holds switches the real view; any other role opens a demo profile (admins only). */
   const setActiveRole = (role: User['role']) => {

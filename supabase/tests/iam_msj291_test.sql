@@ -17,7 +17,7 @@ create function pg_temp.check(test text, got text, want text) returns void langu
   insert into r91 (test, passed, detail) values (test, coalesce(got, '<null>') like want, coalesce(got, '<null>'));
 $$;
 -- The owner account (m.chaabani@enim.ac.ma) exists, as in production; run-local.sh creates it locally.
--- Its sign-up trigger, or migration 027 for an existing account, gave it admin + super_admin.
+-- Its sign-up trigger, or migration 030 for an existing account, gave it admin + super_admin.
 insert into auth.users (id, email, aud, role) values
   ('a9100000-0000-4000-8000-000000000002', 'traveller@t91.local', 'authenticated', 'authenticated');
 select id::text as owner_id from auth.users where email = 'm.chaabani@enim.ac.ma' \gset

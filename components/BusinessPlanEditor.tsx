@@ -6,7 +6,7 @@ import {
 } from '../services/internalDocs';
 
 // MSJ-292: admin editor for the business plan. Structured fields (no HTML), checked by the same rules as
-// the database (migration 029). Saving refuses an outdated copy; every save keeps the previous version.
+// the database (migration 032). Saving refuses an outdated copy; every save keeps the previous version.
 
 const input = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold';
 const iconBtn = 'inline-flex items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30';

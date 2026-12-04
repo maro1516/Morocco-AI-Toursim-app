@@ -113,8 +113,8 @@ step (finance approves), and nothing in the app could approve or reject it.
 - **Decision:** development / preprod / production, each with its own build mode (`VITE_APP_ENV`) and preprod
   with its own free Supabase project (`enxrdrnxymkzmdregfly`), migrated by CI. Screens are organised per
   environment in `config/features.ts`. Access to internal tools is an IAM permission map in Postgres
-  (migration 027): admin-only permissions locked to admin roles, admin roles locked to an email allow-list
-  (today only m.chaabani@enim.ac.ma). Internal documents live in `internal_documents` behind RLS (migration 028).
+  (migration 030): admin-only permissions locked to admin roles, admin roles locked to an email allow-list
+  (today only m.chaabani@enim.ac.ma). Internal documents live in `internal_documents` behind RLS (migration 031).
 - **Consequences:** two free projects is the Free-plan limit; preprod pauses after a week idle (wakes on use).
   Production migrations stay a deliberate owner step. See docs/ENVIRONMENTS.md.
 

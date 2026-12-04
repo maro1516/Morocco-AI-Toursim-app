@@ -64,4 +64,11 @@ describe('ExploreMap (offline guide, AI off)', () => {
     expect(narrowed).toBeGreaterThan(0);
     expect(narrowed).toBeLessThan(total);
   });
+  it('runs a starter chip in one tap (MSJ-258)', () => {
+    render(<ExploreMap />);
+    fireEvent.click(screen.getByRole('button', { name: 'Desert' }));
+    expect(screen.getByText(/From our guide/)).toBeTruthy();
+    const list = screen.getByRole('list', { name: 'Interactive map of Morocco' });
+    expect(within(list).getByRole('button', { name: 'Merzouga' })).toBeTruthy();
+  });
 });

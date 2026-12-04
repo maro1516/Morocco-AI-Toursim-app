@@ -108,7 +108,10 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/atoms/PhotoCredit.tsx` | Caption under a photo (never an overlay) | 29 |
 | `components/atoms/LegalIdentity.tsx` | Legal identity block from config/legal.ts (empty until MSJ-129) | 6 |
 | `components/organisms/DestinationMap.tsx` | Lazy destination map: place, landmarks, nearest destinations; "nearby" only within 250 km, else 3 closest (MSJ-167, MSJ-280) | 84 |
-| `components/organisms/ExploreMap.tsx` | Interactive map (MSJ-249..256): ask the map, mood/season/region filters, Surprise me, city guide card, add to trip, trip route; lazy from Destinations | 237 |
+| `components/organisms/ExploreMap.tsx` | Interactive map (MSJ-250..256): ask, filters, surprise, route, guide card; starter chips + When/who sheet (MSJ-258) | 262 |
+| `components/molecules/WhenWho.tsx` | Dates (this weekend / next week / pick) and travellers counter, kept on device (MSJ-258) | 69 |
+| `components/molecules/WhereToCard.tsx` | Home "Where to?" card: SVG pins from destinations, opens the map; no Leaflet (MSJ-258) | 35 |
+| `services/tripWhen.ts` | Trip dates and travellers: thisWeekend, nextWeek, sanitize, useTripWhen (localStorage mat:trip-when) (MSJ-258) | 62 |
 | `components/InstallAppBanner.tsx` | Install banner, only from the 2nd visit (MSJ-171) | 69 |
 | `components/LegalPage.tsx` | Privacy/terms renderer for data/legal.json (tables, draft badge) | 71 |
 | `config/legal.ts` | Typed legal entity fields (data/legal-entity.json) | 27 |

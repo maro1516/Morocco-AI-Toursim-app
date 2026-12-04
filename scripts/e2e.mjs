@@ -251,8 +251,9 @@ await journey('14 map: home card → starter chip → dates → ask the map → 
   await page.locator('[data-where-to]').click();
   await page.waitForURL('**/destinations');
   await page.locator('[data-explore-map]').scrollIntoViewIfNeeded();
-  await page.getByRole('button', { name: 'Desert' }).click();
-  await expectVisible(page.getByRole('list', { name: 'Interactive map of Morocco' }).getByRole('button', { name: 'Merzouga' }), 'starter answer');
+  await page.getByRole('button', { name: 'Desert', exact: true }).click();
+  // MSJ-307: the cards below the map are the one city list; a map answer narrows them.
+  await expectVisible(page.locator('#dest-grid').getByRole('heading', { name: 'Merzouga' }), 'starter answer');
   await page.getByRole('button', { name: 'This weekend' }).click();
   await page.getByRole('button', { name: 'One more traveller' }).click();
   await expectVisible(page.getByText('3 travellers'), 'traveller count');
@@ -263,11 +264,31 @@ await journey('14 map: home card → starter chip → dates → ask the map → 
   await page.getByRole('button', { name: 'Add this route to my trip' }).click();
   await expectVisible(page.locator('ol li', { hasText: 'Fès' }), 'route in my trip');
   await page.getByRole('region', { name: 'Interactive map of Morocco' }).scrollIntoViewIfNeeded();
-  // The city list under the map (the marker is a button too, but the list works offline and without tiles).
-  await page.getByRole('list', { name: 'Interactive map of Morocco' }).getByRole('button', { name: 'Fès', exact: true }).click();
+  // MSJ-307: the map has no name list any more (the cards are the list); markers work without tiles.
+  await page.locator('.leaflet-marker-icon[title="Fès"]').first().dispatchEvent('click');
   await expectVisible(page.getByRole('article', { name: 'Fès' }), 'guide card');
   await expectVisible(page.getByRole('button', { name: 'In my trip' }), 'city already in trip');
   await scan(page, 'map');
+});
+
+// MSJ-307: one city list with filters, 12 cards first, a sticky trip bar that leads to the route.
+await journey('15 destinations (MSJ-307): filter → add to trip → sticky bar → route', phone, async (page) => {
+  await page.addInitScript(() => localStorage.removeItem('mat_roadmap_v1'));
+  await go(page, '/destinations');
+  const grid = page.locator('#dest-grid');
+  const count = async () => grid.locator(':scope > *').count();
+  if ((await count()) !== 12) throw new Error(`expected 12 cards first, got ${await count()}`);
+  await expectVisible(page.getByRole('button', { name: /^Show all \d+ destinations$/ }), 'show all');
+  await page.getByRole('group', { name: 'Type of place' }).getByRole('button', { name: /^Coast \d+$/ }).click();
+  await expectVisible(grid.getByRole('heading', { name: 'Essaouira' }), 'coast filter');
+  await page.getByRole('group', { name: 'Type of place' }).getByRole('button', { name: /^All \d+$/ }).click();
+  if (await page.locator('[data-trip-bar]').count()) throw new Error('trip bar shown with an empty trip');
+  await grid.getByRole('button', { name: 'Add to trip: Fès' }).click();
+  await grid.getByRole('button', { name: 'Add to trip: Marrakech' }).click();
+  await expectVisible(page.getByText('Your trip: 2 cities'), 'sticky trip bar');
+  await page.getByRole('button', { name: /See route/ }).click();
+  await expectVisible(page.locator('#trip-route li', { hasText: 'Marrakech' }), 'route has the card city');
+  await scan(page, 'destinations');
 });
 
 await browser.close();

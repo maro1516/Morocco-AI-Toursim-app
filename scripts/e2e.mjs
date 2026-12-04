@@ -256,9 +256,17 @@ await journey('13 decide fast: home → ready-made trip → itinerary with route
 });
 
 // MSJ-256: the map is the main way to explore. Ask it a trip, see the route, add it to the trip, tap a city.
-await journey('14 map: ask the map → route → add to trip', phone, async (page) => {
-  await go(page, '/destinations');
+await journey('14 map: home card → starter chip → dates → ask the map → route → add to trip', phone, async (page) => {
+  // MSJ-258: home "Where to?" opens the map; a starter chip answers in one tap; dates and travellers are kept.
+  await go(page, '/');
+  await page.locator('[data-where-to]').click();
+  await page.waitForURL('**/destinations');
   await page.locator('[data-explore-map]').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Desert' }).click();
+  await expectVisible(page.getByRole('list', { name: 'Interactive map of Morocco' }).getByRole('button', { name: 'Merzouga' }), 'starter answer');
+  await page.getByRole('button', { name: 'This weekend' }).click();
+  await page.getByRole('button', { name: 'One more traveller' }).click();
+  await expectVisible(page.getByText('3 travellers'), 'traveller count');
   await page.getByLabel('Ask the map').fill('3 days from Fes');
   await page.getByRole('button', { name: 'Show on map' }).click();
   await expectVisible(page.getByText('From our guide'), 'guide label on the answer');

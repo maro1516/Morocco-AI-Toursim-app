@@ -16,6 +16,15 @@ import { filterCities, parseMapQuery, regionsOf, EMPTY_ANSWER, type MapAnswer, t
 import { MOODS, pickSurprise, teaser, type MoodId, type Season } from '../../services/quickTrips';
 import { track } from '../../services/telemetry';
 import type { City } from '../../types';
+import { WhenWho } from '../molecules/WhenWho';
+
+// MSJ-258: one tap runs a ready question. The query stays in English so the offline guide always understands it.
+export const STARTERS: { key: Key; query: string }[] = [
+  { key: 'map.starter.fes3', query: '3 days from Fès' },
+  { key: 'map.starter.beaches', query: 'beaches' },
+  { key: 'map.starter.desert', query: 'desert' },
+  { key: 'map.starter.mountains', query: 'mountains' },
+];
 
 const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
@@ -67,13 +76,15 @@ const ExploreMap: React.FC = () => {
     track('destination_opened', { city: c.id });
   };
 
-  const ask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = query.trim();
+  const ask = (e: React.FormEvent) => { e.preventDefault(); return run(query); };
+  const starter = (q: string) => { setQuery(q); track('chat_question', { source: 'map_starter' }); return run(q, true); };
+
+  const run = async (raw: string, fromStarter = false) => {
+    const text = raw.trim();
     setNotice(null);
     if (!text) { setAsked(false); setAnswer(EMPTY_ANSWER); return; }
     setAsked(true);
-    track('chat_question', { source: 'map' });
+    if (!fromStarter) track('chat_question', { source: 'map' });
     // AI off (production today): the guide answers at once, labelled as such.
     if (!AI_ENABLED) { setAnswer(parseMapQuery(text, cities)); return; }
     setBusy(true);
@@ -101,6 +112,17 @@ const ExploreMap: React.FC = () => {
         {t(aiKey('map.title', AI_ENABLED))}
       </h2>
       <p className="text-slate-600 text-sm md:text-base max-w-2xl mb-5">{t(aiKey('map.subtitle', AI_ENABLED))}</p>
+
+      <WhenWho />
+
+      <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label={t('map.starters')}>
+        {STARTERS.map((st) => (
+          <button key={st.key} type="button" onClick={() => starter(st.query)}
+            className="min-h-[44px] rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-gold-deep">
+            {t(st.key)}
+          </button>
+        ))}
+      </div>
 
       <form onSubmit={ask} className="flex flex-col sm:flex-row gap-2 mb-4" role="search">
         <label htmlFor="map-ask" className="sr-only">{t('map.ask')}</label>

@@ -2,7 +2,8 @@
 # (Firebase Hosting site `moroccoaitour-pp` in project gen-lang-client-0843107815).
 # Production (moroccoaitour.com) is untouched: it still deploys only through scripts/deploy.sh.
 # Needs the repo secret FIREBASE_SERVICE_ACCOUNT (service-account JSON with the Firebase Hosting Admin role).
-# Backend: same Supabase project as production (no separate preprod database yet).
+# Backend: own Supabase project `moroccoaitour-preprod` (enxrdrnxymkzmdregfly), schema kept in step by the
+# `database` job (supabase db push). Build mode `preprod` reads .env.preprod (ADR-013, docs/ENVIRONMENTS.md).
 name: Deploy preprod
 on:
   push:
@@ -14,9 +15,36 @@ concurrency:
   group: deploy-preprod
   cancel-in-progress: true
 jobs:
+  # Applies every migration in supabase/migrations/ to the preprod database, then the Morocco seed.
+  # Needs secrets SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD_PREPROD (owner adds them once, MSJ-295).
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preprod
+    env:
+      PROJECT_REF: enxrdrnxymkzmdregfly
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_PREPROD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets present
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] || {
+            echo "::error::SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD_PREPROD missing (Settings > Environments > preprod)"; exit 1; }
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      # --include-seed runs supabase/seed/morocco_seed.sql (config.toml [db.seed]); the seed upserts, so reruns are safe.
+      - run: supabase db push --include-all --include-seed --password "$SUPABASE_DB_PASSWORD"
+
   deploy:
+    needs: database
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment:
+      name: preprod
+      url: https://pp.moroccoaitour.com
     env:
       PP_SITE: moroccoaitour-pp
       PP_URL: https://pp.moroccoaitour.com
@@ -30,7 +58,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - run: npm run build:preprod
       - name: Preprod hosting config (own site, never indexed)
         run: |
           jq --arg site "$PP_SITE" '.hosting.site = $site

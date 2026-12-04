@@ -62,6 +62,7 @@ import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
 import { citySlug } from './services/slug';
 import { DemoBanner, SampleDataNote } from './components/atoms/DemoBanner';
+import { EnvBanner } from './components/atoms/EnvBanner';
 import { DEMO_PROFILES, ProfilesPage } from './components/ProfilesPage';
 
 /** Prototype screens on sample data (no card issuer, bank, airline or registry connected). */
@@ -166,7 +167,7 @@ const App: React.FC = () => {
   const [isBasketOpen, setIsBasketOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout } = useAuth();
+  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions } = useAuth();
   const cities = useCities();
   // One bookable activity from each of the first cities that has one (real catalogue data).
   const featuredExperiences = cities
@@ -197,7 +198,7 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     // Company tools and prototypes are role-gated here as well as in the menu (MSJ-157).
-    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role)) return <NotFound key="notfound" go={go} />;
+    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions)) return <NotFound key="notfound" go={go} />;
     const screen = renderScreen();
     // Screens that still run on sample data say so at the top, for every role.
     return SAMPLE_DATA_TABS.has(activeTab) ? <><SampleDataNote />{screen}</> : screen;
@@ -209,7 +210,7 @@ const App: React.FC = () => {
         return (
           <ProfilesPage
             activeRole={activeRole || 'user'}
-            isAdmin={currentUser?.role === 'admin'}
+            isAdmin
             onPick={(role, start) => { setActiveRole(role); setActiveTab(start as Tab); }}
           />
         );
@@ -423,7 +424,7 @@ const App: React.FC = () => {
           </div>
         );
       case 'planner':
-        return <ItineraryGenerator key="planner-content" roadmap={roadmap} onNavigateToSpend={canOpen('spend', activeRole, Boolean(currentUser), currentUser?.role) ? () => setActiveTab('spend') : undefined} onShowNotification={showNotification} />;
+        return <ItineraryGenerator key="planner-content" roadmap={roadmap} onNavigateToSpend={canOpen('spend', activeRole, Boolean(currentUser), currentUser?.role, permissions) ? () => setActiveTab('spend') : undefined} onShowNotification={showNotification} />;
       case 'roadmap':
         return (
           <div className="max-w-7xl mx-auto px-6 py-12">
@@ -549,6 +550,7 @@ const App: React.FC = () => {
         onClear={clearReservations}
       />
 
+      <EnvBanner />
       <Navbar 
         activeTab={activeTab}
         setActiveTab={setActiveTab}

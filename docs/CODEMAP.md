@@ -57,7 +57,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `data/morocco.ts` | Typed export of the dataset + the 12 regions | 12 |
 | `data/stalls.json` | Seed marketplace stalls | 50 |
 | `firebase.json` | Firebase Hosting config (SPA rewrite, cache and security headers) | 16 |
-| `hooks/useAuth.ts` | Current user + view role from the session store | 30 |
+| `hooks/useAuth.ts` | Current user + view role; demo roles ("view as") only with IAM `view_as.use` (MSJ-291) | 45 |
 | `hooks/useReservations.ts` | useReservations UI | 31 |
 | `hooks/useRoadmap.test.ts` | UI | 37 |
 | `hooks/useRoadmap.ts` | useRoadmap UI | 29 |
@@ -78,7 +78,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
 | `services/securityService.ts` | Card number masking | 4 |
-| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles) | 109 |
+| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions) | 111 |
 | `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
 | `supabase/functions/ai/gemini.ts` | Minimal Gemini REST client | 68 |
@@ -181,3 +181,16 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/site-crawl.mjs` | Playwright phone crawl (390x844): dead links, broken images, alt, horizontal scroll, tap targets, console errors; `crawl` job in deploy-prod.yml (MSJ-288) | 111 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |
+| `config/environment.ts` | `APP_ENV` from `VITE_APP_ENV` (development / preprod / production), labels (ADR-013) | 25 |
+| `config/features.ts` | Feature matrix: screen → environments + IAM permission; `featureOn`, `featureAllowed` (MSJ-291) | 50 |
+| `services/iam.ts` | Permission keys, `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291) | 75 |
+| `components/AdminIam.tsx` | Admin console tab "IAM & environments": admins, feature matrix, role × permission map (MSJ-291) | 125 |
+| `components/atoms/EnvBanner.tsx` | Environment pill on non-production builds (ADR-013) | 15 |
+| `components/BusinessPlanPage.tsx` | Admin-only business plan, loaded from `internal_documents` (RLS `business_plan.read`), block renderer (MSJ-292) | 105 |
+| `supabase/migrations/20261204000027_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). NOT applied in production: owner approval | 170 |
+| `supabase/migrations/20261204000028_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). NOT applied in production: owner approval | 40 |
+| `supabase/tests/iam_msj291_test.sql` | 20 checks: sole admin, allow-list, admin-only permissions, IAM RLS, business plan RLS | 70 |
+| `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
+| `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |
+| `docs/ENVIRONMENTS.md` · `CONTRIBUTING.md` · `.github/{CODEOWNERS,pull_request_template.md,dependabot.yml}` | Environments, branch/PR flow, repo organisation (MSJ-290) | — |
+

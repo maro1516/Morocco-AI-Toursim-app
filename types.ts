@@ -123,6 +123,8 @@ export interface User {
   name: string;
   role: UserRole;
   roles?: UserRole[]; // every role the account holds (role = highest)
+  /** IAM permission keys from the database (public.my_permissions()); empty when signed out. */
+  permissions?: string[];
   isSuperAdmin?: boolean; // may grant or remove admin (enforced in the database)
   avatar?: string;
   favorites?: string[]; // Array of product/stall/city IDs

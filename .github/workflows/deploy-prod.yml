@@ -17,6 +17,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # GitHub Environment: holds production-only secrets and can require the owner's approval (ADR-013).
+    environment:
+      name: production
+      url: https://moroccoaitour.com
     env:
       PROJECT: gen-lang-client-0843107815
       SITE_URL: https://moroccoaitour.com

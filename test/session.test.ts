@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Per-test answers for the tables session.ts reads.
-const state: { session: any; profile: any; roles: any[]; profileError?: boolean } = { session: null, profile: null, roles: [] };
+const state: { session: any; profile: any; roles: any[]; permissions?: string[] | null; profileError?: boolean } = { session: null, profile: null, roles: [] };
 
 vi.mock('../services/supabaseClient', () => {
   const table = (name: string) => {
@@ -16,6 +16,7 @@ vi.mock('../services/supabaseClient', () => {
     unwrap: (r: any) => r.data,
     supabase: {
       from: vi.fn(table),
+      rpc: vi.fn(() => (state.permissions === null ? Promise.resolve({ data: null, error: { message: 'missing function' } }) : Promise.resolve({ data: state.permissions ?? [], error: null }))),
       auth: {
         getSession: vi.fn(() => Promise.resolve({ data: { session: state.session } })),
         onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
@@ -34,7 +35,14 @@ const load = async () => {
 };
 
 describe('session store', () => {
-  beforeEach(() => Object.assign(state, { session: null, profile: null, roles: [], profileError: false }));
+  beforeEach(() => Object.assign(state, { session: null, profile: null, roles: [], permissions: [], profileError: false }));
+
+  it('loads IAM permissions from the database, and none when the call fails (MSJ-291)', async () => {
+    Object.assign(state, { session, profile: { id: 'u1', name: 'Owner' }, roles: [{ role: 'admin' }], permissions: ['business_plan.read', 'view_as.use'] });
+    expect((await load()).getCurrentUser()?.permissions).toEqual(['business_plan.read', 'view_as.use']);
+    Object.assign(state, { permissions: null });
+    expect((await load()).getCurrentUser()?.permissions).toEqual([]);
+  });
 
   it('is signed out without a session', async () => {
     const s = await load();

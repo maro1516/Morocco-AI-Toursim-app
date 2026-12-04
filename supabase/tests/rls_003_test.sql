@@ -1,5 +1,7 @@
 -- RLS checks for migration 003 (destinations, seller applications, guest AI usage).
 -- Self-cleaning: creates 4 test users, records results, removes everything it created.
+-- MSJ-291: admin is reserved to allow-listed emails; this fixture's admin is listed for the run only.
+insert into private.iam_admin_allowlist (email, note) values ('ad@test.local', 'test fixture') on conflict do nothing;
 create temp table r3 (n serial, test text, passed boolean, detail text);
 
 -- Runs `stmt` as `who` (a user id, or 'anon') and records whether it succeeded as expected.
@@ -30,7 +32,7 @@ insert into auth.users (id, email, aud, role, raw_user_meta_data) values
  ('a3000000-0000-4000-8000-000000000003','hm@test.local','authenticated','authenticated','{"full_name":"Hotel Mgr"}'),
  ('a3000000-0000-4000-8000-000000000004','ad@test.local','authenticated','authenticated','{"full_name":"Admin"}');
 insert into public.user_roles (user_id, role) values
- ('a3000000-0000-4000-8000-000000000003','hotel_manager'), ('a3000000-0000-4000-8000-000000000004','admin');
+ ('a3000000-0000-4000-8000-000000000003','hotel_manager'), ('a3000000-0000-4000-8000-000000000004','admin') on conflict do nothing;
 
 select pg_temp.expect('Anon reads cities', 'anon', 'select 1/(count(*)::int / 40) from public.cities', true);
 select pg_temp.expect('Anon reads places', 'anon', 'select 1/count(*)::int from public.places', true);
@@ -73,3 +75,4 @@ delete from public.stalls where id in (select stall_id from public.stall_applica
 delete from public.places where id like 't3-%';
 delete from auth.users where id::text like 'a3000000-0000-4000-8000-00000000000%';
 select n, test, passed, detail from r3 order by n;
+delete from private.iam_admin_allowlist where email = 'ad@test.local' and note = 'test fixture';

@@ -2,7 +2,7 @@
 name: CI
 on:
   push:
-    branches: [master, dev, preprod]
+    branches: [master, preprod]
   pull_request:
 permissions:
   contents: read
@@ -29,3 +29,17 @@ jobs:
           npx vite preview --port 4173 &
           npx wait-on http://localhost:4173
           node scripts/e2e.mjs
+  # MSJ-291: database rules (RLS, IAM, guards) replayed on a throwaway Postgres 16 for every PR.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres 16
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-16 >/dev/null
+      - name: Replay migrations and run SQL tests
+        run: |
+          bash supabase/tests/run-local.sh supabase/tests/iam_msj291_test.sql supabase/tests/hidden_gems_msj248_test.sql \
+            supabase/tests/vat_msj34_test.sql supabase/tests/rls_isolation_test.sql supabase/tests/approvals_msj218_test.sql | tee sql.log
+          if grep -E '\| f +\|' sql.log; then echo "::error::SQL test failed"; exit 1; fi

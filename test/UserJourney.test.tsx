@@ -46,14 +46,15 @@ vi.mock('framer-motion', () => {
 // Signed-in state is controlled per test: anonymous by default, a company employee for business tools.
 const auth = vi.hoisted(() => ({ currentUser: null as any, activeRole: 'user' as any }));
 vi.mock('../hooks/useAuth', () => ({
-  useAuth: () => ({ ...auth, setActiveRole: vi.fn(), isLoading: false, logout: vi.fn() }),
+  useAuth: () => ({ ...auth, permissions: auth.currentUser?.permissions ?? [], setActiveRole: vi.fn(), isLoading: false, logout: vi.fn() }),
 }));
 const asEmployee = () => {
   auth.currentUser = { id: 'u1', email: 'e@x.ma', name: 'Sara Employee', role: 'employee', roles: ['employee'], favorites: [], profile: { interests: [], preferredLanguage: 'en' } };
   auth.activeRole = 'employee';
 };
 const asAdmin = () => {
-  auth.currentUser = { id: 'a1', email: 'a@x.ma', name: 'Amal Admin', role: 'admin', roles: ['admin'], favorites: [], profile: { interests: [], preferredLanguage: 'en' } };
+  auth.currentUser = { id: 'a1', email: 'a@x.ma', name: 'Amal Admin', role: 'admin', roles: ['admin'], favorites: [], profile: { interests: [], preferredLanguage: 'en' },
+    permissions: ['admin.console', 'admin.audit', 'iam.read', 'iam.manage', 'business_plan.read', 'business_plan.edit', 'view_as.use', 'preview.features'] };
   auth.activeRole = 'admin';
 };
 
@@ -188,6 +189,22 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     const carbonBtn = screen.getByRole('button', { name: /Carbon offset/i });
     fireEvent.click(carbonBtn);
     expect((await screen.findAllByText(/Carbon Offset Tracker/i))[0]).toBeDefined();
+  });
+
+  it('keeps the business plan and "view as" out of an employee menu (MSJ-291)', () => {
+    asEmployee();
+    renderApp();
+    openMoreMenu();
+    expect(screen.queryByRole('button', { name: /Business plan/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /View as a profile/i })).toBeNull();
+  });
+
+  it('shows the business plan and "view as" to the admin (MSJ-291)', () => {
+    asAdmin();
+    renderApp();
+    openMoreMenu();
+    expect(screen.getByRole('button', { name: /Business plan/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: /View as a profile/i })).toBeDefined();
   });
 
   it('navigates to Travel Policy Builder from More Services', async () => {

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import type { UserRole } from '../types';
 import type { Key } from './i18n';
+import { featureAllowed, featureOn } from '../config/features';
 
 /** `label` is the English text (tests, analytics); `key` is what the UI shows, translated. */
 export interface NavItem { id: string; label: string; key: Key; icon: LucideIcon }
@@ -25,12 +26,15 @@ const TRAVEL_MORE: NavItem[] = [
   { id: 'roadmap', label: 'My roadmap', key: 'nav.roadmap', icon: CalendarDays },
   { id: 'sahara', label: 'Sahara mode', key: 'nav.sahara', icon: Sun },
   { id: 'kit', label: 'Travel kit', key: 'nav.kit', icon: Syringe },
-  { id: 'profiles', label: 'View as a profile', key: 'nav.profiles', icon: Eye },
 ];
 
-/** Internal strategy and scope documents: the admin profile. */
+/**
+ * Internal tools: admin only (MSJ-291). Opened by IAM permissions of the REAL account
+ * (business_plan.read, view_as.use), never by a demo profile, so "view as" cannot unlock them.
+ */
 const COMPANY: NavItem[] = [
   { id: 'plan', label: 'Business plan & specs', key: 'nav.plan', icon: BookOpen },
+  { id: 'profiles', label: 'View as a profile', key: 'nav.profiles', icon: Eye },
 ];
 
 /** Prototypes with simulated purchases or invented figures: admins only, never shown to visitors (MSJ-157). */
@@ -53,12 +57,18 @@ const BUSINESS: NavItem[] = [
 const BUSINESS_ROLES: UserRole[] = ['admin', 'employee', 'finance_manager', 'travel_manager'];
 const MANAGEMENT_ROLES: UserRole[] = ['admin', 'artisan', 'hotel_manager', 'trip_planner', 'agency_manager', 'travel_manager'];
 
-/** Secondary navigation ("More" on desktop, the phone menu after the primary items). */
-export function secondaryNav(role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role): NavGroup[] {
-  const groups: NavGroup[] = [{ title: 'Travel', titleKey: 'nav.groupTravel', items: TRAVEL_MORE }];
+/**
+ * Secondary navigation ("More" on desktop, the phone menu after the primary items).
+ * `role` is the role on screen (may be a demo profile); `realRole` and `permissions` belong to the account.
+ */
+export function secondaryNav(role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role, permissions: readonly string[] = []): NavGroup[] {
+  const allowed = (items: NavItem[]) => items.filter((i) => featureAllowed(i.id, permissions));
+  const groups: NavGroup[] = [{ title: 'Travel', titleKey: 'nav.groupTravel', items: TRAVEL_MORE.filter((i) => featureOn(i.id)) }];
   if (role && BUSINESS_ROLES.includes(role)) groups.push({ title: 'Business travel', titleKey: 'nav.groupBusiness', items: BUSINESS });
-  if (role === 'admin') groups.push({ title: 'In preview', titleKey: 'nav.groupPreview', items: PREVIEW });
-  if (role === 'admin') groups.push({ title: 'Company', titleKey: 'nav.groupCompany', items: COMPANY });
+  const preview = allowed(PREVIEW);
+  if (preview.length) groups.push({ title: 'In preview', titleKey: 'nav.groupPreview', items: preview });
+  const company = allowed(COMPANY);
+  if (company.length) groups.push({ title: 'Company', titleKey: 'nav.groupCompany', items: company });
   if (signedIn) {
     const account: NavItem[] = [
       { id: 'profile', label: 'My profile', key: 'nav.profile', icon: UserRound },
@@ -66,7 +76,7 @@ export function secondaryNav(role: UserRole | undefined, signedIn: boolean, real
     ];
     // Consoles show real data, so they follow the account's real role, never a demo profile.
     if (realRole && MANAGEMENT_ROLES.includes(realRole)) account.push({ id: 'admin', label: realRole === 'admin' ? 'Admin' : 'Management', key: realRole === 'admin' ? 'nav.admin' : 'nav.management', icon: ShieldAlert });
-    if (realRole === 'admin') account.push({ id: 'audit', label: 'Audit', key: 'nav.audit', icon: ClipboardCheck });
+    if (featureAllowed('audit', permissions)) account.push({ id: 'audit', label: 'Audit', key: 'nav.audit', icon: ClipboardCheck });
     groups.push({ title: 'Account', titleKey: 'nav.groupAccount', items: account });
   }
   return groups;
@@ -76,10 +86,12 @@ export function secondaryNav(role: UserRole | undefined, signedIn: boolean, real
  * Whether a screen may be drawn for this role. The menu hides gated screens, and the app
  * also refuses to render them (NotFound), so they cannot be reached another way.
  */
-export function canOpen(tab: string, role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role): boolean {
+export function canOpen(tab: string, role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role, permissions: readonly string[] = []): boolean {
+  if (!featureOn(tab)) return false;
   if (BUSINESS.some((i) => i.id === tab)) return Boolean(role && BUSINESS_ROLES.includes(role));
-  if (PREVIEW.some((i) => i.id === tab) || COMPANY.some((i) => i.id === tab)) return role === 'admin';
+  if (PREVIEW.some((i) => i.id === tab) || COMPANY.some((i) => i.id === tab) || tab === 'audit') {
+    return signedIn && featureAllowed(tab, permissions);
+  }
   if (tab === 'admin') return Boolean(signedIn && realRole && MANAGEMENT_ROLES.includes(realRole));
-  if (tab === 'audit') return signedIn && realRole === 'admin';
   return true;
 }

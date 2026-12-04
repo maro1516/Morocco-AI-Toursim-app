@@ -146,32 +146,21 @@ await journey('8 destination CTA opens the planner with that city (3 destination
   if (!/I'm planning to visit Fès/.test(await box.inputValue())) throw new Error('advisor question not pre-filled');
 });
 
-await journey('9 demo profiles: finance, employee virtual cards, admin business plan, exit', phone, async (page) => {
+// MSJ-291: "View as" and the business plan are admin only. A visitor must not reach them, not even
+// with a demo role left in the tab (the old journey walked visitor → Admin demo → business plan).
+await journey('9 visitor: no "View as", no business plan, a stored demo role is ignored', phone, async (page) => {
   await go(page, '/');
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('button', { name: 'View as a profile' }).click();
-  await expectVisible(page.getByRole('heading', { level: 1, name: 'See the app as another user' }), 'profiles page');
-  await scan(page, 'profiles');
-  await page.getByRole('button', { name: /^Finance manager/ }).click();
-  await expectVisible(page.getByText('Demo: Finance manager.'), 'demo banner');
-  // MSJ-34: the finance profile opens the VAT report, built from real expenses (no sample figures).
-  await expectVisible(page.getByRole('heading', { level: 1, name: 'VAT report' }), 'VAT report');
-  if (await page.getByText('Nomad Restaurant').count()) throw new Error('old sample VAT data is still shown');
-  await scan(page, 'VAT report');
-  await page.getByRole('button', { name: 'Switch profile' }).click();
-  await page.getByRole('button', { name: /^Employee on a business trip/ }).click();
+  await expectVisible(page.getByRole('button', { name: 'Sahara mode' }).filter({ visible: true }).first(), 'menu open');
+  for (const name of ['View as a profile', 'Business plan & specs', 'Virtual cards', 'Audit']) {
+    if (await page.getByRole('button', { name, exact: true }).filter({ visible: true }).count()) throw new Error(`visitor menu shows "${name}"`);
+  }
+  await page.evaluate(() => sessionStorage.setItem('mat_demo_role_v1', 'admin'));
+  await go(page, '/');
+  if (await page.getByText(/^Demo:/).count()) throw new Error('a stored demo role opened a demo profile for a visitor');
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('button', { name: 'Virtual cards', exact: true }).filter({ visible: true }).first().click();
-  await expectVisible(page.getByText(/This screen runs on sample data/), 'sample data note on cards');
-  await scan(page, 'virtual cards (demo)');
-  await page.getByRole('button', { name: 'Switch profile' }).click();
-  await page.getByRole('button', { name: /^Admin/ }).click();
-  await expectVisible(page.getByRole('heading', { level: 1, name: /Business plan/ }), 'business plan');
-  await scan(page, 'business plan');
-  await page.getByRole('button', { name: 'Exit demo' }).click();
-  if (await page.getByText(/^Demo:/).count()) throw new Error('demo banner still shown after exit');
-  await page.getByRole('button', { name: 'Open menu' }).click();
-  if (await page.getByRole('button', { name: 'Virtual cards', exact: true }).filter({ visible: true }).count()) throw new Error('company tools still in the menu after exit');
+  if (await page.getByRole('button', { name: 'Business plan & specs', exact: true }).filter({ visible: true }).count()) throw new Error('business plan offered to a visitor with a stored demo role');
+  if (await page.evaluate(() => sessionStorage.getItem('mat_demo_role_v1'))) throw new Error('stored demo role not cleared');
 });
 
 await journey('10 feedback dialog opens from the footer and validates (nothing is sent)', phone, async (page) => {

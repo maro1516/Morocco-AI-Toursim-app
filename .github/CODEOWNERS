@@ -1,0 +1,4 @@
+# Every change needs the owner's review before it reaches a protected branch (MSJ-290).
+*                       @maro1516
+/supabase/migrations/   @maro1516
+/.github/               @maro1516

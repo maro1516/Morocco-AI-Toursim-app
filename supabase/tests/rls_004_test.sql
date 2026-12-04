@@ -1,5 +1,7 @@
 -- Checks for migration 004: policy compliance in Postgres, metrics RPCs, telemetry tables.
 -- Self-cleaning. Run with execute_sql or the SQL editor.
+-- MSJ-291: admin is reserved to allow-listed emails; this fixture's admin is listed for the run only.
+insert into private.iam_admin_allowlist (email, note) values ('ad4@test.local', 'test fixture') on conflict do nothing;
 create temp table r4 (n serial, test text, passed boolean, detail text);
 
 create function pg_temp.as_user(who text, stmt text) returns text language plpgsql as $$
@@ -27,7 +29,7 @@ insert into auth.users (id, email, aud, role, raw_user_meta_data) values
  ('a4000000-0000-4000-8000-000000000002','ad4@test.local','authenticated','authenticated','{"full_name":"Admin"}');
 insert into public.companies (id, name) values ('c4000000-0000-4000-8000-000000000001', 'T4 Co');
 update public.profiles set company_id = 'c4000000-0000-4000-8000-000000000001' where id = 'a4000000-0000-4000-8000-000000000001';
-insert into public.user_roles (user_id, role) values ('a4000000-0000-4000-8000-000000000002', 'admin');
+insert into public.user_roles (user_id, role) values ('a4000000-0000-4000-8000-000000000002', 'admin') on conflict do nothing;
 insert into public.travel_policies (company_id, max_hotel_price_per_night, max_flight_price, allowed_categories)
 values ('c4000000-0000-4000-8000-000000000001', 1000, 3000, array['Hotel','Meal','Transport']);
 
@@ -75,3 +77,4 @@ delete from public.analytics_events where path = '/t4';
 delete from auth.users where id::text like 'a4000000-0000-4000-8000-00000000000%';
 delete from public.companies where id = 'c4000000-0000-4000-8000-000000000001';
 select n, test, passed, detail from r4 order by n;
+delete from private.iam_admin_allowlist where email = 'ad4@test.local' and note = 'test fixture';

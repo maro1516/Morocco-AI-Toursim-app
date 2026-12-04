@@ -175,6 +175,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/hiddenGems.ts` · `components/HiddenGemCard.tsx` · `components/AdminHiddenGem.tsx` | Hidden gem of the week: read current, admin schedules; card hidden when none (MSJ-248) | 150 |
 | `supabase/migrations/20261203000025_hidden_gems.sql` | `hidden_gems` table, RLS: public reads published started gems, admins write (MSJ-248); tests `supabase/tests/hidden_gems_msj248_test.sql` 5/5 | 35 |
 | `supabase/migrations/20261204000026_places_camp_and_venue_photos.sql` | 'Camp' place type, venue photos cleared, one spelling per place, Historic Town type (MSJ-277/279/281/287). NOT applied: owner approval | 25 |
+| `supabase/migrations/20261204000027_partners_listings_calendars.sql` | Booking inventory (MSJ-259): partners, partner_private (contact), partner_members, listings (partner price), listing_days; RLS one policy per role, guards; tests `supabase/tests/partners_msj259_test.sql` 22/22. NOT applied: owner approval | 152 |
 | `scripts/site-crawl.mjs` | Playwright phone crawl (390x844): dead links, broken images, alt, horizontal scroll, tap targets, console errors; `crawl` job in deploy-prod.yml (MSJ-288) | 111 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |

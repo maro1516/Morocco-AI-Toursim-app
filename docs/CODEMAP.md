@@ -67,7 +67,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `postcss.config.js` | postcss | 3 |
 | `public/service-worker.js` | Offline shell + bounded map-tile cache; never caches data/AI | 72 |
 | `scripts/gen-morocco-seed.mjs` | Generates supabase/seed/morocco_seed.sql from data/*.json | 39 |
-| `services/aiClient.ts` | Transport to the `ai` Edge Function, typed AiError codes | 66 |
+| `services/aiClient.ts` | Transport to the `ai` Edge Function, typed AiError codes; no request at all while the AI switch is off (MSJ-288 finding) | 69 |
 | `services/aiService.ts` | Every AI feature, with automatic fallback to the offline guide; `mapQuery` (MSJ-255) keeps only dataset names | 136 |
 | `services/analytics.ts` | Booking series, mix, revenue and CSV export for dashboards | 37 |
 | `services/budgetUtils.ts` | Budget maths and currency conversion | 68 |

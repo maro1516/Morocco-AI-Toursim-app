@@ -1,0 +1,32 @@
+# MSJ-124: on-demand check that the `ai` Edge Function answers with the Gemini key set.
+# Two guest calls (a map question and a chat question); each counts in ai_usage like any visitor call.
+# Run from the Actions tab or: gh workflow run ai-smoke.yml
+name: AI smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Call the ai function as a guest from our own origin
+        run: |
+          set -a; . ./.env.production; set +a
+          URL="$VITE_SUPABASE_URL/functions/v1/ai"
+          call() {
+            curl -s -m 60 -o out.json -w '%{http_code}' -X POST "$URL" \
+              -H "apikey: $VITE_SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $VITE_SUPABASE_PUBLISHABLE_KEY" \
+              -H 'Content-Type: application/json' -H 'Origin: https://moroccoaitour.com' -d "$1"
+          }
+          fail=0
+          code=$(call '{"task":"map_query","query":"3 days in the desert","cities":[{"name":"Merzouga"},{"name":"Zagora"},{"name":"Fès"},{"name":"Essaouira"},{"name":"Chefchaouen"}]}')
+          echo "map_query: HTTP $code"; head -c 600 out.json; echo
+          if [ "$code" != 200 ]; then fail=1
+          elif ! jq -e '(.cities | length) > 0 and all(.cities[]; IN("Merzouga","Zagora","Fès","Essaouira","Chefchaouen"))' out.json >/dev/null; then echo "map_query answer is empty or names a city outside the list"; fail=1; fi
+          code=$(call '{"task":"chat","question":"In one sentence: what is the best month to visit Chefchaouen?","context":"Short travel answer."}')
+          echo "chat: HTTP $code"; head -c 600 out.json; echo
+          if [ "$code" != 200 ] || ! jq -e '(.text | length) > 10' out.json >/dev/null; then fail=1; fi
+          exit $fail

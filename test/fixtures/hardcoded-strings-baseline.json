@@ -8,7 +8,6 @@
   "components/AdminInsights.tsx": 5,
   "components/ApprovalInbox.tsx": 13,
   "components/AuditManagement.tsx": 18,
-  "components/BrowseStalls.tsx": 14,
   "components/BusinessPlanEditor.tsx": 6,
   "components/BusinessPlanPage.tsx": 3,
   "components/CarbonTracker.tsx": 10,
@@ -24,7 +23,6 @@
   "components/GlobalSearch.tsx": 4,
   "components/GuidePage.tsx": 6,
   "components/ImageEditor.tsx": 16,
-  "components/ItineraryGenerator.tsx": 17,
   "components/LegalPage.tsx": 1,
   "components/MultiCurrencyWallet.tsx": 10,
   "components/NewExpenseModal.tsx": 14,
@@ -46,6 +44,5 @@
   "components/organisms/CulturalEvents.tsx": 1,
   "components/organisms/FoodExperiences.tsx": 1,
   "components/organisms/RiadCollection.tsx": 1,
-  "components/organisms/RoadmapVisual.tsx": 12,
   "components/organisms/SaharaTreks.tsx": 1
 }

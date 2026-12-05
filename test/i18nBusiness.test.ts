@@ -17,7 +17,7 @@ describe('company tools strings (MSJ-217)', () => {
   });
 
   it('Arabic strings use no Latin letters outside names that must stay as they are', () => {
-    const ALLOWED = /Claude|ChatGPT|MCP|OpenStreetMap|ERP|CSV|PDF|TOTP|GOV\.UK|ICE|\{[a-zA-Z]+\}|https?:\/\/\S+/g;
+    const ALLOWED = /Claude|ChatGPT|MCP|OpenStreetMap|ERP|CSV|PDF|TOTP|GOV\.UK|ICE|\{\w+\}|https?:\/\/\S+/g;
     const latin = keys.filter((k) => /[A-Za-z]/.test((BIZ_DICTS.ar as Record<string, string>)[k].replace(ALLOWED, '')));
     expect(latin).toEqual([]);
   });

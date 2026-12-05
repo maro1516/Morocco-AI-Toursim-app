@@ -1,7 +1,9 @@
 // Minimal Gemini REST client (no SDK: fewer dependencies, faster cold start).
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-export const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash';
+// gemini-2.5-flash is closed to new API keys (404, 2026-12-04). Gemini 3.6 Flash / 3.5 Flash-Lite and later
+// reject the old sampling parameters (temperature, top_p, top_k), so none are sent. Override with GEMINI_MODEL.
+export const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.5-flash-lite';
 export const isConfigured = () => Boolean(Deno.env.get('GEMINI_API_KEY'));
 
 export interface Turn {
@@ -37,7 +39,6 @@ export async function generate(prompt: string, opts: Options = {}): Promise<Gemi
       { role: 'user', parts: userParts },
     ],
     generationConfig: {
-      temperature: 0.6,
       ...(opts.json ? { responseMimeType: 'application/json' } : {}),
       ...(opts.schema ? { responseSchema: opts.schema } : {}),
     },

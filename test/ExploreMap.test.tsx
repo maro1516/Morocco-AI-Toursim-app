@@ -15,6 +15,7 @@ vi.mock('../components/map/RouteAnimation', () => ({
   stopsFrom: (items: { location: string; coordinates?: { lat: number; lng: number } }[]) =>
     items.filter((i) => i.coordinates).map((i) => ({ location: i.location, lat: i.coordinates!.lat, lng: i.coordinates!.lng, days: [1] })),
 }));
+vi.mock('../components/map/TripFlyover', () => ({ TripFlyover: () => null }));
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: React.ReactNode }) => <div data-testid="map">{children}</div>,
   Marker: () => null,

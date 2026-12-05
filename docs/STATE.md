@@ -19,6 +19,9 @@
 - MSJ-219..227: policy groups, card pause until receipts, per diem/mileage, spend dashboard + ERP + scheduled CSV, invoices +
   duplicates, AI receipts (paid tier only), duty of care, 2FA gate (off until switched), read-only MCP. Owner switches: MSJ-352.
 
+## Last run (2026-12-05, youth epic MSJ-336)
+- Built behind flag `youth` (preprod only): MSJ-337/339/340/342/345. 034 written, not applied. Left: MSJ-343, 346, 347.
+
 ## Next tasks (in order)
 1. MSJ-205: remaining hard-coded strings (corporate screens; run `node scripts/hardcoded-strings.mjs`), then close the ticket.
 2. Data: coordinates for the 23 stays/restaurants/experiences in data/morocco.json so /map shows them (MSJ-209 follow-up).

@@ -109,6 +109,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |
 | components/atoms/AiQuotaLine.tsx | AI questions left this hour (ai_usage, RLS own rows) | done |
 | data/faq.json | Help topics EN/FR/AR: support chat + /faq + prerender | done |
+| data/contact-templates.json | MSJ-323 reply templates per team and lead state, EN/FR (keys = `lead_contacts.template_key`); test `test/contactTemplates.test.ts` | done |
 | scripts/e2e.mjs | Playwright core journeys + axe scan (`npm run e2e`, E2E_BASE) | done |
 | `components/NotFound.tsx` | Real 404 screen (MSJ-165) | 37 |
 | `components/CreditsPage.tsx` | /credits: photo authors and licences (MSJ-158) | 33 |
@@ -121,6 +122,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/exploreMapPage.test.tsx` | MSJ-209: items from our data only, filters/counts, bounds, clusters, suggestion rules; page: list = map, linked selection, chips, no AI label/price, add city | 110 |
 | `components/molecules/WhenWho.tsx` | Dates (this weekend / next week / pick) and travellers counter, kept on device (MSJ-258) | 69 |
 | `components/molecules/WhereToCard.tsx` | Home "Where to?" card: SVG pins from destinations, opens the map; no Leaflet (MSJ-258) | 35 |
+| `components/map/TripFlyover.tsx` | MSJ-330: "Play trip" flies the map stop to stop, then fits the route; reduced motion jumps; cancels on stop/unmount | 71 |
 | `services/tripWhen.ts` | Trip dates and travellers: thisWeekend, nextWeek, sanitize, useTripWhen (localStorage mat:trip-when) (MSJ-258) | 62 |
 | `components/InstallAppBanner.tsx` | Install banner, only from the 2nd visit (MSJ-171) | 69 |
 | `components/LegalPage.tsx` | Privacy/terms renderer for data/legal.json (tables, draft badge) | 71 |
@@ -172,7 +174,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210) + content guards: stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
-| `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
+| `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods + 4 youth moods (YOUTH_MOODS) (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
 | `services/mapQuery.ts` | Map brain (MSJ-250/253): offline question matching, filters, nearest-neighbour route over data/morocco.json; no AI | 139 |
 | `components/QuickStart.tsx` | One-tap trip panel on home and planner: moods, Surprise me reveal, Build my trip now, 3 ready-made trips (MSJ-238/239/241) | 150 |
 | `components/DarijaCard.tsx` · `data/darija.json` | Darija phrase of the day, 30 phrases, pronunciation; draft until native proofreading (MSJ-243, MSJ-207) | 60 |
@@ -204,6 +206,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/inventedNumbers.test.ts` | MSJ-305: every pattern has a failing case; false positives kept as passing cases | 60 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |
+| `test/TripFlyover.test.tsx` | MSJ-330: flyover order, done callback, cancel on unmount, reduced-motion path | 74 |
 | `config/environment.ts` | `APP_ENV` from `VITE_APP_ENV` (development / preprod / production), labels (ADR-013) | 25 |
 | `config/features.ts` | Feature matrix: screen → environments + IAM permission; `featureOn`, `featureAllowed` (MSJ-291) | 50 |
 | `services/iam.ts` | Permission keys, `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291) | 75 |
@@ -214,6 +217,9 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/internalDocs.ts` | Internal docs: load, `save_internal_document` RPC, versions, `docProblems` (same rules as migration 032) | 80 |
 | `supabase/migrations/20261204000032_internal_documents_editor.sql` | Body shape check, `internal_document_versions` history, `save_internal_document()` with stale-copy check (MSJ-292) | 110 |
 | `supabase/tests/doc_editor_msj292_test.sql` | 12 checks: save, stale copy refused, bad shape refused, history, permissions | 55 |
+| `supabase/migrations/20261205000033_support_leads.sql` | Support and lead contact (MSJ-319): `support_agents`, `leads` (state machine, routing by sender, SLA due time), append-only `lead_contacts`; RPCs `submit_lead`, `staff_record_lead`, `assign_lead`, `log_lead_contact`, `move_lead`, `lead_sla_breaches`; hourly SLA alert + 24-month purge (pg_cron). NOT applied: owner approval | 390 |
+| `supabase/tests/leads_msj319_test.sql` | 48 checks: routing, SLA hours, visibility per team, transitions, hand-over, append-only log, SLA alert once, abuse limit | 150 |
+| `docs/runbooks/support-leads.md` | Who answers what, state and sequence diagrams (Mermaid), daily founder routine, API table | 95 |
 | `test/BusinessPlanEditor.test.tsx` | Editor: permission gate, edit + save, new section, stale error, restore | 110 |
 | `supabase/migrations/20261204000030_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
 | `supabase/migrations/20261204000031_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |
@@ -221,12 +227,19 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
 | `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |
 | `docs/ENVIRONMENTS.md` · `CONTRIBUTING.md` · `.github/{CODEOWNERS,pull_request_template.md,dependabot.yml}` | Environments, branch/PR flow, repo organisation (MSJ-290) | — |
+| `config/seasons.ts` | Youth section: season from date (summer = Marhaba window, winter Dec-Mar) and mood order (MSJ-340) | 30 |
+| `components/YouthSection.tsx` | Youth card on home behind flag `youth` (preprod only): 4 season moods, 18+ note, notify fake door (MSJ-336) | 62 |
+| `test/youth.test.tsx` | Youth moods use real tags, seasons, flag off in production, tap calls onMood | 50 |
+| `supabase/migrations/20261205000034_youth_analytics_events.sql` | Allows 4 youth_* analytics events (MSJ-342, applied to preprod project 2026-12-05; production waits for the owner) | 8 |
 | `services/pricing.ts` | MSJ-297: `canShowPrice`/`priceText`; seed prices never shown ("Price on request") until a partner confirms one | 20 |
 | `test/pricing.test.ts` · `test/experienceCard.test.tsx` | Failure library: no invented price, rating or review on any card (MSJ-297, MSJ-303) | 60 |
 | `components/ConsentBanner.tsx` | Consent choice; compact bar on phones so the main action stays visible (MSJ-299) | 35 |
 | `components/HeroCarousel.tsx` | Home banner: H1 value proposition + value line, slide name as caption (MSJ-298) | 110 |
 | `docs/ux/2026-12-04-norman-audit.md` | Don Norman audit of the site, score 5/10, MSJ-297..303 | 110 |
 | `.claude/skills/` | Project skills: don-norman-principles-audit, ui-design-review, ui-ux-pro-max (see README there) | - |
+| `services/storyCard.ts` | Youth story card: canvas 1080×1920 JPEG, theme from youth mood or route, 5 stops max, safe zone (MSJ-343) | 85 |
+| `test/storyCard.test.ts` | Story size 9:16, theme choice, stop lines, route inside safe zone | 40 |
+
 
 ## Company tools (Perk benchmark, epic MSJ-217, 2026-12-05)
 | `components/business/BusinessHub.tsx` | MSJ-217 "Company tools" hub: a card per tool (audience chip only for restricted tools), open/back with focus move; lazy-loaded from SpendManagement | 85 |

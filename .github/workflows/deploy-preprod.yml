@@ -27,16 +27,25 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_PREPROD }}
     steps:
       - uses: actions/checkout@v4
+      # Missing secrets no longer block the site deploy: the job warns and skips the database steps (MSJ-295).
       - name: Secrets present
+        id: secrets
         run: |
-          [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] || {
-            echo "::error::SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD_PREPROD missing (Settings > Environments > preprod)"; exit 1; }
-      - uses: supabase/setup-cli@v1
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD_PREPROD missing (Settings > Environments > preprod, MSJ-295). Database not migrated; deploying the site anyway."
+          fi
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: supabase/setup-cli@v1
         with:
           version: latest
-      - run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - if: steps.secrets.outputs.ok == 'true'
+        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
       # --include-seed runs supabase/seed/morocco_seed.sql (config.toml [db.seed]); the seed upserts, so reruns are safe.
-      - run: supabase db push --include-all --include-seed --password "$SUPABASE_DB_PASSWORD"
+      - if: steps.secrets.outputs.ok == 'true'
+        run: supabase db push --include-all --include-seed --password "$SUPABASE_DB_PASSWORD"
 
   deploy:
     needs: database

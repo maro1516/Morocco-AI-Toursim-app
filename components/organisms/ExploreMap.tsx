@@ -7,6 +7,7 @@ import L from 'leaflet';
 import { MapContainer, Marker } from 'react-leaflet';
 import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from '../map/MapKit';
 import { DrawnRoute, StopPins, stopsFrom } from '../map/RouteAnimation';
+import { TripFlyover } from '../map/TripFlyover';
 import { useI18n, aiKey, type Key } from '../../services/i18n';
 import { AI_ENABLED } from '../../services/brand';
 import { useCities } from '../../services/cityService';
@@ -58,6 +59,7 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = fa
   const [notice, setNotice] = useState<string | null>(null);
   const [filters, setFilters] = useState<MapFilters>({ mood: '', season: '', region: '' });
   const [selected, setSelected] = useState<City | null>(null);
+  const [playing, setPlaying] = useState(false);
 
   const controlled = Boolean(placeFilters);
   const shown = useMemo(
@@ -84,6 +86,9 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = fa
   const stops = useMemo(() => stopsFrom(routeCities.map((c, i) => ({
     day: i + 1, location: c.name, coordinates: c.coordinates, tips: c.description,
   }))), [routeKey]);
+
+  // A new route stops any trip that is playing (MSJ-330).
+  useEffect(() => { setPlaying(false); }, [routeKey]);
 
   const points: [number, number][] = list
     .filter((c) => c.coordinates)
@@ -216,6 +221,7 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = fa
           ))}
           {stops.length >= 2 && <DrawnRoute key={routeKey} stops={stops} />}
           {stops.length >= 1 && <StopPins stops={stops} dayWord={t('map.day')} />}
+          {stops.length >= 2 && <TripFlyover stops={stops} playing={playing} onDone={() => setPlaying(false)} />}
         </MapContainer>
       </div>
 
@@ -256,6 +262,17 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = fa
             {isInRoadmap(selected.id) ? t('map.inTrip') : t('map.addToTrip')}
           </button>
         </article>
+      )}
+
+      {stops.length >= 2 && (
+        <button
+          type="button"
+          aria-pressed={playing}
+          onClick={() => setPlaying((p) => !p)}
+          className="mt-3 min-h-[44px] w-full rounded-xl bg-slate-900 text-white font-semibold px-4"
+        >
+          {playing ? t('map.stopTrip') : t('map.playTrip')}
+        </button>
       )}
 
       {answer.route.length >= 2 && (

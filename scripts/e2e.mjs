@@ -64,7 +64,11 @@ await journey('1 home: hero, explore tabs and first-visit tips', phone, async (p
   await page.addInitScript(() => localStorage.removeItem('mat_onboarded_v1'));
   await go(page, '/');
   await expectVisible(page.getByRole('heading', { level: 1, name: /^Plan Your Trip to Morocco( with AI)?$/ }), 'H1');
-  await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips');
+  // MSJ-329: on a phone the first screen stays free: the mood chips take a tap before any tip appears.
+  if (await page.getByRole('dialog', { name: 'Pick your places' }).count()) throw new Error('tips cover the first screen on a phone');
+  await page.getByRole('button', { name: /Dunes/ }).first().click({ trial: true });
+  await page.mouse.wheel(0, 700);
+  await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips after scrolling');
   await page.getByRole('button', { name: 'Skip' }).first().click();
   await page.getByRole('button', { name: 'City Guides' }).first().click();
   await scan(page, 'home');
@@ -169,6 +173,14 @@ await journey('10 feedback dialog opens from the footer and validates (nothing i
   await page.locator('footer').getByRole('button', { name: 'Rate Morocco AI Tour' }).click();
   const dlg = page.getByRole('dialog', { name: 'How is Morocco AI Tour working for you?' });
   await expectVisible(dlg, 'feedback dialog');
+  // MSJ-351: nothing (the assistant button) may sit over the dialog: its Send button is hit-testable along its whole width.
+  const covered = await page.evaluate(() => {
+    const d = document.querySelector('[role="dialog"][aria-modal="true"]');
+    const b = [...d.querySelectorAll('button')].find((x) => /send feedback/i.test(x.textContent || ''));
+    const r = b.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].filter((f) => !b.contains(document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2))).length;
+  });
+  if (covered) throw new Error('something covers the Send feedback button (MSJ-351)');
   await dlg.getByRole('button', { name: 'Send feedback' }).click();
   await expectVisible(dlg.getByRole('alert').filter({ hasText: 'Pick a rating' }), 'rating required');
   // The page behind the dimmed overlay is scanned on its own in journey 1.
@@ -311,6 +323,33 @@ await journey('16 book an activity (MSJ-308): add to requests → Requests (1) �
   // Kept on this device: a reload does not lose the list.
   await page.reload({ waitUntil: 'networkidle' });
   await expectVisible(page.getByRole('button', { name: 'Requests (1)' }), 'requests kept after reload');
+});
+
+await journey('17 map page (MSJ-209): list beside the map → pick → card → add its city; Arabic, no sideways scroll', phone, async (page) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('e2e_map')) { localStorage.removeItem('mat_roadmap_v1'); sessionStorage.setItem('e2e_map', '1'); } });
+  await go(page, '/map');
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'Map of Morocco' }), 'map page title');
+  const list = page.getByRole('list', { name: 'Places on the map' });
+  await expectVisible(list, 'list of places');
+  if ((await list.getByRole('button').count()) < 10) throw new Error('the list beside the map is nearly empty');
+  await page.getByRole('button', { name: /^Cities \(\d+\)$/ }).click();
+  await page.getByRole('checkbox', { name: 'Only list what the map shows' }).uncheck();
+  const row = list.getByRole('button').first();
+  await row.click();
+  if ((await row.getAttribute('aria-pressed')) !== 'true') throw new Error('the picked row is not marked as selected');
+  const card = page.getByRole('article');
+  await card.getByRole('button', { name: 'Add to my trip' }).click();
+  await expectVisible(card.getByRole('button', { name: 'In my trip' }), 'city added to the trip');
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  if (wide) throw new Error('the map page scrolls sideways on a phone');
+  await scan(page, 'map page');
+  await page.evaluate(() => localStorage.setItem('mat_lang', 'ar'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'خريطة المغرب' }), 'Arabic map page');
+  if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('Arabic map page is not right-to-left');
+  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('the Arabic map page scrolls sideways');
+  await scan(page, 'map page (Arabic)');
+  await page.evaluate(() => localStorage.setItem('mat_lang', 'en'));
 });
 
 await browser.close();

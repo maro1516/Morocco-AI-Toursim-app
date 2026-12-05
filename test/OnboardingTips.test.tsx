@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { OnboardingTips } from '../components/OnboardingTips';
 import { setConsent } from '../services/telemetry';
 
@@ -27,5 +27,16 @@ describe('OnboardingTips', () => {
     unmount();
     render(<OnboardingTips onStart={() => {}} />);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('on a phone, waits for the first scroll so the mood chips stay free (MSJ-329)', () => {
+    setConsent('denied');
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    render(<OnboardingTips onStart={() => {}} />);
+    expect(screen.queryByRole('dialog', { name: 'Pick your places' })).toBeNull();
+    act(() => { Object.defineProperty(window, 'scrollY', { configurable: true, value: 400 }); window.dispatchEvent(new Event('scroll')); });
+    expect(screen.getByRole('dialog', { name: 'Pick your places' })).toBeDefined();
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 });

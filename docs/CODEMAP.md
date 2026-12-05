@@ -9,8 +9,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
 | `components/AuditManagement.tsx` | Audit log viewer | 384 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
-| `components/BazaarSection.tsx` | Bazaar marketplace section | 348 |
-| `components/BookingModal.tsx` | Booking request flow (pending, no payment taken) | 208 |
+| `components/BazaarSection.tsx` | Bazaar stalls and products; "Request" opens the booking request (MSJ-328); join-the-network application; all strings in i18n EN/FR/AR (MSJ-205) | 340 |
+| `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
 | `components/BrowseStalls.tsx` | Stall directory and filters | 316 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
 | `components/CityCard.tsx` | City card with AI insights | 219 |
@@ -24,7 +24,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/cityFilters.ts` | MSJ-307: `typeOf` (category → imperial/historic/desert/coast/mountain), `applyPlaceFilters`, `placeFilterCounts`, `FIRST_PAGE` | 55 |
 | `components/EcoTour.tsx` | EcoTour UI | 167 |
 | `components/FlightStatus.tsx` | FlightStatus UI | 264 |
-| `components/Footer.tsx` | Footer, newsletter, social banners | 561 |
+| `components/Footer.tsx` | Footer links, legal row, About and Host-a-stall modals (honest copy, i18n EN/FR/AR, MSJ-205), feedback dialog | 330 |
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
@@ -106,7 +106,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | components/SavedTripModal.tsx | Saved trip view: days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |
 | components/molecules/ItineraryDays.tsx | Read-only day-by-day list of an itinerary | done |
 | components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
-| components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally | done |
+| components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally; on phones waits for a scroll/tap so the mood chips stay visible (MSJ-329) | done |
 | components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |
 | components/atoms/AiQuotaLine.tsx | AI questions left this hour (ai_usage, RLS own rows) | done |
 | data/faq.json | Help topics EN/FR/AR: support chat + /faq + prerender | done |
@@ -116,7 +116,10 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/atoms/PhotoCredit.tsx` | Caption under a photo (never an overlay) | 29 |
 | `components/atoms/LegalIdentity.tsx` | Legal identity block from config/legal.ts (empty until MSJ-129) | 6 |
 | `components/organisms/DestinationMap.tsx` | Lazy destination map: place, landmarks, nearest destinations; "nearby" only within 250 km, else 3 closest (MSJ-167, MSJ-280) | 84 |
-| `components/organisms/ExploreMap.tsx` | Interactive map (MSJ-250..256): ask, filters, surprise, route, guide card; starter chips + When/who sheet (MSJ-258); MSJ-307 props `placeFilters`, `hideCityList`, `onListChange`; `#trip-route` anchor | 285 |
+| `components/organisms/ExploreMap.tsx` | Interactive map (MSJ-250..256): ask, filters, surprise, route, guide card; starter chips + When/who sheet (MSJ-258); MSJ-307 props `placeFilters`, `hideCityList`, `onListChange`; `#trip-route` anchor; link to /map (MSJ-209) | 290 |
+| `components/ExploreMapPage.tsx` | MSJ-209: /map page. Map + list of the same places (list = text alternative), kind/region filters with counts, linked selection, list follows the map, clusters, rule-based suggestions (AI label only when AI on), add the city to the trip | 230 |
+| `services/mapItems.ts` | MSJ-209: pure helpers: `mapItems` (cities + places with coordinates from our data), `filterItems`, `itemCounts`, `inBounds`, `clusterItems`, `seasonOf`, `suggestCities` | 120 |
+| `test/exploreMapPage.test.tsx` | MSJ-209: items from our data only, filters/counts, bounds, clusters, suggestion rules; page: list = map, linked selection, chips, no AI label/price, add city | 110 |
 | `components/molecules/WhenWho.tsx` | Dates (this weekend / next week / pick) and travellers counter, kept on device (MSJ-258) | 69 |
 | `components/molecules/WhereToCard.tsx` | Home "Where to?" card: SVG pins from destinations, opens the map; no Leaflet (MSJ-258) | 35 |
 | `services/tripWhen.ts` | Trip dates and travellers: thisWeekend, nextWeek, sanitize, useTripWhen (localStorage mat:trip-when) (MSJ-258) | 62 |
@@ -151,7 +154,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/splitCosts.ts` | Group cost split: shares and fewest transfers (MSJ-54) | 33 |
 | `services/experiments.ts` | A/B variants, consent-gated exposure (MSJ-79) | 46 |
 | `data/experiments.json` | Experiment registry (all off by default) | 8 |
-| `components/FeedbackDialog.tsx` | Rate Morocco AI Tour dialog (MSJ-61) | 68 |
+| `components/FeedbackDialog.tsx` | Rate Morocco AI Tour dialog (MSJ-61); rendered on `<body>` via portal so the assistant button cannot cover it (MSJ-351) | 70 |
+| `test/footerDialogsPortal.test.tsx` | MSJ-351: the feedback, About and Host dialogs are not inside the footer's stacking context | 30 |
 | `components/AdminCompanies.tsx` | Admin: companies and invites (MSJ-40) | 100 |
 | `components/ExpenseExportDialog.tsx` | Export dialog and printable report | 90 |
 | `components/SplitCostsDialog.tsx` | Split costs with your group | 50 |
@@ -193,6 +197,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/uxDefinitionOfDone.test.ts` | MSJ-306: PR template, frontend agent and CONTRIBUTING keep the UX definition of done | 30 |
 | `test/fixtures/hardcoded-strings-baseline.json` | MSJ-205: per-file count of hard-coded strings (ratchet baseline) | 50 |
 | `test/hardcodedStrings.test.ts` | MSJ-205 ratchet: translated files stay at zero, no file gains hard-coded strings; Arabic strings have no Latin letters (allow-list: brand, OSM/CARTO, Google) | 55 |
+| `test/bookingRequestModal.test.tsx` | MSJ-328: brand colours, no "$"/total/promised reply time, amount 0 for an unverified price | 45 |
 | `test/designTokens.test.tsx` | MSJ-310: no stray red/purple link or button colours on the 6 screens, tokens exist, one logo, no fake AI auto-fill | 50 |
 | `test/navigationSignifiers.test.tsx` | MSJ-309: strip arrow shows only on overflow and scrolls a screen; trip bar event | 60 |
 | `test/destinationsList.test.tsx` | MSJ-307: 12 cards + show all, no city twice, type chips with counts, sticky trip bar, no empty Budget; filter counts | 90 |

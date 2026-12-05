@@ -93,12 +93,12 @@ export const SaharaMode: React.FC<{ roadmap: string[] }> = ({ roadmap }) => {
         <h2 id="pack-h" className="text-xl font-bold text-slate-900 flex items-center gap-2 mb-2"><Download className="w-5 h-5 text-cedar" /> Offline trip pack</h2>
         <p className="text-sm text-slate-600 mb-4">
           {roadmapCities.length
-            ? `Saves the ${roadmapCities.length} destination${roadmapCities.length > 1 ? 's' : ''} in your roadmap and your last generated itinerary.`
-            : 'Your roadmap is empty, so the pack will contain the main desert destinations. Add cities to your roadmap to choose your own.'}
+            ? `Saves the ${roadmapCities.length} destination${roadmapCities.length > 1 ? 's' : ''} in your trip and your last generated itinerary.`
+            : 'Your trip is empty, so the pack will contain the main desert destinations. Add cities to your trip to choose your own.'}
         </p>
         <div className="flex flex-wrap gap-3 mb-3">
           <button type="button" onClick={savePack} disabled={!online && !!pack}
-            className="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm hover:bg-cedar disabled:opacity-50">
+            className="btn-primary">
             {pack ? 'Update trip pack' : 'Save trip pack'}
           </button>
           {pack && (
@@ -140,7 +140,7 @@ export const SaharaMode: React.FC<{ roadmap: string[] }> = ({ roadmap }) => {
       <section className={card} aria-labelledby="gps-h">
         <h2 id="gps-h" className="text-xl font-bold text-slate-900 flex items-center gap-2 mb-2"><Compass className="w-5 h-5 text-cedar" /> Nearest towns</h2>
         <p className="text-sm text-slate-600 mb-4">Uses your phone's GPS, which works without mobile data. Distances are straight-line, not road distance.</p>
-        <button type="button" onClick={locate} className="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm flex items-center gap-2 hover:bg-cedar">
+        <button type="button" onClick={locate} className="btn-secondary">
           <LocateFixed className="w-4 h-4" /> Find my position
         </button>
         {geoError && <p role="alert" className="text-sm text-red-600 mt-3">{geoError}</p>}

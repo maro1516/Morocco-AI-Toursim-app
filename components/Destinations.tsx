@@ -318,7 +318,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <button 
                     onClick={() => setSelectedCity(city as City)}
                     aria-label={`${t('dest.details')}: ${city.name}`}
-                    className="flex items-center gap-2 min-h-[44px] px-2 md:-mx-2 text-gold-deep text-sm font-bold hover:underline"
+                    className="link text-sm px-2 md:-mx-2"
                   >
                     <Info className="w-4 h-4" aria-hidden="true" />
                     {t('dest.details')}
@@ -389,7 +389,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <button
                     type="button"
                     onClick={() => onPlanTrip(selectedCity)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gold px-5 py-3 text-sm font-bold text-white shadow-lg shadow-gold/20 hover:bg-cedar transition-colors"
+                    className="btn-primary"
                   >
                     <Calendar className="w-4 h-4" aria-hidden="true" />
                     {t('dest.planTrip', { name: selectedCity.name })}
@@ -397,7 +397,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <button
                     type="button"
                     onClick={() => openAssistant('advice', t('dest.advisorQuestion', { name: selectedCity.name }))}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-gold hover:text-gold-deep transition-colors"
+                    className="btn-secondary"
                   >
                     <Sparkles className="w-4 h-4" aria-hidden="true" />
                     {t('dest.askAdvisor', { name: selectedCity.name })}
@@ -531,7 +531,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         <button
                           type="button"
                           onClick={() => onPlanTrip(selectedCity)}
-                          className="w-full mt-4 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm bg-slate-900 text-white hover:bg-cedar transition-colors"
+                          className="btn-primary w-full mt-4"
                         >
                           {t('dest.planTrip', { name: selectedCity.name })}
                         </button>

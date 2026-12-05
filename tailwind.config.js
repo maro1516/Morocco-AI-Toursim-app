@@ -18,6 +18,8 @@ export default {
         // Gold text on a pale gold tint (badges, chips): 6:1 against white.
         'gold-deep': '#7D5E17',
         cedar: '#0F4C3A',
+        // MSJ-310: the one link colour (= gold-deep, 6:1 on white). Use the `.link` class.
+        link: '#7D5E17',
         marrakech: '#C65B39',
       },
       fontFamily: {

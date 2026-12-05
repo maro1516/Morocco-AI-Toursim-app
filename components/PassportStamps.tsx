@@ -62,6 +62,8 @@ export const PassportStamps: React.FC<{ compact?: boolean }> = ({ compact }) => 
 
   const got = stamps.filter((s) => s.unlocked).length;
   if (compact) {
+    // MSJ-310: "0 of 15 stamps" reads like a failure; the line appears with the first stamp.
+    if (got === 0) return null;
     return (
       <p className="text-sm text-slate-700">
         <span aria-hidden="true">🛂 </span><strong>{t('stamps.title')}</strong>: {t('stamps.count', { n: String(got), total: String(stamps.length) })}

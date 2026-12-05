@@ -18,6 +18,7 @@ import { useDemoRole } from '../services/demo';
 import { roleKey } from '../services/roles';
 import { can } from '../services/iam';
 import { useMenu } from '../hooks/useMenu';
+import { Logo } from './atoms/Logo';
 
 interface NavbarProps {
   activeTab: string;
@@ -87,10 +88,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
     >
       <div className="w-full h-full px-4 md:px-8 flex items-center justify-between">
         <a href="/" aria-label={`${BRAND}, home`} className="flex-shrink-0 flex items-center gap-2 md:gap-3 min-h-[44px] cursor-pointer group" onClick={(e) => { e.preventDefault(); setActiveTab('home'); }}>
-          <div className="flex flex-col -space-y-1">
-            <span className="text-[10px] md:text-xs font-bold tracking-[0.2em] text-cedar uppercase group-hover:text-gold transition-colors">Morocco</span>
-            <span className="text-lg md:text-2xl font-serif font-black tracking-tight text-gold group-hover:text-cedar transition-colors">AI Tour</span>
-          </div>
+          <Logo />
           <div className="hidden sm:flex w-10 h-10 md:w-12 md:h-12 items-center justify-center bg-gold/10 rounded-2xl shadow-inner border border-gold/30 group-hover:scale-110 transition-transform relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-gold/20 to-transparent" />
             <svg viewBox="0 0 100 100" className="w-full h-full text-gold fill-current drop-shadow-md relative z-10">

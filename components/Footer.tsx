@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Logo } from './atoms/Logo';
 import { useI18n, aiKey } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import { LEGAL } from '../config/legal';
@@ -83,10 +84,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
         <div className="col-span-1 md:col-span-2">
           <div className="flex items-center gap-3 mb-6">
-            <div className="flex flex-col -space-y-1">
-              <span className="text-[10px] font-bold tracking-[0.2em] text-cedar uppercase">Morocco</span>
-              <span className="text-2xl font-script text-gold">AI Tour</span>
-            </div>
+            <Logo size="sm" />
           </div>
           <p className="text-slate-500 max-w-sm mb-8">
             {t(aiKey('footer.tagline', AI_ENABLED))}

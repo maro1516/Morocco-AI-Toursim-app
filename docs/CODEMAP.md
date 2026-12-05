@@ -195,9 +195,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261204000030_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
 | `supabase/migrations/20261204000031_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |
 | `supabase/tests/iam_msj291_test.sql` | 20 checks: sole admin, allow-list, admin-only permissions, IAM RLS, business plan RLS | 70 |
-| `scripts/db-migrate.mjs` | Applies new migrations + seed to the preprod project via the Management API (one token), records versions, refuses production (MSJ-295) | 80 |
-| `scripts/merge-pr.sh` | Merges a PR only when all checks are green (stand-in for required checks on GitHub Free) (MSJ-295) | 20 |
-| `.github/workflows/branch-policy.yml` | PR source-branch rules for master/preprod (stand-in for branch protection) (MSJ-295) | 25 |
+| `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
 | `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |
 | `docs/ENVIRONMENTS.md` · `CONTRIBUTING.md` · `.github/{CODEOWNERS,pull_request_template.md,dependabot.yml}` | Environments, branch/PR flow, repo organisation (MSJ-290) | — |
 

@@ -317,6 +317,33 @@ await journey('16 book an activity (MSJ-308): add to requests → Requests (1) �
   await expectVisible(page.getByRole('button', { name: 'Requests (1)' }), 'requests kept after reload');
 });
 
+await journey('17 map page (MSJ-209): list beside the map → pick → card → add its city; Arabic, no sideways scroll', phone, async (page) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('e2e_map')) { localStorage.removeItem('mat_roadmap_v1'); sessionStorage.setItem('e2e_map', '1'); } });
+  await go(page, '/map');
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'Map of Morocco' }), 'map page title');
+  const list = page.getByRole('list', { name: 'Places on the map' });
+  await expectVisible(list, 'list of places');
+  if ((await list.getByRole('button').count()) < 10) throw new Error('the list beside the map is nearly empty');
+  await page.getByRole('button', { name: /^Cities \(\d+\)$/ }).click();
+  await page.getByRole('checkbox', { name: 'Only list what the map shows' }).uncheck();
+  const row = list.getByRole('button').first();
+  await row.click();
+  if ((await row.getAttribute('aria-pressed')) !== 'true') throw new Error('the picked row is not marked as selected');
+  const card = page.getByRole('article');
+  await card.getByRole('button', { name: 'Add to my trip' }).click();
+  await expectVisible(card.getByRole('button', { name: 'In my trip' }), 'city added to the trip');
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  if (wide) throw new Error('the map page scrolls sideways on a phone');
+  await scan(page, 'map page');
+  await page.evaluate(() => localStorage.setItem('mat_lang', 'ar'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'خريطة المغرب' }), 'Arabic map page');
+  if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('Arabic map page is not right-to-left');
+  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('the Arabic map page scrolls sideways');
+  await scan(page, 'map page (Arabic)');
+  await page.evaluate(() => localStorage.setItem('mat_lang', 'en'));
+});
+
 await browser.close();
 
 let failed = 0;

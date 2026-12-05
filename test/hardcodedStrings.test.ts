@@ -9,7 +9,7 @@ const DONE = [
   'App.tsx', 'components/Destinations.tsx', 'components/SaharaMode.tsx', 'components/NotificationProvider.tsx',
   'components/ReservationBasket.tsx', 'components/molecules/CityFilterBar.tsx', 'components/molecules/TripBar.tsx',
   'components/molecules/ScrollStrip.tsx', 'components/HeroCarousel.tsx', 'components/BookingModal.tsx',
-  'components/Footer.tsx', 'components/BazaarSection.tsx',
+  'components/Footer.tsx', 'components/BazaarSection.tsx', 'components/ExploreMapPage.tsx',
 ];
 
 describe('hard-coded English in components (MSJ-205)', () => {

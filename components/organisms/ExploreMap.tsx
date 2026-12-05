@@ -129,7 +129,12 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = fa
       <h2 id="explore-map-title" className="text-2xl md:text-3xl font-serif font-bold text-slate-900 mb-2">
         {t(aiKey('map.title', AI_ENABLED))}
       </h2>
-      <p className="text-slate-600 text-sm md:text-base max-w-2xl mb-5">{t(aiKey('map.subtitle', AI_ENABLED))}</p>
+      <p className="text-slate-600 text-sm md:text-base max-w-2xl mb-3">{t(aiKey('map.subtitle', AI_ENABLED))}</p>
+      {/* MSJ-209: the full map page with every place listed beside it. */}
+      <a href="/map" className="link mb-5 inline-flex min-h-[44px] items-center font-semibold"
+        onClick={(e) => { e.preventDefault(); window.history.pushState(null, '', '/map'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>
+        {t('mapPage.open')}
+      </a>
 
       <WhenWho />
 

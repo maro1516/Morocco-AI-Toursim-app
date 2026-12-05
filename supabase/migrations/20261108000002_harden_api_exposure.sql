@@ -8,7 +8,12 @@ alter default privileges for role postgres in schema public revoke all on tables
 alter default privileges for role postgres in schema public revoke all on sequences from anon;
 
 -- Keep the auto-enable-RLS event trigger, but stop it being callable over the API.
-revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+-- Guarded: a fresh project (preprod) has no rls_auto_enable(), and the bare revoke failed there.
+do $$ begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end $$;
 
 -- One policy per action on companies (was a FOR ALL policy overlapping SELECT).
 drop policy companies_write on public.companies;

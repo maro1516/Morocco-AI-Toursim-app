@@ -43,4 +43,5 @@ jobs:
           exit $fail
       - name: Gemini check skipped
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_gemini }}
-        run: echo "Gemini check skipped for this manual run (skip_gemini ticked). Not a pass: restore the check after the Gemini key is fixed."
+        run: |
+          echo "Gemini check skipped for this manual run (skip_gemini ticked). Not a pass: restore the check after the Gemini key is fixed."

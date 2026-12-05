@@ -35,12 +35,17 @@ describe('hard-coded English in components (MSJ-205)', () => {
 });
 
 describe('Arabic strings use no Latin letters (MSJ-205)', () => {
-  // Names a licence or a sign-in button requires, and the brand until the owner picks its Arabic form (MSJ-95).
-  const ALLOWED = /Morocco AI Tour|OpenStreetMap|CARTO|Google|\{[a-z]+\}/g;
+  // Names a licence or a sign-in button requires. The brand is جول in Arabic (owner choice, MSJ-335).
+  const ALLOWED = /OpenStreetMap|CARTO|Google|\{[a-z]+\}/g;
   const src = fs.readFileSync('services/i18n.ts', 'utf8');
   const ar = src.slice(src.indexOf('const ar'));
   const block = ar.slice(0, ar.indexOf('\n};'));
   const values = [...block.matchAll(/'([a-zA-Z0-9_.]+)':\s*'((?:[^'\\]|\\.)*)'/g)];
+
+  it('uses the Arabic brand name جول, never the Latin one (MSJ-335)', () => {
+    expect(block).not.toContain('Morocco AI Tour');
+    expect(values.filter(([, , v]) => v.includes('جول')).length).toBeGreaterThanOrEqual(10);
+  });
 
   it('every Arabic string is free of Latin letters outside the allow-list', () => {
     expect(values.length).toBeGreaterThan(500);

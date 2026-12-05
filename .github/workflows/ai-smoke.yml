@@ -13,7 +13,7 @@ on:
   # Also runs once when this file changes on master (manual dispatch is not available to every token).
   push:
     branches: [master]
-    paths: ['.github/workflows/ai-smoke.yml']
+    paths: ['.github/workflows/ai-smoke.yml', 'supabase/functions/ai/**']
 permissions:
   contents: read
 jobs:

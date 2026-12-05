@@ -36,7 +36,20 @@ Deno.test('missing key reports not_configured; bad receipt input is rejected', a
   Deno.env.delete('GEMINI_API_KEY');
   await rejects(() => TASKS.chat.run({ question: 'x' }), /not_configured/);
   Deno.env.set('GEMINI_API_KEY', 'test');
+  Deno.env.set('GEMINI_PAID_TIER', 'true');
   await rejects(() => TASKS['parse-receipt'].run({ image: { mimeType: 'text/html', data: 'x' } }), BadRequest);
+});
+
+// MSJ-224: receipts are personal data, so they are read only on the paid tier; PDFs work; the answer is cleaned.
+Deno.test('parse-receipt: paid tier only, accepts PDF, cleans the answer', async () => {
+  Deno.env.set('GEMINI_API_KEY', 'test');
+  Deno.env.delete('GEMINI_PAID_TIER');
+  await rejects(() => TASKS['parse-receipt'].run({ image: { mimeType: 'application/pdf', data: 'JVBER' } }), /paid Gemini tier/);
+  Deno.env.set('GEMINI_PAID_TIER', 'true');
+  const calls = fakeGemini('{"merchant":" Riad  Yasmine ","date":"2026-11-20","total":"1 200,50","currency":"Dhs","tax":200,"category":"Hotel","supplierIce":"001 234 567 000 089"}');
+  const r = await TASKS['parse-receipt'].run({ image: { mimeType: 'application/pdf', data: 'JVBER' } });
+  assertEquals(r.data, { merchant: 'Riad Yasmine', date: '2026-11-20', total: 1200.5, currency: 'MAD', tax: 200, category: 'Hotel', invoiceNumber: null, supplierIce: '001234567000089' });
+  assertEquals(calls[0].body.generationConfig.responseSchema.required, ['category']);
 });
 
 // MSJ-255: map_query keeps only names from the dataset the client sent, drops anything invented.

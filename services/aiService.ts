@@ -121,7 +121,7 @@ export const aiService = {
     );
   },
 
-  /** Needs the AI (no offline equivalent); throws AiError when unavailable. */
+  /** MSJ-224: needs the AI (no offline equivalent); throws AiError when unavailable. Fields it could not read are null. */
   async parseReceipt(file: File) {
     const data = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
@@ -129,8 +129,13 @@ export const aiService = {
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(file);
     });
-    return invokeAI<{ merchant: string; date: string; total: number; currency: string; tax: number; category: string }>(
-      'parse-receipt', { image: { mimeType: file.type, data } },
-    );
+    return invokeAI<ReceiptReading>('parse-receipt', { image: { mimeType: file.type, data } });
   },
 };
+
+/** MSJ-224: what the receipt reader returns (supabase/functions/ai/receipt.ts › normalizeReceipt). */
+export interface ReceiptReading {
+  merchant: string | null; date: string | null; total: number | null; currency: string | null;
+  tax: number | null; category: 'Hotel' | 'Meal' | 'Transport' | 'Flight' | 'Activity' | 'Other';
+  invoiceNumber: string | null; supplierIce: string | null;
+}

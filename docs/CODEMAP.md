@@ -9,9 +9,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
 | `components/AuditManagement.tsx` | Audit log viewer | 384 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
-| `components/BazaarSection.tsx` | Bazaar stalls and products; "Request" opens the booking request (MSJ-328); join-the-network application; all strings in i18n EN/FR/AR (MSJ-205) | 340 |
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
-| `components/BrowseStalls.tsx` | Stall directory and filters | 316 |
+| `components/BrowseStalls.tsx` | Bazaar: stalls from the database only (loading/empty/no-match states, no sample fallback, no invented quote or address); "Request" opens the booking request; EN/FR/AR (MSJ-205) | 215 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
 | `components/CityCard.tsx` | City card with AI insights | 219 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI | 161 |
@@ -28,10 +27,10 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save | 930 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205) | 930 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
-| `components/NewExpenseModal.tsx` | New expense with AI categorisation | 222 |
+| `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
 | `components/NotificationProvider.tsx` | Notification context + WebSocket client; toasts leave after 5 s via their own timers (MSJ-326, test/NotificationToast.test.tsx); bell menu uses useMenu | 270 |
 | `hooks/useMenu.ts` | MSJ-326: shared open-menu coordinator (one open menu at a time), outside-click and Escape close (tested by test/menuCoordinator.test.tsx) | 83 |
 | `test/NotificationToast.test.tsx` | MSJ-326: toast 5 s lifetime, per-toast timers, bell history, bell closes on outside click | 120 |
@@ -39,7 +38,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/PolicyBuilder.tsx` | Travel policy editor with AI suggestions | 298 |
 | `components/ReservationBasket.tsx` | MSJ-308: "Requests" panel (not a cart): request wording, "Price on request", empty state with Browse, sign-in to send, 18+ confirmation, sends each line via `dataService.saveBooking` (amount 0 unless verified), confirmation with next steps | 210 |
 | `components/SmartImage.tsx` | SmartImage UI | 96 |
-| `components/SpendManagement.tsx` | Spend overview; mounts the approvals inbox above the tabs | 546 |
+| `components/SpendManagement.tsx` | Spend overview; mounts the approvals inbox above the tabs; "Company tools" tab lazy-loads BusinessHub (MSJ-217) | 546 |
 | `components/ApprovalInbox.tsx` | MSJ-218 approvals inbox: queue, bulk approve/reject, swipe, finance rules and approvers (`swipeOutcome`) | 358 |
 | `components/TeamOnboarding.tsx` | TeamOnboarding UI | 259 |
 | `components/TourBuilder.tsx` | Custom tour builder | 255 |
@@ -58,7 +57,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/organisms/CulturalEvents.tsx` | CulturalEvents UI | 29 |
 | `components/organisms/FoodExperiences.tsx` | FoodExperiences UI | 30 |
 | `components/organisms/RiadCollection.tsx` | RiadCollection UI | 36 |
-| `components/organisms/RoadmapVisual.tsx` | Product roadmap visual | 382 |
+| `components/organisms/RoadmapVisual.tsx` | Roadmap: map + calendar of planned stops and reservation requests; EN/FR/AR (MSJ-205) | 384 |
 | `components/organisms/SaharaTreks.tsx` | SaharaTreks UI | 30 |
 | `constants.tsx` | Static content: hero images, cities, stalls, categories (seed source) | 179 |
 | `data/morocco.json` | 40 Morocco destinations / 50 places (single source of truth) | 1685 |
@@ -155,7 +154,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/splitCosts.ts` | Group cost split: shares and fewest transfers (MSJ-54) | 33 |
 | `services/experiments.ts` | A/B variants, consent-gated exposure (MSJ-79) | 46 |
 | `data/experiments.json` | Experiment registry (all off by default) | 8 |
-| `components/FeedbackDialog.tsx` | Rate Morocco AI Tour dialog (MSJ-61) | 68 |
+| `components/FeedbackDialog.tsx` | Rate Morocco AI Tour dialog (MSJ-61); rendered on `<body>` via portal so the assistant button cannot cover it (MSJ-351) | 70 |
+| `test/footerDialogsPortal.test.tsx` | MSJ-351: the feedback, About and Host dialogs are not inside the footer's stacking context | 30 |
 | `components/AdminCompanies.tsx` | Admin: companies and invites (MSJ-40) | 100 |
 | `components/ExpenseExportDialog.tsx` | Export dialog and printable report | 90 |
 | `components/SplitCostsDialog.tsx` | Split costs with your group | 50 |
@@ -236,3 +236,49 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/storyCard.ts` | Youth story card: canvas 1080×1920 JPEG, theme from youth mood or route, 5 stops max, safe zone (MSJ-343) | 85 |
 | `test/storyCard.test.ts` | Story size 9:16, theme choice, stop lines, route inside safe zone | 40 |
 
+
+## Company tools (Perk benchmark, epic MSJ-217, 2026-12-05)
+| `components/business/BusinessHub.tsx` | MSJ-217 "Company tools" hub: a card per tool (audience chip only for restricted tools), open/back with focus move; lazy-loaded from SpendManagement | 85 |
+| `components/business/tools.ts` | Tool registry and who sees each (everyone / managers / finance); the database still decides every right | 48 |
+| `components/business/ui.tsx` | Shared bits: live StatusLine, Section, labelled Field/SelectField (min-w-0), inline ConfirmRemove, ReadOnlyNote | 82 |
+| `components/business/PolicyGroupsPanel.tsx` | MSJ-219 policy groups, member assignment (name labels the select), blocked places | 177 |
+| `components/business/CardSpendPanel.tsx` | MSJ-220 card charges, pause rule, entry + CSV import (refuses full card numbers), waiting list; cardholder paused banner | 207 |
+| `components/business/PerDiemPanel.tsx` | MSJ-221 work trips + one-tap per diem, mileage with preview (optional OSRM), finance rates with source | 236 |
+| `components/business/SpendDashboardPanel.tsx` | MSJ-222 KPIs + labelled bars + data table (spend_dashboard), cost centres with ERP codes, report schedules, CSV now | 213 |
+| `components/business/InvoicesPanel.tsx` | MSJ-223 supplier invoices: submit with file, duplicate warning then send anyway, approve/reject, flags; AI read only when AI on (MSJ-224) | 202 |
+| `components/business/DutyOfCarePanel.tsx` | MSJ-225 who travels where (company_travellers), SVG pins, tap-to-call numbers, official advisories, own opt-out | 131 |
+| `components/business/SecurityPanel.tsx` | MSJ-226 TOTP enrolment (QR/key), devices, admin switch for required 2FA | 99 |
+| `components/business/MfaChallenge.tsx` | MSJ-226 asks for the authenticator code after a password sign-in (aal1 -> aal2); mounted in App | 65 |
+| `components/business/McpConnectorPanel.tsx` | MSJ-227 connector address, steps, what it can read, limits | 42 |
+| `components/business/OAuthConsent.tsx` | MSJ-227 OAuth consent page at /oauth/consent (Supabase Auth OAuth 2.1 server); rendered by index.tsx without the app shell | 73 |
+| `services/businessService.ts` | MSJ-217 data access for the company tools (policy, cards, rates/trips, spend, invoices, duty) + helpers (withErpCodes, groupByCity) | 318 |
+| `services/i18nBusiness.ts` | MSJ-217 EN/FR/AR strings for the company tools, money() formatter, useBizI18n; completeness test test/i18nBusiness.test.ts | 989 |
+| `services/cardMatching.ts` | MSJ-220 matching rule (mirrors SQL), overdue charges, card CSV parser | 77 |
+| `services/perDiem.ts` | MSJ-221 per diem days/rate/amount, mileage amount, routeKm (self-hosted OSRM via VITE_ROUTER_URL) | 46 |
+| `services/duplicates.ts` | MSJ-223 duplicate rule (same file / number / supplier+amount+date), flagDuplicates, sha256Hex | 34 |
+| `services/mfa.ts` | MSJ-226 Supabase Auth MFA helpers (factors, enrol, verify, remove, status, enforcement) | 56 |
+| `supabase/migrations/20261205000040_policy_groups.sql` | MSJ-219 policy_groups, blocked_properties, group-aware policy check, booking block. NOT applied: owner approval | 181 |
+| `supabase/migrations/20261205000041_card_transactions.sql` | MSJ-220 card_transactions, company_card_rules, matching + receipt block triggers, daily cron. NOT applied | 214 |
+| `supabase/migrations/20261205000042_per_diem_mileage.sql` | MSJ-221 per_diem_rates, company_expense_rates, business_trips, claim_per_diem/claim_mileage. NOT applied | 193 |
+| `supabase/migrations/20261205000043_cost_centres_reports.sql` | MSJ-222 cost_centres, spend_dashboard(), report_schedules. NOT applied | 103 |
+| `supabase/migrations/20261205000044_supplier_invoices.sql` | MSJ-223 invoices bucket + table, routing, decide_invoice, duplicate finders. NOT applied | 162 |
+| `supabase/migrations/20261205000045_duty_of_care.sql` | MSJ-225 duty_of_care_opt_out, company_travellers(). NOT applied | 38 |
+| `supabase/migrations/20261205000046_mfa_enforcement.sql` | MSJ-226 aal2 gate on is_admin / is_super_admin / finance role, safe switch. NOT applied | 75 |
+| `supabase/migrations/20261205000047_mcp_calls.sql` | MSJ-227 mcp_calls + log_mcp_call (rate limit, audit, 90 days). NOT applied | 41 |
+| `supabase/tests/policy_groups_msj219_test.sql` | 22 checks | 95 |
+| `supabase/tests/card_transactions_msj220_test.sql` | 26 checks | 120 |
+| `supabase/tests/per_diem_mileage_msj221_test.sql` | 24 checks | 102 |
+| `supabase/tests/cost_centres_msj222_test.sql` | 19 checks (figures = raw sums, RLS) | 92 |
+| `supabase/tests/supplier_invoices_msj223_test.sql` | 31 checks | 115 |
+| `supabase/tests/duty_of_care_msj225_test.sql` | 10 checks | 59 |
+| `supabase/tests/mfa_msj226_test.sql` | 18 checks | 73 |
+| `supabase/tests/mcp_msj227_test.sql` | 11 checks | 66 |
+| `supabase/functions/spend-report/` | MSJ-222 scheduled CSV reports (cron secret, Resend); pure report.ts tested by test/spendReport.test.ts | - |
+| `supabase/functions/ai/receipt.ts` | MSJ-224 receipt schema/prompt, normalizeReceipt, paid-tier gate (GEMINI_PAID_TIER) | 69 |
+| `supabase/functions/mcp/` | MSJ-227 read-only MCP server (caller token only); protocol in server.ts tested by test/mcpServer.test.ts | - |
+| `data/advisories.json` | MSJ-225 official travel advice links (GOV.UK, US State Dept, France Diplomatie), checked 2026-12-05 | 9 |
+| `scripts/receipt-accuracy.mjs` | MSJ-224 accuracy check (20+ receipts, thresholds) before switching receipt reading on | 51 |
+| `scripts/preview/business.html` | Dev-only preview of the company tools with sample data (screenshots, audits); not built | 3 |
+| `docs/ux/2026-12-05-company-tools-norman-audit.md` | Norman audit of the company tools, 8.5/10 (corporate area was ~6/10) | 85 |
+| `docs/security/processing-register.md` | Draft register of processing for the CNDP filing (MSJ-185): P1-P7 from MSJ-217 | 26 |
+| `docs/runbooks/mileage-routing.md · spend-reports.md · receipt-ai.md · mfa-recovery.md · mcp-connector.md` | Owner set-up and recovery for MSJ-221/222/224/226/227 | - |

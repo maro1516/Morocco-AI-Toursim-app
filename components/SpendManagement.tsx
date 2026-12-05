@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import { aiService } from '../services/aiService';
 import type { SpendingAnalysis } from '../services/guide';
@@ -42,20 +42,25 @@ import { CardsPanel } from './CardsPanel';
 import { AITooltip } from './AITooltip';
 import { NewExpenseModal } from './NewExpenseModal';
 import { ApprovalInbox } from './ApprovalInbox';
+import { useBizI18n } from '../services/i18nBusiness';
+
+// MSJ-217: the company tools load only when their tab is opened, so the Spend screen stays light.
+const BusinessHub = lazy(() => import('./business/BusinessHub').then((m) => ({ default: m.BusinessHub })));
 
 interface SpendManagementProps {
   user: User;
   onShowNotification?: (message: string, type?: any) => void;
 }
 
-type Tab = 'overview' | 'expenses' | 'valuation' | 'vat' | 'audit' | 'cards' | 'policy';
+type Tab = 'overview' | 'expenses' | 'valuation' | 'vat' | 'audit' | 'cards' | 'policy' | 'tools';
 const TAB_LABEL: Record<Tab, string> = {
-  overview: 'Overview', expenses: 'Expenses', valuation: 'Eligibility & value', vat: 'VAT on receipts', audit: 'Audit', cards: 'Cards & balance', policy: 'Policy',
+  overview: 'Overview', expenses: 'Expenses', valuation: 'Eligibility & value', vat: 'VAT on receipts', audit: 'Audit', cards: 'Cards & balance', policy: 'Policy', tools: 'Company tools',
 };
 /** Audit findings are for the people who approve and control spend. */
 const AUDIT_ROLES = ['admin', 'finance_manager', 'travel_manager'];
 
 export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNotification }) => {
+  const { t: bt } = useBizI18n();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [policy, setPolicy] = useState<TravelPolicy | null>(null);
   const [cards, setCards] = useState<VirtualCard[]>([]);
@@ -352,7 +357,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                   activeTab === tab ? 'text-red-600' : 'text-slate-500 hover:text-slate-600'
                 }`}
               >
-                {TAB_LABEL[tab]}
+                {tab === 'tools' ? bt('hub.title') : TAB_LABEL[tab]}
                 {activeTab === tab && (
                   <motion.div 
                     layoutId="activeTab"
@@ -506,6 +511,12 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                   </div>
                 </div>
               </div>
+            )}
+
+            {activeTab === 'tools' && (
+              <Suspense fallback={<p role="status" className="text-slate-600">{bt('common.loading')}</p>}>
+                <BusinessHub user={user} />
+              </Suspense>
             )}
 
             {(activeTab === 'valuation' || activeTab === 'vat' || activeTab === 'audit') && (

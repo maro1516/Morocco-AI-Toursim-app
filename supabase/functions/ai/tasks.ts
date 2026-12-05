@@ -1,6 +1,7 @@
 // One entry per AI feature: validate input, build the prompt, shape the output.
 // Offline fallbacks live in the client (services/guide.ts), not here.
 import { generate, parseJson, Turn } from './gemini.ts';
+import { normalizeReceipt, receiptReadingAllowed, RECEIPT_PROMPT, RECEIPT_SCHEMA, RECEIPT_TYPES } from './receipt.ts';
 
 export class BadRequest extends Error {}
 
@@ -199,18 +200,16 @@ Policy: ${JSON.stringify(p.policy ?? null)}. JSON {"summary" (string),"byCategor
     },
   },
 
+  // MSJ-224: receipts and supplier invoices (image or PDF). Checked and cleaned by normalizeReceipt; paid tier only.
   'parse-receipt': {
     guestAllowed: false,
     run: async (p) => {
+      if (!receiptReadingAllowed((k) => Deno.env.get(k))) throw new BadRequest('receipt reading is off until the paid Gemini tier is active');
       const img = p.image as { mimeType?: string; data?: string } | undefined;
-      if (!img?.data || !/^image\/(png|jpe?g|webp|heic)$/.test(img.mimeType ?? '')) throw new BadRequest('image (png/jpeg/webp) is required');
-      if (img.data.length > 7_000_000) throw new BadRequest('image too large (max ~5 MB)');
-      const r = await generate(
-        `Read this receipt. JSON {"merchant","date" (YYYY-MM-DD),"total" (number),"currency" (ISO code),
-"tax" (number, 0 if absent),"category" ("Hotel"|"Meal"|"Transport"|"Flight"|"Activity"|"Other")}.`,
-        { json: true, image: { mimeType: img.mimeType!, data: img.data } },
-      );
-      return { data: parseJson(r.text), tokens: r.tokens };
+      if (!img?.data || !RECEIPT_TYPES.includes(img.mimeType ?? '')) throw new BadRequest('a PNG, JPEG, WebP, HEIC image or a PDF is required');
+      if (img.data.length > 7_000_000) throw new BadRequest('file too large (max ~5 MB)');
+      const r = await generate(RECEIPT_PROMPT, { json: true, schema: RECEIPT_SCHEMA, image: { mimeType: img.mimeType!, data: img.data } });
+      return { data: normalizeReceipt(parseJson(r.text), new Date().toISOString().slice(0, 10)), tokens: r.tokens };
     },
   },
 };

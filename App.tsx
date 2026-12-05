@@ -64,6 +64,7 @@ import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
 import { citySlug } from './services/slug';
 import { DemoBanner, SampleDataNote } from './components/atoms/DemoBanner';
+import { MfaChallenge } from './components/business/MfaChallenge';
 import { EnvBanner } from './components/atoms/EnvBanner';
 import { DEMO_PROFILES, ProfilesPage } from './components/ProfilesPage';
 
@@ -446,8 +447,6 @@ const App: React.FC = () => {
           <BrowseStalls 
             key="bazaar-content" 
             onBook={setSelectedBookingItem} 
-            activeRole={activeRole || 'user'} 
-            onShowNotification={showNotification}
           />
         );
       case 'kit':
@@ -536,6 +535,8 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-ivoire zellige-pattern">
+      {/* MSJ-226: asks for the authenticator code after a password sign-in, when the account has one. */}
+      <MfaChallenge userId={currentUser?.id ?? null} onDone={(m) => showNotification(m, 'success')} />
       <AnimatePresence>
         {selectedBookingItem && (
           <BookingModal 

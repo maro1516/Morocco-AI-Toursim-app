@@ -4,6 +4,7 @@ import { useI18n, aiKey, type Key } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import { LEGAL } from '../config/legal';
 import { LegalIdentity } from './atoms/LegalIdentity';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Shield, Landmark, Check, Sparkles } from 'lucide-react';
 import { dataService } from '../services/dataService';
@@ -126,8 +127,8 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
 
       {/* Helper Notification Box */}
 
-      {/* DETAILED INTERACTIVE DRAWER/MODAL SYSTEM */}
-      <AnimatePresence>
+      {/* Dialogs on <body>: the footer is its own stacking context (z-40), under the assistant button (MSJ-351). */}
+      {createPortal(<AnimatePresence>
         {activeModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <motion.div 
@@ -308,7 +309,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       </footer>
   );

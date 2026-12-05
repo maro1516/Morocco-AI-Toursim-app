@@ -17,6 +17,7 @@ import { BRAND } from '../services/brand';
 import { useDemoRole } from '../services/demo';
 import { roleKey } from '../services/roles';
 import { can } from '../services/iam';
+import { useMenu } from '../hooks/useMenu';
 
 interface NavbarProps {
   activeTab: string;
@@ -58,6 +59,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   const { t } = useI18n();
   const demoRole = useDemoRole();
   const [isMoreMenuOpen, setIsMoreMenuOpen] = React.useState(false);
+  const moreMenuRef = useMenu('more', isMoreMenuOpen, setIsMoreMenuOpen);
+  const userMenuRef = useMenu('user', isUserMenuOpen, setIsUserMenuOpen);
   const [pendingRole, setPendingRole] = React.useState<User['role']>(activeRole);
 
   const visibleItems = PRIMARY_NAV;
@@ -137,8 +140,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
             <div className="h-4 w-px bg-slate-200 mx-2"></div>
 
             {/* MSJ-309: main links first, the overflow menu last. */}
-            <div className="relative">
-              <button 
+            <div className="relative" ref={moreMenuRef}>
+              <button
                 onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
                 className={`inline-flex items-center gap-1.5 min-w-[44px] min-h-[44px] px-3 rounded-full text-xs font-bold transition-all hover:bg-slate-100 ${isMoreMenuOpen ? 'text-gold-deep bg-slate-50' : 'text-slate-600'}`}
                 title={t('nav.more')} aria-label={t('nav.more')} aria-expanded={isMoreMenuOpen} aria-haspopup="true"
@@ -213,8 +216,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           </button>
 
           {currentUser ? (
-            <div className="relative">
-              <button 
+            <div className="relative" ref={userMenuRef}>
+              <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                 aria-label={currentUser.name}
                 aria-expanded={isUserMenuOpen}

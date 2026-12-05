@@ -1,7 +1,7 @@
 // MSJ-217: the list of company tools and who sees each one. The database still decides every right;
 // this list only avoids showing a manager tool to someone who could not use it.
 import type React from 'react';
-import { BarChart3, CreditCard, FileText, LifeBuoy, MapPinned, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { BarChart3, CreditCard, FileText, KeyRound, LifeBuoy, MapPinned, ShieldCheck, type LucideIcon } from 'lucide-react';
 import type { BizKey } from '../../services/i18nBusiness';
 import type { User } from '../../types';
 import { PolicyGroupsPanel } from './PolicyGroupsPanel';
@@ -10,8 +10,9 @@ import { PerDiemPanel } from './PerDiemPanel';
 import { SpendDashboardPanel } from './SpendDashboardPanel';
 import { InvoicesPanel } from './InvoicesPanel';
 import { DutyOfCarePanel } from './DutyOfCarePanel';
+import { SecurityPanel } from './SecurityPanel';
 
-export type ToolId = 'perdiem' | 'policy' | 'cards' | 'spend' | 'invoices' | 'duty';
+export type ToolId = 'perdiem' | 'policy' | 'cards' | 'spend' | 'invoices' | 'duty' | 'security';
 export type Audience = 'everyone' | 'managers' | 'finance';
 
 export interface Tool {
@@ -30,6 +31,7 @@ export const TOOLS: Tool[] = [
   { id: 'invoices', title: 'tool.invoices.title', desc: 'tool.invoices.desc', icon: FileText, audience: 'everyone', Panel: InvoicesPanel },
   { id: 'duty', title: 'tool.duty.title', desc: 'tool.duty.desc', icon: LifeBuoy, audience: 'everyone', Panel: DutyOfCarePanel },
   { id: 'spend', title: 'tool.spend.title', desc: 'tool.spend.desc', icon: BarChart3, audience: 'finance', Panel: SpendDashboardPanel },
+  { id: 'security', title: 'tool.security.title', desc: 'tool.security.desc', icon: KeyRound, audience: 'everyone', Panel: SecurityPanel },
 ];
 
 const MANAGER = ['admin', 'super_admin', 'travel_manager', 'finance_manager'];

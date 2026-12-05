@@ -68,7 +68,6 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   const [isBusinessTrip, setIsBusinessTrip] = useState(false);
   const [businessHours, setBusinessHours] = useState(4);
   const [loading, setLoading] = useState(false);
-  const [isMagicFilling, setIsMagicFilling] = useState(false);
   const [result, setResult] = useState<ItineraryResponse | null>(null);
   const [includeRoadmap, setIncludeRoadmap] = useState(true);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -144,10 +143,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     );
   };
 
+  // MSJ-310: suggested settings by role, applied at once (it used to show a fake AI analysis step; CLAUDE.md rule 6).
+  // (CLAUDE.md rule 6: no pretend AI).
   const handleMagicFill = () => {
-    setIsMagicFilling(true);
-    // Simulate AI analyzing user profile to set smart defaults
-    setTimeout(() => {
+    {
       if (currentUser?.role === 'finance_manager' || currentUser?.role === 'travel_manager') {
         setDuration(3);
         setBudget('moderate');
@@ -162,9 +161,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         setIsBusinessTrip(false);
         setSelectedInterests(['Nature', 'Food', 'History']);
       }
-      setIsMagicFilling(false);
-      onShowNotification?.("Preferences filled in from your profile.", "success");
-    }, 800);
+      onShowNotification?.(t('planner.suggestedDone'), "success");
+    }
   };
 
   const handleShare = async () => {
@@ -344,15 +342,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
           
           <button
             onClick={handleMagicFill}
-            disabled={isMagicFilling}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-50 text-purple-700 rounded-2xl font-bold text-sm hover:bg-purple-100 transition-all border border-purple-100 disabled:opacity-50"
+            className="btn-secondary"
           >
-            {isMagicFilling ? (
-              <Sparkles className="w-4 h-4 animate-pulse" />
-            ) : (
-              <Wand2 className="w-4 h-4" />
-            )}
-            {isMagicFilling ? 'Analyzing Profile...' : 'Smart Auto-fill'}
+            <Wand2 className="w-4 h-4" aria-hidden="true" />
+            {t('planner.suggested')}
           </button>
         </div>
       </div>

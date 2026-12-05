@@ -21,4 +21,6 @@ feat/MSJ-123-short-name ──PR──▶ preprod ──PR──▶ master
 - Database changes = a new file in `supabase/migrations/` (never edit an applied one) + a SQL test.
 - New screens start in `['development', 'preprod']` in `config/features.ts`; adding `'production'` is its own PR.
 - Admin-only things are IAM permissions (migration 030), checked in Postgres, never only in the UI.
+- UI changes follow the UX definition of done in the PR template ("UI change" section, MSJ-306):
+  screenshots at 390×844 and 1366×850 (`npm run ux:shots`), Norman checklist, EN/FR/AR, tap targets, no invented numbers.
 - No secrets in the repo. Public Supabase URL/key per environment live in `.env.<mode>`.

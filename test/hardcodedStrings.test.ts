@@ -9,6 +9,7 @@ const DONE = [
   'App.tsx', 'components/Destinations.tsx', 'components/SaharaMode.tsx', 'components/NotificationProvider.tsx',
   'components/ReservationBasket.tsx', 'components/molecules/CityFilterBar.tsx', 'components/molecules/TripBar.tsx',
   'components/molecules/ScrollStrip.tsx', 'components/HeroCarousel.tsx', 'components/BookingModal.tsx',
+  'components/Footer.tsx', 'components/BazaarSection.tsx',
 ];
 
 describe('hard-coded English in components (MSJ-205)', () => {
@@ -45,5 +46,13 @@ describe('Arabic strings use no Latin letters (MSJ-205)', () => {
     expect(values.length).toBeGreaterThan(500);
     const latin = values.filter(([, , v]) => /[A-Za-z]/.test(v.replace(ALLOWED, ''))).map(([, k, v]) => `${k}: ${v}`);
     expect(latin).toEqual([]);
+  });
+});
+
+describe('footer and bazaar promise only what exists (MSJ-205)', () => {
+  // These claims had no feature or data behind them: payouts, tree planting, seller analytics, payments.
+  const UNBACKED = /zero[- ]leakage|trees? (?:needed|are directly planted)|\$3 per tree|analytics dashboard|direct booking tools|micro-transactions|verified artisan|ancestral techniques passed down/i;
+  it.each(['components/Footer.tsx', 'components/BazaarSection.tsx', 'services/i18n.ts'])('%s has no unbacked claim', (file) => {
+    expect(fs.readFileSync(file, 'utf8').match(UNBACKED)).toBeNull();
   });
 });

@@ -65,13 +65,13 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
           <button
             onClick={() => setActiveTab?.('planner')}
-            className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-gold hover:bg-cedar text-white rounded-full font-bold shadow-2xl transition-all hover:scale-105 text-sm sm:text-base uppercase tracking-widest"
+            className="btn-primary w-full sm:w-auto sm:px-10 min-h-[56px] shadow-2xl"
           >
             {heroCta === 'start-free-plan' ? t('hero.planFree') : t('hero.plan')}
           </button>
           <button
             onClick={() => openAssistant('advice')}
-            className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 glass-effect text-slate-900 rounded-full font-bold transition-all hover:bg-white text-sm sm:text-base uppercase tracking-widest"
+            className="btn-secondary w-full sm:w-auto sm:px-10 min-h-[56px] border-white/60"
           >
             {t('hero.advisor')}
           </button>

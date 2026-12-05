@@ -398,13 +398,13 @@ const App: React.FC = () => {
                         className="absolute -bottom-10 -left-10 glass-effect p-8 rounded-3xl shadow-2xl max-w-[280px]"
                       >
                         <div className="text-4xl mb-4">🍲</div>
-                        <div className="font-bold text-2xl text-slate-900">Taste the Souks</div>
-                        <p className="text-slate-600 mt-2">AI curated food tours across Marrakech and Fez.</p>
+                        <div className="font-bold text-2xl text-slate-900">{t('home.tasteTitle')}</div>
+                        <p className="text-slate-600 mt-2">{t('home.tasteText')}</p>
                         <button 
                           onClick={() => setExploreTab('food')}
-                          className="mt-6 text-red-600 font-bold hover:underline"
+                          className="link mt-4"
                         >
-                          Explore Menus →
+                          {t('home.tasteLink')} <span aria-hidden="true">→</span>
                         </button>
                       </motion.div>
                     </div>

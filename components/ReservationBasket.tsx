@@ -166,7 +166,7 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
                   </div>
                   {onBrowse && (
                     <button type="button" onClick={() => { close(); onBrowse(); }}
-                      className="inline-flex items-center gap-2 min-h-[44px] rounded-2xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-cedar">
+                      className="btn-primary">
                       <Compass className="w-4 h-4" aria-hidden="true" /> {t('requests.browse')}
                     </button>
                   )}
@@ -176,7 +176,7 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
 
             {sent ? (
               <div className="p-6 md:p-8 border-t border-slate-100">
-                <button type="button" onClick={close} className="w-full min-h-[48px] rounded-2xl bg-slate-900 text-white font-bold">{t('requests.done')}</button>
+                <button type="button" onClick={close} className="btn-primary w-full">{t('requests.done')}</button>
               </div>
             ) : count > 0 && (
               <div className="p-6 md:p-8 bg-slate-50 border-t border-slate-100 space-y-4">
@@ -193,19 +193,19 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={onClear}
-                    className="min-h-[48px] rounded-2xl font-bold text-sm text-slate-600 hover:bg-slate-200 transition-all"
+                    className="btn-secondary"
                   >
                     {t('requests.clear')}
                   </button>
                   {currentUser ? (
                     <button type="button" onClick={send} disabled={sending}
-                      className="inline-flex items-center justify-center gap-2 min-h-[48px] bg-cedar text-white rounded-2xl font-bold text-sm hover:bg-slate-900 transition-all disabled:opacity-70">
+                      className="btn-primary">
                       {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}
                       {t('requests.send', { n: String(count) })}
                     </button>
                   ) : (
                     <button type="button" onClick={() => { close(); onSignIn?.(); }}
-                      className="min-h-[48px] bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-cedar transition-all">
+                      className="btn-primary">
                       {t('requests.signIn')}
                     </button>
                   )}

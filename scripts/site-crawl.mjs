@@ -1,10 +1,13 @@
 // MSJ-288: crawl every public page on a phone screen and fail on dead links, broken images and layout problems.
+// MSJ-305: also fails when a page shows an invented price, rating, review or availability (scripts/invented-numbers.mjs).
+// CRAWL_ONLY=invented-number limits the exit code to that check (used on PRs, where photos are external).
 // Usage: CRAWL_BASE=https://moroccoaitour.com node scripts/site-crawl.mjs   (default base: http://localhost:4174)
 // Needs Playwright with Chromium (`npx playwright install chromium`). Writes site-crawl-report.json.
 // Read-only: never submits forms or signs in; external images get one HEAD request, external pages none.
 // CRAWL_LOCAL_ONLY=1 skips checks on third-party image hosts (for sandboxes without internet).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { findInventedNumbers } from './invented-numbers.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -80,9 +83,21 @@ while (queue.length) {
       .filter((el) => { const p = el.parentElement; return !(p && p.tagName === 'P' && (p.textContent ?? '').trim().length > (el.textContent ?? '').trim().length + 20); })
       .map((el) => ({ text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40), w: Math.round(box(el).width), h: Math.round(box(el).height) }))
       .filter((t) => t.w < min || t.h < min);
-    return { imgs, links, small, overflow: document.documentElement.scrollWidth - window.innerWidth };
+    // MSJ-305: visible text without values a partner confirmed (data-price-verified) or hidden nodes.
+    const skip = '[data-price-verified], script, style, noscript, template, [hidden]';
+    const parts = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || el.closest(skip) || !visible(el)) continue;
+      const t = n.textContent.trim();
+      if (t) parts.push(t);
+    }
+    const text = parts.join(' ');
+    return { imgs, links, small, text, overflow: document.documentElement.scrollWidth - window.innerWidth };
   }, MIN_TARGET);
 
+  for (const h of findInventedNumbers(info.text, path)) add(path, 'invented-number', `${h.id}: "${h.match}" in "${h.context}"`);
   if (info.overflow > 1) add(path, 'horizontal-scroll', `${info.overflow}px wider than the screen`);
   for (const t of info.small) add(path, 'tap-target', `"${t.text}" ${t.w}x${t.h}px (< ${MIN_TARGET})`);
   for (const e of consoleErrors) add(path, 'console', e);
@@ -117,4 +132,7 @@ fs.writeFileSync('site-crawl-report.json', JSON.stringify({ base: BASE, pages: [
 const byKind = problems.reduce((m, p) => ({ ...m, [p.kind]: (m[p.kind] ?? 0) + 1 }), {});
 console.log(`crawled ${visited.size} pages at 390x844 on ${BASE}: ${problems.length} problem(s) ${JSON.stringify(byKind)}`);
 for (const p of problems.slice(0, 60)) console.log(`  ${p.kind.padEnd(17)} ${p.page}  ${p.detail}`);
-process.exit(problems.length ? 1 : 0);
+const ONLY = process.env.CRAWL_ONLY;
+const failing = ONLY ? problems.filter((p) => p.kind === ONLY) : problems;
+if (ONLY) console.log(`CRAWL_ONLY=${ONLY}: ${failing.length} blocking problem(s)`);
+process.exit(failing.length ? 1 : 0);

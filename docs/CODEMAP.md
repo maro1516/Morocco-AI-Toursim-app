@@ -154,7 +154,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/splitCosts.ts` | Group cost split: shares and fewest transfers (MSJ-54) | 33 |
 | `services/experiments.ts` | A/B variants, consent-gated exposure (MSJ-79) | 46 |
 | `data/experiments.json` | Experiment registry (all off by default) | 8 |
-| `components/FeedbackDialog.tsx` | Rate Morocco AI Tour dialog (MSJ-61) | 68 |
+| `components/FeedbackDialog.tsx` | Rate Morocco AI Tour dialog (MSJ-61); rendered on `<body>` via portal so the assistant button cannot cover it (MSJ-351) | 70 |
+| `test/footerDialogsPortal.test.tsx` | MSJ-351: the feedback, About and Host dialogs are not inside the footer's stacking context | 30 |
 | `components/AdminCompanies.tsx` | Admin: companies and invites (MSJ-40) | 100 |
 | `components/ExpenseExportDialog.tsx` | Export dialog and printable report | 90 |
 | `components/SplitCostsDialog.tsx` | Split costs with your group | 50 |

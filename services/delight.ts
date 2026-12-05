@@ -60,18 +60,25 @@ export const SPECIAL_STAMPS = [
   { id: 'sahara-pack', emoji: '🌙', labelKey: 'stamps.saharaPack' },
 ] as const;
 
+/** Cities the visitor has been to or saved: roadmap ids plus cities named in saved trips (MSJ-355 reuses this). */
+export function visitedCities(src: Pick<StampSources, 'roadmapIds' | 'savedTripLocations'>, cities: City[]): City[] {
+  const out = new Map<string, City>();
+  for (const id of src.roadmapIds) {
+    const c = cities.find((x) => x.id === id);
+    if (c) out.set(c.id, c);
+  }
+  for (const loc of src.savedTripLocations) {
+    const c = cities.find((x) => x.name === loc || loc.includes(x.name));
+    if (c) out.set(c.id, c);
+  }
+  return [...out.values()];
+}
+
 /** All region stamps (one per region in the data) plus the special ones, each unlocked or not. */
 export function computeStamps(src: StampSources, cities: City[], specialLabel: (key: string) => string): Stamp[] {
   const regions = [...new Set(cities.map((c) => c.region).filter((r): r is string => Boolean(r)))].sort();
   const visited = new Set<string>();
-  for (const id of src.roadmapIds) {
-    const c = cities.find((x) => x.id === id);
-    if (c?.region) visited.add(c.region);
-  }
-  for (const loc of src.savedTripLocations) {
-    const c = cities.find((x) => x.name === loc || loc.includes(x.name));
-    if (c?.region) visited.add(c.region);
-  }
+  for (const c of visitedCities(src, cities)) if (c.region) visited.add(c.region);
   const region: Stamp[] = regions.map((r) => ({ id: `region:${r}`, kind: 'region', label: r, emoji: REGION_EMOJI[r] ?? '📍', unlocked: visited.has(r) }));
   const unlockedSpecial: Record<string, boolean> = { 'first-plan': src.hasPlanned, 'saved-trip': src.hasSavedTrip, 'sahara-pack': src.hasSaharaPack };
   const special: Stamp[] = SPECIAL_STAMPS.map((s) => ({ id: s.id, kind: 'special', label: specialLabel(s.labelKey), emoji: s.emoji, unlocked: unlockedSpecial[s.id] }));

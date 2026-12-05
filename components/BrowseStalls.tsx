@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { STALLS as MOCK_STALLS } from '../constants';
 import { Stall, Product, User } from '../types';
-import { Search, Filter, Star, ShoppingBag, Heart, ArrowRight, MapPin, Tag, Plus, Edit2 } from 'lucide-react';
+import { Search, Filter, Star, ClipboardList, Heart, ArrowRight, MapPin, Tag, Plus, Edit2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 import { dataService } from '../services/dataService';
 import { useI18n } from '../services/i18n';
@@ -252,13 +252,11 @@ export const BrowseStalls: React.FC<{
                           </button>
                         )}
                         <button 
-                          onClick={() => {
-                            onBook({ ...product, stall: selectedStall.name });
-                            onShowNotification?.(`${product.name} added to basket!`, 'success');
-                          }}
-                          className="flex-[2] py-4 bg-slate-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-gold transition-all shadow-lg shadow-slate-900/10"
+                          // MSJ-328: opens the booking request; it never went to a basket, so no "added to basket" toast.
+                          onClick={() => onBook({ ...product, stall: selectedStall.name })}
+                          className="btn-primary flex-[2]"
                         >
-                          <ShoppingBag className="w-5 h-5" /> Order Now
+                          <ClipboardList className="w-5 h-5" aria-hidden="true" /> {t('bazaar.request')}
                         </button>
                       </div>
                     </motion.div>

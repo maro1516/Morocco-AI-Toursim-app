@@ -8,7 +8,7 @@ import baseline from './fixtures/hardcoded-strings-baseline.json';
 const DONE = [
   'App.tsx', 'components/Destinations.tsx', 'components/SaharaMode.tsx', 'components/NotificationProvider.tsx',
   'components/ReservationBasket.tsx', 'components/molecules/CityFilterBar.tsx', 'components/molecules/TripBar.tsx',
-  'components/molecules/ScrollStrip.tsx', 'components/HeroCarousel.tsx',
+  'components/molecules/ScrollStrip.tsx', 'components/HeroCarousel.tsx', 'components/BookingModal.tsx',
 ];
 
 describe('hard-coded English in components (MSJ-205)', () => {

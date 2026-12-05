@@ -7,7 +7,7 @@ import { Logo } from '../components/atoms/Logo';
 // MSJ-310: design tokens on the six reviewed screens (home, destinations, destination page, planner, Sahara, requests).
 const SCREENS = [
   'App.tsx', 'components/HeroCarousel.tsx', 'components/Destinations.tsx', 'components/ItineraryGenerator.tsx',
-  'components/SaharaMode.tsx', 'components/ReservationBasket.tsx', 'components/molecules/CityFilterBar.tsx',
+  'components/SaharaMode.tsx', 'components/ReservationBasket.tsx', 'components/molecules/CityFilterBar.tsx', 'components/BookingModal.tsx',
 ];
 const read = (f: string) => fs.readFileSync(f, 'utf8');
 

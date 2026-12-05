@@ -1,5 +1,8 @@
 # Production: every push to `master` is tested, built and deployed to https://moroccoaitour.com
 # (Firebase Hosting default site, project gen-lang-client-0843107815). Can also be started by hand.
+# Human approval: the job runs in the GitHub environment `production`, which waits for the owner's approval
+# (Actions > the run > Review deployments) before any secret is read. One-time setup: Settings > Environments >
+# production > Required reviewers = the owner. Merging a feature PR into master queues a deploy; nothing ships until approved.
 # Needs the repo secret FIREBASE_SERVICE_ACCOUNT (service-account JSON with the Firebase Hosting Admin role).
 # If the smoke test fails, the previous Firebase release is restored (hosting:clone SITE@VERSION -> SITE:live).
 # Rollback by hand: run this workflow on branch release/v1.0.1 (the code live before v1.1.0).

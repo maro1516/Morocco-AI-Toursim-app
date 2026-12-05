@@ -1,17 +1,25 @@
-
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { ReservationItem } from '../types';
 
+const KEY = 'mat_requests_v1';
+
+function load(): ReservationItem[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string') : [];
+  } catch { return []; }
+}
+
+/** MSJ-308: requests the traveller has not sent yet, kept on this device so a reload or sign-in does not lose them. */
 export const useReservations = () => {
-  const [reservations, setReservations] = useState<ReservationItem[]>([]);
+  const [reservations, setReservations] = useState<ReservationItem[]>(load);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(reservations)); } catch { /* storage blocked */ }
+  }, [reservations]);
 
   const addToReservations = useCallback((item: ReservationItem) => {
-    setReservations((prev) => {
-      // Allow multiple reservations of the same place if needed, 
-      // but usually we might want to check if it's already there for the same date.
-      // For simplicity, we just add it.
-      return [...prev, item];
-    });
+    setReservations((prev) => [...prev, item]);
   }, []);
 
   const removeFromReservations = useCallback((reservationId: string) => {

@@ -12,7 +12,7 @@ import { useInView } from '../hooks/useInView';
 import type { DestinationMapProps } from './organisms/DestinationMap';
 import { reportError, track } from '../services/telemetry';
 import { City, Place, ReservationItem } from '../types';
-import { MapPin, Plus, Check, Info, X, ShoppingCart, Calendar, Loader2, Sparkles } from 'lucide-react';
+import { MapPin, Plus, Check, Info, X, ClipboardList, Calendar, Loader2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { SmartImage } from './SmartImage';
@@ -481,9 +481,10 @@ export const Destinations: React.FC<DestinationsProps> = ({
                                 <div className="flex gap-2">
                                   {place.category !== 'Landmark' && <button 
                                     onClick={() => handleAddReservation(selectedCity, place)}
-                                    className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white rounded-xl text-[10px] md:text-xs font-bold hover:bg-gold transition-all"
+                                    aria-label={`${t('dest.reserve')}: ${place.name}`}
+                                    className="flex items-center gap-2 min-h-[44px] px-3 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-gold-deep transition-all"
                                   >
-                                    <ShoppingCart className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                                    <ClipboardList className="w-3.5 h-3.5 md:w-4 md:h-4" aria-hidden="true" />
                                     {t('dest.reserve')}
                                   </button>}
                                 </div>

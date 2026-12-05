@@ -550,6 +550,8 @@ const App: React.FC = () => {
         reservations={reservations}
         onRemove={removeFromReservations}
         onClear={clearReservations}
+        onSignIn={() => setIsAuthModalOpen(true)}
+        onBrowse={() => setActiveTab('destinations')}
       />
 
       <EnvBanner />

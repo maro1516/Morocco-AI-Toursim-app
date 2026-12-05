@@ -3,7 +3,7 @@ import { Avatar } from './atoms/Avatar';
 import { PRIMARY_NAV, secondaryNav } from '../services/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ShoppingBag, Compass, CalendarDays, Plane, Map as MapIcon, 
+  ClipboardList, Compass, CalendarDays, Plane, Map as MapIcon, 
   PieChart, ShieldAlert, ClipboardCheck, Wallet, User as UserIcon, 
   LogOut, Menu, X as CloseIcon, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
   MoreHorizontal, LayoutDashboard
@@ -198,11 +198,14 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           <button 
             onClick={() => setIsBasketOpen(true)}
             aria-label={reservationsCount > 0 ? `${t('nav.basket')} (${reservationsCount})` : t('nav.basket')}
-            className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-slate-500 hover:text-gold transition-all"
+            data-requests-button
+            className="relative inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2 text-slate-700 hover:text-gold-deep transition-all"
           >
-            <ShoppingBag className="w-5 h-5 md:w-6 h-6" />
+            {/* MSJ-308: a list of requests, not a shopping cart: bookings are requests until payments exist. */}
+            <ClipboardList className="w-5 h-5 md:w-6 md:h-6" aria-hidden="true" />
+            <span className="text-sm font-semibold">{t('nav.basket')}</span>
             {reservationsCount > 0 && (
-              <span className="absolute top-0 end-0 w-4 h-4 bg-marrakech text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span aria-hidden="true" className="absolute top-0 end-0 min-w-4 h-4 px-1 bg-cedar text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {reservationsCount}
               </span>
             )}

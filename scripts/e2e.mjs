@@ -291,6 +291,27 @@ await journey('15 destinations (MSJ-307): filter → add to trip → sticky bar 
   await scan(page, 'destinations');
 });
 
+// MSJ-308: booking an activity is a request, not a purchase: "Requests" in the header, no checkout, no total.
+await journey('16 book an activity (MSJ-308): add to requests → Requests (1) → sign in to send, no checkout', phone, async (page) => {
+  // Clear the list once (not on the reload below, which checks the list is kept).
+  await page.addInitScript(() => { if (!sessionStorage.getItem('e2e_req')) { localStorage.removeItem('mat_requests_v1'); sessionStorage.setItem('e2e_req', '1'); } });
+  await go(page, '/destinations/marrakech');
+  await page.getByRole('button', { name: /^Add to requests: / }).first().click();
+  const header = page.getByRole('button', { name: 'Requests (1)' });
+  await expectVisible(header, 'header Requests (1)');
+  await page.getByRole('button', { name: 'Close' }).first().click();
+  await header.click();
+  const panel = page.getByRole('dialog', { name: 'Your requests' });
+  await expectVisible(panel.getByText('Price on request'), 'no seed price');
+  await expectVisible(panel.getByRole('button', { name: 'Sign in to send' }), 'sign-in to send');
+  const text = await panel.innerText();
+  if (/checkout|pay now|total amount|total due|basket|\$\s?\d/i.test(text)) throw new Error(`purchase wording in the requests panel: ${text.slice(0, 200)}`);
+  await scan(page, 'requests');
+  // Kept on this device: a reload does not lose the list.
+  await page.reload({ waitUntil: 'networkidle' });
+  await expectVisible(page.getByRole('button', { name: 'Requests (1)' }), 'requests kept after reload');
+});
+
 await browser.close();
 
 let failed = 0;

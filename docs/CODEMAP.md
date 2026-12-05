@@ -28,11 +28,11 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
 | `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save | 930 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
-| `components/Navbar.tsx` | Navbar UI | 354 |
+| `components/Navbar.tsx` | Header: nav, language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu | 356 |
 | `components/NewExpenseModal.tsx` | New expense with AI categorisation | 222 |
 | `components/NotificationProvider.tsx` | Notification context + WebSocket client | 238 |
 | `components/PolicyBuilder.tsx` | Travel policy editor with AI suggestions | 298 |
-| `components/ReservationBasket.tsx` | ReservationBasket UI | 119 |
+| `components/ReservationBasket.tsx` | MSJ-308: "Requests" panel (not a cart): request wording, "Price on request", empty state with Browse, sign-in to send, 18+ confirmation, sends each line via `dataService.saveBooking` (amount 0 unless verified), confirmation with next steps | 210 |
 | `components/SmartImage.tsx` | SmartImage UI | 96 |
 | `components/SpendManagement.tsx` | Spend overview; mounts the approvals inbox above the tabs | 546 |
 | `components/ApprovalInbox.tsx` | MSJ-218 approvals inbox: queue, bulk approve/reject, swipe, finance rules and approvers (`swipeOutcome`) | 358 |
@@ -61,7 +61,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `data/stalls.json` | Seed marketplace stalls | 50 |
 | `firebase.json` | Firebase Hosting config (SPA rewrite, cache and security headers) | 16 |
 | `hooks/useAuth.ts` | Current user + view role; demo roles ("view as") only with IAM `view_as.use` (MSJ-291) | 45 |
-| `hooks/useReservations.ts` | useReservations UI | 31 |
+| `hooks/useReservations.ts` | Unsent requests, kept in localStorage `mat_requests_v1` (MSJ-308) | 40 |
 | `hooks/useRoadmap.test.ts` | add/remove/dedupe; two components share one trip (MSJ-307) | 55 |
 | `hooks/useRoadmap.ts` | Trip cities: one shared store (useSyncExternalStore) for every component, kept in localStorage, follows other tabs (MSJ-307 fix: card adds now reach the map route) | 55 |
 | `hooks/useStalls.ts` | Live marketplace stalls with bundled fallback | 11 |
@@ -185,6 +185,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/ux-shots.mjs` | MSJ-306: before/after screenshots at 390×844 and 1366×850 + page height in phone screens (`npm run ux:shots -- <label> /path…`) | 40 |
 | `scripts/invented-numbers.mjs` | MSJ-305 failure library: pattern table (price, rating, review, trust badge, availability, user counts) + `findInventedNumbers`; allow-list `/pricing` and `[data-price-verified]` | 45 |
 | `test/destinationsList.test.tsx` | MSJ-307: 12 cards + show all, no city twice, type chips with counts, sticky trip bar, no empty Budget; filter counts | 90 |
+| `test/requestsPanel.test.tsx` | MSJ-308: no purchase wording or seed price, empty state, visitor sign-in, 18+ check, send + next steps, partial failure | 90 |
 | `test/inventedNumbers.test.ts` | MSJ-305: every pattern has a failing case; false positives kept as passing cases | 60 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |

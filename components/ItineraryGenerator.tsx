@@ -31,6 +31,8 @@ import { QuickStart } from './QuickStart';
 import { DarijaCard } from './DarijaCard';
 import { PassportStamps } from './PassportStamps';
 import { drawPostcard, sharePostcard } from '../services/postcard';
+import { drawStoryCard } from '../services/storyCard';
+import { featureOn } from '../config/features';
 import { mood as moodById, readyTrip, type Mood, type ReadyTrip, type Style } from '../services/quickTrips';
 import type { City } from '../types';
 
@@ -211,6 +213,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         language: lang,
       });
       setResult(data);
+      setYouthMood(over.entry?.startsWith('mood:y-') ? over.entry.slice(5) : null);
       rememberItinerary(data);
       // entry: how the trip was started (form, build_now, mood:<id>, trip:<id>, surprise), for the decide-fast goal.
       track('itinerary_generated', { days: over.duration ?? duration, style: useStyle, source: notice ? 'guide' : 'ai', entry: over.entry ?? 'form' });
@@ -261,6 +264,26 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cities.length]);
+
+  // MSJ-343: story card for trips started from a youth mood (flag `youth`).
+  const [youthMood, setYouthMood] = useState<string | null>(null);
+  const [storyBusy, setStoryBusy] = useState(false);
+  const handleStory = async () => {
+    if (!result) return;
+    setStoryBusy(true);
+    try {
+      const days = new Set(result.itinerary.map((d) => d.day)).size;
+      const blob = await drawStoryCard(result, { headline: t('postcard.headline', { n: String(days) }), brand: 'moroccoaitour.com', dayWord: t('quick.day') }, youthMood);
+      const how = await sharePostcard(blob, `morocco-story-${days}-days.jpg`, t('postcard.shareText'), 'https://moroccoaitour.com/planner');
+      track('youth_share', { mood: youthMood ?? '', how });
+      if (how === 'downloaded') onShowNotification?.(t('youth.story.downloaded'), 'success');
+    } catch (e) {
+      console.error(e);
+      onShowNotification?.(t('postcard.failed'), 'error');
+    } finally {
+      setStoryBusy(false);
+    }
+  };
 
   // MSJ-244: draw the postcard in the browser, then share it (Web Share) or download it.
   const [postcardBusy, setPostcardBusy] = useState(false);
@@ -733,6 +756,17 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       <span aria-hidden="true">💌</span>
                       {postcardBusy ? t('postcard.making') : t('postcard.share')}
                     </button>
+                    {featureOn('youth') && youthMood && (
+                      <button
+                        type="button"
+                        onClick={() => void handleStory()}
+                        disabled={storyBusy}
+                        className="flex items-center gap-2 px-5 py-2.5 bg-white text-gold-deep rounded-xl text-sm font-bold hover:bg-ivoire transition-all disabled:opacity-60"
+                      >
+                        <span aria-hidden="true">📱</span>
+                        {storyBusy ? t('postcard.making') : t('youth.story.share')}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

@@ -119,9 +119,9 @@ export const PolicyGroupsPanel: React.FC<{ user: User }> = ({ user }) => {
           <form onSubmit={createGroup} className="grid gap-3 rounded-2xl bg-ivoire p-4 sm:grid-cols-2" aria-label={t('policy.group.new')}>
             <Field label={t('common.name')} placeholder={t('policy.group.name.ph')} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
             <Field label={t('policy.categories')} hint={t('policy.categories.help')} value={cats} onChange={(e) => setCats(e.target.value)} />
-            <Field label={t('policy.hotelCap')} type="number" inputMode="decimal" min={0} step="1" value={hotel}
+            <Field label={t('policy.hotelCap')} type="number" inputMode="decimal" min={0} step="0.01" value={hotel}
               onChange={(e) => setHotel(e.target.value)} aria-invalid={hotel !== '' && hotelN < 0} required />
-            <Field label={t('policy.flightCap')} type="number" inputMode="decimal" min={0} step="1" value={flight}
+            <Field label={t('policy.flightCap')} type="number" inputMode="decimal" min={0} step="0.01" value={flight}
               onChange={(e) => setFlight(e.target.value)} aria-invalid={flight !== '' && flightN < 0} required />
             {(hotel !== '' || flight !== '') && !capsValid && <p className="text-sm text-red-700 sm:col-span-2">{t('policy.capsInvalid')}</p>}
             <div className="sm:col-span-2">

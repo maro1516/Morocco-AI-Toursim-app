@@ -2,6 +2,7 @@
 // triggers decide what each person may read or change; this module only maps rows to app types.
 import { supabase, unwrap } from './supabaseClient';
 import { isDemo, DemoWriteBlocked } from './demo';
+import type { PerDiemRate, MileageRate } from './perDiem';
 
 type Row = Record<string, any>;
 const guardDemo = () => { if (isDemo()) throw new DemoWriteBlocked(); };
@@ -113,5 +114,54 @@ export const cardApi = {
   async setBlockDays(companyId: string, days: number | null): Promise<void> {
     guardDemo();
     unwrap(await supabase.from('company_card_rules').upsert({ company_id: companyId, block_after_days: days }), 'Saving card rule');
+  },
+};
+
+// ---------- MSJ-221: per diems and mileage ----------
+export interface Trip { id: string; userId: string; country: string; city: string; start: string; end: string; purpose: string; perDiemExpenseId: string | null }
+const toTrip = (r: Row): Trip => ({
+  id: r.id, userId: r.user_id, country: r.country, city: r.city, start: r.start_date, end: r.end_date,
+  purpose: r.purpose ?? '', perDiemExpenseId: r.per_diem_expense_id ?? null,
+});
+
+export const rateApi = {
+  async listPerDiemRates(): Promise<PerDiemRate[]> {
+    const rows = unwrap(await supabase.from('per_diem_rates').select('*').order('country').order('city', { nullsFirst: true }), 'Loading per diem rates');
+    return rows.map((r: Row) => ({ id: r.id, country: r.country, city: r.city ?? null, dailyRate: Number(r.daily_rate), currency: r.currency, source: r.source }));
+  },
+  async addPerDiemRate(companyId: string, r: Omit<PerDiemRate, 'id'>): Promise<void> {
+    guardDemo();
+    unwrap(await supabase.from('per_diem_rates').insert({
+      company_id: companyId, country: r.country.trim(), city: r.city?.trim() || null, daily_rate: r.dailyRate, currency: r.currency, source: r.source.trim(),
+    }), 'Saving per diem rate');
+  },
+  async removePerDiemRate(id: string): Promise<void> {
+    guardDemo();
+    unwrap(await supabase.from('per_diem_rates').delete().eq('id', id), 'Removing per diem rate');
+  },
+  async getMileageRate(companyId: string): Promise<MileageRate> {
+    const r = unwrap(await supabase.from('company_expense_rates').select('mileage_rate,mileage_currency,mileage_source').eq('company_id', companyId).maybeSingle(), 'Loading mileage rate');
+    return { rate: r?.mileage_rate != null ? Number(r.mileage_rate) : null, currency: r?.mileage_currency ?? 'MAD', source: r?.mileage_source ?? null };
+  },
+  async setMileageRate(companyId: string, rate: number, currency: string, source: string): Promise<void> {
+    guardDemo();
+    unwrap(await supabase.from('company_expense_rates').upsert({ company_id: companyId, mileage_rate: rate, mileage_currency: currency, mileage_source: source.trim() }), 'Saving mileage rate');
+  },
+  async listMyTrips(userId: string): Promise<Trip[]> {
+    return unwrap(await supabase.from('business_trips').select('*').eq('user_id', userId).order('start_date', { ascending: false }), 'Loading trips').map(toTrip);
+  },
+  async addTrip(t: { country: string; city: string; start: string; end: string; purpose: string }): Promise<Trip> {
+    guardDemo();
+    return toTrip(unwrap(await supabase.from('business_trips').insert({
+      country: t.country.trim(), city: t.city.trim(), start_date: t.start, end_date: t.end, purpose: t.purpose.trim(),
+    }).select('*').single(), 'Saving trip'));
+  },
+  async claimPerDiem(tripId: string): Promise<string> {
+    guardDemo();
+    return unwrap(await supabase.rpc('claim_per_diem', { _trip: tripId }), 'Claiming per diem') as string;
+  },
+  async claimMileage(km: number, from: string, to: string, date: string): Promise<string> {
+    guardDemo();
+    return unwrap(await supabase.rpc('claim_mileage', { _km: km, _from: from, _to: to, _date: date }), 'Claiming mileage') as string;
   },
 };

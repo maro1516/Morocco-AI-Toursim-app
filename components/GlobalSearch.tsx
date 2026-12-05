@@ -4,6 +4,7 @@ import { Search, Sparkles, X, ArrowRight } from 'lucide-react';
 import { aiService } from '../services/aiService';
 import { guideChat } from '../services/guide';
 import { RichText } from './atoms/RichText';
+import { useMenu } from '../hooks/useMenu';
 
 export const GlobalSearch: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -11,6 +12,7 @@ export const GlobalSearch: React.FC = () => {
   const [result, setResult] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useMenu('global-search', isOpen, setIsOpen);
 
   useEffect(() => {
     if (isOpen && inputRef.current) {
@@ -41,8 +43,8 @@ export const GlobalSearch: React.FC = () => {
   };
 
   return (
-    <div className="relative">
-      <button 
+    <div className="relative" ref={containerRef}>
+      <button
         onClick={() => setIsOpen(true)}
         className="p-2 text-slate-500 hover:text-gold transition-all rounded-full hover:bg-slate-100"
         aria-label="Search"

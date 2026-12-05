@@ -49,7 +49,6 @@
         "id": "p-mar-01",
         "name": "La Mamounia Tea",
         "description": "Experience the legendary luxury of La Mamounia with a traditional afternoon tea.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_tea_glasses.jpg?width=720",
         "price": 45,
         "category": "Restaurant"
       },
@@ -57,7 +56,6 @@
         "id": "p-mar-02",
         "name": "Hot Air Balloon Flight",
         "description": "Sunrise flight over the Marrakech palm groves and Atlas Mountains.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Village_d%27Imlil.JPG?width=720",
         "price": 220,
         "category": "Activity"
       },
@@ -135,7 +133,7 @@
     "highlights": [
       "Al Quaraouiyine",
       "Chouara Tannery",
-      "Fes el-Bali"
+      "Fès el-Bali"
     ],
     "climate": {
       "spring": {
@@ -164,7 +162,6 @@
         "id": "p-fes-01",
         "name": "Medina Food Tour",
         "description": "A guided culinary journey through the hidden gems of Fes el-Bali.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marrakesh_spices.jpg?width=720",
         "price": 65,
         "category": "Activity"
       },
@@ -259,7 +256,6 @@
         "id": "p-chf-01",
         "name": "Rif Mountain Hike",
         "description": "A guided trek to the Spanish Mosque for the best sunset views of the blue city.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg?width=720",
         "price": 30,
         "category": "Activity"
       },
@@ -340,9 +336,8 @@
         "id": "p-mer-01",
         "name": "Luxury Desert Camp",
         "description": "An overnight stay in a high-end Berber tent with traditional dinner and music.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_sahara.jpg?width=720",
         "price": 150,
-        "category": "Hotel"
+        "category": "Camp"
       },
       {
         "id": "lm-mer-1",
@@ -409,7 +404,6 @@
         "id": "p-ess-01",
         "name": "Heure Bleue Palais",
         "description": "A Relais & Châteaux property offering a blend of African, European, and Arabic styles.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_du_Figuier_courtyard_-_Essaouira_188.jpg?width=720",
         "price": 280,
         "category": "Hotel"
       },
@@ -417,7 +411,6 @@
         "id": "p-ess-02",
         "name": "Kite Surfing Lesson",
         "description": "Professional coaching for all levels on the windy shores of Essaouira bay.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ramparts_of_Essaouira.JPG?width=720",
         "price": 55,
         "category": "Activity"
       },
@@ -425,7 +418,6 @@
         "id": "p-ess-03",
         "name": "Gnaoua Festival Experience",
         "description": "VIP access to the world-renowned Gnaoua World Music Festival (Seasonal).",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gnaoua_(Gnawa)_musicians_performing_during_the_2010_Gnaoua_festival_in_the_city_of_Essaouira,_Morocco.jpg?width=720",
         "price": 120,
         "category": "Activity"
       },
@@ -466,7 +458,7 @@
     ],
     "highlights": [
       "Hassan Tower",
-      "Oudaya Kasbah",
+      "Kasbah of the Udayas",
       "Chellah"
     ],
     "climate": {
@@ -496,7 +488,6 @@
         "id": "p-rab-01",
         "name": "La Tour Hassan Palace",
         "description": "A historic luxury hotel reflecting the grandeur of Moroccan architecture.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_monceau.jpg?width=720",
         "price": 240,
         "category": "Hotel"
       },
@@ -504,7 +495,6 @@
         "id": "p-rab-02",
         "name": "Bouregreg Kayaking",
         "description": "Paddle along the Bouregreg river with views of the Oudaya Kasbah and Hassan Tower.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Morocco_-_Kasbah_of_the_Udayas.jpg?width=720",
         "price": 25,
         "category": "Activity"
       },
@@ -512,7 +502,6 @@
         "id": "p-rab-03",
         "name": "Dinarjat Restaurant",
         "description": "Fine dining in a 17th-century mansion in the heart of the Rabat Medina.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_food_tagine.jpg?width=720",
         "price": 60,
         "category": "Restaurant"
       },
@@ -607,7 +596,6 @@
         "id": "p-cas-01",
         "name": "Four Seasons Hotel",
         "description": "Modern luxury on the oceanfront, adjacent to the Anfa Place Shopping Center.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunrise_in_Casablanca_with_Hassan_II_Mosque.jpg?width=720",
         "price": 350,
         "category": "Hotel"
       },
@@ -615,7 +603,6 @@
         "id": "p-cas-02",
         "name": "Hassan II Mosque Tour",
         "description": "Guided architectural tour of one of the largest and most beautiful mosques in the world.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hassan_II_Mosque_Plaza.jpg?width=720",
         "price": 12,
         "category": "Activity"
       },
@@ -623,7 +610,6 @@
         "id": "p-cas-03",
         "name": "Rick's Café",
         "description": "A recreation of the bar made famous by Humphrey Bogart in the movie 'Casablanca'.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_food_tagine.jpg?width=720",
         "price": 75,
         "category": "Restaurant"
       },
@@ -661,8 +647,8 @@
       "International"
     ],
     "highlights": [
-      "Hercules Caves",
-      "Cape Spartel",
+      "Caves of Hercules",
+      "Cap Spartel",
       "Grand Socco"
     ],
     "climate": {
@@ -692,7 +678,6 @@
         "id": "p-tan-01",
         "name": "El Minzah Hotel",
         "description": "A legendary hotel that has hosted celebrities and royalty since 1930.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Riad_Maroc_031.JPG?width=720",
         "price": 180,
         "category": "Hotel"
       },
@@ -700,7 +685,6 @@
         "id": "p-tan-02",
         "name": "Hercules Caves Trip",
         "description": "Explore the mythical caves where Hercules is said to have rested.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Cave_of_Hercules,_Tangiers,_Morroco.jpg?width=720",
         "price": 15,
         "category": "Activity"
       },
@@ -708,7 +692,6 @@
         "id": "p-tan-03",
         "name": "Le Salon Bleu",
         "description": "A charming rooftop cafe overlooking the Strait of Gibraltar.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_tea_glasses.jpg?width=720",
         "price": 25,
         "category": "Restaurant"
       },
@@ -801,7 +784,6 @@
         "id": "p-aga-01",
         "name": "Sofitel Thalassa Sea & Spa",
         "description": "A serene sanctuary dedicated to well-being and luxury on Agadir's golden sands.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beach_Agadir.jpg?width=720",
         "price": 260,
         "category": "Hotel"
       },
@@ -809,7 +791,6 @@
         "id": "p-aga-02",
         "name": "Taghazout Surf Day",
         "description": "World-class surfing experience in the nearby village of Taghazout.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Taghazout_village_.jpg?width=720",
         "price": 45,
         "category": "Activity"
       },
@@ -817,7 +798,6 @@
         "id": "p-aga-03",
         "name": "Crocoparc Visit",
         "description": "Discover over 300 Nile crocodiles in a lush botanical garden.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beach_Agadir.jpg?width=720",
         "price": 10,
         "category": "Activity"
       },
@@ -855,7 +835,7 @@
       "Oasis"
     ],
     "highlights": [
-      "Atlas Studios",
+      "Atlas Film Studios",
       "Taourirt Kasbah",
       "Cinema Museum"
     ],
@@ -886,7 +866,6 @@
         "id": "p-ouar-01",
         "name": "Berbere Palace",
         "description": "A favorite among film stars, this hotel offers a majestic setting and top-tier service.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasbah_Taourirt_Ouarzazate.jpg?width=720",
         "price": 190,
         "category": "Hotel"
       },
@@ -894,7 +873,6 @@
         "id": "p-ouar-02",
         "name": "Ait Ben Haddou Tour",
         "description": "Visit the UNESCO-listed ksar that has served as a backdrop for numerous Hollywood epics.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ait_Ben_Addou.jpg?width=720",
         "price": 40,
         "category": "Activity"
       },
@@ -902,7 +880,6 @@
         "id": "p-ouar-03",
         "name": "Fint Oasis Excursion",
         "description": "A hidden paradise of palm trees and traditional life just outside the city.",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Date_palms_in_the_desert_outside_Zagora,_Morocco_(5491995474).jpg?width=720",
         "price": 35,
         "category": "Activity"
       },
@@ -976,7 +953,7 @@
     "id": "vol-12",
     "name": "Volubilis & Moulay Idriss",
     "slug": "volubilis-moulay-idriss",
-    "category": "Imperial City",
+    "category": "Historic Town",
     "region": "Fès-Meknès",
     "description": "Roman city ruins with mosaics, beside the holy town of Moulay Idriss Zerhoun.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Volubilis_Longshot_II.jpg?width=960",
@@ -1015,7 +992,7 @@
     "id": "tet-13",
     "name": "Tétouan",
     "slug": "tetouan",
-    "category": "Imperial City",
+    "category": "Historic Town",
     "region": "Tanger-Tétouan-Al Hoceïma",
     "description": "Andalusian-influenced medina at the foot of the Rif.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/M%C3%A9dina_de_T%C3%A9touan.jpg?width=960",
@@ -1417,7 +1394,7 @@
     "id": "tar-28",
     "name": "Taroudant",
     "slug": "taroudant",
-    "category": "Imperial City",
+    "category": "Historic Town",
     "region": "Souss-Massa",
     "description": "Walled market town in the Souss valley, nicknamed \"little Marrakech\".",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Taroudant_City_Walls_2011.jpg?width=960",
@@ -1648,7 +1625,7 @@
     "id": "ouj-37",
     "name": "Oujda",
     "slug": "oujda",
-    "category": "Imperial City",
+    "category": "Historic Town",
     "region": "Oriental",
     "description": "Eastern capital near the Algerian border, known for Andalusian music.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Oujda.baba_sidi_abdel_wahab.jpg?width=960",

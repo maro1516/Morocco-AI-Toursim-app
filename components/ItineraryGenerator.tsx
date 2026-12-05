@@ -68,7 +68,6 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   const [isBusinessTrip, setIsBusinessTrip] = useState(false);
   const [businessHours, setBusinessHours] = useState(4);
   const [loading, setLoading] = useState(false);
-  const [isMagicFilling, setIsMagicFilling] = useState(false);
   const [result, setResult] = useState<ItineraryResponse | null>(null);
   const [includeRoadmap, setIncludeRoadmap] = useState(true);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -144,10 +143,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     );
   };
 
+  // MSJ-310: suggested settings by role, applied at once (it used to show a fake AI analysis step; CLAUDE.md rule 6).
+  // (CLAUDE.md rule 6: no pretend AI).
   const handleMagicFill = () => {
-    setIsMagicFilling(true);
-    // Simulate AI analyzing user profile to set smart defaults
-    setTimeout(() => {
+    {
       if (currentUser?.role === 'finance_manager' || currentUser?.role === 'travel_manager') {
         setDuration(3);
         setBudget('moderate');
@@ -162,9 +161,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         setIsBusinessTrip(false);
         setSelectedInterests(['Nature', 'Food', 'History']);
       }
-      setIsMagicFilling(false);
-      onShowNotification?.("Preferences filled in from your profile.", "success");
-    }, 800);
+      onShowNotification?.(t('planner.suggestedDone'), "success");
+    }
   };
 
   const handleShare = async () => {
@@ -316,7 +314,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
   const handleResearchLocation = (location: string) => {
     const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(location + ' Morocco tourism attractions')}`;
-    window.open(searchUrl, '_blank');
+    window.open(searchUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -338,21 +336,16 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
               className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-gold transition-all shadow-xl shadow-slate-900/10"
             >
               <DollarSign className="w-4 h-4 text-gold" />
-              Manage Trip Spending
+              {t('planner.manageSpend')}
             </button>
           )}
           
           <button
             onClick={handleMagicFill}
-            disabled={isMagicFilling}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-50 text-purple-700 rounded-2xl font-bold text-sm hover:bg-purple-100 transition-all border border-purple-100 disabled:opacity-50"
+            className="btn-secondary"
           >
-            {isMagicFilling ? (
-              <Sparkles className="w-4 h-4 animate-pulse" />
-            ) : (
-              <Wand2 className="w-4 h-4" />
-            )}
-            {isMagicFilling ? 'Analyzing Profile...' : 'Smart Auto-fill'}
+            <Wand2 className="w-4 h-4" aria-hidden="true" />
+            {t('planner.suggested')}
           </button>
         </div>
       </div>
@@ -423,7 +416,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                 <button
                   key={s.id}
                   onClick={() => {
-                    setStyle(s.id as any);
+                    setStyle(s.id as typeof style);
                     if (s.id === 'business') setIsBusinessTrip(true);
                     else setIsBusinessTrip(false);
                   }}
@@ -471,11 +464,11 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
           >
             <div className="flex items-center gap-3 mb-4">
               <Briefcase className="w-5 h-5 text-gold" />
-              <h4 className="font-bold">Business Trip Options</h4>
+              <h4 className="font-bold">{t('planner.bizOptions')}</h4>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="planner-hours" className="block text-xs font-bold text-white/60 uppercase tracking-widest mb-2">Sightseeing Hours Available</label>
+                <label htmlFor="planner-hours" className="block text-xs font-bold text-white/60 uppercase tracking-widest mb-2">{t('planner.bizHoursLabel')}</label>
                 <input 
                   id="planner-hours"
                   aria-valuetext={t('planner.hours', { n: String(businessHours) })}
@@ -492,7 +485,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                     <Clock className="w-6 h-6" />
                   </div>
                   <p className="text-xs text-white/60 leading-relaxed">
-                    We'll prioritize landmarks closest to major business districts and ensure activities fit within your limited schedule.
+                    {t('planner.bizNote')}
                   </p>
                 </div>
                 {onNavigateToSpend && (
@@ -500,7 +493,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                     onClick={onNavigateToSpend}
                     className="flex items-center justify-center gap-2 w-full py-3 bg-gold text-slate-900 rounded-xl font-bold text-xs hover:bg-white transition-all shadow-lg shadow-gold/10"
                   >
-                    <DollarSign className="w-4 h-4" /> Manage Trip Spending
+                    <DollarSign className="w-4 h-4" /> {t('planner.manageSpend')}
                   </button>
                 )}
               </div>
@@ -513,7 +506,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
             <div className="flex items-center justify-between mb-4">
               <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
                 <Navigation className="w-4 h-4 text-gold" />
-                Your Trip Roadmap
+                {t('planner.roadmapTitle')}
               </label>
               <button 
                 onClick={() => setIncludeRoadmap(!includeRoadmap)}
@@ -531,7 +524,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                   <input 
                     type="text"
-                    placeholder="Search or add a destination (e.g. 'Ifrane', 'Ouzoud')..."
+                    placeholder={t('planner.addPh')}
                     value={newDestination}
                     onChange={(e) => setNewDestination(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && addCustomDestination()}
@@ -609,14 +602,14 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                   <DollarSign className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">Estimated Trip Budget</h4>
-                  <p className="text-xs text-slate-500">Adjust the breakdown to match your spending plan</p>
+                  <h4 className="font-bold text-slate-900">{t('planner.budgetTitle')}</h4>
+                  <p className="text-xs text-slate-500">{t('planner.budgetHint')}</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {fx.live
                       ? <>Exchange rates: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-deep">Rates By Exchange Rate API</a>{fx.updated ? `, updated ${new Date(fx.updated).toLocaleDateString()}` : ''}</>
                       : 'Exchange rates: approximate (live rates unavailable)'}
                   </p>
-                  <button type="button" onClick={() => setSplitOpen(true)} className="mt-1 inline-flex items-center min-h-[44px] text-xs font-bold text-gold-deep underline hover:no-underline">Split costs with your group</button>
+                  <button type="button" onClick={() => setSplitOpen(true)} className="mt-1 inline-flex items-center min-h-[44px] text-xs font-bold text-gold-deep underline hover:no-underline">{t('planner.splitCosts')}</button>
                   <SplitCostsDialog open={splitOpen} onClose={() => setSplitOpen(false)} currency={currency} />
                 </div>
               </div>
@@ -657,7 +650,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       type="number"
                       aria-label={item.label}
                       value={budgetBreakdown.breakdown[item.key as keyof BudgetResult['breakdown']]}
-                      onChange={(e) => updateBreakdown(item.key as any, parseInt(e.target.value) || 0)}
+                      onChange={(e) => updateBreakdown(item.key as keyof BudgetResult['breakdown'], parseInt(e.target.value) || 0)}
                       className="w-full text-lg font-bold text-slate-900 bg-transparent border-none focus:ring-0 p-0"
                     />
                   </div>
@@ -689,13 +682,13 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-3xl font-serif font-bold mb-2">{result.title}</h3>
-                    <p className="opacity-90 leading-relaxed max-w-2xl">{result.summary}</p>
+                    <p className="leading-relaxed max-w-2xl">{result.summary}</p>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <div className="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
+                    <div className="bg-black/25 px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
                       {season}
                     </div>
-                    <div className="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
+                    <div className="bg-black/25 px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
                       {style}
                     </div>
                   </div>
@@ -721,11 +714,11 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       {emailStatus === 'sent' ? t('planner.emailed') : t('planner.email')}
                     </button>
                     </>) : (
-                      <p className="w-full text-sm text-white/80">{t('planner.signInToSave')}</p>
+                      <p className="w-full text-sm text-white">{t('planner.signInToSave')}</p>
                     )}
                     <button 
                       onClick={handleShare}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-gold/20 text-gold-deep rounded-xl text-sm font-bold hover:bg-gold/30 transition-all"
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all"
                     >
                       <Share2 className="w-4 h-4" />
                       {t('planner.share')}
@@ -749,7 +742,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input 
                       type="text"
-                      placeholder="Search within itinerary (e.g. 'mosque', 'marrakech')..."
+                      placeholder={t('planner.searchPh')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:ring-2 focus:ring-gold/20 focus:border-gold outline-none transition-all"
@@ -777,7 +770,9 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <button 
                                 onClick={() => handleResearchLocation(item.location)}
                                 className="p-1.5 bg-slate-50 text-slate-400 hover:text-gold hover:bg-gold/10 rounded-lg transition-all"
-                                title="Research this location"
+                                title={t('planner.research')}
+                                aria-label={`${t('planner.research')}: ${item.location}`}
+                                type="button"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" />
                               </button>
@@ -825,7 +820,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Hotel className="w-4 h-4 text-marrakech" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Stay</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Stay</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.hotel.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.hotel.description}</p>
@@ -836,7 +831,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Landmark className="w-4 h-4 text-blue-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Visit</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Visit</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.monument.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.monument.description}</p>
@@ -846,7 +841,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Beer className="w-4 h-4 text-orange-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Evening</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Evening</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.bar.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.bar.description}</p>
@@ -856,7 +851,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <CalendarIcon className="w-4 h-4 text-emerald-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Event</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Event</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.event.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.event.description}</p>
@@ -877,7 +872,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
                 <div className="mt-12 pt-8 border-t border-slate-100">
                   <h4 className="text-xl font-bold font-serif mb-4 flex items-center gap-2">
-                    <span className="text-2xl">🍯</span> Cultural Insights
+                    <span className="text-2xl" aria-hidden="true">🍯</span> {t('planner.insights')}
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {result.culturalAdvice.map((advice, i) => (
@@ -914,53 +909,27 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
               </div>
 
               <div className="bg-slate-900 rounded-[32px] p-8 text-white">
-                <h4 className="text-xl font-serif font-bold mb-4">Route Insights</h4>
-                <div className="space-y-4">
+                <h4 className="text-xl font-serif font-bold mb-4">{t('planner.routeTitle')}</h4>
+                <dl className="space-y-4">
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Total Distance (km)</span>
-                    <input 
-                      type="number"
-                      aria-label="Total Distance (km)"
-                      value={routeInsights?.totalDistance || 0}
-                      onChange={(e) => updateRouteInsights('totalDistance', parseInt(e.target.value) || 0)}
-                      className="w-20 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-white"
-                    />
+                    <dt className="text-sm text-white/75">{t('planner.routeDistance')}</dt>
+                    <dd className="text-sm font-bold">{routeInsights ? `~${routeInsights.totalDistance} km` : '–'}</dd>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Travel Time (hours)</span>
-                    <input 
-                      type="number"
-                      aria-label="Travel Time (hours)"
-                      value={routeInsights?.estimatedTravelTime || 0}
-                      onChange={(e) => updateRouteInsights('estimatedTravelTime', parseInt(e.target.value) || 0)}
-                      className="w-20 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-white"
-                    />
+                    <dt className="text-sm text-white/75">{t('planner.routeTime')}</dt>
+                    <dd className="text-sm font-bold">{routeInsights ? `~${routeInsights.estimatedTravelTime} h` : '–'}</dd>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
-                    <span className="text-sm text-white/60">Efficiency Score (%)</span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        aria-label="Efficiency Score (%)" 
-                        type="number"
-                        min="0" max="100"
-                        value={routeInsights?.efficiencyScore || 0}
-                        onChange={(e) => updateRouteInsights('efficiencyScore', parseInt(e.target.value) || 0)}
-                        className="w-12 text-sm font-bold text-right bg-transparent border-none focus:ring-0 p-0 text-gold"
-                      />
-                      <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-gold transition-all duration-1000" 
-                          style={{ width: `${routeInsights?.efficiencyScore || 0}%` }}
-                        />
-                      </div>
-                    </div>
+                    <dt className="text-sm text-white/75">{t('planner.routeCompact')}</dt>
+                    <dd className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-gold-soft">{routeInsights ? `${routeInsights.efficiencyScore}%` : '–'}</span>
+                      <span className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden" aria-hidden="true">
+                        <span className="block h-full bg-gold" style={{ width: `${routeInsights?.efficiencyScore || 0}%` }} />
+                      </span>
+                    </dd>
                   </div>
-                  <p className="text-xs text-white/40 leading-relaxed mt-4">
-                    {routeInsights && routeInsights.efficiencyScore > 80 
-                      ? "This route is highly optimized with minimal backtracking." 
-                      : "We've balanced travel time with your preferred interests."}
-                  </p>
-                </div>
+                </dl>
+                <p className="text-xs text-white/75 leading-relaxed mt-4">{t('planner.routeNote')}</p>
               </div>
             </div>
           </div>

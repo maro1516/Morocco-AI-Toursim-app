@@ -12,7 +12,7 @@ import { useInView } from '../hooks/useInView';
 import type { DestinationMapProps } from './organisms/DestinationMap';
 import { reportError, track } from '../services/telemetry';
 import { City, Place, ReservationItem } from '../types';
-import { MapPin, Plus, Check, Info, X, ShoppingCart, Calendar, Loader2, Sparkles } from 'lucide-react';
+import { MapPin, Plus, Check, Info, X, ClipboardList, Calendar, Loader2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { SmartImage } from './SmartImage';
@@ -22,15 +22,20 @@ import { PhotoCredit } from './atoms/PhotoCredit';
 import { openAssistant } from './TravelAssistant';
 
 import { User } from '../types';
+import { priceText } from '../services/pricing';
+import { CityFilterBar } from './molecules/CityFilterBar';
+import { TripBar } from './molecules/TripBar';
+import { applyPlaceFilters, FIRST_PAGE, NO_PLACE_FILTERS, type PlaceFilters } from '../services/cityFilters';
 
 const DestinationMap = lazy(() => import('./organisms/DestinationMap'));
 // MSJ-249: the interactive map. Loaded only when its slot nears the screen; the reserved box stops layout jumps.
 const ExploreMap = lazy(() => import('./organisms/ExploreMap'));
-const LazyExploreMap: React.FC = () => {
+type ExploreMapSlotProps = React.ComponentProps<typeof ExploreMap>;
+const LazyExploreMap: React.FC<ExploreMapSlotProps> = (props) => {
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
-    <div ref={ref} data-explore-map className="mt-12 md:mt-16 min-h-[460px]">
-      {seen && <Suspense fallback={<div className="h-[380px] rounded-3xl bg-slate-50" />}><ExploreMap /></Suspense>}
+    <div ref={ref} data-explore-map className="mt-12 md:mt-16 min-h-[460px] scroll-mt-24">
+      {seen && <Suspense fallback={<div className="h-[380px] rounded-3xl bg-slate-50" />}><ExploreMap {...props} /></Suspense>}
     </div>
   );
 };
@@ -86,6 +91,15 @@ export const Destinations: React.FC<DestinationsProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<City[]>([]);
   const cities = useCities();
+  // MSJ-307: one list of destinations. The filters drive both the map and the cards; the map's question narrows them.
+  const [placeFilters, setPlaceFilters] = useState<PlaceFilters>(NO_PLACE_FILTERS);
+  const [mapList, setMapList] = useState<{ cities: City[]; asked: boolean } | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const seeRoute = () => {
+    const target = document.getElementById('trip-route') ?? document.querySelector<HTMLElement>('[data-explore-map]');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target?.focus({ preventScroll: true });
+  };
 
   // Deep link: /destinations/<slug> opens that destination (and follows back/forward).
   useEffect(() => {
@@ -123,7 +137,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
     }
   };
 
-  const displayedCities = searchResults.length > 0 ? searchResults : cities;
+  const filteredCities = searchResults.length > 0 ? searchResults : (mapList?.cities ?? applyPlaceFilters(cities, placeFilters));
+  const displayedCities = showAll ? filteredCities : filteredCities.slice(0, FIRST_PAGE);
 
   useEffect(() => {
     if (selectedCity) track('destination_opened', { city: selectedCity.id });
@@ -190,7 +205,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
+    <div className={`max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16 ${standalone && roadmap.length ? 'pb-28' : ''}`}>
       <div className="mb-8 md:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-8">
         <div>
           {React.createElement(standalone ? 'h1' : 'h2', { className: 'text-3xl md:text-4xl font-serif font-bold text-slate-900 mb-3 md:mb-4' }, standalone ? t('dest.titleStandalone') : t('dest.title'))}
@@ -215,9 +230,16 @@ export const Destinations: React.FC<DestinationsProps> = ({
         </form>
       </div>
 
-      <LazyExploreMap />
+      <LazyExploreMap placeFilters={placeFilters} hideCityList onListChange={(list, asked) => setMapList({ cities: list, asked })} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+      <section aria-labelledby="dest-all-title" className="mt-10 md:mt-14">
+        <h2 id="dest-all-title" className="text-2xl md:text-3xl font-serif font-bold text-slate-900 mb-4">{t('dest.allTitle')}</h2>
+        <CityFilterBar cities={cities} value={placeFilters} onChange={(f) => { setPlaceFilters(f); setShowAll(false); }} controls="dest-grid" />
+        <p className="mt-3 mb-4 text-sm text-slate-600" role="status" aria-live="polite">
+          {filteredCities.length ? t('dest.showing', { shown: String(displayedCities.length), total: String(filteredCities.length) }) : t('dest.noFilterMatch')}
+        </p>
+
+      <div id="dest-grid" className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
         {displayedCities.map((city, index) => {
           const isInRoadmap = roadmap.includes(city.id!);
           // MSJ-210: the first row is the largest paint on a phone: no fade-in, photo loaded first.
@@ -229,9 +251,9 @@ export const Destinations: React.FC<DestinationsProps> = ({
               layout
               initial={firstRow ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="group bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500"
+              className="group flex flex-col bg-white rounded-3xl md:rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500"
             >
-              <div className="relative h-64 overflow-hidden">
+              <div className="relative h-36 md:h-64 overflow-hidden">
                 <SmartImage 
                   src={city.image!} 
                   alt={city.name!} 
@@ -240,35 +262,23 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-                <div className="absolute bottom-6 left-6 right-16 text-white">
-                  <div className="flex items-center gap-2 mb-1">
-                    <MapPin className="w-4 h-4 text-gold" />
-                    <span className="text-xs font-bold uppercase tracking-widest">{city.category}</span>
+                <div className="absolute bottom-3 start-3 end-3 md:bottom-6 md:start-6 md:end-6 text-white">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-gold" aria-hidden="true" />
+                    <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest truncate">{city.category}</span>
                   </div>
-                  <h2 className="text-2xl font-bold font-serif">{city.name}</h2>
+                  <h3 className="text-lg md:text-2xl font-bold font-serif leading-tight">{city.name}</h3>
                   {/* MSJ-246: one sensory line per destination. */}
-                  {senseFor(city.name, lang) && <p className="mt-1 text-sm text-white/90 max-w-xs line-clamp-2">{senseFor(city.name, lang)}</p>}
+                  {senseFor(city.name, lang) && <p className="hidden md:block mt-1 text-sm text-white/90 max-w-xs line-clamp-2">{senseFor(city.name, lang)}</p>}
                 </div>
-                <button 
-                  onClick={() => isInRoadmap ? onRemoveFromRoadmap(city.id!) : onAddToRoadmap(city.id!)}
-                  aria-label={`${isInRoadmap ? t('dest.removeRoadmap') : t('dest.addRoadmap')}: ${city.name}`}
-                  aria-pressed={isInRoadmap}
-                  className={`absolute top-6 end-6 p-3 rounded-2xl backdrop-blur-md transition-all ${
-                    isInRoadmap 
-                      ? 'bg-cedar text-white shadow-lg shadow-cedar/20' 
-                      : 'bg-white/20 text-white hover:bg-white/40'
-                  }`}
-                >
-                  {isInRoadmap ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-                </button>
               </div>
               
-              <div className="p-8">
-                <p className="text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">
+              <div className="flex flex-1 flex-col p-3 md:p-8">
+                <p className="hidden md:block text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">
                   {city.description}
                 </p>
                 
-                <div className="flex flex-wrap gap-2 mb-6">
+                <div className="hidden md:flex flex-wrap gap-2 mb-6">
                   {city.tags?.map(tag => (
                     <span key={tag} className="text-[10px] font-bold text-slate-600 uppercase tracking-wider bg-slate-50 px-2 py-1 rounded-lg">
                       {tag}
@@ -276,24 +286,61 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   ))}
                 </div>
 
-                <div className="pt-6 border-t border-slate-50 flex justify-between items-center">
-                  <div className="flex items-center gap-1 text-slate-900 font-bold">
-                    <span className="text-xs text-slate-500 font-normal me-1">Budget:</span>
-                    {city.budget}
-                  </div>
+                <div className="mt-auto flex flex-col gap-2 md:pt-6 md:border-t md:border-slate-50">
+                {/* MSJ-300: visible label (not an icon alone) and a confirmation that names the trip size. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isInRoadmap) { onRemoveFromRoadmap(city.id!); return; }
+                    onAddToRoadmap(city.id!);
+                    const n = roadmap.length + 1;
+                    onShowNotification?.(n === 1 ? t('dest.tripAddedOne', { city: city.name }) : t('dest.tripAdded', { city: city.name, n: String(n) }), 'success');
+                  }}
+                  aria-label={`${isInRoadmap ? t('dest.removeRoadmap') : t('dest.addTrip')}: ${city.name}`}
+                  aria-pressed={isInRoadmap}
+                  className={`w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-full text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep ${
+                    isInRoadmap
+                      ? 'bg-cedar text-white'
+                      : 'bg-slate-900 text-white hover:bg-gold-deep'
+                  }`}
+                >
+                  {isInRoadmap ? <Check className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
+                  {isInRoadmap ? t('dest.inTrip') : t('dest.addTrip')}
+                </button>
+                <div className="flex justify-between items-center gap-2">
+                  {/* MSJ-307: no empty "Budget:" label for the 30 destinations without one. */}
+                  {city.budget ? (
+                    <div className="hidden md:flex items-center gap-1 text-slate-900 font-bold">
+                      <span className="text-xs text-slate-500 font-normal me-1">{t('dest.budget')}</span>
+                      {city.budget}
+                    </div>
+                  ) : <span className="hidden md:block" />}
                   <button 
                     onClick={() => setSelectedCity(city as City)}
-                    className="flex items-center gap-2 min-h-[44px] px-2 -mx-2 text-gold text-sm font-bold hover:underline"
+                    aria-label={`${t('dest.details')}: ${city.name}`}
+                    className="link text-sm px-2 md:-mx-2"
                   >
                     <Info className="w-4 h-4" aria-hidden="true" />
                     {t('dest.details')}
                   </button>
+                </div>
                 </div>
               </div>
             </motion.div>
           );
         })}
       </div>
+      {!showAll && filteredCities.length > FIRST_PAGE && (
+        <div className="mt-6 flex justify-center">
+          <button type="button" onClick={() => setShowAll(true)} aria-controls="dest-grid"
+            className="min-h-[48px] rounded-full border border-slate-300 bg-white px-6 text-sm font-bold text-slate-900 hover:border-gold-deep">
+            {t('dest.showAll', { n: String(filteredCities.length) })}
+          </button>
+        </div>
+      )}
+      </section>
+
+      {standalone && !selectedCity && <TripBar count={roadmap.length} onSeeRoute={seeRoute} />}
 
       <AnimatePresence>
         {selectedCity && (
@@ -342,7 +389,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <button
                     type="button"
                     onClick={() => onPlanTrip(selectedCity)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gold px-5 py-3 text-sm font-bold text-white shadow-lg shadow-gold/20 hover:bg-cedar transition-colors"
+                    className="btn-primary"
                   >
                     <Calendar className="w-4 h-4" aria-hidden="true" />
                     {t('dest.planTrip', { name: selectedCity.name })}
@@ -350,7 +397,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <button
                     type="button"
                     onClick={() => openAssistant('advice', t('dest.advisorQuestion', { name: selectedCity.name }))}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-gold hover:text-gold-deep transition-colors"
+                    className="btn-secondary"
                   >
                     <Sparkles className="w-4 h-4" aria-hidden="true" />
                     {t('dest.askAdvisor', { name: selectedCity.name })}
@@ -361,11 +408,11 @@ export const Destinations: React.FC<DestinationsProps> = ({
               <div className="p-6 md:p-10 overflow-y-auto">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
                   <div className="lg:col-span-2">
-                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-3 md:mb-4">About the City</h4>
+                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-3 md:mb-4">{t('dest.about')}</h4>
                     {loadingDetails ? (
                       <div className="h-20 flex items-center gap-3 text-slate-400">
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span className="text-sm">Fetching city insights...</span>
+                        <span className="text-sm">{t('dest.loadingCity')}</span>
                       </div>
                     ) : (
                       <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
@@ -375,8 +422,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                     
                     <div className="flex justify-between items-center mb-4 md:mb-6">
                       <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 flex items-center gap-2">
-                        Best Places & Hotels
-                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        {t('dest.places')}
                       </h4>
                       {(activeRole === 'admin' || activeRole === 'hotel_manager') && (
                         <button 
@@ -384,7 +430,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                           className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] md:text-xs font-bold hover:bg-emerald-100 transition-all"
                         >
                           <Plus className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                          Add Place
+                          {t('dest.addPlace')}
                         </button>
                       )}
                     </div>
@@ -393,7 +439,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                       {loadingPlaces ? (
                         <div className="flex flex-col items-center justify-center py-12 md:py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
                           <Loader2 className="w-6 h-6 md:w-8 md:h-8 text-gold animate-spin mb-4" />
-                          <p className="text-slate-500 text-sm font-medium">Fetching real-time recommendations...</p>
+                          <p className="text-slate-600 text-sm font-medium">{t('dest.loadingPlaces')}</p>
                           
                         </div>
                       ) : dynamicPlaces.length > 0 ? (
@@ -405,17 +451,23 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             className="flex flex-col sm:flex-row gap-4 md:gap-6 p-4 md:p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group"
                           >
                             <div className="relative w-full sm:w-32 h-48 sm:h-32 shrink-0 rounded-2xl overflow-hidden">
-                              <SmartImage 
-                                src={place.image} 
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
-                                alt={place.name} 
-                              />
+                              {place.image ? (
+                                <SmartImage
+                                  src={place.image}
+                                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                  alt={place.name}
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-slate-100 flex items-center justify-center" aria-hidden="true">
+                                  <MapPin className="w-8 h-8 text-cedar/60" />
+                                </div>
+                              )}
                             </div>
                             <div className="flex-1">
                               <div className="flex justify-between items-start mb-2">
                                 <h5 className="font-bold text-slate-900 text-sm md:text-base">{place.name}</h5>
                                 <span className={`text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
-                                  place.category === 'Hotel' ? 'bg-cedar/10 text-cedar' :
+                                  place.category === 'Hotel' || place.category === 'Camp' ? 'bg-cedar/10 text-cedar' :
                                   place.category === 'Restaurant' ? 'bg-amber-50 text-amber-800' :
                                   'bg-gold/10 text-gold-deep'
                                 }`}>
@@ -424,13 +476,14 @@ export const Destinations: React.FC<DestinationsProps> = ({
                               </div>
                               <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
                               <div className="flex justify-between items-center">
-                                <span className="font-bold text-slate-900 text-sm md:text-base">{place.category === 'Landmark' ? t('dest.landmark') : place.price > 0 ? t('dest.fromPrice', { price: String(place.price) }) : t('dest.free')}</span>
+                                <span className="font-bold text-slate-900 text-sm md:text-base">{place.category === 'Landmark' ? t('dest.landmark') : priceText(place, t('price.onRequest'))}</span>
                                 <div className="flex gap-2">
                                   {place.category !== 'Landmark' && <button 
                                     onClick={() => handleAddReservation(selectedCity, place)}
-                                    className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white rounded-xl text-[10px] md:text-xs font-bold hover:bg-gold transition-all"
+                                    aria-label={`${t('dest.reserve')}: ${place.name}`}
+                                    className="flex items-center gap-2 min-h-[44px] px-3 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-gold-deep transition-all"
                                   >
-                                    <ShoppingCart className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                                    <ClipboardList className="w-3.5 h-3.5 md:w-4 md:h-4" aria-hidden="true" />
                                     {t('dest.reserve')}
                                   </button>}
                                 </div>
@@ -439,7 +492,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                           </motion.div>
                         ))
                       ) : (
-                        <p className="text-slate-400 italic text-sm">No specific places listed yet for this city.</p>
+                        <p className="text-slate-600 italic text-sm">{t('dest.noPlaces')}</p>
                       )}
                     </div>
                   </div>
@@ -477,7 +530,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         <button
                           type="button"
                           onClick={() => onPlanTrip(selectedCity)}
-                          className="w-full mt-4 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm bg-slate-900 text-white hover:bg-cedar transition-colors"
+                          className="btn-primary w-full mt-4"
                         >
                           {t('dest.planTrip', { name: selectedCity.name })}
                         </button>
@@ -523,7 +576,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
             >
               <div className="p-8 md:p-10">
                 <div className="flex justify-between items-center mb-8">
-                  <h3 className="text-2xl font-serif font-bold text-slate-900">Add New Place</h3>
+                  <h3 className="text-2xl font-serif font-bold text-slate-900">{t('dest.addPlaceTitle')}</h3>
                   <button onClick={() => setIsAddPlaceModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-all">
                     <X className="w-6 h-6 text-slate-400" />
                   </button>
@@ -531,7 +584,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
 
                 <form onSubmit={handleAddPlace} className="space-y-6">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Place Name</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placeName')}</label>
                     <input 
                       type="text" 
                       required
@@ -544,7 +597,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Category</label>
+                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placeCategory')}</label>
                       <select 
                         value={newPlace.category}
                         onChange={(e) => setNewPlace({ ...newPlace, category: e.target.value })}
@@ -557,7 +610,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Price ($)</label>
+                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placePrice')}</label>
                       <input 
                         type="number" 
                         required
@@ -570,13 +623,13 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Description</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placeDescription')}</label>
                     <textarea 
                       rows={3}
                       value={newPlace.description}
                       onChange={(e) => setNewPlace({ ...newPlace, description: e.target.value })}
                       className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all resize-none"
-                      placeholder="Describe this amazing place..."
+                      placeholder={t('dest.placeDescriptionHint')}
                     />
                   </div>
 
@@ -584,7 +637,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                     type="submit"
                     className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-gold transition-all shadow-lg shadow-slate-900/10"
                   >
-                    Create Place
+                    {t('dest.createPlace')}
                   </button>
                 </form>
               </div>

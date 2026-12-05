@@ -46,14 +46,15 @@ vi.mock('framer-motion', () => {
 // Signed-in state is controlled per test: anonymous by default, a company employee for business tools.
 const auth = vi.hoisted(() => ({ currentUser: null as any, activeRole: 'user' as any }));
 vi.mock('../hooks/useAuth', () => ({
-  useAuth: () => ({ ...auth, setActiveRole: vi.fn(), isLoading: false, logout: vi.fn() }),
+  useAuth: () => ({ ...auth, permissions: auth.currentUser?.permissions ?? [], setActiveRole: vi.fn(), isLoading: false, logout: vi.fn() }),
 }));
 const asEmployee = () => {
   auth.currentUser = { id: 'u1', email: 'e@x.ma', name: 'Sara Employee', role: 'employee', roles: ['employee'], favorites: [], profile: { interests: [], preferredLanguage: 'en' } };
   auth.activeRole = 'employee';
 };
 const asAdmin = () => {
-  auth.currentUser = { id: 'a1', email: 'a@x.ma', name: 'Amal Admin', role: 'admin', roles: ['admin'], favorites: [], profile: { interests: [], preferredLanguage: 'en' } };
+  auth.currentUser = { id: 'a1', email: 'a@x.ma', name: 'Amal Admin', role: 'admin', roles: ['admin'], favorites: [], profile: { interests: [], preferredLanguage: 'en' },
+    permissions: ['admin.console', 'admin.audit', 'iam.read', 'iam.manage', 'business_plan.read', 'business_plan.edit', 'view_as.use', 'preview.features'] };
   auth.activeRole = 'admin';
 };
 
@@ -190,6 +191,22 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     expect((await screen.findAllByText(/Carbon Offset Tracker/i))[0]).toBeDefined();
   });
 
+  it('keeps the business plan and "view as" out of an employee menu (MSJ-291)', () => {
+    asEmployee();
+    renderApp();
+    openMoreMenu();
+    expect(screen.queryByRole('button', { name: /Business plan/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /View as a profile/i })).toBeNull();
+  });
+
+  it('shows the business plan and "view as" to the admin (MSJ-291)', () => {
+    asAdmin();
+    renderApp();
+    openMoreMenu();
+    expect(screen.getByRole('button', { name: /Business plan/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: /View as a profile/i })).toBeDefined();
+  });
+
   it('navigates to Travel Policy Builder from More Services', async () => {
     asEmployee();
     renderApp();
@@ -221,7 +238,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     renderApp();
     const bazaarBtn = screen.getAllByRole('button', { name: /^Bazaar$/i })[0];
     fireEvent.click(bazaarBtn);
-    expect((await screen.findAllByText(/Artisan Marketplace/i))[0]).toBeDefined();
+    expect(await screen.findByRole('heading', { name: /Grand Bazaar/i })).toBeDefined();
   });
 
   it('navigates to the user stats Dashboard from More Services', async () => {
@@ -243,6 +260,18 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     expect(await screen.findByText(/Saved \d+ destination/)).toBeDefined();
     const pack = JSON.parse(localStorage.getItem('mat_trip_pack_v1') ?? 'null');
     expect(pack?.cities.length).toBeGreaterThan(0);
+  });
+
+  it('assistant button shows a label that states the mode, and desktop nav puts "More" last (MSJ-309)', () => {
+    const { container } = renderApp();
+    const fab = container.querySelector('#floating-travel-assistant-btn') as HTMLElement;
+    const label = AI_ENABLED ? 'Ask the guide' : 'Travel guide (offline answers)';
+    expect(fab.textContent).toContain(label);
+    expect(fab.getAttribute('aria-label')).toBe(label);
+    const more = screen.getByTitle('More');
+    const nav = more.closest('.hidden.md\\:flex') as HTMLElement;
+    const buttons = Array.from(nav.querySelectorAll('button'));
+    expect(buttons.indexOf(more as HTMLButtonElement)).toBe(buttons.length - 1);
   });
 
   it('interacts with the AI Travel Assistant floating widget and sends messages', async () => {

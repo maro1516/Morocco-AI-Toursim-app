@@ -178,7 +178,7 @@
         "ar": "كيف أبيع في السوق؟"
       },
       "answer": {
-        "en": "Artisans, guides and businesses can apply from **Bazaar → Apply to join** (or \"Host a Stall\" in the footer). Our team reviews each application and replies by email.",
+        "en": "Artisans, guides and businesses can apply from **Bazaar → Apply to join** (or \"Host a Stall\" under About in the footer). Our team reviews each application and replies by email.",
         "fr": "Artisans, guides et entreprises peuvent postuler depuis **Bazar → Apply to join** (ou « Host a Stall » en pied de page). Notre équipe étudie chaque candidature et répond par e-mail.",
         "ar": "يمكن للحرفيين والمرشدين والشركات التقدّم من **السوق ← Apply to join** (أو «Host a Stall» أسفل الصفحة). يراجع فريقنا كل طلب ويرد عبر البريد الإلكتروني."
       }
@@ -230,7 +230,7 @@
       "answer": {
         "en": "Morocco AI Tour installs like an app. On Android, tap **Install app** when offered (or Chrome menu → Install app). On iPhone, open the site in Safari, tap **Share → Add to Home Screen**.",
         "fr": "Morocco AI Tour s'installe comme une application. Sur Android, touchez **Installer l'application** quand c'est proposé (ou menu Chrome → Installer l'application). Sur iPhone, ouvrez le site dans Safari puis **Partager → Sur l'écran d'accueil**.",
-        "ar": "يُثبَّت Morocco AI Tour مثل أي تطبيق. على أندرويد اضغط **تثبيت التطبيق** عند ظهوره (أو قائمة Chrome ← تثبيت التطبيق). على آيفون افتح الموقع في Safari ثم **مشاركة ← إضافة إلى الشاشة الرئيسية**."
+        "ar": "يُثبَّت جول مثل أي تطبيق. على أندرويد اضغط **تثبيت التطبيق** عند ظهوره (أو قائمة Chrome ← تثبيت التطبيق). على آيفون افتح الموقع في Safari ثم **مشاركة ← إضافة إلى الشاشة الرئيسية**."
       }
     },
     {

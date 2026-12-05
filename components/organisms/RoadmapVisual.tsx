@@ -1,3 +1,5 @@
+import { useI18n } from '../../services/i18n';
+import { ScrollStrip } from '../molecules/ScrollStrip';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -40,6 +42,7 @@ interface RoadmapVisualProps {
 }
 
 export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservations }) => {
+  const { t } = useI18n();
   const cities = useCities();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
@@ -93,27 +96,27 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
         <div>
-          <h2 className="text-5xl font-serif font-bold text-slate-900 mb-4">Interactive Roadmap</h2>
-          <p className="text-slate-600 max-w-xl">Visualize your Moroccan journey through time and space. Browse destinations and manage your reservations on the map.</p>
+          <h2 className="text-5xl font-serif font-bold text-slate-900 mb-4">{t('roadmap.title')}</h2>
+          <p className="text-slate-600 max-w-xl">{t('roadmap.subtitle')}</p>
         </div>
         <div className="flex bg-slate-100 p-1 rounded-2xl">
           <button 
             onClick={() => setView('split')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${view === 'split' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400'}`}
           >
-            <Navigation className="w-4 h-4" /> Split View
+            <Navigation className="w-4 h-4" /> {t('roadmap.split')}
           </button>
           <button 
             onClick={() => setView('map')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${view === 'map' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400'}`}
           >
-            <MapIcon className="w-4 h-4" /> Map Only
+            <MapIcon className="w-4 h-4" /> {t('roadmap.mapOnly')}
           </button>
           <button 
             onClick={() => setView('calendar')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${view === 'calendar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400'}`}
           >
-            <CalendarIcon className="w-4 h-4" /> Calendar Only
+            <CalendarIcon className="w-4 h-4" /> {t('roadmap.calOnly')}
           </button>
         </div>
       </div>
@@ -192,7 +195,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                   ))
                 ) : (
                   <div className="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                    <p className="text-xs text-slate-400">No reservations for this day.</p>
+                    <p className="text-xs text-slate-400">{t('roadmap.noRes')}</p>
                   </div>
                 )}
               </div>
@@ -206,7 +209,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
             <div className="absolute top-6 left-6 z-[1000] flex gap-2">
               <div className="bg-white/90 backdrop-blur-md px-6 py-3 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-3">
                 <MapIcon className="w-5 h-5 text-gold" />
-                <span className="text-sm font-bold text-slate-900">Interactive Map</span>
+                <span className="text-sm font-bold text-slate-900">{t('roadmap.map')}</span>
               </div>
               {hoveredCity && (
                 <motion.div 
@@ -248,7 +251,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                         <p className="text-xs text-slate-500 line-clamp-2 mb-3">{city.description}</p>
                         
                         <div className="space-y-2">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Top Highlights</p>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('roadmap.highlights')}</p>
                           <div className="flex flex-wrap gap-1">
                             {city.highlights.slice(0, 2).map(h => (
                               <span key={h} className="px-2 py-1 bg-slate-50 rounded-lg text-[10px] text-slate-600 border border-slate-100">
@@ -259,7 +262,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                         </div>
 
                         <button className="w-full mt-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-bold hover:bg-gold transition-all">
-                          Explore Destination
+                          {t('roadmap.explore')}
                         </button>
                       </div>
                     </Popup>
@@ -319,7 +322,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
             <div className="absolute bottom-6 right-6 z-[1000] bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-lg border border-slate-100 space-y-3">
               <div className="flex items-center gap-3">
                 <div className="w-3 h-3 rounded-full bg-gold" />
-                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Planned Route</span>
+                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">{t('roadmap.route')}</span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-3 h-3 rounded-full bg-red-500" />
@@ -337,7 +340,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
       {/* Responsive Destinations Browser */}
       <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm">
         <div className="flex items-center justify-between mb-8">
-          <h3 className="text-2xl font-serif font-bold text-slate-900">Browse Destinations</h3>
+          <h3 className="text-2xl font-serif font-bold text-slate-900">{t('roadmap.browse')}</h3>
           <div className="flex gap-2">
             <button className="p-2 bg-slate-50 rounded-xl text-slate-400 hover:text-gold transition-all">
               <Info className="w-5 h-5" />
@@ -345,7 +348,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
           </div>
         </div>
 
-        <div className="flex gap-6 overflow-x-auto pb-4 no-scrollbar">
+        <ScrollStrip className="gap-6 pb-4" fadeFrom="from-white">
           {cities.map((city) => (
             <motion.div 
               key={city.id}
@@ -368,14 +371,14 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1 text-gold">
                     <MapPin className="w-3 h-3" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">View on Map</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('roadmap.viewMap')}</span>
                   </div>
                   <ChevronRightIcon className="w-4 h-4 text-slate-300 group-hover:text-gold transition-colors" />
                 </div>
               </div>
             </motion.div>
           ))}
-        </div>
+        </ScrollStrip>
       </div>
     </div>
   );

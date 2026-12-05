@@ -1,0 +1,46 @@
+// Feature matrix: which screen is switched on in which environment, and which permission opens it.
+// One place to organise features across environments (ADR-013, docs/ENVIRONMENTS.md).
+//
+// How a feature moves: new work starts in ['development', 'preprod']. Once it is checked on
+// pp.moroccoaitour.com, a PR adds 'production' and goes preprod -> master like any change.
+// `permission` is checked against the IAM map in the database (public.my_permissions()).
+// A screen not listed here follows the role rules in services/navigation.ts and is on everywhere.
+
+import { APP_ENV, type AppEnv } from './environment';
+import type { Permission } from '../services/iam';
+
+export interface Feature {
+  id: string;          // screen id (tab) or admin-console tab
+  label: string;
+  envs: AppEnv[];
+  permission?: Permission;
+  note?: string;
+}
+
+const ALL: AppEnv[] = ['development', 'preprod', 'production'];
+
+export const FEATURES: Feature[] = [
+  { id: 'plan', label: 'Business plan & specification', envs: ALL, permission: 'business_plan.read', note: 'Content served from the database (internal_documents)' },
+  { id: 'profiles', label: 'View as another role', envs: ALL, permission: 'view_as.use' },
+  { id: 'eco', label: 'Eco-tourism (sample data)', envs: ALL, permission: 'preview.features' },
+  { id: 'carbon', label: 'Carbon offset (sample data)', envs: ALL, permission: 'preview.features' },
+  { id: 'audit', label: 'Audit page', envs: ALL, permission: 'admin.audit' },
+  { id: 'admin.iam', label: 'Admin console: IAM & environments', envs: ALL, permission: 'iam.read' },
+];
+
+export function featureFor(id: string): Feature | undefined {
+  return FEATURES.find((f) => f.id === id);
+}
+
+/** True when the feature is on in this environment (or not managed by the matrix). */
+export function featureOn(id: string, env: AppEnv = APP_ENV): boolean {
+  const f = featureFor(id);
+  return !f || f.envs.includes(env);
+}
+
+/** On in this environment AND allowed by the account's permissions. */
+export function featureAllowed(id: string, permissions: readonly string[], env: AppEnv = APP_ENV): boolean {
+  const f = featureFor(id);
+  if (!f) return true;
+  return f.envs.includes(env) && (!f.permission || permissions.includes(f.permission));
+}

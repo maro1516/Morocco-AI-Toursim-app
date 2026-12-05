@@ -17,8 +17,11 @@ import { ImageEditor } from './ImageEditor';
 import { AdminInsights } from './AdminInsights';
 import { AdminCompanies } from './AdminCompanies';
 import { AdminHiddenGem } from './AdminHiddenGem';
+import { AdminIam } from './AdminIam';
+import { featureAllowed } from '../config/features';
+import { can } from '../services/iam';
 
-type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images';
+type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam';
 
 const ROLE_TAB_ACCESS: Record<string, AdminTab[]> = {
   admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images'],
@@ -33,7 +36,9 @@ export const AdminDashboard: React.FC<{
   user: User | null;
   onShowNotification?: (message: string, type?: any) => void;
 }> = ({ user: currentUser, onShowNotification }) => {
-  const availableTabs: AdminTab[] = (currentUser && ROLE_TAB_ACCESS[currentUser.role]) || ['overview'];
+  const roleTabs: AdminTab[] = (currentUser && ROLE_TAB_ACCESS[currentUser.role]) || ['overview'];
+  // MSJ-291: the IAM tab follows the account's IAM permission (admin only), not the role name.
+  const availableTabs: AdminTab[] = featureAllowed('admin.iam', currentUser?.permissions ?? []) ? [...roleTabs, 'iam'] : roleTabs;
   const [activeTab, setActiveTab] = useState<AdminTab>(availableTabs[0]);
   const [users, setUsers] = useState<User[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -145,7 +150,7 @@ export const AdminDashboard: React.FC<{
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {tab}
+            {tab === 'iam' ? 'IAM & environments' : tab}
           </button>
         ))}
       </div>
@@ -307,7 +312,8 @@ export const AdminDashboard: React.FC<{
                           <button 
                             onClick={() => {
                               const select = document.getElementById(`role-select-${user.id}`) as HTMLSelectElement;
-                              handleUpdateUserRole(user.id, select.value as any);
+                              const role = USER_ROLES.find((r) => r === select.value);
+                              if (role) handleUpdateUserRole(user.id, role);
                             }}
                             className="p-1.5 bg-slate-900 text-white rounded-lg hover:bg-gold transition-all"
                             title="Validate Role Change"
@@ -438,6 +444,12 @@ export const AdminDashboard: React.FC<{
             <AdminCompanies onNotify={onShowNotification} />
             {/* MSJ-248: a person picks the weekly hidden gem. */}
             <div className="mt-6"><AdminHiddenGem onNotify={onShowNotification} /></div>
+          </motion.div>
+        )}
+
+        {activeTab === 'iam' && (
+          <motion.div key="iam" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <AdminIam canManage={can(currentUser, 'iam.manage')} onNotify={onShowNotification} />
           </motion.div>
         )}
 

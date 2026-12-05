@@ -30,7 +30,9 @@ const faqData = read('data/faq.json');
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const md = (s = '') => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+// **bold** and [Name](/destinations/<slug>) links (MSJ-285); only internal destination links are allowed.
+const md = (s = '') => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[([^\]]+)\]\((\/destinations\/[a-z0-9-]+)\)/g, '<a href="$2">$1</a>');
 const slugify = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const citySlug = (c) => c.slug ?? slugify(c.name);
 const bySlug = new Map(cities.map((c) => [citySlug(c), c]));
@@ -57,6 +59,14 @@ function bestTime(c) {
   return parts.join(' ');
 }
 
+const NEAR_KM = 250;
+// MSJ-287: the heading names only what the list holds.
+const LODGING = new Set(['Hotel', 'Camp']);
+function othersHeading(items) {
+  const stay = items.some((p) => LODGING.has(p.category));
+  const doing = items.some((p) => !LODGING.has(p.category));
+  return stay && doing ? 'Experiences and places to stay' : stay ? 'Places to stay' : 'Experiences';
+}
 function nearest(c, n = 5) {
   return cities.filter((o) => o !== c)
     .map((o) => ({ o, d: km(c.coordinates, o.coordinates) }))
@@ -68,7 +78,7 @@ const nav = `<nav class="seo-nav" aria-label="Main"><a href="/" class="seo-brand
 <a href="/destinations">Destinations</a><a href="/guides">Travel guides</a><a href="/sahara">Sahara mode</a></nav>`;
 const footer = `<footer class="seo-footer"><p><a href="/destinations">All destinations</a> · <a href="/guides">Travel guides</a> ·
 ${guides.map((g) => `<a href="/guides/${g.slug}">${esc(g.title)}</a>`).join(' · ')}</p>
-<p><a href="/credits">Photo credits</a> · <a href="mailto:support@moroccoaitour.com">Contact</a> · <a href="mailto:privacy@moroccoaitour.com">Privacy requests</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · Destination photos: Wikimedia Commons contributors · Maps © OpenStreetMap contributors</p></footer>`;
+<p><a href="/credits">Photo credits</a> · <a href="mailto:support@moroccoaitour.com">Contact</a> · <a href="mailto:privacy@moroccoaitour.com">Privacy requests</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/#privacy-choices">Privacy choices</a> · Destination photos: Wikimedia Commons contributors · Maps © OpenStreetMap contributors</p></footer>`;
 const crumbs = (items) => `<nav class="seo-crumbs" aria-label="Breadcrumb">${items.map(([name, url], i) =>
   i === items.length - 1 ? `<span>${esc(name)}</span>` : `<a href="${url}">${esc(name)}</a> › `).join('')}</nav>`;
 const crumbLd = (items) => ({
@@ -119,8 +129,9 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
     <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORG, ...ld] }).replace(/</g, '\\u003c')}</script>
     <!--/seo:head-->`;
   const html = template
-    .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, head)
-    .replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, `<!--seo:body-->${hero}<div class="seo-page">${nav}<main>${body}</main>${footer}</div><!--/seo:body-->`);
+    // Function replacers: a string replacement would turn "$$" (budget) into "$".
+    .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, () => head)
+    .replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, () => `<!--seo:body-->${hero}<div class="seo-page">${nav}<main>${body}</main>${footer}</div><!--/seo:body-->`);
   const file = fileName ?? (url === '/' ? 'index.html' : `${url.slice(1)}.html`);
   fs.mkdirSync(path.dirname(path.join(DIST, file)), { recursive: true });
   fs.writeFileSync(path.join(DIST, file), html);
@@ -197,31 +208,42 @@ for (const c of cities) {
   const places = c.places ?? [];
   const landmarks = places.filter((p) => p.category === 'Landmark');
   const others = places.filter((p) => p.category !== 'Landmark');
-  const near = nearest(c);
+  // MSJ-280: "nearby" only within NEAR_KM; remote places (Dakhla, Laâyoune) get their 3 closest instead.
+  const closest = nearest(c);
+  const isNear = closest[0] && closest[0].d <= NEAR_KM;
+  const near = isNear ? closest.filter(({ d }) => d <= NEAR_KM) : closest.slice(0, 3);
+  const nearHeading = isNear ? 'Nearby destinations' : 'Closest other destinations';
   const season = bestTime(c);
   const guide = note?.guide ? guides.find((g) => g.slug === note.guide) : guides.find((g) => g.city === slug);
   const faq = [
     ...(season ? [{ q: `When is the best time to visit ${c.name}?`, a: season }] : []),
     { q: `What are the main things to see in ${c.name}?`, a: `${thingsToSee(c).join(', ')}.` },
-    { q: `What is near ${c.name}?`, a: `The closest destinations are ${near.slice(0, 3).map(({ o, d }) => `${o.name} (about ${d} km in a straight line)`).join(', ')}.` },
+    { q: isNear ? `What is near ${c.name}?` : `What are the closest destinations to ${c.name}?`, a: `${isNear ? 'The closest destinations are' : `${c.name} is remote: the closest other destinations are`} ${near.slice(0, 3).map(({ o, d }) => `${o.name} (about ${d} km in a straight line)`).join(', ')}.` },
     // MSJ-182: name the inscribed property and year (UNESCO World Heritage List); no answer without them.
     ...(c.unescoSite && c.unescoYear ? [{ q: `Is ${c.name} a UNESCO World Heritage site?`, a: `Yes. “${c.unescoSite}” was inscribed on the UNESCO World Heritage List in ${c.unescoYear}.` }] : []),
   ];
   const trail = [['Home', '/'], ['Destinations', '/destinations'], [c.name, `/destinations/${slug}`]];
   // MSJ-210: titles <= 65 and descriptions <= 160 characters, so search results do not cut them.
-  const title = fitTitle([
+  // MSJ-274: promise "best time" only when the page has a best-time section.
+  const title = fitTitle(season ? [
     `${c.name} Travel Guide: Things to Do & Best Time | ${BRAND}`,
     `${c.name}: Things to Do & Best Time | ${BRAND}`,
     `${c.name} Travel Guide | ${BRAND}`,
+  ] : [
+    `${c.name} Travel Guide: Things to Do & Nearby Places | ${BRAND}`,
+    `${c.name}: Things to Do & Nearby Places | ${BRAND}`,
+    `${c.name} Travel Guide | ${BRAND}`,
   ]);
-  const description = fitDescription(c.description, ` Highlights, landmarks, best time and nearby places in ${c.name}.`);
+  const description = fitDescription(c.description, season
+    ? ` Highlights, landmarks, best time and nearby places in ${c.name}.`
+    : ` Highlights, landmarks and nearby places in ${c.name}.`);
   // MSJ-168: the planner opens with this destination already picked. Planning only, never a booking or payment.
   const planCta = `<p class="seo-cta"><a class="seo-btn" href="/planner?dest=${encodeURIComponent(slug)}">Plan a trip to ${esc(c.name)}</a></p>`;
   out.push(page({
     // Destinations without hand-written notes stay out of the index until they are written (MSJ-149).
     url: `/destinations/${slug}`, title, description, image: c.image, noindex: !note,
     ld: [crumbLd(trail), {
-      '@type': 'TouristDestination', name: c.name, description: c.description, url: `${SITE}/destinations/${slug}`, image: c.image,
+      '@type': 'TouristDestination', name: c.name, description: c.description, url: `${SITE}/destinations/${slug}`, image: commonsDirect(c.image), // MSJ-283: direct file, no redirect
       geo: { '@type': 'GeoCoordinates', latitude: c.coordinates.lat, longitude: c.coordinates.lng },
       containedInPlace: { '@type': 'AdministrativeArea', name: `${c.region}, Morocco` },
       includesAttraction: landmarks.map((l) => ({ '@type': 'TouristAttraction', name: l.name, description: l.description })),
@@ -236,11 +258,11 @@ ${planCta}
 ${note ? `<h2>Why visit ${esc(c.name)}</h2><p>${esc(note.whyGo)}</p>` : ''}
 <h2>Highlights</h2><ul>${c.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
 ${landmarks.length ? `<h2>Landmarks to see</h2>${landmarks.map((l) => `<h3>${esc(l.name)}</h3><p>${esc(l.description)}</p>`).join('')}` : ''}
-${others.length ? `<h2>Experiences and places to stay</h2><ul>${others.map((p) => `<li><strong>${esc(p.name)}</strong> (${esc(p.category)}): ${esc(p.description)}</li>`).join('')}</ul>` : ''}
+${others.length ? `<h2>${othersHeading(others)}</h2><ul>${others.map((p) => `<li><strong>${esc(p.name)}</strong> (${esc(p.category)}): ${esc(p.description)}</li>`).join('')}</ul>` : ''}
 ${season ? `<h2>Best time to visit</h2><p>${esc(season)}</p>` : ''}
 ${planCta}
 ${note?.tips ? `<h2>Practical tips</h2><ul>${note.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-<h2>Nearby destinations</h2><ul>${near.map(({ o, d }) => `<li><a href="/destinations/${citySlug(o)}">${esc(o.name)}</a>, about ${d} km away in a straight line: ${esc(o.description)}</li>`).join('')}</ul>
+<h2>${nearHeading}</h2><ul>${near.map(({ o, d }) => `<li><a href="/destinations/${citySlug(o)}">${esc(o.name)}</a>, about ${d} km away in a straight line: ${esc(o.description)}</li>`).join('')}</ul>
 ${guide ? `<p>Read our guide: <a href="/guides/${guide.slug}">${esc(guide.title)}</a></p>` : ''}
 ${faqHtml(faq)}`,
   }));
@@ -342,6 +364,7 @@ ${plannerFaq.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join('')}
 out.push(page({
   url: '/sahara',
   title: `Sahara Mode: Travel Offline | ${BRAND}`,
+  image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg?width=1200', // MSJ-286: a desert photo, already credited
   description: 'Save your trip for the desert and mountains: offline itinerary, GPS nearest towns, emergency numbers and a packing list.',
   body: `${crumbs([['Home', '/'], ['Sahara mode', '/sahara']])}<h1>Sahara mode: your trip without signal</h1>
 <p>In the desert and the High Atlas, mobile coverage is patchy. Sahara mode keeps what you need on your phone: save your trip pack before you leave, and your destinations, your itinerary, the distance to the nearest towns, the emergency numbers and your packing checklist keep working with no connection. Install the app on your phone so it opens like any other app.</p>

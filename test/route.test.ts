@@ -13,6 +13,8 @@ describe('routes', () => {
     expect(parsePath('/unknown/page')).toEqual({ tab: 'notfound' }); // MSJ-165: no soft 404
     expect(pathFor('destinations', { city: 'fes' })).toBe('/destinations/fes');
     expect(pathFor('planner')).toBe('/planner'); // own address since MSJ-171/168
+    expect(parsePath('/map')).toEqual({ tab: 'map' }); // MSJ-209
+    expect(pathFor('map')).toBe('/map');
   });
   it('makes stable slugs', () => {
     expect(slugify('Fès')).toBe('fes');
@@ -49,26 +51,39 @@ describe('broken links (MSJ-165)', () => {
 describe('role-gated screens (MSJ-157)', () => {
   it('company tools and prototypes cannot be opened by travellers or visitors', async () => {
     const { canOpen, secondaryNav } = await import('../services/navigation');
-    for (const tab of ['spend', 'wallet', 'cards', 'vat', 'policy', 'eco', 'carbon', 'admin', 'audit']) {
+    for (const tab of ['spend', 'wallet', 'cards', 'vat', 'policy', 'eco', 'carbon', 'admin', 'audit', 'plan', 'profiles']) {
       expect(canOpen(tab, 'user', true), tab).toBe(false);
       expect(canOpen(tab, undefined, false), tab).toBe(false);
     }
     expect(canOpen('spend', 'finance_manager', true)).toBe(true);
-    expect(canOpen('carbon', 'admin', true)).toBe(true);
     expect(canOpen('planner', undefined, false)).toBe(true);
     const visitorItems = secondaryNav(undefined, false).flatMap((g) => g.items.map((i) => i.id));
-    // Visitors get only the "View as a profile" entry; company tools appear once a profile is chosen.
-    expect(visitorItems).toEqual(['roadmap', 'sahara', 'kit', 'profiles']);
-    expect(secondaryNav('admin', true).map((g) => g.title)).toEqual(['Travel', 'Business travel', 'In preview', 'Company', 'Account']);
-    // A demo admin profile sees the screens, but never the real consoles (users, bookings, audit log).
-    expect(canOpen('cards', 'admin', false, undefined)).toBe(true);
-    expect(canOpen('plan', 'admin', false, undefined)).toBe(true);
-    expect(canOpen('admin', 'admin', true, 'user')).toBe(false);
-    expect(canOpen('audit', 'admin', true, 'user')).toBe(false);
-    expect(canOpen('audit', 'admin', true, 'admin')).toBe(true);
-    const demoItems = secondaryNav('admin', true, 'user').flatMap((g) => g.items.map((i) => i.id));
+    // MSJ-291: visitors no longer see "View as a profile".
+    expect(visitorItems).toEqual(['roadmap', 'sahara', 'kit']);
+  });
+});
+
+describe('admin-only internal tools (MSJ-291)', () => {
+  const ADMIN = ['admin.console', 'admin.audit', 'iam.read', 'iam.manage', 'business_plan.read', 'business_plan.edit', 'view_as.use', 'preview.features'];
+  it('business plan and view as open only with the admin permissions of the real account', async () => {
+    const { canOpen, secondaryNav } = await import('../services/navigation');
+    expect(canOpen('plan', 'admin', true, 'admin', ADMIN)).toBe(true);
+    expect(canOpen('profiles', 'admin', true, 'admin', ADMIN)).toBe(true);
+    expect(canOpen('carbon', 'admin', true, 'admin', ADMIN)).toBe(true);
+    expect(secondaryNav('admin', true, 'admin', ADMIN).map((g) => g.title)).toEqual(['Travel', 'Business travel', 'In preview', 'Company', 'Account']);
+    // A role name alone (e.g. a demo "admin" profile) opens nothing without the permissions.
+    for (const tab of ['plan', 'profiles', 'eco', 'carbon', 'audit']) {
+      expect(canOpen(tab, 'admin', true, 'user', []), tab).toBe(false);
+      expect(canOpen(tab, 'admin', false, undefined, []), tab).toBe(false);
+    }
+    const demoItems = secondaryNav('admin', true, 'user', []).flatMap((g) => g.items.map((i) => i.id));
     expect(demoItems).toContain('cards');
-    expect(demoItems).not.toContain('admin');
-    expect(demoItems).not.toContain('audit');
+    for (const id of ['admin', 'audit', 'plan', 'profiles']) expect(demoItems).not.toContain(id);
+  });
+  it('the admin keeps internal tools while viewing as another role', async () => {
+    const { canOpen, secondaryNav } = await import('../services/navigation');
+    expect(canOpen('plan', 'employee', true, 'admin', ADMIN)).toBe(true);
+    expect(canOpen('profiles', 'employee', true, 'admin', ADMIN)).toBe(true);
+    expect(secondaryNav('employee', true, 'admin', ADMIN).flatMap((g) => g.items.map((i) => i.id))).toContain('profiles');
   });
 });

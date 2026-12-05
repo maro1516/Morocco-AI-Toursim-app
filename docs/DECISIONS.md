@@ -106,3 +106,15 @@ step (finance approves), and nothing in the app could approve or reject it.
 - Backend is the production Supabase project for now (Supabase branching needs a paid plan). Test with test accounts only.
 - One-time setup (owner): create the site, add the custom domain + DNS records, add secret `FIREBASE_SERVICE_ACCOUNT`,
   add `https://pp.moroccoaitour.com/**` to Supabase Auth redirect URLs.
+
+## ADR-013 Three environments, feature matrix and IAM in the database (MSJ-289/291) — accepted 2026-12-04
+- **Context:** preprod shared the production database; "view as" and the business plan were reachable by any
+  visitor (pick the demo admin profile), and the plan's text was in the public bundle.
+- **Decision:** development / preprod / production, each with its own build mode (`VITE_APP_ENV`) and preprod
+  with its own free Supabase project (`enxrdrnxymkzmdregfly`), migrated by CI. Screens are organised per
+  environment in `config/features.ts`. Access to internal tools is an IAM permission map in Postgres
+  (migration 030): admin-only permissions locked to admin roles, admin roles locked to an email allow-list
+  (today only m.chaabani@enim.ac.ma). Internal documents live in `internal_documents` behind RLS (migration 031).
+- **Consequences:** two free projects is the Free-plan limit; preprod pauses after a week idle (wakes on use).
+  Production migrations stay a deliberate owner step. See docs/ENVIRONMENTS.md.
+

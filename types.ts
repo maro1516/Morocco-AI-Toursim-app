@@ -16,9 +16,10 @@ export interface Place {
   id: string;
   name: string;
   description: string;
-  image: string;
+  /** Only set when the photo shows this place (MSJ-277); venue cards without one show an icon. */
+  image?: string;
   price: number;
-  category: 'Activity' | 'Hotel' | 'Restaurant' | 'Landmark';
+  category: 'Activity' | 'Hotel' | 'Camp' | 'Restaurant' | 'Landmark';
   coordinates?: { lat: number; lng: number };
 }
 
@@ -122,6 +123,8 @@ export interface User {
   name: string;
   role: UserRole;
   roles?: UserRole[]; // every role the account holds (role = highest)
+  /** IAM permission keys from the database (public.my_permissions()); empty when signed out. */
+  permissions?: string[];
   isSuperAdmin?: boolean; // may grant or remove admin (enforced in the database)
   avatar?: string;
   favorites?: string[]; // Array of product/stall/city IDs
@@ -166,6 +169,11 @@ export interface Expense {
   approvalPath?: 'manager' | 'finance' | 'manager_finance';
   approvalStep?: 'manager' | 'finance' | null;
   approverId?: string | null;
+  /** MSJ-222: cost centre or project (ERP code) the claim is charged to. */
+  costCentreId?: string | null;
+  costCentreCode?: string | null;
+  /** MSJ-221: per diem and mileage claims are computed by the database. */
+  kind?: 'standard' | 'per_diem' | 'mileage';
 }
 
 export interface VirtualCard {

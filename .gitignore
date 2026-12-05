@@ -13,6 +13,8 @@ dist
 .env.*
 !.env.example
 !.env.production
+!.env.preprod
+!.env.development
 dist-ssr
 *.local
 
@@ -35,4 +37,7 @@ e2e-fail-*.png
 test-results/
 .firebase/
 firebase.preprod.json
-ux/
+/ux/
+site-crawl-report.json
+ux-shots/
+site-crawl-report.json

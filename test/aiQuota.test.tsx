@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
 
 let usageCount = 0;
+// These tests simulate the AI switched on (data/site.json has it off in production).
+vi.mock('../services/brand', async (orig) => ({ ...(await orig<typeof import('../services/brand')>()), AI_ENABLED: true }));
 vi.mock('../services/supabaseClient', () => ({
   isSupabaseConfigured: true,
   supabase: {

@@ -1,8 +1,10 @@
 // Content helpers shared by the page build (prerender.mjs) and the content lint.
 
 // French and English names of the same place compare equal ("Jardin Majorelle" = "Majorelle Garden").
-const SAME = { jardin: 'garden', jardins: 'gardens', palais: 'palace', mosquee: 'mosque', medersa: 'madrasa', place: 'square', tour: 'tower', porte: 'gate', bab: 'gate', musee: 'museum', plage: 'beach', cascades: 'falls' };
-const FILLER = new Set(['the', 'de', 'du', 'des', 'la', 'le', 'les', 'of']);
+const SAME = { jardin: 'garden', jardins: 'gardens', palais: 'palace', mosquee: 'mosque', medersa: 'madrasa', place: 'square', tour: 'tower', porte: 'gate', bab: 'gate', musee: 'museum', plage: 'beach', cascades: 'falls',
+  // MSJ-279: spellings of the same place seen on the site.
+  oudaya: 'udayas', udaya: 'udayas', oudayas: 'udayas', cape: 'cap', lahdim: 'hedim', qarawiyyin: 'quaraouiyine', karaouiyine: 'quaraouiyine' };
+const FILLER = new Set(['the', 'de', 'du', 'des', 'la', 'le', 'les', 'of', 'el', 'al', 'film']);
 
 /** Comparison key for a place name: accents, case, word order and FR/EN place words ignored. */
 export function nameKey(s) {

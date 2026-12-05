@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MapPinned, Plane, Sun, X } from 'lucide-react';
 import { useConsent } from '../services/telemetry';
 import { useI18n, type Key } from '../services/i18n';
@@ -11,6 +11,7 @@ const STEPS: { icon: typeof Plane; title: Key; text: Key }[] = [
 ];
 
 const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return true; } };
+const isPhone = () => typeof window !== 'undefined' && window.innerWidth < 640;
 
 /**
  * Three short tips on a first visit, after the privacy choice so two cards never stack.
@@ -21,8 +22,24 @@ export const OnboardingTips: React.FC<{ onStart: () => void }> = ({ onStart }) =
   const consent = useConsent();
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(seen);
+  // MSJ-329: on phones the card would sit on the hero dots and the mood chips (the fastest way to a trip).
+  // It waits for the first scroll or the first tap, so the first screen stays free.
+  const [ready, setReady] = useState(() => !isPhone());
+  useEffect(() => {
+    if (ready || done) return;
+    const go = () => setReady(true);
+    const onScroll = () => { if (window.scrollY > 200) go(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointerdown', go, { once: true });
+    window.addEventListener('keydown', go, { once: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointerdown', go);
+      window.removeEventListener('keydown', go);
+    };
+  }, [ready, done]);
 
-  if (done || consent === null) return null;
+  if (done || consent === null || !ready) return null;
 
   const finish = () => {
     try { localStorage.setItem(KEY, '1'); } catch { /* storage blocked: shows again next visit */ }
@@ -41,8 +58,8 @@ export const OnboardingTips: React.FC<{ onStart: () => void }> = ({ onStart }) =
         <p className="text-[10px] font-bold uppercase tracking-widest text-gold">
           {t('tour.label')} · {t('tour.step', { n: String(step + 1), total: String(STEPS.length) })}
         </p>
-        <button type="button" onClick={finish} aria-label={t('tour.skip')} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          <X className="h-4 w-4" />
+        <button type="button" onClick={finish} aria-label={t('tour.skip')} className="-m-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
       <div className="flex gap-3">
@@ -60,12 +77,12 @@ export const OnboardingTips: React.FC<{ onStart: () => void }> = ({ onStart }) =
         </div>
         <div className="flex gap-2">
           {!last && (
-            <button type="button" onClick={finish} className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-100">{t('tour.skip')}</button>
+            <button type="button" onClick={finish} className="min-h-[44px] rounded-xl px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">{t('tour.skip')}</button>
           )}
           <button
             type="button"
             onClick={() => (last ? (finish(), onStart()) : setStep(step + 1))}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-cedar"
+            className="btn-primary min-h-[44px] px-4 text-sm"
           >
             {last ? t('tour.start') : t('tour.next')}
           </button>

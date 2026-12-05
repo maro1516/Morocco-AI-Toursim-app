@@ -17,6 +17,8 @@ for m in "$ROOT"/supabase/migrations/*.sql; do
   sed 's/create extension if not exists pg_cron[^;]*;//I' "$m" | "${PSQL[@]}" -f - >/dev/null || { echo "migration failed: $m"; exit 1; }
 done
 echo "migrations replayed: $(ls "$ROOT"/supabase/migrations/*.sql | wc -l)"
+# Like production: the platform owner exists, so the allow-list (migration 027) makes him admin + super admin.
+"${PSQL[@]}" -c "insert into auth.users (id, email, aud, role) values ('00000000-0000-4000-8000-0000000000aa', 'm.chaabani@enim.ac.ma', 'authenticated', 'authenticated') on conflict do nothing"
 for t in "$@"; do
   echo "== $t"
   "${PSQL[@]}" -f "$t"

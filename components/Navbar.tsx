@@ -3,7 +3,7 @@ import { Avatar } from './atoms/Avatar';
 import { PRIMARY_NAV, secondaryNav } from '../services/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ShoppingBag, Compass, CalendarDays, Plane, Map as MapIcon, 
+  ClipboardList, Compass, CalendarDays, Plane, Map as MapIcon, 
   PieChart, ShieldAlert, ClipboardCheck, Wallet, User as UserIcon, 
   LogOut, Menu, X as CloseIcon, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
   MoreHorizontal, LayoutDashboard
@@ -16,6 +16,9 @@ import { useI18n } from '../services/i18n';
 import { BRAND } from '../services/brand';
 import { useDemoRole } from '../services/demo';
 import { roleKey } from '../services/roles';
+import { can } from '../services/iam';
+import { useMenu } from '../hooks/useMenu';
+import { Logo } from './atoms/Logo';
 
 interface NavbarProps {
   activeTab: string;
@@ -57,10 +60,12 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   const { t } = useI18n();
   const demoRole = useDemoRole();
   const [isMoreMenuOpen, setIsMoreMenuOpen] = React.useState(false);
+  const moreMenuRef = useMenu('more', isMoreMenuOpen, setIsMoreMenuOpen);
+  const userMenuRef = useMenu('user', isUserMenuOpen, setIsUserMenuOpen);
   const [pendingRole, setPendingRole] = React.useState<User['role']>(activeRole);
 
   const visibleItems = PRIMARY_NAV;
-  const moreGroups = useMemo(() => secondaryNav(activeRole, !!currentUser, currentUser?.role), [activeRole, currentUser]);
+  const moreGroups = useMemo(() => secondaryNav(activeRole, !!currentUser, currentUser?.role, currentUser?.permissions ?? []), [activeRole, currentUser]);
 
   const handleValidateRole = () => {
     setActiveRole(pendingRole);
@@ -82,11 +87,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
       className="fixed top-0 left-0 w-full z-50 glass-effect border-b border-slate-200/50 shadow-lg h-16 md:h-20"
     >
       <div className="w-full h-full px-4 md:px-8 flex items-center justify-between">
-        <a href="/" aria-label={`${BRAND}, home`} className="flex-shrink-0 flex items-center gap-2 md:gap-3 cursor-pointer group" onClick={(e) => { e.preventDefault(); setActiveTab('home'); }}>
-          <div className="flex flex-col -space-y-1">
-            <span className="text-[10px] md:text-xs font-bold tracking-[0.2em] text-cedar uppercase group-hover:text-gold transition-colors">Morocco</span>
-            <span className="text-lg md:text-2xl font-serif font-black tracking-tight text-gold group-hover:text-cedar transition-colors">AI Tour</span>
-          </div>
+        <a href="/" aria-label={`${BRAND}, home`} className="flex-shrink-0 flex items-center gap-2 md:gap-3 min-h-[44px] cursor-pointer group" onClick={(e) => { e.preventDefault(); setActiveTab('home'); }}>
+          <Logo />
           <div className="hidden sm:flex w-10 h-10 md:w-12 md:h-12 items-center justify-center bg-gold/10 rounded-2xl shadow-inner border border-gold/30 group-hover:scale-110 transition-transform relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-gold/20 to-transparent" />
             <svg viewBox="0 0 100 100" className="w-full h-full text-gold fill-current drop-shadow-md relative z-10">
@@ -113,14 +115,37 @@ export const Navbar: React.FC<NavbarProps> = memo(({
         
         <div className="hidden md:flex flex-1 justify-center px-4 items-center">
           <div className="flex items-center gap-1">
-            {/* More Menu Trigger on the Left */}
-            <div className="relative">
-              <button 
+            {/* Visible 5 Items */}
+            <div className="flex gap-1">
+              {visibleItems.map((item) => (
+                <button 
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  aria-label={t(item.key)}
+                  aria-current={activeTab === item.id ? 'page' : undefined}
+                  title={t(item.key)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
+                    activeTab === item.id 
+                      ? 'bg-gold text-white shadow-md' 
+                      : 'text-slate-500 hover:text-cedar hover:bg-white/50'
+                  }`}
+                >
+                  <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden lg:inline">{t(item.key)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="h-4 w-px bg-slate-200 mx-2"></div>
+
+            {/* MSJ-309: main links first, the overflow menu last. */}
+            <div className="relative" ref={moreMenuRef}>
+              <button
                 onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                className={`p-2 rounded-full transition-all hover:bg-slate-100 ${isMoreMenuOpen ? 'text-gold bg-slate-50' : 'text-slate-500'}`}
-                title={t('nav.more')} aria-label={t('nav.more')} aria-expanded={isMoreMenuOpen}
+                className={`inline-flex items-center gap-1.5 min-w-[44px] min-h-[44px] px-3 rounded-full text-xs font-bold transition-all hover:bg-slate-100 ${isMoreMenuOpen ? 'text-gold-deep bg-slate-50' : 'text-slate-600'}`}
+                title={t('nav.more')} aria-label={t('nav.more')} aria-expanded={isMoreMenuOpen} aria-haspopup="true"
               >
-                <MoreHorizontal className="w-5 h-5" />
+                <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+                <span className="hidden lg:inline">{t('nav.more')}</span>
               </button>
 
               <AnimatePresence>
@@ -137,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                       initial={{ opacity: 0, y: 10, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute start-0 mt-2 w-64 bg-white rounded-3xl shadow-2xl border border-slate-100 py-3 z-50 grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto no-scrollbar"
+                      className="absolute end-0 mt-2 w-64 bg-white rounded-3xl shadow-2xl border border-slate-100 py-3 z-50 grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto no-scrollbar"
                     >
                       {moreGroups.map((group) => (
                         <div key={group.title} className="py-1">
@@ -160,28 +185,6 @@ export const Navbar: React.FC<NavbarProps> = memo(({
               </AnimatePresence>
             </div>
 
-            <div className="h-4 w-px bg-slate-200 mx-2"></div>
-
-            {/* Visible 5 Items */}
-            <div className="flex gap-1">
-              {visibleItems.map((item) => (
-                <button 
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  aria-label={t(item.key)}
-                  aria-current={activeTab === item.id ? 'page' : undefined}
-                  title={t(item.key)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
-                    activeTab === item.id 
-                      ? 'bg-gold text-white shadow-md' 
-                      : 'text-slate-500 hover:text-cedar hover:bg-white/50'
-                  }`}
-                >
-                  <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden lg:inline">{t(item.key)}</span>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -197,19 +200,22 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           <button 
             onClick={() => setIsBasketOpen(true)}
             aria-label={reservationsCount > 0 ? `${t('nav.basket')} (${reservationsCount})` : t('nav.basket')}
-            className="relative p-2 text-slate-500 hover:text-gold transition-all"
+            data-requests-button
+            className="relative inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2 text-slate-700 hover:text-gold-deep transition-all"
           >
-            <ShoppingBag className="w-5 h-5 md:w-6 h-6" />
+            {/* MSJ-308: a list of requests, not a shopping cart: bookings are requests until payments exist. */}
+            <ClipboardList className="w-5 h-5 md:w-6 md:h-6" aria-hidden="true" />
+            <span className="text-sm font-semibold">{t('nav.basket')}</span>
             {reservationsCount > 0 && (
-              <span className="absolute top-0 end-0 w-4 h-4 bg-marrakech text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span aria-hidden="true" className="absolute top-0 end-0 min-w-4 h-4 px-1 bg-cedar text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {reservationsCount}
               </span>
             )}
           </button>
 
           {currentUser ? (
-            <div className="relative">
-              <button 
+            <div className="relative" ref={userMenuRef}>
+              <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                 aria-label={currentUser.name}
                 aria-expanded={isUserMenuOpen}
@@ -254,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                       <LayoutDashboard className="w-4 h-4" />
                       {t('nav.dashboard')}
                     </button>
-                    {currentUser.role === 'admin' && (
+                    {can(currentUser, 'view_as.use') && (
                       <div className="px-4 py-2 border-t border-slate-100">
                         <label htmlFor="view-as" className="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">{t('role.viewAs')}</label>
                         <div className="space-y-2">
@@ -290,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           ) : (
             <button 
               onClick={() => setIsAuthModalOpen(true)}
-              className="px-4 md:px-6 py-2 md:py-2.5 bg-slate-900 text-white rounded-full text-xs md:text-sm font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
+              className="min-h-[44px] px-4 md:px-6 py-2 md:py-2.5 bg-slate-900 text-white rounded-full text-xs md:text-sm font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
             >
               {t('nav.signIn')}
             </button>
@@ -298,7 +304,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-slate-500 hover:text-gold transition-all bg-slate-50 rounded-full"
+            className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-slate-500 hover:text-gold transition-all bg-slate-50 rounded-full"
             aria-label={isMobileMenuOpen ? t('nav.menuClose') : t('nav.menuOpen')}
             aria-expanded={isMobileMenuOpen}
           >

@@ -8,6 +8,7 @@ import { CityCard } from './components/CityCard';
 import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
 import { QuickStart } from './components/QuickStart';
+import { WhereToCard } from './components/molecules/WhereToCard';
 import { DarijaCard } from './components/DarijaCard';
 import { MoroccoClock } from './components/MoroccoClock';
 import { HiddenGemCard } from './components/HiddenGemCard';
@@ -16,6 +17,7 @@ import { BookingModal } from './components/BookingModal';
 import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
 import { ReservationBasket } from './components/ReservationBasket';
+import { ScrollStrip } from './components/molecules/ScrollStrip';
 import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
@@ -40,10 +42,11 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   planner: { title: pageTitle(`${AI_ENABLED ? 'AI ' : ''}Morocco Trip Planner: Day-by-Day Itinerary`), description: 'Tell the planner how many days you have, your budget and your interests: it builds a free day-by-day Morocco itinerary with a route map.' },
   builder: { title: pageTitle('Tour Builder'), description: 'Pick Moroccan cities on the map and get the shortest route between them.' },
   sahara: { title: pageTitle('Sahara Mode: Travel Offline'), description: 'Save your trip for the desert and mountains: offline itinerary, GPS nearest towns, emergency numbers and a packing list.' },
+  map: { title: pageTitle('Morocco Map: Cities, Sights and Places'), description: 'A map of Morocco with every destination and place in our guide listed beside it: filter by type and region, pick a place and add its city to your trip.' },
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
 };
 
-type Tab = 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
+type Tab = 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { RiadCollection } from './components/organisms/RiadCollection';
@@ -61,6 +64,8 @@ import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
 import { citySlug } from './services/slug';
 import { DemoBanner, SampleDataNote } from './components/atoms/DemoBanner';
+import { MfaChallenge } from './components/business/MfaChallenge';
+import { EnvBanner } from './components/atoms/EnvBanner';
 import { DEMO_PROFILES, ProfilesPage } from './components/ProfilesPage';
 
 /** Prototype screens on sample data (no card issuer, bank, airline or registry connected). */
@@ -71,11 +76,13 @@ import { NewPasswordModal } from './components/NewPasswordModal';
 import { useOnline } from './services/tripPack';
 import { useI18n } from './services/i18n';
 import { AI_ENABLED, HOME_TITLE, pageTitle, siteDescription } from './services/brand';
+import { priceText } from './services/pricing';
 const ProfilePage = lazy(() => import('./components/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const GuidePage = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidePage })));
 const GuidesIndex = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidesIndex })));
 const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
 const CreditsPage = lazy(() => import('./components/CreditsPage').then((m) => ({ default: m.CreditsPage })));
+const ExploreMapPage = lazy(() => import('./components/ExploreMapPage').then((m) => ({ default: m.ExploreMapPage })));
 const FaqPage = lazy(() => import('./components/FaqPage').then((m) => ({ default: m.FaqPage })));
 const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.LegalPage })));
 const ItineraryGenerator = lazy(() => import('./components/ItineraryGenerator').then((m) => ({ default: m.ItineraryGenerator })));
@@ -117,6 +124,17 @@ const App: React.FC = () => {
     window.scrollTo(0, 0);
   }, []);
   const setActiveTab = useCallback((tab: Tab) => go(tab), [go]);
+  // MSJ-258: home "Where to?" opens /destinations scrolled to the interactive map (it mounts after the page transition).
+  const openMap = useCallback(() => {
+    go('destinations');
+    let tries = 0;
+    const scroll = () => {
+      const el = document.querySelector('[data-explore-map]');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (tries++ < 20) setTimeout(scroll, 100);
+    };
+    setTimeout(scroll, 100);
+  }, [go]);
 
   useEffect(() => {
     const onPop = () => {
@@ -146,20 +164,20 @@ const App: React.FC = () => {
   }, []);
 
   const showNotification = (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') => {
-    const titles = { success: 'Done', error: 'Something went wrong', info: 'Note', warning: 'Heads up' };
-    addNotification({ title: titles[type] ?? 'Note', message, type });
+    const titles = { success: t('toast.success'), error: t('toast.error'), info: t('toast.info'), warning: t('toast.warning') };
+    addNotification({ title: titles[type] ?? t('toast.info'), message, type });
   };
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isBasketOpen, setIsBasketOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout } = useAuth();
+  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions } = useAuth();
   const cities = useCities();
   // One bookable activity from each of the first cities that has one (real catalogue data).
   const featuredExperiences = cities
     .flatMap((c) => (c.places ?? []).filter((p) => p.category === 'Activity' || p.category === 'Hotel').slice(0, 1)
-      .map((p) => ({ title: p.name, category: p.category, image: p.image, city: c.name, price: p.price })))
+      .map((p) => ({ title: p.name, category: p.category, image: p.image, city: c.name, price: p.price, priceVerified: (p as any).priceVerified })))
     .slice(0, 3);
   const { roadmap, setRoadmap, addToRoadmap, removeFromRoadmap } = useRoadmap();
   const { reservations, addToReservations, removeFromReservations, clearReservations } = useReservations();
@@ -185,7 +203,7 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     // Company tools and prototypes are role-gated here as well as in the menu (MSJ-157).
-    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role)) return <NotFound key="notfound" go={go} />;
+    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions)) return <NotFound key="notfound" go={go} />;
     const screen = renderScreen();
     // Screens that still run on sample data say so at the top, for every role.
     return SAMPLE_DATA_TABS.has(activeTab) ? <><SampleDataNote />{screen}</> : screen;
@@ -197,7 +215,7 @@ const App: React.FC = () => {
         return (
           <ProfilesPage
             activeRole={activeRole || 'user'}
-            isAdmin={currentUser?.role === 'admin'}
+            isAdmin
             onPick={(role, start) => { setActiveRole(role); setActiveTab(start as Tab); }}
           />
         );
@@ -212,6 +230,8 @@ const App: React.FC = () => {
         return <CreditsPage key="credits" />;
       case 'faq':
         return <FaqPage key="faq" />;
+      case 'map':
+        return <ExploreMapPage key="map" go={go} />;
       case 'home':
         return (
           <div key="home-content">
@@ -224,6 +244,7 @@ const App: React.FC = () => {
                 onBuildNow={() => openPlanner('go=1')}
                 onPlanCity={(c) => openPlanner(`dest=${encodeURIComponent(citySlug(c))}&go=1`)}
               />
+              <WhereToCard onOpen={openMap} />
               <HiddenGemCard />
               <div className="grid gap-3 sm:grid-cols-2 items-start">
                 <DarijaCard />
@@ -236,7 +257,8 @@ const App: React.FC = () => {
             
             {/* Sub-navigation for Explore section */}
             <div className={`bg-white border-b border-slate-100 sticky ${isNavbarVisible ? 'top-20' : 'top-0'} z-30 overflow-hidden transition-all duration-300`}>
-              <div className="max-w-7xl mx-auto px-4 md:px-6 flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-1">
+              <div className="max-w-7xl mx-auto">
+              <ScrollStrip className="px-4 md:px-6 gap-4 md:gap-8 py-1" label={t('explore.sections')}>
                 {([
                   { id: 'overview', key: 'explore.overview' },
                   { id: 'cities', key: 'explore.cities' },
@@ -248,7 +270,8 @@ const App: React.FC = () => {
                   <button 
                     key={tab.id}
                     onClick={() => setExploreTab(tab.id as ExploreTab)}
-                    className={`py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
+                    aria-current={exploreTab === tab.id ? 'true' : undefined}
+                    className={`min-h-[44px] py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
                       exploreTab === tab.id 
                         ? 'border-gold text-gold' 
                         : 'border-transparent text-slate-500 hover:text-cedar'
@@ -257,6 +280,7 @@ const App: React.FC = () => {
                     {t(tab.key)}
                   </button>
                 ))}
+              </ScrollStrip>
               </div>
             </div>
 
@@ -337,7 +361,7 @@ const App: React.FC = () => {
                         <div className="flex justify-between items-start">
                           <div>
                             <h4 className="text-xl font-bold text-slate-900 mb-1">{rec.title}</h4>
-                            <div className="text-xs font-bold text-slate-500">{rec.city} · from ${rec.price}</div>
+                            <div className="text-xs font-bold text-slate-500">{rec.city}, {priceText(rec, t('price.onRequest'))}</div>
                           </div>
                           <div className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-gold group-hover:text-white group-hover:border-gold transition-all">
                             <ArrowRight className="w-5 h-5" />
@@ -351,40 +375,41 @@ const App: React.FC = () => {
                 <section className="bg-slate-900 py-24 px-6 overflow-hidden relative">
                   <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                     <div>
-                      <h2 className="text-4xl md:text-6xl font-bold font-serif text-white mb-6">Traditional Luxury</h2>
+                      <h2 className="text-4xl md:text-6xl font-bold font-serif text-white mb-6">{t('home.riadTitle')}</h2>
                       <p className="text-slate-400 text-xl leading-relaxed mb-8 font-light">
-                        Experience the legendary Moroccan hospitality in a Riad – traditional houses converted into boutique guesthouses.
+                        {t('home.riadText')}
                       </p>
                       <div className="grid grid-cols-2 gap-4">
-                        {['Intricate Architecture', 'Mint Tea Ceremonies', 'Andalusian Gardens', 'Secret Rooftops'].map(f => (
+                        {(['home.riadF1', 'home.riadF2', 'home.riadF3', 'home.riadF4'] as const).map((k) => t(k)).map(f => (
                           <div key={f} className="flex items-center gap-3 text-white/80 p-4 bg-white/5 rounded-2xl">
-                            <div className="w-6 h-6 rounded-full bg-green-700 flex items-center justify-center text-[10px]">✓</div>
+                            {/* MSJ-301: a decorative star motif, not a tick that looks like a checkbox. */}
+                            <span aria-hidden="true" className="text-gold text-lg leading-none">✦</span>
                             {f}
                           </div>
                         ))}
                       </div>
                       <button 
                         onClick={() => setExploreTab('riads')}
-                        className="mt-10 px-8 py-4 bg-gold text-white rounded-full font-bold hover:bg-cedar transition-all"
+                        className="btn-primary mt-10"
                       >
-                        Browse Riads
+                        {t('home.riadBrowse')}
                       </button>
                     </div>
                     <div className="relative">
-                      <SmartImage src={PHOTOS.riad} className="rounded-[40px] shadow-2xl h-[500px] w-full object-cover" alt="Riad" />
+                      <SmartImage src={PHOTOS.riad} className="rounded-[40px] shadow-2xl h-[500px] w-full object-cover" alt={t('home.riadAlt')} />
                       <motion.div 
                         animate={{ y: [0, -10, 0] }}
                         transition={{ repeat: Infinity, duration: 4 }}
                         className="absolute -bottom-10 -left-10 glass-effect p-8 rounded-3xl shadow-2xl max-w-[280px]"
                       >
                         <div className="text-4xl mb-4">🍲</div>
-                        <div className="font-bold text-2xl text-slate-900">Taste the Souks</div>
-                        <p className="text-slate-600 mt-2">AI curated food tours across Marrakech and Fez.</p>
+                        <div className="font-bold text-2xl text-slate-900">{t('home.tasteTitle')}</div>
+                        <p className="text-slate-600 mt-2">{t('home.tasteText')}</p>
                         <button 
                           onClick={() => setExploreTab('food')}
-                          className="mt-6 text-red-600 font-bold hover:underline"
+                          className="link mt-4"
                         >
-                          Explore Menus →
+                          {t('home.tasteLink')} <span aria-hidden="true">→</span>
                         </button>
                       </motion.div>
                     </div>
@@ -410,7 +435,7 @@ const App: React.FC = () => {
           </div>
         );
       case 'planner':
-        return <ItineraryGenerator key="planner-content" roadmap={roadmap} onNavigateToSpend={canOpen('spend', activeRole, Boolean(currentUser), currentUser?.role) ? () => setActiveTab('spend') : undefined} onShowNotification={showNotification} />;
+        return <ItineraryGenerator key="planner-content" roadmap={roadmap} onNavigateToSpend={canOpen('spend', activeRole, Boolean(currentUser), currentUser?.role, permissions) ? () => setActiveTab('spend') : undefined} onShowNotification={showNotification} />;
       case 'roadmap':
         return (
           <div className="max-w-7xl mx-auto px-6 py-12">
@@ -422,8 +447,6 @@ const App: React.FC = () => {
           <BrowseStalls 
             key="bazaar-content" 
             onBook={setSelectedBookingItem} 
-            activeRole={activeRole || 'user'} 
-            onShowNotification={showNotification}
           />
         );
       case 'kit':
@@ -512,6 +535,8 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-ivoire zellige-pattern">
+      {/* MSJ-226: asks for the authenticator code after a password sign-in, when the account has one. */}
+      <MfaChallenge userId={currentUser?.id ?? null} onDone={(m) => showNotification(m, 'success')} />
       <AnimatePresence>
         {selectedBookingItem && (
           <BookingModal 
@@ -534,8 +559,11 @@ const App: React.FC = () => {
         reservations={reservations}
         onRemove={removeFromReservations}
         onClear={clearReservations}
+        onSignIn={() => setIsAuthModalOpen(true)}
+        onBrowse={() => setActiveTab('destinations')}
       />
 
+      <EnvBanner />
       <Navbar 
         activeTab={activeTab}
         setActiveTab={setActiveTab}

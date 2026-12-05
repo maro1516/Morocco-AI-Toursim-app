@@ -3,6 +3,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import { t, type Key } from './i18n';
+import { AI_ENABLED } from './brand';
 
 export type AiTask =
   | 'chat' | 'itinerary' | 'city-insights' | 'city-places' | 'city-details'
@@ -19,7 +20,7 @@ export class AiError extends Error {
 /** Shown when the guide answered instead of the AI, in the user's language. */
 export const aiErrorText = (code: AiErrorCode): string => t(`ai.${code}` as Key);
 
-/** Hourly AI limits; must match LIMIT_PER_HOUR in supabase/functions/ai/index.ts. */
+/** Hourly AI limits; must match LIMIT_PER_HOUR in supabase/functions/ai/ratelimit.ts (guests also share a global cap there). */
 export const AI_LIMIT_PER_HOUR = { user: 60, guest: 20 } as const;
 
 /** Whether the AI answered recently ('on'), is switched off ('off'), or has not been tried. */
@@ -39,6 +40,8 @@ export function onAiCall(cb: () => void): () => void {
 export const AI_TIMEOUT_MS = 25_000;
 
 export async function invokeAI<T>(task: AiTask, payload: Record<string, unknown> = {}): Promise<T> {
+  // The AI switch (data/site.json aiEnabled) is final: while it is off, no request leaves the browser.
+  if (!AI_ENABLED) { announce('off'); throw new AiError('not_configured'); }
   if (!isSupabaseConfigured) throw new AiError('not_configured');
   if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new AiError('offline');
 

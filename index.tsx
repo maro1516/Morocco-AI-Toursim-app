@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { NotificationProvider } from './components/NotificationProvider';
+import { OAuthConsent } from './components/business/OAuthConsent';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -11,11 +12,15 @@ if (!rootElement) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
+// MSJ-227: the OAuth consent screen for AI assistants is a page of its own (no app shell around it).
+const isConsent = window.location.pathname.replace(/\/$/, '') === '/oauth/consent';
 root.render(
   <React.StrictMode>
-    <NotificationProvider>
-      <App />
-    </NotificationProvider>
+    {isConsent ? <OAuthConsent /> : (
+      <NotificationProvider>
+        <App />
+      </NotificationProvider>
+    )}
   </React.StrictMode>
 );
 

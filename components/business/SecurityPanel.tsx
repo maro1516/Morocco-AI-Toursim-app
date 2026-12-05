@@ -60,7 +60,7 @@ export const SecurityPanel: React.FC<{ user: User }> = ({ user }) => {
         </Section>
       )}
 
-      <Section id="mfa-add" title={t('mfa.add')} help={t('mfa.add.help')}>
+      <Section id="mfa-add" title={verified.length ? t('mfa.addAnother') : t('mfa.add')} help={t('mfa.add.help')}>
         {!enrol ? (
           <form onSubmit={start} className="flex flex-wrap items-end gap-3">
             <Field label={t('mfa.name')} placeholder={t('mfa.name.ph')} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />

@@ -31,7 +31,7 @@ describe('DutyOfCarePanel (MSJ-225)', () => {
   it('managers see who travels where, by city, with an accessible map label', async () => {
     render(<DutyOfCarePanel user={manager} />);
     expect(await screen.findByText(/Casablanca, Morocco/)).toHaveTextContent('2 people');
-    expect(screen.getByText(/Eve · 2026-12-08 → 2026-12-10/)).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'LI' && el.textContent === 'Eve · 2026-12-08 → 2026-12-10')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Map of Morocco/ })).toBeInTheDocument();
     expect(screen.getByText(/There is no live location tracking/)).toBeInTheDocument();
   });

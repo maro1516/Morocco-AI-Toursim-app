@@ -70,7 +70,8 @@ export const BusinessHub: React.FC<{ user: User; initial?: ToolId }> = ({ user, 
                 className="group flex h-full w-full flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-5 text-start shadow-sm transition hover:border-gold-deep hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep">
                 <span className="flex items-center justify-between gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ivoire text-gold-deep"><Icon aria-hidden="true" className="h-5 w-5" /></span>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{t(AUDIENCE_KEY[x.audience])}</span>
+                  {/* Only restricted tools carry a label: a chip on every card would say nothing (signal, not noise). */}
+                  {x.audience !== 'everyone' && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{t(AUDIENCE_KEY[x.audience])}</span>}
                 </span>
                 <span className="font-bold text-slate-900 group-hover:text-gold-deep">{t(x.title)}</span>
                 <span className="text-sm text-slate-600">{t(x.desc)}</span>

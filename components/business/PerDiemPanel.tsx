@@ -138,7 +138,7 @@ export const PerDiemPanel: React.FC<{ user: User }> = ({ user }) => {
                 <li key={tr.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
                     <p className="font-bold text-slate-900">{tr.city}, {tr.country}</p>
-                    <p className="text-sm text-slate-600">{tr.start} → {tr.end}{tr.purpose ? ` · ${tr.purpose}` : ''}</p>
+                    <p className="text-sm text-slate-600"><span dir="ltr" className="whitespace-nowrap">{tr.start} → {tr.end}</span>{tr.purpose ? ` · ${tr.purpose}` : ''}</p>
                     {pv ? <p className="text-sm text-slate-700">{pv.text} <span className="text-slate-500">· {t('pd.rateSource', { source: pv.source })}</span></p>
                       : !tr.perDiemExpenseId && <p className="text-sm text-amber-900">{t('pd.noRate', { city: tr.city })}</p>}
                   </div>

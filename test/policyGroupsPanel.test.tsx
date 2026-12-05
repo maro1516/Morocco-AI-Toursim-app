@@ -53,7 +53,7 @@ describe('PolicyGroupsPanel (MSJ-219)', () => {
     render(<PolicyGroupsPanel user={manager} />);
     await screen.findByText('Xavier');
     const row = screen.getByText('Xavier').closest('li')!;
-    fireEvent.change(within(row).getByRole('combobox'), { target: { value: 'g1' } });
+    fireEvent.change(screen.getByLabelText('Xavier'), { target: { value: 'g1' } });
     await waitFor(() => expect(assign).toHaveBeenCalledWith('x1', 'g1'));
     expect(await screen.findByText('Xavier now follows: Executives.')).toBeInTheDocument();
   });
@@ -90,7 +90,9 @@ describe('BusinessHub (MSJ-217)', () => {
   it('lists tools with who they are for, opens one, and offers the way back', async () => {
     render(<BusinessHub user={manager} />);
     const card = screen.getByRole('button', { name: /Policy groups and blocked places/ });
-    expect(card).toHaveTextContent('For everyone');
+    expect(card).not.toHaveTextContent('For everyone'); // only restricted tools carry a label
+    expect(screen.queryByText('For everyone')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Spend dashboard and reports/ })).toBeNull(); // finance only
     fireEvent.click(card);
     expect(await screen.findByRole('heading', { name: 'Policy groups and blocked places' })).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'All company tools' }));

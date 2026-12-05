@@ -15,7 +15,9 @@ import type { User } from '../../types';
 
 const EMERGENCY_KEY: BizKey[] = ['duty.em.ambulance', 'duty.em.police', 'duty.em.gendarmerie', 'duty.em.mobile'];
 type Dest = { name: string; coordinates?: { lat: number; lng: number } };
-const COORDS = new Map((destinations as Dest[]).filter((d) => d.coordinates).map((d) => [d.name.toLowerCase(), d.coordinates!]));
+/** City names compared without accents or case, so "Fes" finds "Fès". */
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const COORDS = new Map((destinations as Dest[]).filter((d) => d.coordinates).map((d) => [fold(d.name), d.coordinates!]));
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const plusDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 
@@ -47,7 +49,7 @@ export const DutyOfCarePanel: React.FC<{ user: User }> = ({ user }) => {
   };
 
   const groups = useMemo(() => groupByCity(trips ?? []), [trips]);
-  const pins = groups.map((g) => ({ ...g, at: COORDS.get(g.city.toLowerCase()) })).filter((g) => g.at)
+  const pins = groups.map((g) => ({ ...g, at: COORDS.get(fold(g.city)) })).filter((g) => g.at)
     .map((g) => ({ city: g.city, n: g.trips.length, ...project(g.at!.lat, g.at!.lng) }));
 
   return (
@@ -69,7 +71,7 @@ export const DutyOfCarePanel: React.FC<{ user: User }> = ({ user }) => {
                   <li key={`${g.city}|${g.country}`} className="rounded-2xl border border-slate-200 p-4">
                     <p className="font-bold text-slate-900">{g.city}, {g.country} · <span className="font-semibold text-slate-600">{g.trips.length === 1 ? t('duty.person') : t('duty.people', { n: g.trips.length })}</span></p>
                     <ul className="mt-1 text-sm text-slate-700">
-                      {g.trips.map((x) => <li key={x.tripId}>{x.traveller} · {x.start} → {x.end}</li>)}
+                      {g.trips.map((x) => <li key={x.tripId}>{x.traveller} · <span dir="ltr" className="whitespace-nowrap">{x.start} → {x.end}</span></li>)}
                     </ul>
                   </li>
                 ))}
@@ -117,7 +119,7 @@ export const DutyOfCarePanel: React.FC<{ user: User }> = ({ user }) => {
       </Section>
 
       {optOut !== null && (
-        <Section id="duty-privacy" title={t('duty.privacy')} help={t('duty.privacy.help')}>
+        <Section id="duty-privacy" title={t('duty.privacy.section')} help={t('duty.privacy.help')}>
           <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-slate-800">
             <input type="checkbox" className="h-5 w-5 accent-cedar" checked={!optOut} onChange={(e) => void toggle(e.target.checked)} />
             {t('duty.privacy')}

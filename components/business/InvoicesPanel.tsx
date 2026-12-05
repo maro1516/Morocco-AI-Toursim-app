@@ -120,13 +120,15 @@ export const InvoicesPanel: React.FC<{ user: User }> = ({ user }) => {
                 <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
                     <p className="font-bold text-slate-900">{i.supplier} · {money(i.amount, i.currency)}</p>
-                    <p className="text-sm text-slate-600">{i.invoiceNumber ? `${i.invoiceNumber} · ` : ''}{i.invoiceDate}{i.dueDate ? ` → ${i.dueDate}` : ''}
+                    <p className="text-sm text-slate-600">{i.invoiceNumber ? `${i.invoiceNumber} · ` : ''}<span dir="ltr" className="whitespace-nowrap">{i.invoiceDate}{i.dueDate ? ` → ${i.dueDate}` : ''}</span>
                       {flagged.has(i.id) && <span className="ms-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-800">{t('inv.possibleDup')}</span>}</p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto">
                     {i.filePath && <button type="button" className="link" onClick={() => open(i)}>{t('inv.open')}</button>}
-                    <button type="button" className="btn-secondary !min-h-[44px]" disabled={busy} onClick={() => decide(i, false)}>{t('inv.reject')}</button>
-                    <button type="button" className="btn-primary !min-h-[44px]" disabled={busy} onClick={() => decide(i, true)}>{t('inv.approve')}</button>
+                    <span className="flex gap-2">
+                      <button type="button" className="btn-secondary !min-h-[44px]" disabled={busy} onClick={() => decide(i, false)}>{t('inv.reject')}</button>
+                      <button type="button" className="btn-primary !min-h-[44px]" disabled={busy} onClick={() => decide(i, true)}>{t('inv.approve')}</button>
+                    </span>
                   </div>
                 </li>
               ))}

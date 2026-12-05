@@ -130,9 +130,9 @@ export const SpendDashboardPanel: React.FC<{ user: User }> = ({ user }) => {
       {dash && (
         <>
           <dl className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-3xl bg-ivoire p-5"><dt className="text-sm text-slate-600">{t('sp.total')}</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{mad(dash.total)}</dd></div>
-            <div className="rounded-3xl bg-ivoire p-5"><dt className="text-sm text-slate-600">{t('sp.claims')}</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{dash.claims}</dd></div>
-            <div className="rounded-3xl bg-ivoire p-5"><dt className="text-sm text-slate-600">{t('sp.compliance')}</dt>
+            <div className="rounded-3xl border border-slate-200 bg-white p-5"><dt className="text-sm text-slate-600">{t('sp.total')}</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{mad(dash.total)}</dd></div>
+            <div className="rounded-3xl border border-slate-200 bg-white p-5"><dt className="text-sm text-slate-600">{t('sp.claims')}</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{dash.claims}</dd></div>
+            <div className="rounded-3xl border border-slate-200 bg-white p-5"><dt className="text-sm text-slate-600">{t('sp.compliance')}</dt>
               <dd className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{dash.complianceRate == null ? t('sp.compliance.none') : `${dash.complianceRate}%`}</dd></div>
           </dl>
           {others.length > 0 && <p className="text-sm text-slate-700">{t('sp.other', { list: others.map(([c, n]) => `${n} × ${c}`).join(', ') })}</p>}

@@ -196,7 +196,7 @@ export const CardSpendPanel: React.FC<{ user: User }> = ({ user }) => {
         </>
       ) : (
         <>
-          <ReadOnlyNote text={days == null ? t('cards.rule.never') : `${t('cards.rule.label')}: ${ruleText(days)}`} />
+          <ReadOnlyNote text={days == null ? t('cards.rule.employee.never') : t('cards.rule.employee', { n: days })} />
           <Section id="cards-mine" title={t('cards.mine')}>
             <TxnList rows={txns} empty={t('cards.none')} />
           </Section>

@@ -7,7 +7,7 @@ export type Status = { kind: 'ok' | 'error' | 'info'; text: string } | null;
 
 /** Polite live region: screen readers hear the result of each action, and everyone sees it next to the form. */
 export const StatusLine: React.FC<{ status: Status }> = ({ status }) => (
-  <p role="status" aria-live="polite" className={`min-h-[1.5rem] text-sm font-semibold ${
+  <p role="status" aria-live="polite" className={`text-sm font-semibold empty:min-h-0 ${
     status?.kind === 'error' ? 'text-red-700' : status?.kind === 'ok' ? 'text-cedar' : 'text-slate-600'}`}>
     {status?.text ?? ''}
   </p>
@@ -25,10 +25,10 @@ interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> { label
 export const Field: React.FC<FieldProps> = ({ label, hint, className, ...input }) => {
   const id = useId();
   return (
-    <label htmlFor={id} className={`flex flex-col gap-1 text-sm font-semibold text-slate-700 ${className ?? ''}`}>
+    <label htmlFor={id} className={`flex min-w-0 flex-col gap-1 text-sm font-semibold text-slate-700 ${className ?? ''}`}>
       {label}
       <input id={id} {...input} aria-describedby={hint ? `${id}-hint` : undefined}
-        className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-base font-normal text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep aria-[invalid=true]:border-red-600" />
+        className="min-h-[44px] w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base font-normal text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep aria-[invalid=true]:border-red-600" />
       {hint && <span id={`${id}-hint`} className="text-xs font-normal text-slate-500">{hint}</span>}
     </label>
   );
@@ -38,10 +38,10 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> { la
 export const SelectField: React.FC<SelectProps> = ({ label, children, className, ...sel }) => {
   const id = useId();
   return (
-    <label htmlFor={id} className={`flex flex-col gap-1 text-sm font-semibold text-slate-700 ${className ?? ''}`}>
+    <label htmlFor={id} className={`flex min-w-0 flex-col gap-1 text-sm font-semibold text-slate-700 ${className ?? ''}`}>
       {label}
       <select id={id} {...sel}
-        className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-base font-normal text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
+        className="min-h-[44px] w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base font-normal text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
         {children}
       </select>
     </label>

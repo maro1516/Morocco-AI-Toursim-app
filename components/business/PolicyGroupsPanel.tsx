@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { policyApi, parseCategories, isPolicyManager, type PolicyGroup, type BlockedProperty, type Member } from '../../services/businessService';
 import { useBizI18n } from '../../services/i18nBusiness';
 import { reportError } from '../../services/telemetry';
-import { Section, Field, SelectField, StatusLine, ConfirmRemove, ReadOnlyNote, errText, type Status } from './ui';
+import { Section, Field, StatusLine, ConfirmRemove, ReadOnlyNote, errText, type Status } from './ui';
 import type { User } from '../../types';
 
 export const PolicyGroupsPanel: React.FC<{ user: User }> = ({ user }) => {
@@ -103,7 +103,7 @@ export const PolicyGroupsPanel: React.FC<{ user: User }> = ({ user }) => {
                 <div>
                   <p className="font-bold text-slate-900">{g.name}</p>
                   <p className="text-sm text-slate-600">
-                    {t('policy.hotelCap')}: {money(g.maxHotelPricePerNight)} · {t('policy.flightCap')}: {money(g.maxFlightPrice)} · {' '}
+                    {t('policy.hotelShort')} {money(g.maxHotelPricePerNight)} · {t('policy.flightShort')} {money(g.maxFlightPrice)} · {' '}
                     {g.allowedCategories.length ? g.allowedCategories.join(', ') : t('policy.categories.any')}
                   </p>
                 </div>
@@ -135,13 +135,14 @@ export const PolicyGroupsPanel: React.FC<{ user: User }> = ({ user }) => {
         <Section id="policy-members" title={t('policy.members')}>
           <ul className="divide-y divide-slate-100">
             {members.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-end justify-between gap-3 py-3">
-                <span className="font-semibold text-slate-900">{m.name}</span>
-                <SelectField label={t('policy.groups')} className="min-w-[14rem]" value={m.policyGroupId ?? ''} disabled={busy}
-                  onChange={(e) => assign(m, e.target.value)}>
+              <li key={m.id} className="grid grid-cols-1 items-center gap-2 py-3 sm:grid-cols-[minmax(0,16rem)_minmax(0,18rem)]">
+                {/* The person's name is the select's label, right next to it (mapping). */}
+                <label htmlFor={`pg-${m.id}`} className="font-semibold text-slate-900">{m.name}</label>
+                <select id={`pg-${m.id}`} value={m.policyGroupId ?? ''} disabled={busy} onChange={(e) => assign(m, e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
                   <option value="">{t('policy.member.default')}</option>
                   {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-                </SelectField>
+                </select>
               </li>
             ))}
           </ul>

@@ -109,12 +109,14 @@ if (duneValues.length > 1) errors.push(`site | dune heights differ between pages
 // MSJ-345 (epic MSJ-336): youth content rules. No alcohol promotion anywhere in destination text
 // (arrêté 3-177-66 of 1967, art. 28), and no promise of snow or ski lifts that cannot be sourced.
 const ALCOHOL = /\b(alcohol|beer|wine|cocktails?|booze|open bar|happy hour|bottle service|vodka|whisky|whiskey|champagne|alcool|bi[eè]re|vin)\b/i;
+// Sourced exception: Oukaïmeden is Morocco's high-Atlas ski area (snow-forecast.com resort guide, 2026; top lift 3,232 m).
+const SKI_SOURCED = /Oukaïmeden/;
 const SKI_PROMISE = /\b(ski lifts?|ski resort|ski area|guaranteed snow|skiing season)\b/i;
 for (const c of cities) {
   const parts = [['description', c.description], ...(c.highlights ?? []).map((h) => ['highlight', h]), ...(c.places ?? []).map((p) => [`place ${p.name}`, `${p.name}. ${p.description ?? ''}`])];
   for (const [where, text] of parts) {
     if (ALCOHOL.test(text ?? '')) errors.push(`${c.slug} | alcohol wording in ${where}: remove it (arrêté 3-177-66, art. 28)`);
-    if (SKI_PROMISE.test(text ?? '')) errors.push(`${c.slug} | ski/snow promise in ${where}: only claim what a source confirms (MSJ-337)`);
+    if (SKI_PROMISE.test(text ?? '') && !SKI_SOURCED.test(text ?? '')) errors.push(`${c.slug} | ski/snow promise in ${where}: only claim what a source confirms (MSJ-337)`);
   }
 }
 

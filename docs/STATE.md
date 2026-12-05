@@ -6,21 +6,18 @@
 ## Live
 - https://moroccoaitour.com. **`preprod` branch removed (owner decision, #44):** feature branch → PR into `master` →
   deploy-prod.yml (tests, build, SEO, Firebase deploy, smoke, rollback, crawl). Merging to master deploys: the owner merges.
-- Live code: master 7ea1cd2 (#42 AI model switch, #44 toasts/menus, #45 revert). Rollback point `release/v1.0.1`.
+- Live code: master c47ac6d (2026-12-05: UX stack #29–#56 incl. /map, Arabic brand جول). Rollback point `release/v1.0.1`.
 - Supabase: migrations 001-026, 030-032 applied; **027-029 (booking) in repo, NOT applied** (owner, MSJ-233). AI off.
 
-## Last run (2026-12-05, UX backlog MSJ-93): 11 PRs stacked on #29, none merged (owner merges)
-- Earlier today: MSJ-305 (#33) invented-number crawl · MSJ-306 (#34) UX DoD · MSJ-307+311 (#37) one city list ·
-  MSJ-308 (#41) "Requests" · MSJ-309 (#46) signifiers · MSJ-310+327 (#48) tokens · MSJ-205 slice 1 (#50). Norman 5 → 7/10.
-- MSJ-328 (#52): booking modal in brand gold, request wording, partner price only when real; bazaar "Request" button.
-- MSJ-329 (#53): first-visit tips wait for a scroll/tap on phones, so the mood chips stay visible.
-- MSJ-205 slice 2 (#54): Footer + Bazaar in EN/FR/AR; unbacked claims removed (zero leakage, $3 trees, seller analytics). 388 strings / 49 files left.
-- MSJ-209 (#55): /map page, map + list of the same places, linked selection, clusters, rule-based suggestions; e2e 17/17.
+## Last run (2026-12-05, UX backlog MSJ-93): all in production
+- Released #52–#56 on owner instruction, in order; prod deploys 076ecb5 and c47ac6d passed (tests, deploy, smoke, crawl).
+- MSJ-328 booking modal · MSJ-329 phone coach mark · MSJ-209 /map page · MSJ-335 Arabic brand جول: Terminé.
+- Earlier today, now live and Terminé: MSJ-305/306/307/308/309/310/311/327. MSJ-205: 2 slices live, 388 strings / 49 files left.
 
 ## Next tasks (in order)
-1. human: MSJ-334 merge the stack #29 → #33 → #34 → #37 → #41 → #46 → #48 → #50 → #52 → #53 → #54 → #55 (then agent: prod crawl, close tickets).
-2. MSJ-205 next slices: ItineraryGenerator, then corporate screens · human: MSJ-335 Arabic brand name.
-3. Data: coordinates for the 23 stays/restaurants/experiences in data/morocco.json so /map can show them (MSJ-209 follow-up).
+1. MSJ-205 next slices: ItineraryGenerator, then corporate screens (frontend).
+2. Data: coordinates for the 23 stays/restaurants/experiences in data/morocco.json so /map shows them (MSJ-209 follow-up).
+3. Bug to file: on phones the assistant button covers the feedback dialog's Send button.
 4. human: approve 027 → 028 → 029 (MSJ-233); run 026; Supabase Pro + pilots before live bookings (MSJ-134/183/265).
 
 ## Blockers

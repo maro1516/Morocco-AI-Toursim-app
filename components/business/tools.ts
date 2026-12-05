@@ -1,0 +1,34 @@
+// MSJ-217: the list of company tools and who sees each one. The database still decides every right;
+// this list only avoids showing a manager tool to someone who could not use it.
+import type React from 'react';
+import { ShieldCheck, type LucideIcon } from 'lucide-react';
+import type { BizKey } from '../../services/i18nBusiness';
+import type { User } from '../../types';
+import { PolicyGroupsPanel } from './PolicyGroupsPanel';
+
+export type ToolId = 'policy';
+export type Audience = 'everyone' | 'managers' | 'finance';
+
+export interface Tool {
+  id: ToolId;
+  title: BizKey;
+  desc: BizKey;
+  icon: LucideIcon;
+  audience: Audience;
+  Panel: React.FC<{ user: User }>;
+}
+
+export const TOOLS: Tool[] = [
+  { id: 'policy', title: 'tool.policy.title', desc: 'tool.policy.desc', icon: ShieldCheck, audience: 'everyone', Panel: PolicyGroupsPanel },
+];
+
+const MANAGER = ['admin', 'super_admin', 'travel_manager', 'finance_manager'];
+const FINANCE = ['admin', 'super_admin', 'finance_manager'];
+
+/** Tools a person with these roles sees, in display order. */
+export function toolsFor(roles: string[]): Tool[] {
+  return TOOLS.filter((x) =>
+    x.audience === 'everyone'
+    || (x.audience === 'managers' && roles.some((r) => MANAGER.includes(r)))
+    || (x.audience === 'finance' && roles.some((r) => FINANCE.includes(r))));
+}

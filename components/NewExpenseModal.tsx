@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { isValidIce, normaliseIce } from '../services/vat';
 import { reportError } from '../services/telemetry';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +7,8 @@ import { aiService } from '../services/aiService';
 import { AiError } from '../services/aiClient';
 import { dataService } from '../services/dataService';
 import { Expense } from '../types';
+import { spendApi, type CostCentre } from '../services/businessService';
+import { useBizI18n } from '../services/i18nBusiness';
 
 export type NewExpense = Omit<Expense, 'id' | 'userId' | 'status' | 'isCompliant'>;
 
@@ -35,6 +37,13 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [receiptPath, setReceiptPath] = useState<string | undefined>();
+  // MSJ-222: charge the claim to a cost centre or project (only when the company has some).
+  const { t: bt } = useBizI18n();
+  const [centres, setCentres] = useState<CostCentre[]>([]);
+  const [costCentreId, setCostCentreId] = useState('');
+  useEffect(() => {
+    if (isOpen) spendApi.listCostCentresSafe().then((cs) => setCentres(cs.filter((c) => c.active)));
+  }, [isOpen]);
   const [taxAmount, setTaxAmount] = useState(0);
 
   /** Stores the receipt privately, then lets the AI read it; manual entry always remains possible. */
@@ -103,8 +112,9 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
       return;
     }
     // Status and policy compliance are set by the database, not the browser.
-    onSubmit({ amount: value, merchant: merchant.trim(), category, date: new Date().toISOString().split('T')[0], currency: 'MAD', taxAmount, receiptUrl: receiptPath, supplierIce });
+    onSubmit({ amount: value, merchant: merchant.trim(), category, date: new Date().toISOString().split('T')[0], currency: 'MAD', taxAmount, receiptUrl: receiptPath, supplierIce, costCentreId: costCentreId || null });
     setReceiptPath(undefined);
+    setCostCentreId('');
     setTaxAmount(0);
     setIce('');
     onClose();
@@ -194,6 +204,17 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
                 </select>
               </div>
             </div>
+
+            {centres.length > 0 && (
+              <div>
+                <label htmlFor="expense-cost-centre" className="block text-sm font-bold text-slate-700 mb-2">{bt('exp.costCentre')}</label>
+                <select id="expense-cost-centre" value={costCentreId} onChange={(e) => setCostCentreId(e.target.value)}
+                  className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
+                  <option value="">{bt('exp.costCentre.none')}</option>
+                  {centres.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-bold text-slate-700 mb-2">Merchant</label>

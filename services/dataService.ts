@@ -38,6 +38,7 @@ const toExpense = (r: Row): Expense => ({
   date: r.expense_date, merchant: r.merchant, status: r.status, isCompliant: r.is_compliant,
   receiptUrl: r.receipt_path ?? undefined, taxAmount: Number(r.tax_amount), supplierIce: r.supplier_ice ?? null,
   approvalPath: r.approval_path ?? undefined, approvalStep: r.approval_step ?? null, approverId: r.approver_id ?? null,
+  costCentreId: r.cost_centre_id ?? null, kind: r.kind ?? 'standard',
 });
 const toCard = (r: Row): VirtualCard => ({
   id: r.id, userId: r.user_id, lastFour: r.last_four, expiry: r.expiry,
@@ -302,6 +303,8 @@ export const dataService = {
       expense_date: e.date, tax_amount: e.taxAmount ?? 0, receipt_path: e.receiptUrl ?? null,
       // MSJ-34: only sent when given, so saving still works before migration 024 is applied.
       ...(e.supplierIce ? { supplier_ice: e.supplierIce } : {}),
+      // MSJ-222: same rule, before migration 043 is applied.
+      ...(e.costCentreId ? { cost_centre_id: e.costCentreId } : {}),
     };
     return toExpense(unwrap(await supabase.from('expenses').insert(row).select('*').single(), 'Saving expense'));
   },

@@ -1,14 +1,15 @@
 // MSJ-217: the list of company tools and who sees each one. The database still decides every right;
 // this list only avoids showing a manager tool to someone who could not use it.
 import type React from 'react';
-import { CreditCard, MapPinned, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { BarChart3, CreditCard, MapPinned, ShieldCheck, type LucideIcon } from 'lucide-react';
 import type { BizKey } from '../../services/i18nBusiness';
 import type { User } from '../../types';
 import { PolicyGroupsPanel } from './PolicyGroupsPanel';
 import { CardSpendPanel } from './CardSpendPanel';
 import { PerDiemPanel } from './PerDiemPanel';
+import { SpendDashboardPanel } from './SpendDashboardPanel';
 
-export type ToolId = 'perdiem' | 'policy' | 'cards';
+export type ToolId = 'perdiem' | 'policy' | 'cards' | 'spend';
 export type Audience = 'everyone' | 'managers' | 'finance';
 
 export interface Tool {
@@ -24,6 +25,7 @@ export const TOOLS: Tool[] = [
   { id: 'perdiem', title: 'tool.perdiem.title', desc: 'tool.perdiem.desc', icon: MapPinned, audience: 'everyone', Panel: PerDiemPanel },
   { id: 'policy', title: 'tool.policy.title', desc: 'tool.policy.desc', icon: ShieldCheck, audience: 'everyone', Panel: PolicyGroupsPanel },
   { id: 'cards', title: 'tool.cards.title', desc: 'tool.cards.desc', icon: CreditCard, audience: 'everyone', Panel: CardSpendPanel },
+  { id: 'spend', title: 'tool.spend.title', desc: 'tool.spend.desc', icon: BarChart3, audience: 'finance', Panel: SpendDashboardPanel },
 ];
 
 const MANAGER = ['admin', 'super_admin', 'travel_manager', 'finance_manager'];

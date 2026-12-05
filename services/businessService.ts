@@ -165,3 +165,66 @@ export const rateApi = {
     return unwrap(await supabase.rpc('claim_mileage', { _km: km, _from: from, _to: to, _date: date }), 'Claiming mileage') as string;
   },
 };
+
+// ---------- MSJ-222: cost centres, spend dashboard, scheduled reports ----------
+export interface CostCentre { id: string; code: string; name: string; kind: 'cost_centre' | 'project'; active: boolean }
+export interface Breakdown { key: string; total: number }
+export interface SpendDashboard {
+  currency: 'MAD'; total: number; claims: number; complianceRate: number | null; otherCurrencies: Record<string, number>;
+  byCategory: Breakdown[]; byCostCentre: Breakdown[]; topSpenders: Breakdown[]; byMonth: Breakdown[];
+}
+export interface ReportSchedule { id: string; frequency: 'weekly' | 'monthly'; recipientEmail: string; lastSentAt: string | null }
+
+const toBreakdown = (v: unknown): Breakdown[] => (Array.isArray(v) ? v.map((x: Row) => ({ key: String(x.key), total: Number(x.total) })) : []);
+export const toDashboard = (j: Row): SpendDashboard => ({
+  currency: 'MAD', total: Number(j.total ?? 0), claims: Number(j.claims ?? 0),
+  complianceRate: j.compliance_rate == null ? null : Number(j.compliance_rate),
+  otherCurrencies: Object.fromEntries(Object.entries(j.other_currencies ?? {}).map(([k, n]) => [k, Number(n)])),
+  byCategory: toBreakdown(j.by_category), byCostCentre: toBreakdown(j.by_cost_centre),
+  topSpenders: toBreakdown(j.top_spenders), byMonth: toBreakdown(j.by_month),
+});
+
+export const spendApi = {
+  async listCostCentres(): Promise<CostCentre[]> {
+    const rows = unwrap(await supabase.from('cost_centres').select('id,code,name,kind,active').order('code'), 'Loading cost centres');
+    return rows.map((r: Row) => ({ id: r.id, code: r.code, name: r.name, kind: r.kind, active: r.active }));
+  },
+  /** Cost centres when the table exists, else none (lets the app ship before migration 043 is applied). */
+  async listCostCentresSafe(): Promise<CostCentre[]> {
+    try { return await spendApi.listCostCentres(); } catch { return []; }
+  },
+  async addCostCentre(companyId: string, c: { code: string; name: string; kind: CostCentre['kind'] }): Promise<CostCentre> {
+    guardDemo();
+    const r = unwrap(await supabase.from('cost_centres').insert({ company_id: companyId, code: c.code.trim(), name: c.name.trim(), kind: c.kind })
+      .select('id,code,name,kind,active').single(), 'Saving cost centre');
+    return { id: r.id, code: r.code, name: r.name, kind: r.kind, active: r.active };
+  },
+  async setCostCentreActive(id: string, active: boolean): Promise<void> {
+    guardDemo();
+    unwrap(await supabase.from('cost_centres').update({ active }).eq('id', id), 'Saving cost centre');
+  },
+  async dashboard(from?: string, to?: string): Promise<SpendDashboard> {
+    const j = unwrap(await supabase.rpc('spend_dashboard', { _from: from || null, _to: to || null }), 'Loading spend dashboard');
+    return toDashboard(j as Row);
+  },
+  async listSchedules(): Promise<ReportSchedule[]> {
+    const rows = unwrap(await supabase.from('report_schedules').select('id,frequency,recipient_email,last_sent_at').order('created_at'), 'Loading report schedules');
+    return rows.map((r: Row) => ({ id: r.id, frequency: r.frequency, recipientEmail: r.recipient_email, lastSentAt: r.last_sent_at ?? null }));
+  },
+  async addSchedule(companyId: string, frequency: ReportSchedule['frequency'], email: string): Promise<ReportSchedule> {
+    guardDemo();
+    const r = unwrap(await supabase.from('report_schedules').insert({ company_id: companyId, frequency, recipient_email: email.trim() })
+      .select('id,frequency,recipient_email,last_sent_at').single(), 'Saving report schedule');
+    return { id: r.id, frequency: r.frequency, recipientEmail: r.recipient_email, lastSentAt: r.last_sent_at ?? null };
+  },
+  async removeSchedule(id: string): Promise<void> {
+    guardDemo();
+    unwrap(await supabase.from('report_schedules').delete().eq('id', id), 'Removing report schedule');
+  },
+};
+
+/** Adds each claim's ERP code from the company's cost centres (for exports). */
+export function withErpCodes<T extends { costCentreId?: string | null }>(rows: T[], centres: CostCentre[]): (T & { costCentreCode: string | null })[] {
+  const code = new Map(centres.map((c) => [c.id, c.code]));
+  return rows.map((r) => ({ ...r, costCentreCode: r.costCentreId ? code.get(r.costCentreId) ?? null : null }));
+}

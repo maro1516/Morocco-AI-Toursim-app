@@ -22,9 +22,11 @@ services:
       context: ./backend
     volumes:
       - ./backend:/app
+      - ./iac:/app/iac:ro
       - backend_static:/app/staticfiles
     environment:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - ACCESS_ADMIN_EMAILS=${ACCESS_ADMIN_EMAILS}
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-tour-key-2026}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}

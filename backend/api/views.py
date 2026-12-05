@@ -20,10 +20,12 @@ from .models import Expense, VirtualCard, Booking, Stall, TravelPolicy, SavedIti
 from .serializers import (
     ExpenseSerializer, VirtualCardSerializer, BookingSerializer, 
     StallSerializer, UserSerializer, ProfileSerializer, TravelPolicySerializer, 
-    SavedItinerarySerializer, AuditLogSerializer
+    SavedItinerarySerializer, AuditLogSerializer, SelfProfileSerializer
 )
 from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework import mixins
+from .access import PublicReadPolicyWrite, roles_for, default_role
 
 class ExpenseViewSet(viewsets.ModelViewSet):
     serializer_class = ExpenseSerializer
@@ -52,6 +54,9 @@ class BookingViewSet(viewsets.ModelViewSet):
 class StallViewSet(viewsets.ModelViewSet):
     queryset = Stall.objects.all()
     serializer_class = StallSerializer
+    # MSJ-365: reads stay public, writes are limited to the roles in policy.json
+    permission_classes = [PublicReadPolicyWrite]
+    policy_endpoint = 'stalls'
 
 class TravelPolicyViewSet(viewsets.ModelViewSet):
     serializer_class = TravelPolicySerializer
@@ -68,7 +73,11 @@ class SavedItineraryViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
-class AuditLogViewSet(viewsets.ModelViewSet):
+class AuditLogViewSet(mixins.CreateModelMixin,
+                      mixins.ListModelMixin,
+                      mixins.RetrieveModelMixin,
+                      viewsets.GenericViewSet):
+    # MSJ-365: audit logs are append-only (no update, no delete)
     serializer_class = AuditLogSerializer
     permission_classes = [IsAuthenticated]
     def get_queryset(self):
@@ -103,7 +112,8 @@ def register_view(request):
     password = request.data.get('password')
     email = request.data.get('email')
     name = request.data.get('name', username)
-    role = request.data.get('role', 'user')
+    # MSJ-365: never trust a role sent by the client (privilege escalation).
+    role = default_role('self_register_role')
     
     if User.objects.filter(username=username).exists():
         return Response({'error': 'Username already exists'}, status=status.HTTP_400_BAD_REQUEST)
@@ -180,7 +190,7 @@ def google_auth_callback(request):
     if created:
         user.set_unusable_password()
         user.save()
-        Profile.objects.create(user=user, role='user', avatar=picture)
+        Profile.objects.create(user=user, role=default_role('google_signup_role'), avatar=picture)
     else:
         profile, _ = Profile.objects.get_or_create(user=user)
         if picture:
@@ -228,8 +238,8 @@ def update_profile(request):
         user.first_name = request.data['name']
         user.save()
     
-    # Update Profile fields
-    serializer = ProfileSerializer(profile, data=request.data, partial=True)
+    # Update Profile fields (role is read-only here: only the admin changes roles)
+    serializer = SelfProfileSerializer(profile, data=request.data, partial=True)
     if serializer.is_valid():
         serializer.save()
         
@@ -415,7 +425,7 @@ def dashboard_stats(request):
     })
 
 @api_view(['POST'])
-@permission_classes([AllowAny])
+@permission_classes([roles_for('db/populate')])
 def populate_db(request):
     # Create some stalls
     stalls_data = [

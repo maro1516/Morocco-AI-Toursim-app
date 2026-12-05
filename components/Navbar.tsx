@@ -6,7 +6,8 @@ import {
   LogOut, Menu, X as CloseIcon, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
   MoreHorizontal
 } from 'lucide-react';
-import { User, USER_ROLES } from '../types';
+import { User } from '../types';
+import { canAccessScreen, assignableRoles } from '../config/accessPolicy';
 import { GlobalSearch } from './GlobalSearch';
 import { NotificationBell } from './NotificationProvider';
 
@@ -67,11 +68,9 @@ export const Navbar: React.FC<NavbarProps> = memo(({
     { id: 'flight', label: 'Flight Status', icon: Plane },
     { id: 'bazaar', label: 'Grand Bazaar', icon: ShoppingBag },
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
-    ...(activeRole === 'admin' ? [
-      { id: 'admin', label: 'Admin', icon: ShieldAlert },
-      { id: 'audit', label: 'Audit', icon: ClipboardCheck }
-    ] : [])
-  ], [activeRole]);
+    { id: 'admin', label: activeRole === 'admin' ? 'Admin' : 'Management', icon: ShieldAlert },
+    { id: 'audit', label: 'Audit', icon: ClipboardCheck }
+  ].filter(item => canAccessScreen(activeRole, item.id, !!currentUser)), [activeRole, currentUser]);
 
   const visibleItems = navItems.slice(0, 5);
   const moreItems = navItems.slice(5);
@@ -267,7 +266,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                             }}
                             className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none focus:border-gold cursor-pointer"
                           >
-                            {USER_ROLES.map(role => (
+                            {assignableRoles().map(role => (
                               <option key={role} value={role}>
                                 {role?.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') || role}
                               </option>

@@ -5,6 +5,9 @@ import dotenv from "dotenv";
 import http from "http";
 import { WebSocketServer } from "ws";
 import path from "path";
+import accessPolicy from "./iac/access/policy.json";
+
+const MOCK_AUTH_ROLE: string = accessPolicy.defaults.self_register_role;
 
 dotenv.config();
 
@@ -491,23 +494,27 @@ async function startServer() {
   };
 
   // Auth Endpoints
+  // MSJ-365: this Express server only has MOCK auth (no password check). It must
+  // never hand out a privileged role: everyone gets the default self-register role
+  // from iac/access/policy.json. Admin access requires the real Django backend.
   app.post(["/api/auth/login", "/api/auth/login/"], (req, res) => {
     const { username, password } = req.body;
     res.json({
       token: "mock-token-" + Date.now(),
       user: {
         id: "1",
-        username: username || "admin",
-        email: username || "admin@moroccoaitour.com",
-        role: "admin",
-        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=admin",
+        username: username || "guest",
+        email: username || "guest@moroccoaitour.com",
+        role: MOCK_AUTH_ROLE,
+        avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=guest",
         favorites: []
       }
     });
   });
 
   app.post(["/api/auth/register", "/api/auth/register/"], (req, res) => {
-    const { username, email, name, role } = req.body;
+    // The role sent by the client is ignored on purpose (privilege escalation).
+    const { username, email, name } = req.body;
     res.json({
       token: "mock-token-" + Date.now(),
       user: {
@@ -515,7 +522,7 @@ async function startServer() {
         username: username || "user",
         email: email || "user@moroccoaitour.com",
         name: name || "New User",
-        role: role || "user",
+        role: MOCK_AUTH_ROLE,
         avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
         favorites: []
       }

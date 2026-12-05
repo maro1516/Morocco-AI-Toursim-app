@@ -7,6 +7,14 @@ class ProfileSerializer(serializers.ModelSerializer):
         model = Profile
         fields = ['role', 'avatar', 'favorites', 'company_id']
 
+
+class SelfProfileSerializer(serializers.ModelSerializer):
+    """Profile fields a user may edit on their own account. Role is read-only."""
+    class Meta:
+        model = Profile
+        fields = ['role', 'avatar', 'favorites', 'company_id']
+        read_only_fields = ['role']
+
 class UserSerializer(serializers.ModelSerializer):
     profile = ProfileSerializer(read_only=True)
     name = serializers.CharField(source='first_name', required=False)

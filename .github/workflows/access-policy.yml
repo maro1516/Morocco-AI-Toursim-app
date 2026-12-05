@@ -1,0 +1,38 @@
+name: access-policy
+
+on:
+  pull_request:
+    paths:
+      - 'iac/access/**'
+      - 'config/accessPolicy.ts'
+      - 'App.tsx'
+      - 'types.ts'
+      - 'components/Navbar.tsx'
+      - 'components/AdminDashboard.tsx'
+      - 'backend/api/**'
+      - 'server.ts'
+  push:
+    branches: [main]
+    paths:
+      - 'iac/access/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate access policy
+        run: python iac/access/validate.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Access policy tests
+        run: npx vitest run test/accessPolicy.test.ts

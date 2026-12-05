@@ -103,7 +103,7 @@ None.
 | tafraoute | 0 experiences (fewer than 2) |
 | tafraoute | no destination notes yet (page is noindex until MSJ-154) |
 | taghazout | highlights have names but no description (3) |
-| taghazout | 0 landmarks (fewer than 2) |
+| taghazout | 1 landmark (fewer than 2) |
 | taghazout | 0 experiences (fewer than 2) |
 | taghazout | no destination notes yet (page is noindex until MSJ-154) |
 | sidi-ifni | highlights have names but no description (3) |

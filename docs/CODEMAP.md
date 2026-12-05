@@ -106,7 +106,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | components/SavedTripModal.tsx | Saved trip view: days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |
 | components/molecules/ItineraryDays.tsx | Read-only day-by-day list of an itinerary | done |
 | components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
-| components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally | done |
+| components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally; on phones waits for a scroll/tap so the mood chips stay visible (MSJ-329) | done |
 | components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |
 | components/atoms/AiQuotaLine.tsx | AI questions left this hour (ai_usage, RLS own rows) | done |
 | data/faq.json | Help topics EN/FR/AR: support chat + /faq + prerender | done |

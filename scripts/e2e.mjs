@@ -64,7 +64,11 @@ await journey('1 home: hero, explore tabs and first-visit tips', phone, async (p
   await page.addInitScript(() => localStorage.removeItem('mat_onboarded_v1'));
   await go(page, '/');
   await expectVisible(page.getByRole('heading', { level: 1, name: /^Plan Your Trip to Morocco( with AI)?$/ }), 'H1');
-  await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips');
+  // MSJ-329: on a phone the first screen stays free: the mood chips take a tap before any tip appears.
+  if (await page.getByRole('dialog', { name: 'Pick your places' }).count()) throw new Error('tips cover the first screen on a phone');
+  await page.getByRole('button', { name: /Dunes/ }).first().click({ trial: true });
+  await page.mouse.wheel(0, 700);
+  await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips after scrolling');
   await page.getByRole('button', { name: 'Skip' }).first().click();
   await page.getByRole('button', { name: 'City Guides' }).first().click();
   await scan(page, 'home');

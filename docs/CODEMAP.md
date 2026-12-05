@@ -185,11 +185,15 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/PassportStamps.tsx` | My Morocco passport: region and first-step stamps, compact line or full grid (profile); reads `useExplorerData` or takes it as `data` (MSJ-245/355) | 85 |
 | `hooks/useExplorerData.ts` | The one read of the visitor's own passport data (roadmap, last plan, Sahara pack, saved trips): stamps, placeIds, rank input, `status` loading/ready/error. Build quests (MSJ-356), share card (MSJ-357) and unlock moments (MSJ-358) on it (MSJ-355) | 85 |
 | `services/explorer.ts` | `explorerRank(input)`: pure rank ladder curious, medina, atlas, sahara, caravan; progress 0..1, stampsToNext, missing; MOUNTAIN_PLACES/DESERT_PLACES (MSJ-355); tests `test/explorer.test.ts`, `test/explorerRank.test.tsx` | 80 |
-| `components/ExplorerRank.tsx` | Explorer rank card on the profile: Zellige badge, SVG progress ring (progressbar, RTL mirrored), "N stamps to X", rank ladder, start prompt at zero (MSJ-355) | 150 |
+| `components/ExplorerRank.tsx` | Explorer rank card on the profile: Zellige badge (ExplorerBadge), SVG progress ring (progressbar, RTL mirrored), "N stamps to X", rank ladder, start prompt at zero (MSJ-355) | 150 |
 | `services/quests.ts` | `computeQuests(input)`: pure quest progress (blue-pearl, imperial x4, dunes = Sahara pack, atlantic any of 3, high-atlas) → id, done, total, complete, nextPlaceId; tests `test/quests.test.ts` (MSJ-356) | 45 |
 | `components/ExplorerQuests.tsx` | Quest cards on the profile between rank and passport: emoji, line, progress bar + text, imperial step chips, completed state, ≥44px link to /destinations/<slug> or /sahara via history push; takes `data` (MSJ-356); tests `test/explorerQuests.test.tsx` | 140 |
+| `components/ExplorerBadge.tsx` | Zellige rank badge SVG, extracted from ExplorerRank; geometry from `badgeShape` (MSJ-357) | 25 |
+| `components/ExplorerShare.tsx` | Profile card under quests: 9:16 preview of the share image, "Show my name" box (off, only if the account has a name), Share button (≥44px), status/alert text; hidden with no rank (MSJ-357); tests `test/explorerShare.test.tsx` | 120 |
+| `services/explorerCard.ts` | Explorer card 1080×1920 PNG: pure `cardLayout` (safe area, RTL, no email), `badgeShape`, `drawExplorerCard` (canvas), `shareExplorerCard` (navigator.share files or download); no upload (MSJ-357); tests `test/explorerCard.test.ts` | 190 |
 | `scripts/preview/quests.html` · `.tsx` | Dev-only preview of rank + quests, `?stage=none..all|error|loading&lang=fr` (MSJ-356 audit) | 35 |
 | `scripts/preview/explorer.html` · `.tsx` | Dev-only preview of the rank at each stage, `?stage=none..caravan|error&lang=fr` (MSJ-355 audit) | 30 |
+| `scripts/preview/card.html` · `.tsx` | Dev-only preview of the share card section, `?stage=some|all|none|error&lang=ar` (MSJ-357 audit) | 40 |
 | `services/postcard.ts` | Itinerary postcard: canvas 1080×1350 JPEG, theme from the route, Web Share or download (MSJ-244) | 130 |
 | `services/senses.ts` · `data/senses.json` | One sensory line per destination, EN/FR/AR; draft until owner fact check (MSJ-246) | 15 |
 | `services/hiddenGems.ts` · `components/HiddenGemCard.tsx` · `components/AdminHiddenGem.tsx` | Hidden gem of the week: read current, admin schedules; card hidden when none (MSJ-248) | 150 |

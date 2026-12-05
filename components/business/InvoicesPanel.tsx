@@ -6,6 +6,9 @@ import { invoiceApi, invoiceFileOk, isFinance, type SupplierInvoice, type Duplic
 import { flagDuplicates, sha256Hex } from '../../services/duplicates';
 import { useBizI18n, type BizKey } from '../../services/i18nBusiness';
 import { reportError } from '../../services/telemetry';
+import { AI_ENABLED } from '../../services/brand';
+import { aiService } from '../../services/aiService';
+import { AiError } from '../../services/aiClient';
 import { Section, Field, StatusLine, errText, type Status } from './ui';
 import type { User } from '../../types';
 
@@ -22,6 +25,23 @@ export const InvoicesPanel: React.FC<{ user: User }> = ({ user }) => {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState(false);
   const [dups, setDups] = useState<{ hits: DuplicateHit[]; hash: string | null } | null>(null);
+  const [aiNote, setAiNote] = useState(false);
+
+  /** MSJ-224: pre-fills the form from the file; the person checks each field. Only offered while the AI is on. */
+  const readWithAi = async () => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const r = await aiService.parseReceipt(file);
+      setForm((f) => ({
+        ...f, supplier: r.merchant ?? f.supplier, amount: r.total != null ? String(r.total) : f.amount, currency: r.currency ?? f.currency,
+        tax: r.tax != null ? String(r.tax) : f.tax, invoiceDate: r.date ?? f.invoiceDate, invoiceNumber: r.invoiceNumber ?? f.invoiceNumber,
+      }));
+      setAiNote(true);
+    } catch (err) {
+      setStatus({ kind: err instanceof AiError ? 'info' : 'error', text: err instanceof AiError ? t('rcpt.unavailable') : t('common.error', { msg: errText(err) }) });
+    } finally { setBusy(false); }
+  };
 
   useEffect(() => {
     invoiceApi.list().then(setRows).catch((e) => { reportError(e, 'invoices'); setStatus({ kind: 'error', text: t('common.error', { msg: errText(e) }) }); });
@@ -41,7 +61,7 @@ export const InvoicesPanel: React.FC<{ user: User }> = ({ user }) => {
     if (!user.companyId) return;
     const saved = await invoiceApi.submit(user.companyId, draft(), file, hash);
     setRows((xs) => [saved, ...xs]);
-    setForm({ ...empty, invoiceDate: today() }); setFile(null); setDups(null);
+    setForm({ ...empty, invoiceDate: today() }); setFile(null); setDups(null); setAiNote(false);
     setStatus({ kind: 'ok', text: t('inv.sent', { supplier: saved.supplier }) });
   };
 
@@ -130,6 +150,10 @@ export const InvoicesPanel: React.FC<{ user: User }> = ({ user }) => {
           <Field label={t('inv.file')} type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="sm:col-span-2"
             onChange={(e) => { const f = e.target.files?.[0] ?? null; setFileError(!!f && !invoiceFileOk(f)); setFile(f && invoiceFileOk(f) ? f : null); }} aria-invalid={fileError} />
           {fileError && <p className="text-sm text-red-700 sm:col-span-2">{t('inv.fileBad')}</p>}
+          {AI_ENABLED && file && (
+            <div className="sm:col-span-2"><button type="button" className="btn-secondary" disabled={busy} onClick={readWithAi}>{t('inv.ai.read')}</button></div>
+          )}
+          {aiNote && <p role="status" className="sm:col-span-2 rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-950">{t('inv.ai.note')}</p>}
           {!taxOk && <p className="text-sm text-red-700 sm:col-span-2">{t('inv.taxInvalid')}</p>}
           {!dueOk && <p className="text-sm text-red-700 sm:col-span-2">{t('inv.dueInvalid')}</p>}
 

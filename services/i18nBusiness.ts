@@ -221,6 +221,20 @@ const en = {
   'inv.possibleDup': 'Possible duplicate',
   'exp.dup.title': 'You already have a similar claim',
   'exp.dup.save': 'It is different: save anyway',
+
+  // MSJ-224 AI receipt reading
+  'rcpt.attach': 'Attach the receipt photo',
+  'rcpt.attach.then': 'Then enter the details below.',
+  'rcpt.ai': 'Upload or photograph the receipt',
+  'rcpt.ai.then': 'AI reads it and fills the form. You check every field before sending.',
+  'rcpt.attached': 'Receipt attached (tap to replace)',
+  'rcpt.reading': 'Reading the receipt…',
+  'rcpt.readNote': 'Filled in by AI from the receipt. Check each field: nothing is sent until you press Submit.',
+  'rcpt.partial': 'Some details could not be read clearly and were left empty.',
+  'rcpt.date': 'Date on the receipt',
+  'rcpt.unavailable': 'Receipt attached. Automatic reading is not available right now, so please enter the details.',
+  'inv.ai.read': 'Read the invoice with AI',
+  'inv.ai.note': 'Filled in by AI from the file. Check each field before sending.',
 } as const;
 
 export type BizKey = keyof typeof en;
@@ -438,6 +452,19 @@ const fr: Dict = {
   'inv.possibleDup': 'Doublon possible',
   'exp.dup.title': 'Vous avez déjà une note de frais semblable',
   'exp.dup.save': 'Elle est différente : enregistrer quand même',
+
+  'rcpt.attach': 'Joindre la photo du justificatif',
+  'rcpt.attach.then': 'Puis saisissez les détails ci-dessous.',
+  'rcpt.ai': 'Importez ou photographiez le justificatif',
+  'rcpt.ai.then': 'L\'IA le lit et remplit le formulaire. Vous vérifiez chaque champ avant l\'envoi.',
+  'rcpt.attached': 'Justificatif joint (touchez pour le remplacer)',
+  'rcpt.reading': 'Lecture du justificatif…',
+  'rcpt.readNote': 'Rempli par l\'IA à partir du justificatif. Vérifiez chaque champ : rien n\'est envoyé avant que vous appuyiez sur Envoyer.',
+  'rcpt.partial': 'Certains détails n\'étaient pas lisibles et ont été laissés vides.',
+  'rcpt.date': 'Date du justificatif',
+  'rcpt.unavailable': 'Justificatif joint. La lecture automatique n\'est pas disponible pour le moment : saisissez les détails.',
+  'inv.ai.read': 'Lire la facture avec l\'IA',
+  'inv.ai.note': 'Rempli par l\'IA à partir du fichier. Vérifiez chaque champ avant l\'envoi.',
 };
 
 const ar: Dict = {
@@ -652,6 +679,19 @@ const ar: Dict = {
   'inv.possibleDup': 'تكرار محتمل',
   'exp.dup.title': 'لديك طلب تعويض مشابه من قبل',
   'exp.dup.save': 'إنه مختلف: احفظه مع ذلك',
+
+  'rcpt.attach': 'إرفاق صورة الإيصال',
+  'rcpt.attach.then': 'ثم أدخل التفاصيل أدناه.',
+  'rcpt.ai': 'حمّل الإيصال أو صوّره',
+  'rcpt.ai.then': 'يقرؤه الذكاء الاصطناعي ويملأ الاستمارة. وتتحقق أنت من كل خانة قبل الإرسال.',
+  'rcpt.attached': 'أُرفق الإيصال (انقر لاستبداله)',
+  'rcpt.reading': 'جارٍ قراءة الإيصال…',
+  'rcpt.readNote': 'ملأه الذكاء الاصطناعي من الإيصال. تحقق من كل خانة: لا يُرسل شيء قبل أن تضغط إرسال.',
+  'rcpt.partial': 'تعذرت قراءة بعض التفاصيل بوضوح فتُركت فارغة.',
+  'rcpt.date': 'تاريخ الإيصال',
+  'rcpt.unavailable': 'أُرفق الإيصال. القراءة التلقائية غير متاحة حالياً، فأدخل التفاصيل من فضلك.',
+  'inv.ai.read': 'قراءة الفاتورة بالذكاء الاصطناعي',
+  'inv.ai.note': 'ملأه الذكاء الاصطناعي من الملف. تحقق من كل خانة قبل الإرسال.',
 };
 
 export const BIZ_DICTS: Record<Lang, Dict> = { en, fr, ar };

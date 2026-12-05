@@ -95,3 +95,14 @@ describe('NewExpenseModal duplicate warning (MSJ-223)', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ amount: 120, merchant: 'Cafe Clock' })));
   });
 });
+
+describe('Invoice reading with AI (MSJ-224)', () => {
+  it('is not offered while the AI is switched off (site default)', async () => {
+    vi.spyOn(invoiceApi, 'list').mockResolvedValue([]);
+    const { container } = render(<InvoicesPanel user={staff} />);
+    await screen.findByRole('button', { name: 'Send for approval' });
+    const pdf = new File(['%PDF'], 'f.pdf', { type: 'application/pdf' });
+    fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [pdf] } });
+    expect(screen.queryByRole('button', { name: 'Read the invoice with AI' })).toBeNull();
+  });
+});

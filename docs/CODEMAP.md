@@ -9,9 +9,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
 | `components/AuditManagement.tsx` | Audit log viewer | 384 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
-| `components/BazaarSection.tsx` | Bazaar stalls and products; "Request" opens the booking request (MSJ-328); join-the-network application; all strings in i18n EN/FR/AR (MSJ-205) | 340 |
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
-| `components/BrowseStalls.tsx` | Stall directory and filters | 316 |
+| `components/BrowseStalls.tsx` | Bazaar: stalls from the database only (loading/empty/no-match states, no sample fallback, no invented quote or address); "Request" opens the booking request; EN/FR/AR (MSJ-205) | 215 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
 | `components/CityCard.tsx` | City card with AI insights | 219 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI | 161 |
@@ -28,7 +27,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save | 930 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205) | 930 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
 | `components/NewExpenseModal.tsx` | New expense with AI categorisation | 222 |
@@ -58,7 +57,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/organisms/CulturalEvents.tsx` | CulturalEvents UI | 29 |
 | `components/organisms/FoodExperiences.tsx` | FoodExperiences UI | 30 |
 | `components/organisms/RiadCollection.tsx` | RiadCollection UI | 36 |
-| `components/organisms/RoadmapVisual.tsx` | Product roadmap visual | 382 |
+| `components/organisms/RoadmapVisual.tsx` | Roadmap: map + calendar of planned stops and reservation requests; EN/FR/AR (MSJ-205) | 384 |
 | `components/organisms/SaharaTreks.tsx` | SaharaTreks UI | 30 |
 | `constants.tsx` | Static content: hero images, cities, stalls, categories (seed source) | 179 |
 | `data/morocco.json` | 40 Morocco destinations / 50 places (single source of truth) | 1685 |

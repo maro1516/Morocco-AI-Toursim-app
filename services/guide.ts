@@ -117,7 +117,8 @@ export function guideItinerary(p: ItineraryParams): ItineraryResponse {
   const base = Math.floor(p.duration / route.length);
   const extra = p.duration % route.length;
   const nights = route.map((_, i) => base + (i < extra ? 1 : 0));
-  const perDay = p.isBusinessTrip ? 2 : 4;
+  // MSJ-205: a business day holds about one thing for every 2 hours the traveller has (1 to 4); a leisure day holds 4.
+  const perDay = p.isBusinessTrip ? Math.min(4, Math.max(1, Math.round((p.businessHours || 4) / 2))) : 4;
   const pool = getCities().filter((c) => c.coordinates);
 
   const days: ItineraryItem[] = [];

@@ -238,7 +238,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     renderApp();
     const bazaarBtn = screen.getAllByRole('button', { name: /^Bazaar$/i })[0];
     fireEvent.click(bazaarBtn);
-    expect((await screen.findAllByText(/Artisan Marketplace/i))[0]).toBeDefined();
+    expect(await screen.findByRole('heading', { name: /Grand Bazaar/i })).toBeDefined();
   });
 
   it('navigates to the user stats Dashboard from More Services', async () => {

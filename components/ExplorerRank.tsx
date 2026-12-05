@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, Lock } from 'lucide-react';
+import { ExplorerBadge } from './ExplorerBadge';
 import { useI18n, type Key } from '../services/i18n';
 import { RANKS, type Missing, type RankId } from '../services/explorer';
 import type { ExplorerData } from '../hooks/useExplorerData';
@@ -11,28 +12,6 @@ const RING = 132;
 const STROKE = 9;
 const R = (RING - STROKE) / 2;
 const CIRC = 2 * Math.PI * R;
-
-/** Zellige-style eight-pointed star (two squares, one turned 45°) with an inner rosette; tier = how many points are lit. */
-const Badge: React.FC<{ tier: number; size?: number }> = ({ tier, size = 84 }) => {
-  const fill = tier <= 0 ? '#F1EDE3' : tier >= 5 ? '#0F4C3A' : '#F6F3ED';
-  const stroke = tier <= 0 ? '#94A3B8' : tier >= 5 ? '#C8A25A' : '#8C6A1C';
-  const inner = tier <= 0 ? '#CBD5E1' : tier >= 5 ? '#C8A25A' : '#0F4C3A';
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <g fill={fill} stroke={stroke} strokeWidth="3" strokeLinejoin="round">
-        <rect x="18" y="18" width="64" height="64" />
-        <rect x="18" y="18" width="64" height="64" transform="rotate(45 50 50)" />
-      </g>
-      <circle cx="50" cy="50" r="19" fill="none" stroke={inner} strokeWidth="2.5" />
-      {/* one petal per rank earned, so the badge grows with the rank */}
-      {RANKS.map((_, i) => {
-        const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-        const lit = i < tier;
-        return <circle key={i} cx={50 + 11 * Math.cos(a)} cy={50 + 11 * Math.sin(a)} r="4" fill={lit ? inner : 'none'} stroke={inner} strokeWidth="1.5" />;
-      })}
-    </svg>
-  );
-};
 
 const HINT: Record<Missing, Key> = { regions: 'explorer.hint.regions', mountain: 'explorer.hint.mountain', desert: 'explorer.hint.desert' };
 
@@ -71,7 +50,7 @@ export const ExplorerRank: React.FC<{ data: ExplorerData }> = ({ data }) => {
                 className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-700 motion-safe:ease-out"
               />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center"><Badge tier={tier} /></div>
+            <div className="absolute inset-0 flex items-center justify-center"><ExplorerBadge tier={tier} /></div>
           </div>
 
           <div className="min-w-0">

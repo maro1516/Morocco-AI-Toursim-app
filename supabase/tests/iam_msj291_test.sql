@@ -45,7 +45,7 @@ select pg_temp.check('9 traveller cannot read the IAM map',
 select pg_temp.check('10 traveller cannot change the IAM map',
   pg_temp.as_role('authenticated', :user, 'delete from public.iam_role_permissions where role = ''admin'' returning permission'), 'ok');
 select pg_temp.check('10b admin map unchanged after traveller delete',
-  (select count(*)::text from public.iam_role_permissions where role = 'admin'), '8');
+  (select (count(*) = (select count(*) from public.iam_permissions))::text from public.iam_role_permissions where role = 'admin'), 'true');
 select pg_temp.check('11 admin keeps iam.manage (cannot lock out)',
   pg_temp.as_role('authenticated', :owner, 'delete from public.iam_role_permissions where role = ''admin'' and permission = ''iam.manage'' returning permission'), 'ok');
 select pg_temp.check('11b iam.manage still mapped to admin',

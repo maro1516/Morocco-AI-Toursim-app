@@ -187,8 +187,10 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261204000028_booking_status_declined_expired.sql` | booking_status gains declined, expired (MSJ-260/261). NOT applied: owner approval | 5 |
 | `supabase/migrations/20261204000029_request_booking_rpc.sql` | bookings listing/date columns; `request_booking` (locks days, price from listing, instant→confirmed / request→pending+expires_at); units back on cancel/decline/expire; `availability_summary` (instant/request/none). Tests: booking_msj260_test.sql 17/17, booking_race.sh (50 parallel → 1). NOT applied | 143 |
 | `scripts/site-crawl.mjs` | Playwright phone crawl (390x844): dead links, broken images, alt, horizontal scroll, tap targets, console errors, invented numbers (MSJ-305); `crawl` job in deploy-prod.yml (MSJ-288) and on every PR in ci.yml (`CRAWL_ONLY=invented-number`) | 130 |
+| `scripts/hardcoded-strings.mjs` | MSJ-205: heuristic scan for hard-coded English in components (JSX text, placeholder/aria-label/title/alt, toasts); `--baseline` writes `test/fixtures/hardcoded-strings-baseline.json` | 45 |
 | `scripts/ux-shots.mjs` | MSJ-306: before/after screenshots at 390×844 and 1366×850 + page height in phone screens (`npm run ux:shots -- <label> /path…`) | 40 |
 | `scripts/invented-numbers.mjs` | MSJ-305 failure library: pattern table (price, rating, review, trust badge, availability, user counts) + `findInventedNumbers`; allow-list `/pricing` and `[data-price-verified]` | 45 |
+| `test/hardcodedStrings.test.ts` | MSJ-205 ratchet: translated files stay at zero, no file gains hard-coded strings; Arabic strings have no Latin letters (allow-list: brand, OSM/CARTO, Google) | 55 |
 | `test/designTokens.test.tsx` | MSJ-310: no stray red/purple link or button colours on the 6 screens, tokens exist, one logo, no fake AI auto-fill | 50 |
 | `test/navigationSignifiers.test.tsx` | MSJ-309: strip arrow shows only on overflow and scrolls a screen; trip bar event | 60 |
 | `test/destinationsList.test.tsx` | MSJ-307: 12 cards + show all, no city twice, type chips with counts, sticky trip bar, no empty Budget; filter counts | 90 |

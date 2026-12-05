@@ -161,8 +161,8 @@ const App: React.FC = () => {
   }, []);
 
   const showNotification = (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') => {
-    const titles = { success: 'Done', error: 'Something went wrong', info: 'Note', warning: 'Heads up' };
-    addNotification({ title: titles[type] ?? 'Note', message, type });
+    const titles = { success: t('toast.success'), error: t('toast.error'), info: t('toast.info'), warning: t('toast.warning') };
+    addNotification({ title: titles[type] ?? t('toast.info'), message, type });
   };
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -370,12 +370,12 @@ const App: React.FC = () => {
                 <section className="bg-slate-900 py-24 px-6 overflow-hidden relative">
                   <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                     <div>
-                      <h2 className="text-4xl md:text-6xl font-bold font-serif text-white mb-6">Traditional Luxury</h2>
+                      <h2 className="text-4xl md:text-6xl font-bold font-serif text-white mb-6">{t('home.riadTitle')}</h2>
                       <p className="text-slate-400 text-xl leading-relaxed mb-8 font-light">
-                        Experience the legendary Moroccan hospitality in a Riad – traditional houses converted into boutique guesthouses.
+                        {t('home.riadText')}
                       </p>
                       <div className="grid grid-cols-2 gap-4">
-                        {['Intricate Architecture', 'Mint Tea Ceremonies', 'Andalusian Gardens', 'Secret Rooftops'].map(f => (
+                        {(['home.riadF1', 'home.riadF2', 'home.riadF3', 'home.riadF4'] as const).map((k) => t(k)).map(f => (
                           <div key={f} className="flex items-center gap-3 text-white/80 p-4 bg-white/5 rounded-2xl">
                             {/* MSJ-301: a decorative star motif, not a tick that looks like a checkbox. */}
                             <span aria-hidden="true" className="text-gold text-lg leading-none">✦</span>
@@ -385,13 +385,13 @@ const App: React.FC = () => {
                       </div>
                       <button 
                         onClick={() => setExploreTab('riads')}
-                        className="mt-10 px-8 py-4 bg-gold text-white rounded-full font-bold hover:bg-cedar transition-all"
+                        className="btn-primary mt-10"
                       >
-                        Browse Riads
+                        {t('home.riadBrowse')}
                       </button>
                     </div>
                     <div className="relative">
-                      <SmartImage src={PHOTOS.riad} className="rounded-[40px] shadow-2xl h-[500px] w-full object-cover" alt="Riad" />
+                      <SmartImage src={PHOTOS.riad} className="rounded-[40px] shadow-2xl h-[500px] w-full object-cover" alt={t('home.riadAlt')} />
                       <motion.div 
                         animate={{ y: [0, -10, 0] }}
                         transition={{ repeat: Infinity, duration: 4 }}

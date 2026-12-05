@@ -408,11 +408,11 @@ export const Destinations: React.FC<DestinationsProps> = ({
               <div className="p-6 md:p-10 overflow-y-auto">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
                   <div className="lg:col-span-2">
-                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-3 md:mb-4">About the City</h4>
+                    <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-3 md:mb-4">{t('dest.about')}</h4>
                     {loadingDetails ? (
                       <div className="h-20 flex items-center gap-3 text-slate-400">
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span className="text-sm">Fetching city insights...</span>
+                        <span className="text-sm">{t('dest.loadingCity')}</span>
                       </div>
                     ) : (
                       <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
@@ -422,8 +422,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                     
                     <div className="flex justify-between items-center mb-4 md:mb-6">
                       <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 flex items-center gap-2">
-                        Best Places & Hotels
-                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        {t('dest.places')}
                       </h4>
                       {(activeRole === 'admin' || activeRole === 'hotel_manager') && (
                         <button 
@@ -431,7 +430,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                           className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] md:text-xs font-bold hover:bg-emerald-100 transition-all"
                         >
                           <Plus className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                          Add Place
+                          {t('dest.addPlace')}
                         </button>
                       )}
                     </div>
@@ -440,7 +439,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                       {loadingPlaces ? (
                         <div className="flex flex-col items-center justify-center py-12 md:py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
                           <Loader2 className="w-6 h-6 md:w-8 md:h-8 text-gold animate-spin mb-4" />
-                          <p className="text-slate-500 text-sm font-medium">Fetching real-time recommendations...</p>
+                          <p className="text-slate-600 text-sm font-medium">{t('dest.loadingPlaces')}</p>
                           
                         </div>
                       ) : dynamicPlaces.length > 0 ? (
@@ -493,7 +492,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                           </motion.div>
                         ))
                       ) : (
-                        <p className="text-slate-400 italic text-sm">No specific places listed yet for this city.</p>
+                        <p className="text-slate-600 italic text-sm">{t('dest.noPlaces')}</p>
                       )}
                     </div>
                   </div>
@@ -577,7 +576,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
             >
               <div className="p-8 md:p-10">
                 <div className="flex justify-between items-center mb-8">
-                  <h3 className="text-2xl font-serif font-bold text-slate-900">Add New Place</h3>
+                  <h3 className="text-2xl font-serif font-bold text-slate-900">{t('dest.addPlaceTitle')}</h3>
                   <button onClick={() => setIsAddPlaceModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-all">
                     <X className="w-6 h-6 text-slate-400" />
                   </button>
@@ -585,7 +584,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
 
                 <form onSubmit={handleAddPlace} className="space-y-6">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Place Name</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placeName')}</label>
                     <input 
                       type="text" 
                       required
@@ -598,7 +597,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Category</label>
+                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placeCategory')}</label>
                       <select 
                         value={newPlace.category}
                         onChange={(e) => setNewPlace({ ...newPlace, category: e.target.value })}
@@ -611,7 +610,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Price ($)</label>
+                      <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placePrice')}</label>
                       <input 
                         type="number" 
                         required
@@ -624,13 +623,13 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Description</label>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{t('dest.placeDescription')}</label>
                     <textarea 
                       rows={3}
                       value={newPlace.description}
                       onChange={(e) => setNewPlace({ ...newPlace, description: e.target.value })}
                       className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all resize-none"
-                      placeholder="Describe this amazing place..."
+                      placeholder={t('dest.placeDescriptionHint')}
                     />
                   </div>
 
@@ -638,7 +637,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                     type="submit"
                     className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-gold transition-all shadow-lg shadow-slate-900/10"
                   >
-                    Create Place
+                    {t('dest.createPlace')}
                   </button>
                 </form>
               </div>

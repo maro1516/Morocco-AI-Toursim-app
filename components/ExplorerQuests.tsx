@@ -20,7 +20,8 @@ function go(e: React.MouseEvent<HTMLAnchorElement>, path: string) {
   window.scrollTo(0, 0);
 }
 
-export const ExplorerQuests: React.FC<{ data: ExplorerData }> = ({ data }) => {
+/** `fresh` = quests finished since the visitor last looked (MSJ-358): they get the stamp press and a note. */
+export const ExplorerQuests: React.FC<{ data: ExplorerData; fresh?: QuestId[] }> = ({ data, fresh = [] }) => {
   const { t } = useI18n();
   const cities = useCities();
   const { input, status, citiesReady } = data;
@@ -98,9 +99,12 @@ export const ExplorerQuests: React.FC<{ data: ExplorerData }> = ({ data }) => {
 
                   <div className="mt-auto">
                     {q.complete ? (
-                      <p className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-cedar">
-                        <Check size={18} aria-hidden="true" />{t('explorer.quest.complete')}
-                      </p>
+                      <div>
+                        <p className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-cedar">
+                          <Check size={18} aria-hidden="true" />{t('explorer.quest.complete')}
+                        </p>
+                        {fresh.includes(q.id) && <p className="stamp-press rounded-lg bg-white border border-gold px-3 py-2 text-sm font-bold text-cedar">{t('explorer.quest.justDone')}</p>}
+                      </div>
                     ) : act && (
                       <a
                         href={act.href} onClick={(e) => go(e, act.href)}

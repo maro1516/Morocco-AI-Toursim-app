@@ -4,6 +4,7 @@ import { useI18n, type Key } from '../services/i18n';
 import { RANKS } from '../services/explorer';
 import { computeQuests } from '../services/quests';
 import { cardName, drawExplorerCard, shareExplorerCard, type CardInput } from '../services/explorerCard';
+import { SHARE_ID } from './ExplorerMoments';
 import type { ExplorerData } from '../hooks/useExplorerData';
 
 // MSJ-357 (epic MSJ-354): share the explorer rank as a Stories image. Built on this device (canvas), shared with the
@@ -56,6 +57,7 @@ export const ExplorerShare: React.FC<{ data: ExplorerData; name?: string | null 
   if (!visible) return null;
 
   const share = async () => {
+    if (preview.state === 'error') { setAttempt((n) => n + 1); return; } // MSJ-358: the button stays enabled and retries
     if (preview.state !== 'ready' || busy) return;
     setBusy(true); setNote(null);
     try {
@@ -67,7 +69,7 @@ export const ExplorerShare: React.FC<{ data: ExplorerData; name?: string | null 
   };
 
   return (
-    <section aria-labelledby="explorer-share-title" className="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 sm:p-6">
+    <section id={SHARE_ID} tabIndex={-1} aria-labelledby="explorer-share-title" className="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 sm:p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep">
       <h2 id="explorer-share-title" className="text-xs font-bold uppercase tracking-widest text-gold-deep">{t('explorer.share.title')}</h2>
       <p className="mt-1 text-sm text-slate-600">{t('explorer.share.hint')}</p>
 
@@ -97,7 +99,7 @@ export const ExplorerShare: React.FC<{ data: ExplorerData; name?: string | null 
               </span>
             </label>
           )}
-          <button type="button" onClick={() => void share()} disabled={preview.state !== 'ready' || busy}
+          <button type="button" onClick={() => void share()} disabled={preview.state === 'loading' || busy}
             className="btn-primary inline-flex items-center justify-center gap-2 min-h-[48px] disabled:opacity-60 disabled:cursor-not-allowed">
             <Share2 size={18} aria-hidden="true" />{t('explorer.share.button')}
           </button>

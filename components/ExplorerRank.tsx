@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Lock } from 'lucide-react';
 import { ExplorerBadge } from './ExplorerBadge';
+import { SoundToggle } from './SoundToggle';
 import { useI18n, type Key } from '../services/i18n';
 import { RANKS, type Missing, type RankId } from '../services/explorer';
 import type { ExplorerData } from '../hooks/useExplorerData';
@@ -31,7 +32,10 @@ export const ExplorerRank: React.FC<{ data: ExplorerData }> = ({ data }) => {
 
   return (
     <section aria-labelledby="explorer-title" aria-busy={loading} className="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 sm:p-6">
-      <h2 id="explorer-title" className="text-xs font-bold uppercase tracking-widest text-gold-deep">{t('explorer.title')}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="explorer-title" className="text-xs font-bold uppercase tracking-widest text-gold-deep">{t('explorer.title')}</h2>
+        <SoundToggle />
+      </div>
 
       {loading ? (
         <p role="status" className="mt-3 text-sm text-slate-600">{t('explorer.loading')}</p>

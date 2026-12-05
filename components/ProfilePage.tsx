@@ -9,6 +9,8 @@ import { PassportStamps } from './PassportStamps';
 import { ExplorerRank } from './ExplorerRank';
 import { ExplorerQuests } from './ExplorerQuests';
 import { ExplorerShare } from './ExplorerShare';
+import { ExplorerMoments } from './ExplorerMoments';
+import { useMoments } from '../hooks/useMoments';
 import { useExplorerData } from '../hooks/useExplorerData';
 
 const STYLES: { id: NonNullable<TravellerProfile['travelStyle']>; label: string }[] = [
@@ -33,6 +35,7 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
   const [error, setError] = useState('');
   const [avatarBusy, setAvatarBusy] = useState(false);
   const explorer = useExplorerData(); // MSJ-355: one read shared by the rank and the stamps
+  const moments = useMoments(explorer); // MSJ-358: unlock moments, shown once
 
   useEffect(() => {
     if (!currentUser) return;
@@ -96,8 +99,9 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
         </div>
       </header>
       {/* MSJ-245: stamps from this traveller's own saves and trips. */}
+      <ExplorerMoments moments={moments} />
       <ExplorerRank data={explorer} />
-      <ExplorerQuests data={explorer} />
+      <ExplorerQuests data={explorer} fresh={moments.quests} />
       <ExplorerShare data={explorer} name={currentUser.name} />
       <PassportStamps data={explorer} />
 

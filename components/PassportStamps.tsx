@@ -7,12 +7,13 @@ import { useExplorerData, type ExplorerData } from '../hooks/useExplorerData';
 // trips saved to their account) and for first steps (first plan, trip saved, Sahara pack).
 // Only the visitor's own data: the roadmap and pack live on the device; saved trips come
 // through RLS (each user reads only their own rows). No counts of other users, no leaderboard.
+// MSJ-358: a new stamp is pressed onto the page (.stamp-press; still under prefers-reduced-motion, the text line stays).
 // MSJ-355: the data comes from useExplorerData, shared with ExplorerRank (pass `data` to avoid a second read).
 
 export const PassportStamps: React.FC<{ compact?: boolean; data?: ExplorerData }> = (props) => {
   // The hook always runs (rules of hooks) but only reads when the parent did not pass the data.
   const own = useExplorerData(!props.data);
-  const { stamps, citiesReady } = props.data ?? own;
+  const { stamps, citiesReady, status } = props.data ?? own;
   const compact = props.compact;
   const { t } = useI18n();
   const [fresh, setFresh] = useState<string[]>([]);
@@ -21,11 +22,12 @@ export const PassportStamps: React.FC<{ compact?: boolean; data?: ExplorerData }
 
   const unlockedKey = stamps.filter((s) => s.unlocked).map((s) => s.id).join('|');
   useEffect(() => {
-    if (!citiesReady) return;
-    const f = newlyUnlocked(stamps);
+    // MSJ-358: wait for the account read (no burst of "new" stamps that were only not loaded yet) and stay quiet on a first visit.
+    if (!citiesReady || status !== 'ready') return;
+    const f = newlyUnlocked(stamps, { silentFirst: true });
     setFresh((prev) => (prev.join('|') === f.join('|') ? prev : f));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unlockedKey, citiesReady]);
+  }, [unlockedKey, citiesReady, status]);
 
   const got = stamps.filter((s) => s.unlocked).length;
   if (compact) {
@@ -51,7 +53,7 @@ export const PassportStamps: React.FC<{ compact?: boolean; data?: ExplorerData }
         {stamps.map((s) => (
           <li key={s.id} className="flex flex-col items-center text-center">
             <span
-              className={`w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center text-2xl ${s.unlocked ? 'border-gold bg-ivoire' : 'border-slate-300 bg-slate-50 grayscale opacity-60'} ${fresh.includes(s.id) ? 'marker-drop' : ''}`}
+              className={`w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center text-2xl ${s.unlocked ? 'border-gold bg-ivoire' : 'border-slate-300 bg-slate-50 grayscale opacity-60'} ${fresh.includes(s.id) ? 'stamp-press' : ''}`}
               aria-hidden="true"
             >
               {s.emoji}

@@ -8,6 +8,8 @@ import { CityCard } from './components/CityCard';
 import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
 import { QuickStart } from './components/QuickStart';
+import { YouthSection } from './components/YouthSection';
+import { featureOn } from './config/features';
 import { WhereToCard } from './components/molecules/WhereToCard';
 import { DarijaCard } from './components/DarijaCard';
 import { MoroccoClock } from './components/MoroccoClock';
@@ -237,6 +239,7 @@ const App: React.FC = () => {
                 onBuildNow={() => openPlanner('go=1')}
                 onPlanCity={(c) => openPlanner(`dest=${encodeURIComponent(citySlug(c))}&go=1`)}
               />
+              {featureOn('youth') && <YouthSection onMood={(m) => openPlanner(`mood=${m.id}`)} />}
               <WhereToCard onOpen={openMap} />
               <HiddenGemCard />
               <div className="grid gap-3 sm:grid-cols-2 items-start">

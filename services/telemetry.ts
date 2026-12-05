@@ -8,7 +8,9 @@ import { supabase } from './supabaseClient';
 export type AnalyticsEvent =
   | 'page_view' | 'sign_up' | 'sign_in' | 'chat_question' | 'itinerary_generated' | 'itinerary_saved'
   | 'destination_opened' | 'booking_requested' | 'expense_submitted' | 'seller_applied'
-  | 'plan_from_destination' | 'experiment_view';
+  | 'plan_from_destination' | 'experiment_view'
+  // Youth section (epic MSJ-336, MSJ-342)
+  | 'youth_section_view' | 'youth_mood_pick' | 'youth_share' | 'youth_notify';
 
 export type Consent = 'granted' | 'denied' | null; // null = not decided yet
 

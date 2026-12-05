@@ -11,6 +11,9 @@
 - Supabase: migrations 001-026 and 030-032 applied (2026-12-04, owner approval). **027-029 (booking, MSJ-259/260) in repo, NOT applied** (owner, MSJ-233). `ai` function v5 (map_query, MSJ-266 limits).
 - AI off (`data/site.json`); since 2026-12-04 the app sends no AI request at all while off. Org still on Free plan.
 
+## Last run (2026-12-05, youth epic MSJ-336)
+- Built behind flag `youth` (preprod only): MSJ-337/339/340/342/345. 034 written, not applied. Left: MSJ-343, 346, 347.
+
 ## Last run (2026-12-04 evening, CI/CD epic MSJ-289) — released to production (PR #28 → preprod, PR #30 → master)
 - Environments dev/preprod/prod (ADR-013, docs/ENVIRONMENTS.md); preprod Supabase project `enxrdrnxymkzmdregfly` (free).
 - IAM in Postgres (030): permission map, admin-only permissions, admin allow-list = m.chaabani@enim.ac.ma only.

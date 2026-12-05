@@ -165,7 +165,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210) + content guards: stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
-| `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
+| `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods + 4 youth moods (YOUTH_MOODS) (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
 | `services/mapQuery.ts` | Map brain (MSJ-250/253): offline question matching, filters, nearest-neighbour route over data/morocco.json; no AI | 139 |
 | `components/QuickStart.tsx` | One-tap trip panel on home and planner: moods, Surprise me reveal, Build my trip now, 3 ready-made trips (MSJ-238/239/241) | 150 |
 | `components/DarijaCard.tsx` · `data/darija.json` | Darija phrase of the day, 30 phrases, pronunciation; draft until native proofreading (MSJ-243, MSJ-207) | 60 |
@@ -203,4 +203,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
 | `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |
 | `docs/ENVIRONMENTS.md` · `CONTRIBUTING.md` · `.github/{CODEOWNERS,pull_request_template.md,dependabot.yml}` | Environments, branch/PR flow, repo organisation (MSJ-290) | — |
-
+| `config/seasons.ts` | Youth section: season from date (summer = Marhaba window, winter Dec-Mar) and mood order (MSJ-340) | 30 |
+| `components/YouthSection.tsx` | Youth card on home behind flag `youth` (preprod only): 4 season moods, 18+ note, notify fake door (MSJ-336) | 62 |
+| `test/youth.test.tsx` | Youth moods use real tags, seasons, flag off in production, tap calls onMood | 50 |
+| `supabase/migrations/20261205000034_youth_analytics_events.sql` | Allows 4 youth_* analytics events (MSJ-342, NOT applied) | 8 |

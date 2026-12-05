@@ -35,7 +35,7 @@ export const READY_TRIPS: ReadyTrip[] = [
   },
 ];
 
-export type MoodId = 'dunes' | 'medinas' | 'ocean' | 'mountains' | 'food';
+export type MoodId = 'dunes' | 'medinas' | 'ocean' | 'mountains' | 'food' | 'y-beach' | 'y-nights' | 'y-snow' | 'y-adrenaline';
 
 export interface Mood {
   id: MoodId;
@@ -54,10 +54,21 @@ export const MOODS: Mood[] = [
   { id: 'food', labelKey: 'quick.mood.food', emoji: '🍵', style: 'culinary', interests: ['Shopping', 'Seafood', 'Culture'] },
 ];
 
+/**
+ * Youth section moods (epic MSJ-336, MSJ-340). Kept apart from MOODS so the home quick start stays at 5.
+ * Tags are real tags in data/morocco.json (a test checks it). Nothing here claims an event, a venue or a price.
+ */
+export const YOUTH_MOODS: Mood[] = [
+  { id: 'y-beach', labelKey: 'youth.mood.beach', emoji: '🏖️', style: 'coastal', interests: ['Beach', 'Surf', 'Sun'] },
+  { id: 'y-nights', labelKey: 'youth.mood.nights', emoji: '🌙', style: 'culture', interests: ['Nightlife', 'Culture', 'Beach'] },
+  { id: 'y-snow', labelKey: 'youth.mood.snow', emoji: '🏔️', style: 'adventure', interests: ['Mountains', 'Nature', 'Hiking'] },
+  { id: 'y-adrenaline', labelKey: 'youth.mood.adrenaline', emoji: '🪂', style: 'adventure', interests: ['Surf', 'Kitesurf', 'Hiking', 'Adventure'] },
+];
+
 export const DEFAULT_DAYS = 7;
 
 export const readyTrip = (id: string | null | undefined) => READY_TRIPS.find((t) => t.id === id);
-export const mood = (id: string | null | undefined) => MOODS.find((m) => m.id === id);
+export const mood = (id: string | null | undefined) => [...MOODS, ...YOUTH_MOODS].find((m) => m.id === id);
 
 // ---------- Surprise me ----------
 const RECENT_KEY = 'mat_surprise_recent_v1';

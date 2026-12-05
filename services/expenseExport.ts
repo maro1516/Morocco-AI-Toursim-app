@@ -12,6 +12,8 @@ export const EXPORT_COLUMNS = [
   { id: 'tax', label: 'Tax', get: (e: Expense) => (e.taxAmount ?? 0).toFixed(2) },
   { id: 'status', label: 'Status', get: (e: Expense) => e.status },
   { id: 'compliant', label: 'Compliant', get: (e: Expense) => (e.isCompliant ? 'Yes' : 'No') },
+  // MSJ-222: the ERP code of the cost centre or project, for the accounting import.
+  { id: 'erp', label: 'ERP code', get: (e: Expense) => e.costCentreCode ?? '' },
 ] as const;
 export type ColumnId = (typeof EXPORT_COLUMNS)[number]['id'];
 /** The first five match the importer (MSJ-77), so a default export can be re-imported. */
@@ -33,7 +35,9 @@ export function filterByDate(rows: Expense[], from?: string, to?: string): Expen
   return rows.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
 }
 
-const cell = (v: string) => (/[",;\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+/** A leading = + - @ would let a spreadsheet run the cell as a formula (CSV injection); prefix it with an apostrophe. */
+const safe = (v: string) => (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v);
+const cell = (raw: string) => { const v = safe(raw); return /[",;\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
 
 /** CSV with a UTF-8 byte-order mark so Excel shows accents (Fès, Café) correctly. */
 export function buildCsv(rows: Expense[], cols: ColumnId[]): string {

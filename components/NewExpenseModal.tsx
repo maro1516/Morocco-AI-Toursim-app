@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { isValidIce, normaliseIce } from '../services/vat';
 import { reportError } from '../services/telemetry';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +7,9 @@ import { aiService } from '../services/aiService';
 import { AiError } from '../services/aiClient';
 import { dataService } from '../services/dataService';
 import { Expense } from '../types';
+import { spendApi, invoiceApi, type CostCentre, type DuplicateHit } from '../services/businessService';
+import { useBizI18n } from '../services/i18nBusiness';
+import { AI_ENABLED } from '../services/brand';
 
 export type NewExpense = Omit<Expense, 'id' | 'userId' | 'status' | 'isCompliant'>;
 
@@ -35,6 +38,18 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [receiptPath, setReceiptPath] = useState<string | undefined>();
+  // MSJ-222: charge the claim to a cost centre or project (only when the company has some).
+  const { t: bt } = useBizI18n();
+  const [centres, setCentres] = useState<CostCentre[]>([]);
+  const [costCentreId, setCostCentreId] = useState('');
+  // MSJ-223: a similar claim of mine (same amount and date, similar merchant) gets a warning first, never a block.
+  const [dupHits, setDupHits] = useState<DuplicateHit[] | null>(null);
+  // MSJ-224: the receipt's own date (not always today), and whether the AI filled the form (the person checks it).
+  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [aiFilled, setAiFilled] = useState<'full' | 'partial' | null>(null);
+  useEffect(() => {
+    if (isOpen) spendApi.listCostCentresSafe().then((cs) => setCentres(cs.filter((c) => c.active)));
+  }, [isOpen]);
   const [taxAmount, setTaxAmount] = useState(0);
 
   /** Stores the receipt privately, then lets the AI read it; manual entry always remains possible. */
@@ -49,15 +64,19 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
     setIsScanning(true);
     try {
       setReceiptPath(await dataService.uploadReceipt(file));
+      // MSJ-224: with the AI switched off nothing is sent for reading; the receipt is simply attached.
+      if (!AI_ENABLED) return;
       const r = await aiService.parseReceipt(file);
-      if (r.total > 0) setAmount(String(r.total));
+      if (r.total != null) setAmount(String(r.total));
       if (r.merchant) setMerchant(r.merchant);
+      if (r.date) setDate(r.date);
+      if (r.supplierIce) setIce(r.supplierIce);
       setCategory(FORM_CATEGORY[r.category] ?? 'Other');
       setTaxAmount(Number(r.tax) || 0);
-      onShowNotification?.('Receipt read: please check the details before submitting.', 'success');
+      setAiFilled(r.total != null && r.merchant && r.date ? 'full' : 'partial');
     } catch (err) {
       const msg = err instanceof AiError
-        ? 'Receipt attached. Automatic reading is not available right now, so please enter the details.'
+        ? bt('rcpt.unavailable')
         : err instanceof Error ? err.message : 'Could not attach the receipt.';
       onShowNotification?.(msg, err instanceof AiError ? 'info' : 'error');
     } finally {
@@ -90,7 +109,7 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent, confirmed = false) => {
     e.preventDefault();
     const value = parseFloat(amount);
     if (!(value > 0) || !merchant.trim()) {
@@ -102,9 +121,17 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
       onShowNotification?.('The supplier ICE has 15 digits. Leave it empty if the invoice does not show it.', 'error');
       return;
     }
+    if (!confirmed) {
+      const hits = await invoiceApi.findDuplicateExpenses(merchant.trim(), value, date).catch(() => [] as DuplicateHit[]);
+      if (hits.length) { setDupHits(hits); return; }
+    }
     // Status and policy compliance are set by the database, not the browser.
-    onSubmit({ amount: value, merchant: merchant.trim(), category, date: new Date().toISOString().split('T')[0], currency: 'MAD', taxAmount, receiptUrl: receiptPath, supplierIce });
+    onSubmit({ amount: value, merchant: merchant.trim(), category, date, currency: 'MAD', taxAmount, receiptUrl: receiptPath, supplierIce, costCentreId: costCentreId || null });
     setReceiptPath(undefined);
+    setCostCentreId('');
+    setDupHits(null);
+    setAiFilled(null);
+    setDate(new Date().toISOString().split('T')[0]);
     setTaxAmount(0);
     setIce('');
     onClose();
@@ -143,18 +170,18 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
               />
               {isScanning ? (
                 <>
-                  <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-3" />
-                  <p className="text-sm font-bold text-slate-900">Reading receipt…</p>
-                  <p className="text-xs text-slate-500 mt-1">Extracting merchant, amount, and category</p>
+                  <Loader2 aria-hidden="true" className="w-8 h-8 text-indigo-600 animate-spin mb-3" />
+                  <p role="status" className="text-sm font-bold text-slate-900">{bt('rcpt.reading')}</p>
                 </>
               ) : (
                 <>
                   <div className="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center text-slate-400 mb-3">
-                    <Camera className="w-6 h-6" />
+                    <Camera aria-hidden="true" className="w-6 h-6" />
                   </div>
-                  <p className="text-sm font-bold text-slate-900">{receiptPath ? 'Receipt attached ✓ (tap to replace)' : 'Upload or capture receipt'}</p>
+                  <p className="text-sm font-bold text-slate-900">{receiptPath ? bt('rcpt.attached') : AI_ENABLED ? bt('rcpt.ai') : bt('rcpt.attach')}</p>
                   <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-indigo-600" /> AI will auto-fill the details
+                    {AI_ENABLED && <Sparkles aria-hidden="true" className="w-3 h-3 text-indigo-600" />}
+                    {AI_ENABLED ? bt('rcpt.ai.then') : bt('rcpt.attach.then')}
                   </p>
                 </>
               )}
@@ -162,6 +189,16 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            {aiFilled && (
+              <p role="status" className="rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-950">
+                {bt('rcpt.readNote')}{aiFilled === 'partial' ? ` ${bt('rcpt.partial')}` : ''}
+              </p>
+            )}
+            <div>
+              <label htmlFor="expense-date" className="block text-sm font-bold text-slate-700 mb-2">{bt('rcpt.date')}</label>
+              <input id="expense-date" type="date" required value={date} max={new Date().toISOString().split('T')[0]} onChange={(e) => setDate(e.target.value)}
+                className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep" />
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-bold text-slate-700 mb-2">Amount (MAD)</label>
@@ -194,6 +231,17 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
                 </select>
               </div>
             </div>
+
+            {centres.length > 0 && (
+              <div>
+                <label htmlFor="expense-cost-centre" className="block text-sm font-bold text-slate-700 mb-2">{bt('exp.costCentre')}</label>
+                <select id="expense-cost-centre" value={costCentreId} onChange={(e) => setCostCentreId(e.target.value)}
+                  className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
+                  <option value="">{bt('exp.costCentre.none')}</option>
+                  {centres.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-bold text-slate-700 mb-2">Merchant</label>
@@ -232,6 +280,8 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-sm font-bold text-slate-700">Business Justification</label>
+                {/* MSJ-224: with the AI off this would insert canned text under an AI label (CLAUDE.md rule 6), so it is hidden. */}
+                {AI_ENABLED && (
                 <button
                   type="button"
                   onClick={handleGenerateJustification}
@@ -241,6 +291,7 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
                   {isGenerating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                   AI Assist
                 </button>
+                )}
               </div>
               <div className="relative">
                 <div className="absolute top-3 left-3 pointer-events-none">
@@ -257,7 +308,7 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
               </div>
             </div>
 
-            <div className="pt-4 flex justify-end gap-3">
+            <div className="pt-4 flex flex-wrap justify-end gap-3">
               <button
                 type="button"
                 onClick={onClose}
@@ -265,6 +316,16 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
               >
                 Cancel
               </button>
+              {dupHits && (
+                <div role="alert" className="w-full rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+                  <p className="font-bold">{bt('exp.dup.title')}</p>
+                  <ul className="list-disc ps-5">{dupHits.map((h) => <li key={h.id}>{h.supplier}, {h.amount.toFixed(2)} {h.currency}, {h.date}</li>)}</ul>
+                  <button type="button" onClick={(ev) => void handleSubmit(ev, true)}
+                    className="mt-2 min-h-[44px] rounded-xl bg-amber-800 px-4 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
+                    {bt('exp.dup.save')}
+                  </button>
+                </div>
+              )}
               <button
                 type="submit"
                 className="px-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-colors shadow-lg shadow-slate-900/20"

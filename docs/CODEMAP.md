@@ -190,6 +190,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/hardcoded-strings.mjs` | MSJ-205: heuristic scan for hard-coded English in components (JSX text, placeholder/aria-label/title/alt, toasts); `--baseline` writes `test/fixtures/hardcoded-strings-baseline.json` | 45 |
 | `scripts/ux-shots.mjs` | MSJ-306: before/after screenshots at 390×844 and 1366×850 + page height in phone screens (`npm run ux:shots -- <label> /path…`) | 40 |
 | `scripts/invented-numbers.mjs` | MSJ-305 failure library: pattern table (price, rating, review, trust badge, availability, user counts) + `findInventedNumbers`; allow-list `/pricing` and `[data-price-verified]` | 45 |
+| `test/uxDefinitionOfDone.test.ts` | MSJ-306: PR template, frontend agent and CONTRIBUTING keep the UX definition of done | 30 |
+| `test/fixtures/hardcoded-strings-baseline.json` | MSJ-205: per-file count of hard-coded strings (ratchet baseline) | 50 |
 | `test/hardcodedStrings.test.ts` | MSJ-205 ratchet: translated files stay at zero, no file gains hard-coded strings; Arabic strings have no Latin letters (allow-list: brand, OSM/CARTO, Google) | 55 |
 | `test/designTokens.test.tsx` | MSJ-310: no stray red/purple link or button colours on the 6 screens, tokens exist, one logo, no fake AI auto-fill | 50 |
 | `test/navigationSignifiers.test.tsx` | MSJ-309: strip arrow shows only on overflow and scrolls a screen; trip bar event | 60 |

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HelpCircle, Sparkles, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { aiService } from '../services/aiService';
+import { useMenu } from '../hooks/useMenu';
 
 interface AITooltipProps {
   topic: string;
@@ -14,6 +15,7 @@ export const AITooltip: React.FC<AITooltipProps> = ({ topic, context, children }
   const [explanation, setExplanation] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+  const containerRef = useMenu('ai-tooltip', isOpen, setIsOpen);
 
   const handleOpen = async () => {
     setIsOpen(true);
@@ -27,7 +29,7 @@ export const AITooltip: React.FC<AITooltipProps> = ({ topic, context, children }
   };
 
   return (
-    <div className="relative inline-flex items-center gap-1 group">
+    <div ref={containerRef} className="relative inline-flex items-center gap-1 group">
       {children}
       <button 
         onMouseEnter={handleOpen}

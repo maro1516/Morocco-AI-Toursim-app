@@ -109,6 +109,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |
 | components/atoms/AiQuotaLine.tsx | AI questions left this hour (ai_usage, RLS own rows) | done |
 | data/faq.json | Help topics EN/FR/AR: support chat + /faq + prerender | done |
+| data/contact-templates.json | MSJ-323 reply templates per team and lead state, EN/FR (keys = `lead_contacts.template_key`); test `test/contactTemplates.test.ts` | done |
 | scripts/e2e.mjs | Playwright core journeys + axe scan (`npm run e2e`, E2E_BASE) | done |
 | `components/NotFound.tsx` | Real 404 screen (MSJ-165) | 37 |
 | `components/CreditsPage.tsx` | /credits: photo authors and licences (MSJ-158) | 33 |
@@ -216,6 +217,9 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/internalDocs.ts` | Internal docs: load, `save_internal_document` RPC, versions, `docProblems` (same rules as migration 032) | 80 |
 | `supabase/migrations/20261204000032_internal_documents_editor.sql` | Body shape check, `internal_document_versions` history, `save_internal_document()` with stale-copy check (MSJ-292) | 110 |
 | `supabase/tests/doc_editor_msj292_test.sql` | 12 checks: save, stale copy refused, bad shape refused, history, permissions | 55 |
+| `supabase/migrations/20261205000033_support_leads.sql` | Support and lead contact (MSJ-319): `support_agents`, `leads` (state machine, routing by sender, SLA due time), append-only `lead_contacts`; RPCs `submit_lead`, `staff_record_lead`, `assign_lead`, `log_lead_contact`, `move_lead`, `lead_sla_breaches`; hourly SLA alert + 24-month purge (pg_cron). NOT applied: owner approval | 390 |
+| `supabase/tests/leads_msj319_test.sql` | 48 checks: routing, SLA hours, visibility per team, transitions, hand-over, append-only log, SLA alert once, abuse limit | 150 |
+| `docs/runbooks/support-leads.md` | Who answers what, state and sequence diagrams (Mermaid), daily founder routine, API table | 95 |
 | `test/BusinessPlanEditor.test.tsx` | Editor: permission gate, edit + save, new section, stale error, restore | 110 |
 | `supabase/migrations/20261204000030_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
 | `supabase/migrations/20261204000031_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |

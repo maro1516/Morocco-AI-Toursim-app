@@ -1,0 +1,63 @@
+{
+  "_about": "MSJ-323 contact templates, one set per team and lead state. Keys match lead_contacts.template_key. Placeholders: {name} (contact), {agent} (sender's first name), {ref} (first 8 characters of the lead id). Never add a price, a date or availability that is not confirmed: bookings are requests until payments exist. AR versions to add with native proofreading (MSJ-207).",
+  "commercial.first_reply": {
+    "state": "assigned → contacted",
+    "en": { "subject": "MoroccoAiTour: your message ({ref})", "body": "Hello {name},\n\nThank you for contacting MoroccoAiTour. I'm {agent}, and I look after partners.\n\nCould you tell me a little more about your business (type, city, number of rooms or tours) and what you would like from the platform? I can then suggest a short call or a demo.\n\nBest regards,\n{agent}, MoroccoAiTour" },
+    "fr": { "subject": "MoroccoAiTour : votre message ({ref})", "body": "Bonjour {name},\n\nMerci d'avoir contacté MoroccoAiTour. Je suis {agent} et je m'occupe des partenaires.\n\nPouvez-vous m'en dire un peu plus sur votre activité (type, ville, nombre de chambres ou de circuits) et ce que vous attendez de la plateforme ? Je pourrai alors vous proposer un court appel ou une démo.\n\nBien cordialement,\n{agent}, MoroccoAiTour" }
+  },
+  "commercial.follow_up": {
+    "state": "contacted (no answer after 3 working days)",
+    "en": { "subject": "Following up ({ref})", "body": "Hello {name},\n\nI'm following up on my last message. Would a 15-minute call this week suit you? If now isn't the right time, just say so and I'll close your request.\n\nBest regards,\n{agent}" },
+    "fr": { "subject": "Relance ({ref})", "body": "Bonjour {name},\n\nJe reviens vers vous suite à mon dernier message. Un appel de 15 minutes cette semaine vous conviendrait-il ? Si ce n'est pas le bon moment, dites-le-moi et je clôturerai votre demande.\n\nBien cordialement,\n{agent}" }
+  },
+  "commercial.qualified": {
+    "state": "contacted → qualified",
+    "en": { "subject": "Next step: free pilot ({ref})", "body": "Hello {name},\n\nThank you for the call. As discussed, the next step is a free pilot with a short letter of intent. I'll send it over for you to read; nothing is charged during the pilot.\n\nBest regards,\n{agent}" },
+    "fr": { "subject": "Prochaine étape : pilote gratuit ({ref})", "body": "Bonjour {name},\n\nMerci pour notre échange. Comme convenu, la prochaine étape est un pilote gratuit avec une courte lettre d'intention. Je vous l'envoie pour lecture ; rien n'est facturé pendant le pilote.\n\nBien cordialement,\n{agent}" }
+  },
+  "commercial.booked": {
+    "state": "qualified → booked",
+    "en": { "subject": "Welcome to MoroccoAiTour ({ref})", "body": "Hello {name},\n\nWelcome aboard. Your pilot is set up. Write to support@moroccoaitour.com or reply here with any question.\n\nBest regards,\n{agent}" },
+    "fr": { "subject": "Bienvenue sur MoroccoAiTour ({ref})", "body": "Bonjour {name},\n\nBienvenue ! Votre pilote est en place. Pour toute question, écrivez à support@moroccoaitour.com ou répondez à ce message.\n\nBien cordialement,\n{agent}" }
+  },
+  "commercial.lost": {
+    "state": "any → lost",
+    "en": { "subject": "Closing your request ({ref})", "body": "Hello {name},\n\nI'm closing your request for now. If your plans change, reply to this message and we'll pick it up again.\n\nBest regards,\n{agent}" },
+    "fr": { "subject": "Clôture de votre demande ({ref})", "body": "Bonjour {name},\n\nJe clôture votre demande pour le moment. Si vos projets évoluent, répondez à ce message et nous reprendrons volontiers.\n\nBien cordialement,\n{agent}" }
+  },
+  "guide.first_reply": {
+    "state": "assigned → contacted",
+    "en": { "subject": "Your Morocco trip ({ref})", "body": "Hello {name},\n\nThank you for your message. I'm {agent}, your guide contact at MoroccoAiTour.\n\nTo help you best, could you share your travel dates, the number of travellers and the places or activities you have in mind?\n\nSee you soon,\n{agent}" },
+    "fr": { "subject": "Votre voyage au Maroc ({ref})", "body": "Bonjour {name},\n\nMerci pour votre message. Je suis {agent}, votre contact guide chez MoroccoAiTour.\n\nPour bien vous aider, pouvez-vous m'indiquer vos dates, le nombre de voyageurs et les lieux ou activités qui vous intéressent ?\n\nÀ bientôt,\n{agent}" }
+  },
+  "guide.follow_up": {
+    "state": "contacted (no answer after 2 days)",
+    "en": { "subject": "Still planning your trip? ({ref})", "body": "Hello {name},\n\nJust checking in: are you still planning your trip? I'm happy to help whenever you're ready.\n\n{agent}" },
+    "fr": { "subject": "Toujours en préparation ? ({ref})", "body": "Bonjour {name},\n\nJe me permets de revenir vers vous : préparez-vous toujours votre voyage ? Je reste disponible dès que vous êtes prêt(e).\n\n{agent}" }
+  },
+  "guide.qualified": {
+    "state": "contacted → qualified",
+    "en": { "subject": "Your trip request ({ref})", "body": "Hello {name},\n\nThank you for the details. I'm checking availability with our partners. This is a request, not a confirmed booking: I'll come back to you as soon as a partner confirms.\n\n{agent}" },
+    "fr": { "subject": "Votre demande de voyage ({ref})", "body": "Bonjour {name},\n\nMerci pour ces précisions. Je vérifie les disponibilités auprès de nos partenaires. Il s'agit d'une demande, pas d'une réservation confirmée : je reviens vers vous dès qu'un partenaire confirme.\n\n{agent}" }
+  },
+  "guide.booked": {
+    "state": "qualified → booked",
+    "en": { "subject": "Confirmed by our partner ({ref})", "body": "Hello {name},\n\nGood news: our partner has confirmed your request. You'll find the details in your account. Have a wonderful trip!\n\n{agent}" },
+    "fr": { "subject": "Confirmé par notre partenaire ({ref})", "body": "Bonjour {name},\n\nBonne nouvelle : notre partenaire a confirmé votre demande. Vous trouverez les détails dans votre compte. Excellent voyage !\n\n{agent}" }
+  },
+  "guide.lost": {
+    "state": "any → lost",
+    "en": { "subject": "Closing your request ({ref})", "body": "Hello {name},\n\nI'm closing your request for now. Reply any time if you'd like help again.\n\n{agent}" },
+    "fr": { "subject": "Clôture de votre demande ({ref})", "body": "Bonjour {name},\n\nJe clôture votre demande pour le moment. N'hésitez pas à répondre si vous souhaitez de nouveau de l'aide.\n\n{agent}" }
+  },
+  "privacy.acknowledge": {
+    "state": "assigned → contacted (admins only)",
+    "en": { "subject": "Your data request ({ref})", "body": "Hello {name},\n\nWe have received your request about your personal data. To protect your account, we will first confirm that the request comes from the account holder, then reply with the outcome.\n\nMoroccoAiTour (privacy@moroccoaitour.com)" },
+    "fr": { "subject": "Votre demande relative à vos données ({ref})", "body": "Bonjour {name},\n\nNous avons bien reçu votre demande concernant vos données personnelles. Pour protéger votre compte, nous vérifierons d'abord qu'elle émane du titulaire, puis nous vous communiquerons la suite donnée.\n\nMoroccoAiTour (privacy@moroccoaitour.com)" }
+  },
+  "founder.triage": {
+    "state": "new (unrouted; daily founder review)",
+    "en": { "subject": "Your message ({ref})", "body": "Hello {name},\n\nThank you for your message. Are you a traveller planning a trip, or a business (agency, riad, shop) interested in working with us? Your answer lets us pass you to the right person.\n\nMoroccoAiTour" },
+    "fr": { "subject": "Votre message ({ref})", "body": "Bonjour {name},\n\nMerci pour votre message. Êtes-vous un voyageur qui prépare un séjour, ou une entreprise (agence, riad, boutique) intéressée par un partenariat ? Votre réponse nous permet de vous orienter vers la bonne personne.\n\nMoroccoAiTour" }
+  }
+}

@@ -9,6 +9,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* MSJ-310 design tokens (docs/brand/tokens.md): one link colour, two button styles. Use these, not ad-hoc colours. */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-gold text-white text-sm sm:text-base font-bold shadow-lg transition-colors hover:bg-cedar disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-white text-slate-900 text-sm sm:text-base font-bold border border-slate-300 transition-colors hover:border-gold-deep hover:text-gold-deep disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep;
+  }
+  .link {
+    @apply inline-flex items-center gap-1 min-h-[44px] font-bold text-link underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep;
+  }
+}
+
 body {
   background-color: #F6F3ED;
   color: #1e293b;

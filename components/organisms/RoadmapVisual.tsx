@@ -1,3 +1,4 @@
+import { ScrollStrip } from '../molecules/ScrollStrip';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -345,7 +346,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
           </div>
         </div>
 
-        <div className="flex gap-6 overflow-x-auto pb-4 no-scrollbar">
+        <ScrollStrip className="gap-6 pb-4" fadeFrom="from-white">
           {cities.map((city) => (
             <motion.div 
               key={city.id}
@@ -375,7 +376,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
               </div>
             </motion.div>
           ))}
-        </div>
+        </ScrollStrip>
       </div>
     </div>
   );

@@ -18,6 +18,16 @@ import { MOODS, pickSurprise, teaser, type MoodId, type Season } from '../../ser
 import { track } from '../../services/telemetry';
 import type { City } from '../../types';
 import { WhenWho } from '../molecules/WhenWho';
+import { applyPlaceFilters, NO_PLACE_FILTERS, type PlaceFilters } from '../../services/cityFilters';
+
+interface ExploreMapProps {
+  /** MSJ-307: type/region filters owned by the page (Destinations). The map then hides its own region picker. */
+  placeFilters?: PlaceFilters;
+  /** MSJ-307: the page shows the cities as cards, so the map's own name list would repeat them. */
+  hideCityList?: boolean;
+  /** MSJ-307: called with the cities the map currently shows (filters + question), so the page lists the same ones. */
+  onListChange?: (cities: City[], asked: boolean) => void;
+}
 
 // MSJ-258: one tap runs a ready question. The query stays in English so the offline guide always understands it.
 export const STARTERS: { key: Key; query: string }[] = [
@@ -36,7 +46,7 @@ const cityIcon = (active: boolean) => L.divIcon({
   iconAnchor: [active ? 13 : 7, active ? 13 : 7],
 });
 
-const ExploreMap: React.FC = () => {
+const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = false, onListChange }) => {
   const { t } = useI18n();
   const cities = useCities();
   const { roadmap, addToRoadmap, isInRoadmap } = useRoadmap();
@@ -51,11 +61,19 @@ const ExploreMap: React.FC = () => {
   const [selected, setSelected] = useState<City | null>(null);
   const [playing, setPlaying] = useState(false);
 
-  const shown = useMemo(() => filterCities(cities, filters), [cities, filters]);
+  const controlled = Boolean(placeFilters);
+  const shown = useMemo(
+    () => applyPlaceFilters(filterCities(cities, controlled ? { ...filters, region: '' } : filters), placeFilters ?? NO_PLACE_FILTERS),
+    [cities, filters, placeFilters, controlled],
+  );
   const answerIds = new Set(answer.cities.map((c) => c.id));
   // A question (or a surprise) narrows the list to its cities that also pass the filters; otherwise the filters alone decide.
   const shownIds = new Set(shown.map((c) => c.id));
   const list = asked ? answer.cities.filter((c) => shownIds.has(c.id)) : shown;
+  const listKey = `${asked ? 'q' : 'f'}:${list.map((c) => c.id).join('|')}`;
+  // Keyed on the ids: list is a new array every render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { onListChange?.(list, asked); }, [listKey]);
 
   // The route on the map: the answer's route if the question asked one, otherwise the traveller's own trip.
   const tripCities = roadmap
@@ -116,7 +134,12 @@ const ExploreMap: React.FC = () => {
       <h2 id="explore-map-title" className="text-2xl md:text-3xl font-serif font-bold text-slate-900 mb-2">
         {t(aiKey('map.title', AI_ENABLED))}
       </h2>
-      <p className="text-slate-600 text-sm md:text-base max-w-2xl mb-5">{t(aiKey('map.subtitle', AI_ENABLED))}</p>
+      <p className="text-slate-600 text-sm md:text-base max-w-2xl mb-3">{t(aiKey('map.subtitle', AI_ENABLED))}</p>
+      {/* MSJ-209: the full map page with every place listed beside it. */}
+      <a href="/map" className="link mb-5 inline-flex min-h-[44px] items-center font-semibold"
+        onClick={(e) => { e.preventDefault(); window.history.pushState(null, '', '/map'); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo(0, 0); }}>
+        {t('mapPage.open')}
+      </a>
 
       <WhenWho />
 
@@ -144,7 +167,7 @@ const ExploreMap: React.FC = () => {
         </button>
       </form>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+      <div className={`grid grid-cols-2 ${controlled ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-2 mb-4`}>
         <label className="flex flex-col text-xs font-semibold text-slate-700">
           {t('map.mood')}
           <select className="mt-1 min-h-[44px] rounded-xl border border-slate-200 px-3 text-sm font-normal" value={filters.mood}
@@ -161,14 +184,14 @@ const ExploreMap: React.FC = () => {
             {SEASONS.map((s) => <option key={s} value={s}>{t(`map.season.${s}` as Key)}</option>)}
           </select>
         </label>
-        <label className="flex flex-col text-xs font-semibold text-slate-700">
+        {!controlled && <label className="flex flex-col text-xs font-semibold text-slate-700">
           {t('map.region')}
           <select className="mt-1 min-h-[44px] rounded-xl border border-slate-200 px-3 text-sm font-normal" value={filters.region}
             onChange={(e) => setFilters({ ...filters, region: e.target.value })}>
             <option value="">{t('map.any')}</option>
             {regions.map((r) => <option key={r} value={r}>{r}</option>)}
           </select>
-        </label>
+        </label>}
         <div className="flex items-end">
           <button type="button" onClick={surprise} className="w-full min-h-[44px] rounded-xl border border-gold-deep text-gold-deep font-semibold px-3">
             {t('map.surprise')}
@@ -204,7 +227,7 @@ const ExploreMap: React.FC = () => {
 
       {empty && <p className="text-sm text-slate-600 mt-3">{t('map.empty')}</p>}
 
-      <ul className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2" aria-label={t('map.explore.label')}>
+      {!hideCityList && <ul className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2" aria-label={t('map.explore.label')}>
         {list.map((c) => (
           <li key={c.id}>
             <button type="button" onClick={() => select(c)}
@@ -213,7 +236,7 @@ const ExploreMap: React.FC = () => {
             </button>
           </li>
         ))}
-      </ul>
+      </ul>}
 
       {selected && (
         <article aria-label={selected.name} className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -262,7 +285,7 @@ const ExploreMap: React.FC = () => {
         </button>
       )}
 
-      <div className="mt-6">
+      <div id="trip-route" tabIndex={-1} className="mt-6 scroll-mt-24 outline-none">
         <h3 className="text-sm font-semibold text-slate-800 mb-2">{t('map.tripRoute')}</h3>
         {tripCities.length ? (
           <ol className="text-sm text-slate-700 list-decimal pl-5">

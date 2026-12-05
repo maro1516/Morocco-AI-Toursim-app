@@ -13,6 +13,7 @@
     "seed:gen": "node scripts/gen-morocco-seed.mjs",
     "crawl": "node scripts/site-crawl.mjs",
     "e2e": "node scripts/e2e.mjs",
+    "ux:shots": "node scripts/ux-shots.mjs",
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "lint:content": "node scripts/lint-content.mjs",
     "photo-credits": "node scripts/photo-credits.mjs",

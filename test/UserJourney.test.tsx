@@ -262,6 +262,18 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     expect(pack?.cities.length).toBeGreaterThan(0);
   });
 
+  it('assistant button shows a label that states the mode, and desktop nav puts "More" last (MSJ-309)', () => {
+    const { container } = renderApp();
+    const fab = container.querySelector('#floating-travel-assistant-btn') as HTMLElement;
+    const label = AI_ENABLED ? 'Ask the guide' : 'Travel guide (offline answers)';
+    expect(fab.textContent).toContain(label);
+    expect(fab.getAttribute('aria-label')).toBe(label);
+    const more = screen.getByTitle('More');
+    const nav = more.closest('.hidden.md\\:flex') as HTMLElement;
+    const buttons = Array.from(nav.querySelectorAll('button'));
+    expect(buttons.indexOf(more as HTMLButtonElement)).toBe(buttons.length - 1);
+  });
+
   it('interacts with the AI Travel Assistant floating widget and sends messages', async () => {
     const { container } = renderApp();
 

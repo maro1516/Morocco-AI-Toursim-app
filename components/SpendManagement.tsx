@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import { aiService } from '../services/aiService';
 import type { SpendingAnalysis } from '../services/guide';
@@ -42,8 +42,10 @@ import { CardsPanel } from './CardsPanel';
 import { AITooltip } from './AITooltip';
 import { NewExpenseModal } from './NewExpenseModal';
 import { ApprovalInbox } from './ApprovalInbox';
-import { BusinessHub } from './business/BusinessHub';
 import { useBizI18n } from '../services/i18nBusiness';
+
+// MSJ-217: the company tools load only when their tab is opened, so the Spend screen stays light.
+const BusinessHub = lazy(() => import('./business/BusinessHub').then((m) => ({ default: m.BusinessHub })));
 
 interface SpendManagementProps {
   user: User;
@@ -511,7 +513,11 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               </div>
             )}
 
-            {activeTab === 'tools' && <BusinessHub user={user} />}
+            {activeTab === 'tools' && (
+              <Suspense fallback={<p role="status" className="text-slate-600">{bt('common.loading')}</p>}>
+                <BusinessHub user={user} />
+              </Suspense>
+            )}
 
             {(activeTab === 'valuation' || activeTab === 'vat' || activeTab === 'audit') && (
               <ExpenseInsights view={activeTab} expenses={expenses} policy={policy} />

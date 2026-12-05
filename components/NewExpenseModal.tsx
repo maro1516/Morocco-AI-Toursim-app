@@ -7,7 +7,7 @@ import { aiService } from '../services/aiService';
 import { AiError } from '../services/aiClient';
 import { dataService } from '../services/dataService';
 import { Expense } from '../types';
-import { spendApi, type CostCentre } from '../services/businessService';
+import { spendApi, invoiceApi, type CostCentre, type DuplicateHit } from '../services/businessService';
 import { useBizI18n } from '../services/i18nBusiness';
 
 export type NewExpense = Omit<Expense, 'id' | 'userId' | 'status' | 'isCompliant'>;
@@ -41,6 +41,8 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
   const { t: bt } = useBizI18n();
   const [centres, setCentres] = useState<CostCentre[]>([]);
   const [costCentreId, setCostCentreId] = useState('');
+  // MSJ-223: a similar claim of mine (same amount and date, similar merchant) gets a warning first, never a block.
+  const [dupHits, setDupHits] = useState<DuplicateHit[] | null>(null);
   useEffect(() => {
     if (isOpen) spendApi.listCostCentresSafe().then((cs) => setCentres(cs.filter((c) => c.active)));
   }, [isOpen]);
@@ -99,7 +101,7 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent, confirmed = false) => {
     e.preventDefault();
     const value = parseFloat(amount);
     if (!(value > 0) || !merchant.trim()) {
@@ -111,10 +113,16 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
       onShowNotification?.('The supplier ICE has 15 digits. Leave it empty if the invoice does not show it.', 'error');
       return;
     }
+    const date = new Date().toISOString().split('T')[0];
+    if (!confirmed) {
+      const hits = await invoiceApi.findDuplicateExpenses(merchant.trim(), value, date).catch(() => [] as DuplicateHit[]);
+      if (hits.length) { setDupHits(hits); return; }
+    }
     // Status and policy compliance are set by the database, not the browser.
-    onSubmit({ amount: value, merchant: merchant.trim(), category, date: new Date().toISOString().split('T')[0], currency: 'MAD', taxAmount, receiptUrl: receiptPath, supplierIce, costCentreId: costCentreId || null });
+    onSubmit({ amount: value, merchant: merchant.trim(), category, date, currency: 'MAD', taxAmount, receiptUrl: receiptPath, supplierIce, costCentreId: costCentreId || null });
     setReceiptPath(undefined);
     setCostCentreId('');
+    setDupHits(null);
     setTaxAmount(0);
     setIce('');
     onClose();
@@ -278,7 +286,7 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
               </div>
             </div>
 
-            <div className="pt-4 flex justify-end gap-3">
+            <div className="pt-4 flex flex-wrap justify-end gap-3">
               <button
                 type="button"
                 onClick={onClose}
@@ -286,6 +294,16 @@ export const NewExpenseModal: React.FC<NewExpenseModalProps> = ({ isOpen, onClos
               >
                 Cancel
               </button>
+              {dupHits && (
+                <div role="alert" className="w-full rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+                  <p className="font-bold">{bt('exp.dup.title')}</p>
+                  <ul className="list-disc ps-5">{dupHits.map((h) => <li key={h.id}>{h.supplier}, {h.amount.toFixed(2)} {h.currency}, {h.date}</li>)}</ul>
+                  <button type="button" onClick={(ev) => void handleSubmit(ev, true)}
+                    className="mt-2 min-h-[44px] rounded-xl bg-amber-800 px-4 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
+                    {bt('exp.dup.save')}
+                  </button>
+                </div>
+              )}
               <button
                 type="submit"
                 className="px-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-colors shadow-lg shadow-slate-900/20"

@@ -228,3 +228,62 @@ export function withErpCodes<T extends { costCentreId?: string | null }>(rows: T
   const code = new Map(centres.map((c) => [c.id, c.code]));
   return rows.map((r) => ({ ...r, costCentreCode: r.costCentreId ? code.get(r.costCentreId) ?? null : null }));
 }
+
+// ---------- MSJ-223: supplier invoices and duplicates ----------
+export interface SupplierInvoice {
+  id: string; supplier: string; invoiceNumber: string | null; amount: number; currency: string; taxAmount: number;
+  invoiceDate: string; dueDate: string | null; filePath: string | null; fileHash: string | null; bookingId: string | null;
+  status: 'pending' | 'approved' | 'rejected'; approvalStep: 'manager' | 'finance' | null; approverId: string | null;
+  submittedBy: string | null; createdAt: string;
+}
+export interface DuplicateHit { id: string; supplier: string; amount: number; currency: string; date: string; status: string; reason: string }
+export interface NewInvoice { supplier: string; invoiceNumber?: string; amount: number; currency: string; taxAmount: number; invoiceDate: string; dueDate?: string; bookingId?: string }
+
+const toInvoice = (r: Row): SupplierInvoice => ({
+  id: r.id, supplier: r.supplier, invoiceNumber: r.invoice_number ?? null, amount: Number(r.amount), currency: r.currency,
+  taxAmount: Number(r.tax_amount), invoiceDate: r.invoice_date, dueDate: r.due_date ?? null, filePath: r.file_path ?? null,
+  fileHash: r.file_hash ?? null, bookingId: r.booking_id ?? null, status: r.status, approvalStep: r.approval_step ?? null,
+  approverId: r.approver_id ?? null, submittedBy: r.submitted_by ?? null, createdAt: r.created_at,
+});
+
+const INVOICE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'];
+export const MAX_INVOICE_BYTES = 10 * 1024 * 1024;
+export const invoiceFileOk = (f: File) => INVOICE_TYPES.includes(f.type) && f.size <= MAX_INVOICE_BYTES;
+
+export const invoiceApi = {
+  async list(): Promise<SupplierInvoice[]> {
+    return unwrap(await supabase.from('supplier_invoices').select('*').order('created_at', { ascending: false }).limit(200), 'Loading invoices').map(toInvoice);
+  },
+  async findDuplicates(i: NewInvoice, fileHash?: string | null): Promise<DuplicateHit[]> {
+    const rows = unwrap(await supabase.rpc('find_duplicate_invoices', {
+      _supplier: i.supplier, _amount: i.amount, _invoice_date: i.invoiceDate, _invoice_number: i.invoiceNumber || null, _file_hash: fileHash ?? null,
+    }), 'Checking duplicates') as Row[];
+    return (rows ?? []).map((r) => ({ id: r.id, supplier: r.supplier, amount: Number(r.amount), currency: r.currency, date: r.invoice_date, status: r.status, reason: r.reason }));
+  },
+  /** Uploads the file to the company folder (private bucket), then saves the invoice; the database routes it. */
+  async submit(companyId: string, i: NewInvoice, file: File | null, fileHash: string | null): Promise<SupplierInvoice> {
+    guardDemo();
+    let path: string | null = null;
+    if (file) {
+      const ext = (file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
+      path = `${companyId}/${crypto.randomUUID()}.${ext}`;
+      unwrap(await supabase.storage.from('invoices').upload(path, file, { contentType: file.type, upsert: false }), 'Uploading invoice');
+    }
+    return toInvoice(unwrap(await supabase.from('supplier_invoices').insert({
+      supplier: i.supplier.trim(), invoice_number: i.invoiceNumber?.trim() || null, amount: i.amount, currency: i.currency,
+      tax_amount: i.taxAmount, invoice_date: i.invoiceDate, due_date: i.dueDate || null, booking_id: i.bookingId || null,
+      file_path: path, file_hash: fileHash,
+    }).select('*').single(), 'Saving invoice'));
+  },
+  async decide(id: string, approve: boolean): Promise<string> {
+    guardDemo();
+    return unwrap(await supabase.rpc('decide_invoice', { _id: id, _approve: approve }), 'Saving decision') as string;
+  },
+  async fileUrl(path: string): Promise<string> {
+    return unwrap(await supabase.storage.from('invoices').createSignedUrl(path, 300), 'Opening invoice').signedUrl;
+  },
+  async findDuplicateExpenses(merchant: string, amount: number, date: string): Promise<DuplicateHit[]> {
+    const rows = unwrap(await supabase.rpc('find_duplicate_expenses', { _merchant: merchant, _amount: amount, _date: date }), 'Checking duplicates') as Row[];
+    return (rows ?? []).map((r) => ({ id: r.id, supplier: r.merchant, amount: Number(r.amount), currency: r.currency, date: r.expense_date, status: r.status, reason: 'same_amount_date' }));
+  },
+};

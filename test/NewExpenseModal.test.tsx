@@ -31,7 +31,8 @@ describe('NewExpenseModal receipt scanning', () => {
     await waitFor(() => expect(screen.getByDisplayValue('Café Clock')).toBeDefined());
     expect(screen.getByDisplayValue('180')).toBeDefined();
     fireEvent.submit(container.querySelector('form')!);
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ amount: 180, merchant: 'Café Clock', category: 'Meals', taxAmount: 18, receiptUrl: 'u1/abc.jpg' }));
+    // MSJ-223: the form first checks for a similar claim (none here), then submits.
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ amount: 180, merchant: 'Café Clock', category: 'Meals', taxAmount: 18, receiptUrl: 'u1/abc.jpg' })));
   });
 
   it('keeps manual entry when the AI is unavailable', async () => {

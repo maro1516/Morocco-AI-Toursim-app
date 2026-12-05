@@ -3,13 +3,13 @@
 
 export type Route =
   | { tab: 'home' }
-  | { tab: 'privacy' | 'terms' | 'sahara' | 'profile' | 'faq' | 'credits' | 'planner' }
+  | { tab: 'privacy' | 'terms' | 'sahara' | 'profile' | 'faq' | 'credits' | 'planner' | 'map' }
   | { tab: 'destinations'; city?: string }
   | { tab: 'guide'; guide: string }
   | { tab: 'guides' }
   | { tab: 'notfound' };
 
-const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner'] as const;
+const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner', 'map'] as const;
 
 export function parsePath(pathname: string): Route {
   const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);

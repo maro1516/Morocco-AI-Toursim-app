@@ -446,8 +446,6 @@ const App: React.FC = () => {
           <BrowseStalls 
             key="bazaar-content" 
             onBook={setSelectedBookingItem} 
-            activeRole={activeRole || 'user'} 
-            onShowNotification={showNotification}
           />
         );
       case 'kit':

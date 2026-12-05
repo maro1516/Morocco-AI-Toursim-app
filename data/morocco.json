@@ -1092,7 +1092,7 @@
     "slug": "ifrane",
     "category": "Mountain Town",
     "region": "Fès-Meknès",
-    "description": "Alpine-style town in the Middle Atlas, a ski and forest getaway.",
+    "description": "Alpine-style town in the Middle Atlas, known for cedar forests and cool, snowy winters.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ifrane_City_Morocco.jpg?width=960",
     "coordinates": {
       "lat": 33.5228,
@@ -1105,7 +1105,7 @@
     ],
     "highlights": [
       "Stone lion",
-      "Michlifen ski area",
+      "Michlifen forest and plateau",
       "Cedar forests"
     ],
     "places": []

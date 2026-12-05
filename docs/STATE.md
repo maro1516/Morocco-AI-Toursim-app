@@ -17,6 +17,9 @@
 - MSJ-205 slice 2 (#54): Footer + Bazaar in EN/FR/AR; unbacked claims removed (zero leakage, $3 trees, seller analytics). 388 strings / 49 files left.
 - MSJ-209 (#55): /map page, map + list of the same places, linked selection, clusters, rule-based suggestions; e2e 17/17.
 
+## Last run (2026-12-05, youth epic MSJ-336)
+- Built behind flag `youth` (preprod only): MSJ-337/339/340/342/345. 034 written, not applied. Left: MSJ-343, 346, 347.
+
 ## Next tasks (in order)
 1. human: MSJ-334 merge the stack #29 → #33 → #34 → #37 → #41 → #46 → #48 → #50 → #52 → #53 → #54 → #55 (then agent: prod crawl, close tickets).
 2. MSJ-205 next slices: ItineraryGenerator, then corporate screens · human: MSJ-335 Arabic brand name.

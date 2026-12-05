@@ -120,6 +120,15 @@ measured against revenue per user. The sprint starts the clock; the gate closes 
 
 ---
 
+## Youth section experiment (epic MSJ-336, flag `youth`, preprod only)
+- [x] MSJ-337 Ifrane/Michlifen: no ski claim in data/morocco.json or seed · evidence: lint rule + seed:gen
+- [x] MSJ-339 flag `youth` in config/features.ts (dev + preprod) · test/youth.test.tsx
+- [x] MSJ-340 four season moods + config/seasons.ts · test/youth.test.tsx
+- [x] MSJ-342 migration 034 four youth_* events (written, NOT applied: owner approval)
+- [x] MSJ-345 lint-content: alcohol words and ski/snow promises fail the build
+- [ ] MSJ-343 story share card · MSJ-346 youth places in data/morocco.json (needs sourced facts) · MSJ-347 fake-door readout
+- Human/blocked: MSJ-338 name · 341 (after MSJ-233) · 344 (PR #49, MSJ-333) · 348 · 349 · 350
+
 ## What happened to the earlier tasks
 
 | Source | Task | Now |

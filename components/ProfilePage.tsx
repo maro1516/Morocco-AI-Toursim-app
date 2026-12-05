@@ -6,6 +6,8 @@ import type { TravellerProfile } from '../types';
 import { Avatar } from './atoms/Avatar';
 import { AccountData } from './AccountData';
 import { PassportStamps } from './PassportStamps';
+import { ExplorerRank } from './ExplorerRank';
+import { useExplorerData } from '../hooks/useExplorerData';
 
 const STYLES: { id: NonNullable<TravellerProfile['travelStyle']>; label: string }[] = [
   { id: 'culture', label: 'Culture' }, { id: 'adventure', label: 'Adventure' }, { id: 'relaxation', label: 'Relaxation' },
@@ -28,6 +30,7 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [error, setError] = useState('');
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const explorer = useExplorerData(); // MSJ-355: one read shared by the rank and the stamps
 
   useEffect(() => {
     if (!currentUser) return;
@@ -91,7 +94,8 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
         </div>
       </header>
       {/* MSJ-245: stamps from this traveller's own saves and trips. */}
-      <PassportStamps />
+      <ExplorerRank data={explorer} />
+      <PassportStamps data={explorer} />
 
       <form onSubmit={save} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 md:p-8 space-y-6">
         <div className="grid md:grid-cols-2 gap-4">

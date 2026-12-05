@@ -1,64 +1,31 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useI18n, type Key } from '../services/i18n';
-import { useCities } from '../services/cityService';
-import { useAuth } from '../hooks/useAuth';
-import { dataService } from '../services/dataService';
-import { getTripPack } from '../services/tripPack';
-import { computeStamps, newlyUnlocked, type Stamp } from '../services/delight';
+import { newlyUnlocked, type Stamp } from '../services/delight';
+import { useExplorerData, type ExplorerData } from '../hooks/useExplorerData';
 
 // MSJ-245: "My Morocco passport". A stamp per region the visitor saved (roadmap on this device,
 // trips saved to their account) and for first steps (first plan, trip saved, Sahara pack).
 // Only the visitor's own data: the roadmap and pack live on the device; saved trips come
 // through RLS (each user reads only their own rows). No counts of other users, no leaderboard.
+// MSJ-355: the data comes from useExplorerData, shared with ExplorerRank (pass `data` to avoid a second read).
 
-const LAST_ITINERARY_KEY = 'mat_last_itinerary_v1';
-
-function readRoadmap(): string[] {
-  try {
-    const v = JSON.parse(localStorage.getItem('mat_roadmap_v1') ?? '[]');
-    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
-  } catch { return []; }
-}
-const hasLocal = (key: string) => { try { return Boolean(localStorage.getItem(key)); } catch { return false; } };
-
-export const PassportStamps: React.FC<{ compact?: boolean }> = ({ compact }) => {
+export const PassportStamps: React.FC<{ compact?: boolean; data?: ExplorerData }> = (props) => {
+  // The hook always runs (rules of hooks) but only reads when the parent did not pass the data.
+  const own = useExplorerData(!props.data);
+  const { stamps, citiesReady } = props.data ?? own;
+  const compact = props.compact;
   const { t } = useI18n();
-  const cities = useCities();
-  const { currentUser: user } = useAuth();
-  const [savedLocations, setSavedLocations] = useState<string[]>([]);
-  const [hasSavedTrip, setHasSavedTrip] = useState(false);
   const [fresh, setFresh] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (!user) { setSavedLocations([]); setHasSavedTrip(false); return; }
-    let live = true;
-    dataService.getItineraries()
-      .then((trips) => {
-        if (!live) return;
-        setHasSavedTrip(trips.length > 0);
-        setSavedLocations(trips.flatMap((tr) => (tr.itinerary ?? []).map((d) => d.location)));
-      })
-      .catch(() => { /* stamps from the device still show */ });
-    return () => { live = false; };
-  }, [user]);
-
-  // Labels of special stamps are i18n keys, translated when shown (keeps this list stable across renders).
-  const stamps: Stamp[] = useMemo(() => computeStamps({
-    roadmapIds: readRoadmap(),
-    savedTripLocations: savedLocations,
-    hasPlanned: hasLocal(LAST_ITINERARY_KEY),
-    hasSaharaPack: Boolean(getTripPack()),
-    hasSavedTrip,
-  }, cities, (k) => k), [cities, savedLocations, hasSavedTrip]);
   const label = (s: Stamp) => (s.kind === 'special' ? t(s.label as Key) : s.label);
 
   const unlockedKey = stamps.filter((s) => s.unlocked).map((s) => s.id).join('|');
   useEffect(() => {
-    if (!cities.length) return;
+    if (!citiesReady) return;
     const f = newlyUnlocked(stamps);
     setFresh((prev) => (prev.join('|') === f.join('|') ? prev : f));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unlockedKey, cities.length]);
+  }, [unlockedKey, citiesReady]);
 
   const got = stamps.filter((s) => s.unlocked).length;
   if (compact) {

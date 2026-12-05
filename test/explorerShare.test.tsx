@@ -95,9 +95,10 @@ describe('MSJ-357 ExplorerShare', () => {
     draw.mockRejectedValueOnce(new Error('no canvas'));
     const { container } = render(<ExplorerShare data={data()} name="Amina" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('The image could not be made on this device.');
-    expect(screen.getByRole('button', { name: 'Share image' })).toBeDisabled();
+    // MSJ-358: the Share button stays enabled in the error state and retries the image.
+    expect(screen.getByRole('button', { name: 'Share image' })).toBeEnabled();
     expect(await axeViolations(container)).toEqual([]);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share image' }));
     expect(await screen.findByRole('img')).toBeInTheDocument();
   });
 

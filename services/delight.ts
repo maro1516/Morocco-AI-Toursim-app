@@ -87,10 +87,20 @@ export function computeStamps(src: StampSources, cities: City[], specialLabel: (
 
 const SEEN_KEY = 'mat_stamps_seen_v1';
 /** Stamps unlocked since the visitor last looked (for the celebration), then remembers them as seen. */
-export function newlyUnlocked(stamps: Stamp[]): string[] {
+export function newlyUnlocked(stamps: Stamp[], opts: { silentFirst?: boolean } = {}): string[] {
   let seen: string[] = [];
-  try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'); } catch { /* ignore */ }
+  let first = false;
+  try {
+    const raw = localStorage.getItem(SEEN_KEY);
+    first = raw === null;
+    seen = JSON.parse(raw ?? '[]');
+  } catch { /* ignore */ }
   const now = stamps.filter((s) => s.unlocked).map((s) => s.id);
+  // MSJ-358: the very first look on this device records what is already there (no burst of celebrations).
+  if (opts.silentFirst && first && now.length > 0) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(now)); } catch { /* storage blocked */ }
+    return [];
+  }
   const fresh = now.filter((id) => !seen.includes(id));
   try { localStorage.setItem(SEEN_KEY, JSON.stringify(now)); } catch { /* storage blocked */ }
   return fresh;

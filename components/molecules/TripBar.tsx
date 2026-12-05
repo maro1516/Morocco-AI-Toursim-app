@@ -1,6 +1,6 @@
 // MSJ-307: sticky "Your trip: n cities · See route" bar. Keeps the trip in view next to the add buttons
 // (Norman: mapping, feedback). Hidden while the trip is empty. Leaves room for the assistant button at the end side.
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Route } from 'lucide-react';
 import { useI18n } from '../../services/i18n';
 
@@ -11,7 +11,13 @@ interface Props {
 
 export const TripBar: React.FC<Props> = ({ count, onSeeRoute }) => {
   const { t } = useI18n();
-  if (count < 1) return null;
+  const visible = count > 0;
+  // Tells the assistant button to stay an icon while the bar is on screen (MSJ-309).
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('mat:tripbar', { detail: visible }));
+    return () => { window.dispatchEvent(new CustomEvent('mat:tripbar', { detail: false })); };
+  }, [visible]);
+  if (!visible) return null;
   const label = count === 1 ? t('trip.barOne') : t('trip.bar', { n: String(count) });
   return (
     <div className="fixed bottom-4 start-4 end-24 sm:end-28 z-30 flex justify-center pointer-events-none" data-trip-bar>

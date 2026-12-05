@@ -103,7 +103,7 @@ export const ExplorerRank: React.FC<{ data: ExplorerData }> = ({ data }) => {
       {!loading && (
         <>
           <h3 className="mt-5 text-sm font-bold text-slate-900">{t('explorer.ladder')}</h3>
-          <ol className="mt-2 flex flex-wrap gap-2">
+          <ol className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {RANKS.map((id, i) => {
               const reached = i + 1 <= tier;
               const current = i + 1 === tier;
@@ -112,7 +112,7 @@ export const ExplorerRank: React.FC<{ data: ExplorerData }> = ({ data }) => {
               return (
                 <li
                   key={id} aria-current={current ? 'step' : undefined}
-                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full border text-sm font-semibold ${current ? 'bg-cedar text-white border-cedar' : reached ? 'bg-ivoire text-cedar border-gold' : isNext ? 'bg-white text-slate-800 border-slate-400 border-dashed' : 'bg-slate-50 text-slate-600 border-slate-200'}`}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full leading-tight last:col-span-2 sm:last:col-span-1 border text-sm font-semibold ${current ? 'bg-cedar text-white border-cedar' : reached ? 'bg-ivoire text-cedar border-gold' : isNext ? 'bg-white text-slate-800 border-slate-400 border-dashed' : 'bg-slate-50 text-slate-600 border-slate-200'}`}
                 >
                   {reached ? <Check size={16} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />}
                   <span>{rankName(id)}</span>

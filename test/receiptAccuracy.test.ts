@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error plain ESM script without types
 import { fieldOk, score } from '../scripts/receipt-accuracy.mjs';
 
 describe('receipt accuracy check (MSJ-224)', () => {

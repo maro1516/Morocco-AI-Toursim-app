@@ -17,6 +17,7 @@ import { BookingModal } from './components/BookingModal';
 import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
 import { ReservationBasket } from './components/ReservationBasket';
+import { ScrollStrip } from './components/molecules/ScrollStrip';
 import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
@@ -251,7 +252,8 @@ const App: React.FC = () => {
             
             {/* Sub-navigation for Explore section */}
             <div className={`bg-white border-b border-slate-100 sticky ${isNavbarVisible ? 'top-20' : 'top-0'} z-30 overflow-hidden transition-all duration-300`}>
-              <div className="max-w-7xl mx-auto px-4 md:px-6 flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-1">
+              <div className="max-w-7xl mx-auto">
+              <ScrollStrip className="px-4 md:px-6 gap-4 md:gap-8 py-1" label={t('explore.sections')}>
                 {([
                   { id: 'overview', key: 'explore.overview' },
                   { id: 'cities', key: 'explore.cities' },
@@ -263,7 +265,8 @@ const App: React.FC = () => {
                   <button 
                     key={tab.id}
                     onClick={() => setExploreTab(tab.id as ExploreTab)}
-                    className={`py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
+                    aria-current={exploreTab === tab.id ? 'true' : undefined}
+                    className={`min-h-[44px] py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
                       exploreTab === tab.id 
                         ? 'border-gold text-gold' 
                         : 'border-transparent text-slate-500 hover:text-cedar'
@@ -272,6 +275,7 @@ const App: React.FC = () => {
                     {t(tab.key)}
                   </button>
                 ))}
+              </ScrollStrip>
               </div>
             </div>
 

@@ -117,14 +117,37 @@ export const Navbar: React.FC<NavbarProps> = memo(({
         
         <div className="hidden md:flex flex-1 justify-center px-4 items-center">
           <div className="flex items-center gap-1">
-            {/* More Menu Trigger on the Left */}
+            {/* Visible 5 Items */}
+            <div className="flex gap-1">
+              {visibleItems.map((item) => (
+                <button 
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  aria-label={t(item.key)}
+                  aria-current={activeTab === item.id ? 'page' : undefined}
+                  title={t(item.key)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
+                    activeTab === item.id 
+                      ? 'bg-gold text-white shadow-md' 
+                      : 'text-slate-500 hover:text-cedar hover:bg-white/50'
+                  }`}
+                >
+                  <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden lg:inline">{t(item.key)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="h-4 w-px bg-slate-200 mx-2"></div>
+
+            {/* MSJ-309: main links first, the overflow menu last. */}
             <div className="relative" ref={moreMenuRef}>
               <button
                 onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                className={`p-2 rounded-full transition-all hover:bg-slate-100 ${isMoreMenuOpen ? 'text-gold bg-slate-50' : 'text-slate-500'}`}
-                title={t('nav.more')} aria-label={t('nav.more')} aria-expanded={isMoreMenuOpen}
+                className={`inline-flex items-center gap-1.5 min-w-[44px] min-h-[44px] px-3 rounded-full text-xs font-bold transition-all hover:bg-slate-100 ${isMoreMenuOpen ? 'text-gold-deep bg-slate-50' : 'text-slate-600'}`}
+                title={t('nav.more')} aria-label={t('nav.more')} aria-expanded={isMoreMenuOpen} aria-haspopup="true"
               >
-                <MoreHorizontal className="w-5 h-5" />
+                <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+                <span className="hidden lg:inline">{t('nav.more')}</span>
               </button>
 
               <AnimatePresence>
@@ -141,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
                       initial={{ opacity: 0, y: 10, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute start-0 mt-2 w-64 bg-white rounded-3xl shadow-2xl border border-slate-100 py-3 z-50 grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto no-scrollbar"
+                      className="absolute end-0 mt-2 w-64 bg-white rounded-3xl shadow-2xl border border-slate-100 py-3 z-50 grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto no-scrollbar"
                     >
                       {moreGroups.map((group) => (
                         <div key={group.title} className="py-1">
@@ -164,28 +187,6 @@ export const Navbar: React.FC<NavbarProps> = memo(({
               </AnimatePresence>
             </div>
 
-            <div className="h-4 w-px bg-slate-200 mx-2"></div>
-
-            {/* Visible 5 Items */}
-            <div className="flex gap-1">
-              {visibleItems.map((item) => (
-                <button 
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  aria-label={t(item.key)}
-                  aria-current={activeTab === item.id ? 'page' : undefined}
-                  title={t(item.key)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
-                    activeTab === item.id 
-                      ? 'bg-gold text-white shadow-md' 
-                      : 'text-slate-500 hover:text-cedar hover:bg-white/50'
-                  }`}
-                >
-                  <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden lg:inline">{t(item.key)}</span>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 

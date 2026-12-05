@@ -95,7 +95,8 @@ await journey('3 planner: generate a day-by-day plan', phone, async (page) => {
 
 await journey('4 help chat answers a platform question offline-style', phone, async (page) => {
   await go(page, '/');
-  await page.getByRole('button', { name: 'Open the travel assistant' }).click();
+  // MSJ-309: the button names its mode while AI is off.
+  await page.getByRole('button', { name: 'Travel guide (offline answers)' }).click();
   await page.getByRole('tab', { name: 'Help & support' }).click();
   await page.getByRole('button', { name: 'How do I pay?' }).click();
   await expectVisible(page.getByText(/No payment is taken on the platform yet/), 'local support answer');

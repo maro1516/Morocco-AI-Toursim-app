@@ -3,6 +3,8 @@ import React from 'react';
 import { ReservationItem } from '../types';
 import { X, Calendar, Trash2, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useI18n } from '../services/i18n';
+import { canShowPrice, priceText } from '../services/pricing';
 
 interface ReservationBasketProps {
   isOpen: boolean;
@@ -19,7 +21,9 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
   onRemove,
   onClear
 }) => {
+  const { t } = useI18n();
   const total = reservations.reduce((sum, item) => sum + item.price, 0);
+  const allVerified = reservations.length > 0 && reservations.every((r) => canShowPrice(r));
 
   return (
     <AnimatePresence>
@@ -61,7 +65,7 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
                     <div className="flex-1">
                       <div className="flex justify-between items-start mb-1">
                         <h4 className="font-bold text-slate-900 text-sm">{item.name}</h4>
-                        <span className="font-bold text-slate-900 text-sm">${item.price}</span>
+                        <span className="font-bold text-slate-900 text-sm">{priceText(item, t('price.onRequest'))}</span>
                       </div>
                       <div className="flex items-center gap-2 text-[10px] text-slate-500 mb-2">
                         <span className="uppercase tracking-wider font-bold text-marrakech">{item.category}</span>
@@ -96,7 +100,7 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
               <div className="p-8 bg-slate-50 border-t border-slate-100 space-y-6">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-500 font-medium">Total Amount</span>
-                  <span className="text-2xl font-serif font-bold text-slate-900">${total}</span>
+                  <span className={allVerified ? 'text-2xl font-serif font-bold text-slate-900' : 'text-sm font-semibold text-slate-700'}>{allVerified ? `$${total}` : t('price.byPartner')}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <button 

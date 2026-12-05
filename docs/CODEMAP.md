@@ -201,4 +201,9 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
 | `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |
 | `docs/ENVIRONMENTS.md` · `CONTRIBUTING.md` · `.github/{CODEOWNERS,pull_request_template.md,dependabot.yml}` | Environments, branch/PR flow, repo organisation (MSJ-290) | — |
-
+| `services/pricing.ts` | MSJ-297: `canShowPrice`/`priceText`; seed prices never shown ("Price on request") until a partner confirms one | 20 |
+| `test/pricing.test.ts` · `test/experienceCard.test.tsx` | Failure library: no invented price, rating or review on any card (MSJ-297, MSJ-303) | 60 |
+| `components/ConsentBanner.tsx` | Consent choice; compact bar on phones so the main action stays visible (MSJ-299) | 35 |
+| `components/HeroCarousel.tsx` | Home banner: H1 value proposition + value line, slide name as caption (MSJ-298) | 110 |
+| `docs/ux/2026-12-04-norman-audit.md` | Don Norman audit of the site, score 5/10, MSJ-297..303 | 110 |
+| `.claude/skills/` | Project skills: don-norman-principles-audit, ui-design-review, ui-ux-pro-max (see README there) | - |

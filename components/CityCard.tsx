@@ -7,6 +7,7 @@ import { dataService } from '../services/dataService';
 import { useAuth } from '../hooks/useAuth';
 import { RichText } from './atoms/RichText';
 import { aiService } from '../services/aiService';
+import { useI18n } from '../services/i18n';
 const CityCardMap = lazy(() => import('./CityCardMap'));
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -18,6 +19,7 @@ interface CityCardProps {
 }
 
 export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotification }) => {
+  const { t } = useI18n();
   const { currentUser } = useAuth();
   const isFavorite = Boolean(currentUser?.favorites?.includes(city.id));
   const [isInteractiveMap, setIsInteractiveMap] = useState(false);
@@ -154,14 +156,15 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
           <button 
             onClick={handleGetInsights}
             disabled={isLoadingInsights}
-            className="w-full py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2"
+            // MSJ-301: a solid, readable button; the faint outline read as disabled.
+            className="w-full min-h-[44px] py-2.5 bg-white text-slate-900 hover:bg-gold hover:text-white rounded-xl text-sm font-bold shadow-md transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {isLoadingInsights ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-gold" />
-                {insights ? 'Hide Insights' : 'AI Local Insights'}
+                <Sparkles className="w-4 h-4 text-gold-deep" aria-hidden="true" />
+                {insights ? t('city.insightsHide') : t('city.insights')}
               </>
             )}
           </button>

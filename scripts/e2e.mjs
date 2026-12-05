@@ -73,7 +73,7 @@ await journey('1 home: hero, explore tabs and first-visit tips', phone, async (p
 await journey('2 destinations: deep link opens a city', phone, async (page) => {
   await go(page, '/destinations/fes');
   await expectVisible(page.getByRole('heading', { name: 'Highlights' }), 'city highlights');
-  await expectVisible(page.getByRole('button', { name: /Add to Roadmap|Remove from Roadmap/ }), 'roadmap button');
+  await expectVisible(page.getByRole('button', { name: /Add to trip|Remove from trip/ }), 'roadmap button');
   // MSJ-167: the map loads when scrolled near, with the destination, landmarks and nearby places.
   await page.locator('[data-map-slot]').first().scrollIntoViewIfNeeded();
   await expectVisible(page.getByRole('region', { name: 'Map of Fès and nearby places' }).locator('.leaflet-container'), 'destination map');

@@ -7,6 +7,7 @@ import { dataService } from '../services/dataService';
 import { useAuth } from '../hooks/useAuth';
 import { track } from '../services/telemetry';
 import { useI18n } from '../services/i18n';
+import { canShowPrice } from '../services/pricing';
 
 interface BookingModalProps {
   item: any;
@@ -155,7 +156,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ item, onClose }) => 
                   </div>
                   <div className="flex justify-between items-center text-xl font-bold">
                     <span>{t('booking.total')}</span>
-                    <span className="text-red-600">${total}</span>
+                    <span className={canShowPrice(item) ? 'text-red-600' : 'text-sm font-semibold text-slate-700'}>{canShowPrice(item) ? `$${total}` : t('price.byPartner')}</span>
                   </div>
 
                   <label className="flex items-start gap-3 rounded-2xl border border-slate-200 p-4 cursor-pointer">

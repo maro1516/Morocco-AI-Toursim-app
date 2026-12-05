@@ -55,16 +55,13 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
-        <h1 className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">{t(aiKey('hero.h1', AI_ENABLED))}</h1>
-        {/* MSJ-210: no fade on the first slide at load (it is the largest paint); fade on slide changes only. */}
-        <div key={current} className={`w-full max-w-7xl mx-auto ${changed.current ? 'animate-[fadeUp_0.8s_ease-out]' : ''}`}>
-          <p className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-black text-white mb-4 sm:mb-6 drop-shadow-2xl leading-tight tracking-tight">
-            {t(slide.titleKey)}
-          </p>
-          <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-white/90 font-light max-w-4xl mx-auto drop-shadow-lg mb-8 sm:mb-12">
-            {t(slide.subtitleKey)}
-          </p>
-        </div>
+        {/* MSJ-298: the heading says what the site does; the slide name is only a caption. */}
+        <h1 className="max-w-4xl mx-auto text-4xl sm:text-6xl md:text-7xl font-serif font-black text-white leading-[1.05] tracking-tight drop-shadow-2xl text-balance">
+          {t(aiKey('hero.h1', AI_ENABLED))}
+        </h1>
+        <p className="mt-4 sm:mt-6 mb-8 sm:mb-10 max-w-xl mx-auto text-base sm:text-xl text-white/95 font-normal leading-relaxed drop-shadow-lg">
+          {t('hero.value')}
+        </p>
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
           <button
             onClick={() => setActiveTab?.('planner')}
@@ -87,6 +84,12 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
         )}
       </div>
 
+      {/* MSJ-210: no fade on the first slide at load (largest paint); fade on slide changes only. */}
+      <p key={current} aria-live="off"
+        className={`absolute bottom-[4.25rem] sm:bottom-24 inset-x-4 sm:inset-x-auto sm:start-10 text-center sm:text-start text-sm text-white/90 drop-shadow ${changed.current ? 'animate-[fadeUp_0.8s_ease-out]' : ''}`}>
+        <span className="font-semibold">{t(slide.titleKey)}</span>
+        <span className="text-white/75">: {t(slide.subtitleKey)}</span>
+      </p>
       <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 sm:start-10 sm:translate-x-0 flex gap-0 sm:gap-1">
         {HERO_IMAGES.map((img, i) => (
           <button

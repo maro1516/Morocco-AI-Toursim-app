@@ -6,12 +6,15 @@ import { Stall, Product, User } from '../types';
 import { Search, Filter, Star, ShoppingBag, Heart, ArrowRight, MapPin, Tag, Plus, Edit2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 import { dataService } from '../services/dataService';
+import { useI18n } from '../services/i18n';
+import { priceText } from '../services/pricing';
 
 export const BrowseStalls: React.FC<{ 
   onBook: (item: any) => void, 
   activeRole?: User['role'],
   onShowNotification?: (message: string, type?: any) => void 
 }> = ({ onBook, activeRole = 'user', onShowNotification }) => {
+  const { t } = useI18n();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
@@ -237,7 +240,7 @@ export const BrowseStalls: React.FC<{
                           <div className="text-[10px] font-bold text-gold uppercase tracking-widest mb-1">{product.category}</div>
                           <h4 className="text-lg font-bold text-slate-900">{product.name}</h4>
                         </div>
-                        <div className="text-2xl font-black text-marrakech">${product.price}</div>
+                        <div className="text-sm font-bold text-marrakech text-end">{priceText(product, t('price.onRequest'))}</div>
                       </div>
                       <div className="flex gap-2">
                         {(activeRole === 'admin' || activeRole === 'artisan') && (

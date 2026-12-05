@@ -22,6 +22,7 @@ import { PhotoCredit } from './atoms/PhotoCredit';
 import { openAssistant } from './TravelAssistant';
 
 import { User } from '../types';
+import { priceText } from '../services/pricing';
 
 const DestinationMap = lazy(() => import('./organisms/DestinationMap'));
 // MSJ-249: the interactive map. Loaded only when its slot nears the screen; the reserved box stops layout jumps.
@@ -240,7 +241,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-                <div className="absolute bottom-6 left-6 right-16 text-white">
+                <div className="absolute bottom-6 left-6 right-6 text-white">
                   <div className="flex items-center gap-2 mb-1">
                     <MapPin className="w-4 h-4 text-gold" />
                     <span className="text-xs font-bold uppercase tracking-widest">{city.category}</span>
@@ -249,17 +250,25 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   {/* MSJ-246: one sensory line per destination. */}
                   {senseFor(city.name, lang) && <p className="mt-1 text-sm text-white/90 max-w-xs line-clamp-2">{senseFor(city.name, lang)}</p>}
                 </div>
-                <button 
-                  onClick={() => isInRoadmap ? onRemoveFromRoadmap(city.id!) : onAddToRoadmap(city.id!)}
-                  aria-label={`${isInRoadmap ? t('dest.removeRoadmap') : t('dest.addRoadmap')}: ${city.name}`}
+                {/* MSJ-300: visible label (not an icon alone) and a confirmation that names the trip size. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isInRoadmap) { onRemoveFromRoadmap(city.id!); return; }
+                    onAddToRoadmap(city.id!);
+                    const n = roadmap.length + 1;
+                    onShowNotification?.(n === 1 ? t('dest.tripAddedOne', { city: city.name }) : t('dest.tripAdded', { city: city.name, n: String(n) }), 'success');
+                  }}
+                  aria-label={`${isInRoadmap ? t('dest.removeRoadmap') : t('dest.addTrip')}: ${city.name}`}
                   aria-pressed={isInRoadmap}
-                  className={`absolute top-6 end-6 p-3 rounded-2xl backdrop-blur-md transition-all ${
-                    isInRoadmap 
-                      ? 'bg-cedar text-white shadow-lg shadow-cedar/20' 
-                      : 'bg-white/20 text-white hover:bg-white/40'
+                  className={`absolute top-5 end-5 inline-flex items-center gap-1.5 min-h-[44px] ps-3 pe-4 rounded-full text-sm font-bold shadow-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                    isInRoadmap
+                      ? 'bg-cedar text-white'
+                      : 'bg-white text-slate-900 hover:bg-gold hover:text-white'
                   }`}
                 >
-                  {isInRoadmap ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                  {isInRoadmap ? <Check className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
+                  {isInRoadmap ? t('dest.inTrip') : t('dest.addTrip')}
                 </button>
               </div>
               
@@ -430,7 +439,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                               </div>
                               <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
                               <div className="flex justify-between items-center">
-                                <span className="font-bold text-slate-900 text-sm md:text-base">{place.category === 'Landmark' ? t('dest.landmark') : place.price > 0 ? t('dest.fromPrice', { price: String(place.price) }) : t('dest.free')}</span>
+                                <span className="font-bold text-slate-900 text-sm md:text-base">{place.category === 'Landmark' ? t('dest.landmark') : priceText(place, t('price.onRequest'))}</span>
                                 <div className="flex gap-2">
                                   {place.category !== 'Landmark' && <button 
                                     onClick={() => handleAddReservation(selectedCity, place)}

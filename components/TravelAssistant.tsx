@@ -110,9 +110,27 @@ export const TravelAssistant: React.FC = () => {
     }
   };
 
+  const fabLabel = t(aiKey('chat.fab', AI_ENABLED));
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 120);
+  const [tripBar, setTripBar] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    const onTripBar = (e: Event) => setTripBar(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('mat:tripbar', onTripBar);
+    setTripBar(Boolean(document.querySelector('[data-trip-bar]')));
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('mat:tripbar', onTripBar); };
+  }, []);
+  // The label is a first-view hint: it also folds after a few seconds so it never sits on content for long.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setSettled(true), 6000); return () => window.clearTimeout(id); }, []);
+  const fabCollapsed = scrolled || tripBar || settled;
+
   return (
     <>
       {/* Floating Action Button */}
+      {/* MSJ-309: a visible label on first view that says the mode (offline answers while AI is off,
+          CLAUDE.md rule 6), collapsing to the icon once the page scrolls or the trip bar needs the space. */}
       <motion.button
         id="floating-travel-assistant-btn"
         initial={{ scale: 0 }}
@@ -120,10 +138,13 @@ export const TravelAssistant: React.FC = () => {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(true)}
-        aria-label={t('chat.open')}
-        className="fixed bottom-6 end-6 w-14 h-14 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center z-40 hover:bg-gold transition-colors"
+        aria-label={fabLabel}
+        title={fabLabel}
+        data-collapsed={fabCollapsed ? 'true' : 'false'}
+        className={`fixed bottom-6 end-6 h-14 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center gap-2 z-40 hover:bg-cedar transition-all ${fabCollapsed ? 'w-14' : 'ps-4 pe-5'}`}
       >
-        <Sparkles className="w-6 h-6" />
+        <Sparkles className="w-6 h-6 shrink-0" aria-hidden="true" />
+        {!fabCollapsed && <span className="text-sm font-bold whitespace-nowrap">{fabLabel}</span>}
       </motion.button>
 
       {/* Chat Window */}

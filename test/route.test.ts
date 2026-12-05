@@ -13,6 +13,8 @@ describe('routes', () => {
     expect(parsePath('/unknown/page')).toEqual({ tab: 'notfound' }); // MSJ-165: no soft 404
     expect(pathFor('destinations', { city: 'fes' })).toBe('/destinations/fes');
     expect(pathFor('planner')).toBe('/planner'); // own address since MSJ-171/168
+    expect(parsePath('/map')).toEqual({ tab: 'map' }); // MSJ-209
+    expect(pathFor('map')).toBe('/map');
   });
   it('makes stable slugs', () => {
     expect(slugify('Fès')).toBe('fes');

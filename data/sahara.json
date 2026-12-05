@@ -39,5 +39,63 @@
     "Copy of passport",
     "Basic first-aid kit",
     "Closed shoes"
-  ]
+  ],
+  "translations": {
+    "fr": {
+      "emergency": [
+        "Ambulance et pompiers (Protection civile)",
+        "Police (en ville)",
+        "Gendarmerie royale (zones rurales et désert)",
+        "Urgences depuis un mobile"
+      ],
+      "tips": [
+        "Buvez avant d'avoir soif : prévoyez au moins 3 à 4 litres d'eau par personne et par jour quand il fait chaud.",
+        "Les journées sont chaudes mais les nuits froides, surtout de novembre à mars : emportez une couche chaude.",
+        "Couvrez votre tête et votre nuque ; un chèche (foulard) protège aussi du sable quand le vent se lève.",
+        "Indiquez votre itinéraire et votre heure de retour à votre camp ou à votre riad. Le réseau mobile est irrégulier dans les dunes.",
+        "Pendant une tempête de sable, arrêtez-vous, couvrez votre visage et attendez. Ne roulez pas et ne marchez pas hors de la piste.",
+        "Faites appel à des guides et chauffeurs agréés ; convenez du prix avant de partir."
+      ],
+      "packing": [
+        "Eau (3 à 4 L par jour)",
+        "Crème solaire et lunettes de soleil",
+        "Chapeau ou chèche",
+        "Couche chaude pour la nuit",
+        "Batterie externe",
+        "Lampe frontale",
+        "Espèces en dirhams",
+        "Copie du passeport",
+        "Trousse de premiers secours",
+        "Chaussures fermées"
+      ]
+    },
+    "ar": {
+      "emergency": [
+        "الإسعاف والإطفاء (الوقاية المدنية)",
+        "الشرطة (داخل المدن)",
+        "الدرك الملكي (المناطق القروية والصحراء)",
+        "الطوارئ من الهاتف المحمول"
+      ],
+      "tips": [
+        "اشرب قبل أن تشعر بالعطش: احمل ما لا يقل عن 3 إلى 4 لترات من الماء للشخص في اليوم عند الحر.",
+        "النهار حار والليل بارد، خاصة من نونبر إلى مارس: احمل ملابس دافئة.",
+        "غطِّ رأسك وعنقك؛ والشاش (اللثام) يحميك أيضًا من الرمال عند هبوب الرياح.",
+        "أخبر المخيم أو الرياض بمسارك وموعد عودتك. تغطية الهاتف متقطعة بين الكثبان.",
+        "أثناء العاصفة الرملية توقف وغطِّ وجهك وانتظر. لا تقد ولا تمشِ خارج المسلك.",
+        "استعن بمرشدين وسائقين مرخّصين، واتفق على السعر قبل الانطلاق."
+      ],
+      "packing": [
+        "ماء (3 إلى 4 لترات في اليوم)",
+        "واقي الشمس ونظارات شمسية",
+        "قبعة أو شاش",
+        "ملابس دافئة لليل",
+        "بطارية متنقلة",
+        "مصباح رأسي",
+        "نقود بالدرهم",
+        "نسخة من جواز السفر",
+        "حقيبة إسعافات أولية",
+        "أحذية مغلقة"
+      ]
+    }
+  }
 }

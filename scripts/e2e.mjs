@@ -64,7 +64,11 @@ await journey('1 home: hero, explore tabs and first-visit tips', phone, async (p
   await page.addInitScript(() => localStorage.removeItem('mat_onboarded_v1'));
   await go(page, '/');
   await expectVisible(page.getByRole('heading', { level: 1, name: /^Plan Your Trip to Morocco( with AI)?$/ }), 'H1');
-  await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips');
+  // MSJ-329: on a phone the first screen stays free: the mood chips take a tap before any tip appears.
+  if (await page.getByRole('dialog', { name: 'Pick your places' }).count()) throw new Error('tips cover the first screen on a phone');
+  await page.getByRole('button', { name: /Dunes/ }).first().click({ trial: true });
+  await page.mouse.wheel(0, 700);
+  await expectVisible(page.getByRole('dialog', { name: 'Pick your places' }), 'first-visit tips after scrolling');
   await page.getByRole('button', { name: 'Skip' }).first().click();
   await page.getByRole('button', { name: 'City Guides' }).first().click();
   await scan(page, 'home');
@@ -73,7 +77,7 @@ await journey('1 home: hero, explore tabs and first-visit tips', phone, async (p
 await journey('2 destinations: deep link opens a city', phone, async (page) => {
   await go(page, '/destinations/fes');
   await expectVisible(page.getByRole('heading', { name: 'Highlights' }), 'city highlights');
-  await expectVisible(page.getByRole('button', { name: /Add to Roadmap|Remove from Roadmap/ }), 'roadmap button');
+  await expectVisible(page.getByRole('button', { name: /Add to trip|Remove from trip/ }), 'roadmap button');
   // MSJ-167: the map loads when scrolled near, with the destination, landmarks and nearby places.
   await page.locator('[data-map-slot]').first().scrollIntoViewIfNeeded();
   await expectVisible(page.getByRole('region', { name: 'Map of Fès and nearby places' }).locator('.leaflet-container'), 'destination map');
@@ -95,7 +99,8 @@ await journey('3 planner: generate a day-by-day plan', phone, async (page) => {
 
 await journey('4 help chat answers a platform question offline-style', phone, async (page) => {
   await go(page, '/');
-  await page.getByRole('button', { name: 'Open the travel assistant' }).click();
+  // MSJ-309: the button names its mode while AI is off.
+  await page.getByRole('button', { name: 'Travel guide (offline answers)' }).click();
   await page.getByRole('tab', { name: 'Help & support' }).click();
   await page.getByRole('button', { name: 'How do I pay?' }).click();
   await expectVisible(page.getByText(/No payment is taken on the platform yet/), 'local support answer');
@@ -168,6 +173,14 @@ await journey('10 feedback dialog opens from the footer and validates (nothing i
   await page.locator('footer').getByRole('button', { name: 'Rate Morocco AI Tour' }).click();
   const dlg = page.getByRole('dialog', { name: 'How is Morocco AI Tour working for you?' });
   await expectVisible(dlg, 'feedback dialog');
+  // MSJ-351: nothing (the assistant button) may sit over the dialog: its Send button is hit-testable along its whole width.
+  const covered = await page.evaluate(() => {
+    const d = document.querySelector('[role="dialog"][aria-modal="true"]');
+    const b = [...d.querySelectorAll('button')].find((x) => /send feedback/i.test(x.textContent || ''));
+    const r = b.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].filter((f) => !b.contains(document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2))).length;
+  });
+  if (covered) throw new Error('something covers the Send feedback button (MSJ-351)');
   await dlg.getByRole('button', { name: 'Send feedback' }).click();
   await expectVisible(dlg.getByRole('alert').filter({ hasText: 'Pick a rating' }), 'rating required');
   // The page behind the dimmed overlay is scanned on its own in journey 1.
@@ -251,8 +264,9 @@ await journey('14 map: home card → starter chip → dates → ask the map → 
   await page.locator('[data-where-to]').click();
   await page.waitForURL('**/destinations');
   await page.locator('[data-explore-map]').scrollIntoViewIfNeeded();
-  await page.getByRole('button', { name: 'Desert' }).click();
-  await expectVisible(page.getByRole('list', { name: 'Interactive map of Morocco' }).getByRole('button', { name: 'Merzouga' }), 'starter answer');
+  await page.getByRole('button', { name: 'Desert', exact: true }).click();
+  // MSJ-307: the cards below the map are the one city list; a map answer narrows them.
+  await expectVisible(page.locator('#dest-grid').getByRole('heading', { name: 'Merzouga' }), 'starter answer');
   await page.getByRole('button', { name: 'This weekend' }).click();
   await page.getByRole('button', { name: 'One more traveller' }).click();
   await expectVisible(page.getByText('3 travellers'), 'traveller count');
@@ -263,11 +277,79 @@ await journey('14 map: home card → starter chip → dates → ask the map → 
   await page.getByRole('button', { name: 'Add this route to my trip' }).click();
   await expectVisible(page.locator('ol li', { hasText: 'Fès' }), 'route in my trip');
   await page.getByRole('region', { name: 'Interactive map of Morocco' }).scrollIntoViewIfNeeded();
-  // The city list under the map (the marker is a button too, but the list works offline and without tiles).
-  await page.getByRole('list', { name: 'Interactive map of Morocco' }).getByRole('button', { name: 'Fès', exact: true }).click();
+  // MSJ-307: the map has no name list any more (the cards are the list); markers work without tiles.
+  await page.locator('.leaflet-marker-icon[title="Fès"]').first().dispatchEvent('click');
   await expectVisible(page.getByRole('article', { name: 'Fès' }), 'guide card');
   await expectVisible(page.getByRole('button', { name: 'In my trip' }), 'city already in trip');
   await scan(page, 'map');
+});
+
+// MSJ-307: one city list with filters, 12 cards first, a sticky trip bar that leads to the route.
+await journey('15 destinations (MSJ-307): filter → add to trip → sticky bar → route', phone, async (page) => {
+  await page.addInitScript(() => localStorage.removeItem('mat_roadmap_v1'));
+  await go(page, '/destinations');
+  const grid = page.locator('#dest-grid');
+  const count = async () => grid.locator(':scope > *').count();
+  if ((await count()) !== 12) throw new Error(`expected 12 cards first, got ${await count()}`);
+  await expectVisible(page.getByRole('button', { name: /^Show all \d+ destinations$/ }), 'show all');
+  await page.getByRole('group', { name: 'Type of place' }).getByRole('button', { name: /^Coast \d+$/ }).click();
+  await expectVisible(grid.getByRole('heading', { name: 'Essaouira' }), 'coast filter');
+  await page.getByRole('group', { name: 'Type of place' }).getByRole('button', { name: /^All \d+$/ }).click();
+  if (await page.locator('[data-trip-bar]').count()) throw new Error('trip bar shown with an empty trip');
+  await grid.getByRole('button', { name: 'Add to trip: Fès' }).click();
+  await grid.getByRole('button', { name: 'Add to trip: Marrakech' }).click();
+  await expectVisible(page.getByText('Your trip: 2 cities'), 'sticky trip bar');
+  await page.getByRole('button', { name: /See route/ }).click();
+  await expectVisible(page.locator('#trip-route li', { hasText: 'Marrakech' }), 'route has the card city');
+  await scan(page, 'destinations');
+});
+
+// MSJ-308: booking an activity is a request, not a purchase: "Requests" in the header, no checkout, no total.
+await journey('16 book an activity (MSJ-308): add to requests → Requests (1) → sign in to send, no checkout', phone, async (page) => {
+  // Clear the list once (not on the reload below, which checks the list is kept).
+  await page.addInitScript(() => { if (!sessionStorage.getItem('e2e_req')) { localStorage.removeItem('mat_requests_v1'); sessionStorage.setItem('e2e_req', '1'); } });
+  await go(page, '/destinations/marrakech');
+  await page.getByRole('button', { name: /^Add to requests: / }).first().click();
+  const header = page.getByRole('button', { name: 'Requests (1)' });
+  await expectVisible(header, 'header Requests (1)');
+  await page.getByRole('button', { name: 'Close' }).first().click();
+  await header.click();
+  const panel = page.getByRole('dialog', { name: 'Your requests' });
+  await expectVisible(panel.getByText('Price on request'), 'no seed price');
+  await expectVisible(panel.getByRole('button', { name: 'Sign in to send' }), 'sign-in to send');
+  const text = await panel.innerText();
+  if (/checkout|pay now|total amount|total due|basket|\$\s?\d/i.test(text)) throw new Error(`purchase wording in the requests panel: ${text.slice(0, 200)}`);
+  await scan(page, 'requests');
+  // Kept on this device: a reload does not lose the list.
+  await page.reload({ waitUntil: 'networkidle' });
+  await expectVisible(page.getByRole('button', { name: 'Requests (1)' }), 'requests kept after reload');
+});
+
+await journey('17 map page (MSJ-209): list beside the map → pick → card → add its city; Arabic, no sideways scroll', phone, async (page) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('e2e_map')) { localStorage.removeItem('mat_roadmap_v1'); sessionStorage.setItem('e2e_map', '1'); } });
+  await go(page, '/map');
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'Map of Morocco' }), 'map page title');
+  const list = page.getByRole('list', { name: 'Places on the map' });
+  await expectVisible(list, 'list of places');
+  if ((await list.getByRole('button').count()) < 10) throw new Error('the list beside the map is nearly empty');
+  await page.getByRole('button', { name: /^Cities \(\d+\)$/ }).click();
+  await page.getByRole('checkbox', { name: 'Only list what the map shows' }).uncheck();
+  const row = list.getByRole('button').first();
+  await row.click();
+  if ((await row.getAttribute('aria-pressed')) !== 'true') throw new Error('the picked row is not marked as selected');
+  const card = page.getByRole('article');
+  await card.getByRole('button', { name: 'Add to my trip' }).click();
+  await expectVisible(card.getByRole('button', { name: 'In my trip' }), 'city added to the trip');
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  if (wide) throw new Error('the map page scrolls sideways on a phone');
+  await scan(page, 'map page');
+  await page.evaluate(() => localStorage.setItem('mat_lang', 'ar'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await expectVisible(page.getByRole('heading', { level: 1, name: 'خريطة المغرب' }), 'Arabic map page');
+  if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('Arabic map page is not right-to-left');
+  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('the Arabic map page scrolls sideways');
+  await scan(page, 'map page (Arabic)');
+  await page.evaluate(() => localStorage.setItem('mat_lang', 'en'));
 });
 
 await browser.close();

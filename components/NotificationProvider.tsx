@@ -157,6 +157,7 @@ const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (i
 };
 
 export const NotificationBell: React.FC = () => {
+  const { t } = useI18n();
   const { unreadCount, notifications, markAsRead, clearAll } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useMenu('notifications', isOpen, setIsOpen);
@@ -166,7 +167,7 @@ export const NotificationBell: React.FC = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        aria-label="Notifications"
+        aria-label={t('notif.title')}
         className="relative p-2 text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
       >
         <Bell className="w-5 h-5" />
@@ -197,13 +198,13 @@ export const NotificationBell: React.FC = () => {
                     onClick={() => notifications.forEach(n => markAsRead(n.id))}
                     className="text-[10px] font-bold text-gold hover:text-cedar uppercase tracking-wider transition-colors"
                   >
-                    Mark all read
+                    {t('notif.markRead')}
                   </button>
                   <button 
                     onClick={clearAll}
                     className="text-[10px] font-bold text-slate-400 hover:text-slate-600 uppercase tracking-wider transition-colors"
                   >
-                    Clear All
+                    {t('notif.clear')}
                   </button>
                 </div>
               </div>
@@ -213,8 +214,8 @@ export const NotificationBell: React.FC = () => {
                     <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
                       <Bell className="w-8 h-8 text-slate-200" />
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 mb-1">All caught up!</h4>
-                    <p className="text-xs text-slate-400">No new notifications at the moment.</p>
+                    <h4 className="text-sm font-bold text-slate-900 mb-1">{t('notif.emptyTitle')}</h4>
+                    <p className="text-xs text-slate-600">{t('notif.emptyText')}</p>
                   </div>
                 ) : (
                   notifications.map((notif) => (
@@ -254,13 +255,7 @@ export const NotificationBell: React.FC = () => {
                   ))
                 )}
               </div>
-              {notifications.length > 0 && (
-                <div className="p-4 bg-slate-50/50 border-t border-slate-100 text-center">
-                  <button className="text-[10px] font-bold text-slate-500 hover:text-slate-900 uppercase tracking-widest transition-colors">
-                    View All Activity
-                  </button>
-                </div>
-              )}
+              {/* MSJ-205: the "View All Activity" button had no action; removed. */}
             </motion.div>
           </>
         )}

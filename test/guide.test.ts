@@ -45,6 +45,15 @@ describe('offline guide', () => {
     expect(new Set(it.itinerary.map((d) => d.location))).toEqual(new Set(['Marrakech', 'Essaouira', 'Fès']));
   });
 
+  it('business trip: the hours available set how many things fit in a day (MSJ-205)', () => {
+    const plan = (hours: number, business = true) => guideItinerary({ duration: 2, interests: [], budget: 'mid', season: 'spring', roadmapCities: ['Marrakech'], style: 'business', isBusinessTrip: business, businessHours: hours });
+    const things = (hours: number, business?: boolean) => plan(hours, business).itinerary[0].activities.length;
+    expect(things(2)).toBeLessThan(things(8));
+    expect(things(4)).toBe(2); // the old fixed value for a business day
+    expect(things(8)).toBeLessThanOrEqual(4);
+    expect(things(1, false)).toBe(things(8, false)); // leisure trips ignore the slider
+  });
+
   it('searches by region, tag and name', () => {
     expect(guideSearch('Souss').map((c) => c.name)).toContain('Agadir');
     expect(guideSearch('kitesurf').map((c) => c.name)).toContain('Dakhla');

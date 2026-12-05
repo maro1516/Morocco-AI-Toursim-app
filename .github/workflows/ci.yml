@@ -24,11 +24,19 @@ jobs:
       - run: npm run build
       - run: npm run audit:seo
       - run: npx playwright install --with-deps chromium
-      - name: End-to-end journeys (local preview)
+      - name: End-to-end journeys + no invented numbers (local preview)
         run: |
           npx vite preview --port 4173 &
           npx wait-on http://localhost:4173
           node scripts/e2e.mjs
+          # MSJ-305: phone crawl of every public page; fails on an invented price, rating, review or availability.
+          CRAWL_BASE=http://localhost:4173 CRAWL_LOCAL_ONLY=1 CRAWL_ONLY=invented-number node scripts/site-crawl.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-crawl-report
+          path: site-crawl-report.json
+          if-no-files-found: ignore
   # MSJ-291: database rules (RLS, IAM, guards) replayed on a throwaway Postgres 16 for every PR.
   database:
     runs-on: ubuntu-latest

@@ -6,6 +6,8 @@ import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { reportError } from '../services/telemetry';
 import { Expense, User } from '../types';
+import { money } from '../services/i18nBusiness';
+import { getLang } from '../services/i18n';
 
 /** A horizontal drag this far (px) decides the claim. */
 export const SWIPE_THRESHOLD_PX = 96;
@@ -89,14 +91,14 @@ const ClaimCard: React.FC<ClaimProps> = ({ claim, checked, busy, onToggle, onDec
             <p className="text-sm text-slate-500">{claim.category} · {claim.date}</p>
             <p className="mt-1 text-xs font-semibold text-slate-500">{stageLabel(claim)}</p>
           </div>
-          <p className="shrink-0 font-bold text-slate-900">{claim.amount} {claim.currency}</p>
+          <p className="shrink-0 font-bold tabular-nums text-slate-900">{money(claim.amount, claim.currency, getLang())}</p>
         </div>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => onDecide(true)}
             disabled={busy}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="flex flex-1 items-center justify-center gap-2 min-h-[44px] rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Approve
           </button>
@@ -104,7 +106,7 @@ const ClaimCard: React.FC<ClaimProps> = ({ claim, checked, busy, onToggle, onDec
             type="button"
             onClick={() => onDecide(false)}
             disabled={busy}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="flex flex-1 items-center justify-center gap-2 min-h-[44px] rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <XCircle className="h-4 w-4" aria-hidden="true" /> Reject
           </button>
@@ -184,10 +186,10 @@ export const ApprovalSettings: React.FC<{ user: User; onShowNotification?: Notif
             step={1}
             value={limit}
             onChange={(e) => setLimit(e.target.value)}
-            className="w-40 rounded-xl border border-slate-200 px-3 py-2"
+            className="min-h-[44px] w-40 rounded-xl border border-slate-200 px-3 py-2"
           />
           <button type="button" onClick={saveLimit} disabled={saving}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+            className="min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
             {saving ? 'Saving…' : 'Save limit'}
           </button>
         </div>
@@ -316,15 +318,15 @@ export const ApprovalInbox: React.FC<InboxProps> = ({ user, onShowNotification }
               <>
                 <span className="text-sm text-slate-500">{selected.size} selected</span>
                 <button type="button" disabled={busy} onClick={() => decide([...selected], true)}
-                  className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+                  className="min-h-[44px] rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
                   Approve selected
                 </button>
                 <button type="button" disabled={busy} onClick={() => decide([...selected], false)}
-                  className="rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-700 disabled:opacity-50">
+                  className="min-h-[44px] rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-700 disabled:opacity-50">
                   Reject selected
                 </button>
                 <button type="button" onClick={() => setSelected(new Set())}
-                  className="text-sm font-semibold text-slate-500 underline">
+                  className="min-h-[44px] px-2 text-sm font-semibold text-slate-600 underline">
                   Clear
                 </button>
               </>
@@ -347,7 +349,7 @@ export const ApprovalInbox: React.FC<InboxProps> = ({ user, onShowNotification }
 
       {finance && (
         <details className="mt-8 rounded-2xl border border-slate-200 p-4">
-          <summary className="cursor-pointer text-sm font-bold text-slate-900">Approval rules and approvers</summary>
+          <summary className="min-h-[44px] cursor-pointer content-center text-sm font-bold text-slate-900">Approval rules and approvers</summary>
           <div className="mt-4">
             <ApprovalSettings user={user} onShowNotification={onShowNotification} />
           </div>

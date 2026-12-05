@@ -17,6 +17,10 @@
       {
         "source": "/planner",
         "destination": "/index.html"
+      },
+      {
+        "source": "/map",
+        "destination": "/index.html"
       }
     ],
     "headers": [

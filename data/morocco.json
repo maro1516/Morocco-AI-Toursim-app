@@ -106,6 +106,17 @@
           "lng": -8.0033
         },
         "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Marrakech_Majorelle_Garden_2011.jpg?width=720"
+      },
+      {
+        "id": "p-mar-oukaimeden",
+        "name": "Oukaïmeden ski area",
+        "description": "Morocco's highest ski area, in the High Atlas about 80 km south of Marrakech, with lifts above 3,200 m. Snow is natural and varies from year to year, and lift service has changed over the years, so check conditions before you go. Best months are usually January to mid-February.",
+        "price": 0,
+        "category": "Landmark",
+        "coordinates": {
+          "lat": 31.2,
+          "lng": -7.9
+        }
       }
     ],
     "region": "Marrakech-Safi",
@@ -1092,7 +1103,7 @@
     "slug": "ifrane",
     "category": "Mountain Town",
     "region": "Fès-Meknès",
-    "description": "Alpine-style town in the Middle Atlas, a ski and forest getaway.",
+    "description": "Alpine-style town in the Middle Atlas, known for cedar forests and cool, snowy winters.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ifrane_City_Morocco.jpg?width=960",
     "coordinates": {
       "lat": 33.5228,
@@ -1105,7 +1116,7 @@
     ],
     "highlights": [
       "Stone lion",
-      "Michlifen ski area",
+      "Michlifen forest and plateau",
       "Cedar forests"
     ],
     "places": []
@@ -1460,7 +1471,15 @@
       "Paradise Valley",
       "Surf schools"
     ],
-    "places": []
+    "places": [
+      {
+        "id": "p-tag-anchor",
+        "name": "Anchor Point surf break",
+        "description": "A long right-hand point break just north of Taghazout village, a short walk from the town. It works best from September to March on northwest swell, at mid to high tide, and is aimed at confident surfers.",
+        "price": 0,
+        "category": "Landmark"
+      }
+    ]
   },
   {
     "id": "sif-31",

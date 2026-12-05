@@ -7,6 +7,7 @@ import { Avatar } from './atoms/Avatar';
 import { AccountData } from './AccountData';
 import { PassportStamps } from './PassportStamps';
 import { ExplorerRank } from './ExplorerRank';
+import { ExplorerQuests } from './ExplorerQuests';
 import { useExplorerData } from '../hooks/useExplorerData';
 
 const STYLES: { id: NonNullable<TravellerProfile['travelStyle']>; label: string }[] = [
@@ -95,6 +96,7 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
       </header>
       {/* MSJ-245: stamps from this traveller's own saves and trips. */}
       <ExplorerRank data={explorer} />
+      <ExplorerQuests data={explorer} />
       <PassportStamps data={explorer} />
 
       <form onSubmit={save} className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 md:p-8 space-y-6">

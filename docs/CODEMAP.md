@@ -9,7 +9,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
 | `components/AuditManagement.tsx` | Audit log viewer | 384 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
-| `components/BazaarSection.tsx` | Bazaar marketplace section | 348 |
+| `components/BazaarSection.tsx` | Bazaar stalls and products; "Request" opens the booking request (MSJ-328); join-the-network application; all strings in i18n EN/FR/AR (MSJ-205) | 340 |
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
 | `components/BrowseStalls.tsx` | Stall directory and filters | 316 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
@@ -24,7 +24,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/cityFilters.ts` | MSJ-307: `typeOf` (category → imperial/historic/desert/coast/mountain), `applyPlaceFilters`, `placeFilterCounts`, `FIRST_PAGE` | 55 |
 | `components/EcoTour.tsx` | EcoTour UI | 167 |
 | `components/FlightStatus.tsx` | FlightStatus UI | 264 |
-| `components/Footer.tsx` | Footer, newsletter, social banners | 561 |
+| `components/Footer.tsx` | Footer links, legal row, About and Host-a-stall modals (honest copy, i18n EN/FR/AR, MSJ-205), feedback dialog | 330 |
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |

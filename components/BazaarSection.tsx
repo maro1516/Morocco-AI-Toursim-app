@@ -2,13 +2,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Stall } from '../types';
-import { Star, ClipboardList, ArrowLeft, Heart, Users, ShieldCheck, CheckCircle2, Check, Sparkles } from 'lucide-react';
+import { ClipboardList, ArrowLeft, Heart, Users, ShieldCheck, CheckCircle2, Check, X } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useStalls } from '../hooks/useStalls';
 import { track } from '../services/telemetry';
 import { SmartImage } from './SmartImage';
 import { dataService } from '../services/dataService';
-import { useI18n } from '../services/i18n';
+import { useI18n, type Key } from '../services/i18n';
 import { priceText } from '../services/pricing';
 
 export const BazaarSection: React.FC<{ 
@@ -33,7 +33,7 @@ export const BazaarSection: React.FC<{
   const handleStartSubscription = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!businessName || !contactEmail || !craftDescription) {
-      onShowNotification?.('Please fill out all fields', 'error');
+      onShowNotification?.(t('bazaar.fillAll'), 'error');
       return;
     }
     setIsSubmitting(true);
@@ -48,7 +48,7 @@ export const BazaarSection: React.FC<{
       setContactEmail('');
       setCraftDescription('');
     } catch (err) {
-      onShowNotification?.(err instanceof Error ? err.message : 'Could not submit the application.', 'error');
+      onShowNotification?.(err instanceof Error ? err.message : t('host.error'), 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -57,13 +57,13 @@ export const BazaarSection: React.FC<{
   const handleToggleFavorite = async (e: React.MouseEvent, itemId: string) => {
     e.stopPropagation();
     if (!currentUser) {
-      onShowNotification?.('Please sign in to save favorites', 'info');
+      onShowNotification?.(t('bazaar.signInFav'), 'info');
       return;
     }
     try {
       await dataService.toggleFavorite(itemId);
     } catch (err) {
-      onShowNotification?.(err instanceof Error ? err.message : 'Could not update favourites.', 'error');
+      onShowNotification?.(err instanceof Error ? err.message : t('bazaar.favError'), 'error');
     }
   };
 
@@ -84,14 +84,15 @@ export const BazaarSection: React.FC<{
           >
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
               <div>
-                <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">Grand Bazaar</h2>
-                <p className="text-slate-600">Connect directly with Morocco's finest artisans.</p>
+                <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">{t('bazaar.title')}</h2>
+                <p className="text-slate-600">{t('bazaar.subtitle')}</p>
               </div>
               <button 
+                type="button"
                 onClick={() => setShowJoinModal(true)}
-                className="flex items-center gap-2 bg-cedar text-white px-6 py-3 rounded-2xl font-bold hover:bg-gold transition-all shadow-lg shadow-cedar/20"
+                className="btn-secondary"
               >
-                <Users className="w-5 h-5" /> Join the Network
+                <Users className="w-5 h-5" aria-hidden="true" /> {t('bazaar.join')}
               </button>
             </div>
             
@@ -112,8 +113,11 @@ export const BazaarSection: React.FC<{
                   </div>
                   <div className="p-8 w-2/3 relative">
                     <button 
+                      type="button"
                       onClick={(e) => handleToggleFavorite(e, stall.id)}
-                      className={`absolute top-6 right-6 p-2 rounded-full transition-all ${
+                      aria-label={`${t('bazaar.save')}: ${stall.name}`}
+                      aria-pressed={isFavorite(stall.id)}
+                      className={`absolute top-4 end-4 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-all ${
                         isFavorite(stall.id) ? 'bg-marrakech text-white' : 'bg-slate-100 text-slate-400 hover:text-marrakech'
                       }`}
                     >
@@ -124,7 +128,7 @@ export const BazaarSection: React.FC<{
                     </div>
                     <p className="text-slate-500 text-sm mb-4 line-clamp-2">{stall.description}</p>
                     <div className="flex flex-wrap gap-2">
-                      <span className="text-[10px] uppercase font-bold bg-slate-100 px-3 py-1 rounded-full text-slate-600">Verified Artisan</span>
+                      <span className="text-xs font-bold bg-slate-100 px-3 py-1 rounded-full text-slate-700">{t('bazaar.reviewed')}</span>
                     </div>
                   </div>
                 </motion.div>
@@ -140,10 +144,11 @@ export const BazaarSection: React.FC<{
             transition={{ duration: 0.3 }}
           >
             <button 
+              type="button"
               onClick={() => setSelectedStall(null)}
-              className="flex items-center gap-2 text-slate-600 mb-8 hover:text-gold transition-colors"
+              className="inline-flex min-h-[44px] items-center gap-2 text-slate-600 mb-8 hover:text-gold transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" /> Back to Bazaar
+              <ArrowLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" /> {t('bazaar.back')}
             </button>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
@@ -151,14 +156,13 @@ export const BazaarSection: React.FC<{
                 <SmartImage src={selectedStall.image} alt={selectedStall.name} className="w-full rounded-3xl shadow-xl aspect-square object-cover mb-6" />
                 <h2 className="text-4xl font-serif font-bold mb-4">{selectedStall.name}</h2>
                 <div className="p-6 bg-gold/5 rounded-2xl border border-gold/10 mb-6">
-                  <div className="text-sm font-bold text-cedar mb-1">Owner</div>
+                  <div className="text-sm font-bold text-cedar mb-1">{t('bazaar.owner')}</div>
                   <div className="text-lg font-bold text-slate-900">{selectedStall.owner}</div>
-                  <p className="text-sm text-slate-600 mt-2">Specializing in ancestral techniques passed down through generations.</p>
                 </div>
               </div>
 
               <div className="lg:col-span-2">
-                <h3 className="text-2xl font-bold mb-8">Crafted Works</h3>
+                <h3 className="text-2xl font-bold mb-8">{t('bazaar.works')}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {selectedStall.products.map((product) => (
                     <div 
@@ -168,8 +172,11 @@ export const BazaarSection: React.FC<{
                       <div className="relative overflow-hidden rounded-xl mb-4">
                         <SmartImage src={product.image} alt={product.name} className="w-full aspect-video object-cover transition-transform group-hover:scale-105" />
                         <button 
+                          type="button"
                           onClick={(e) => handleToggleFavorite(e, product.id)}
-                          className={`absolute top-3 right-3 p-2 backdrop-blur rounded-full transition-all ${
+                          aria-label={`${t('bazaar.save')}: ${product.name}`}
+                          aria-pressed={isFavorite(product.id)}
+                          className={`absolute top-2 end-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center backdrop-blur rounded-full transition-all ${
                             isFavorite(product.id) ? 'bg-marrakech text-white' : 'bg-white/80 text-slate-400 hover:text-marrakech'
                           }`}
                         >
@@ -214,46 +221,41 @@ export const BazaarSection: React.FC<{
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="bazaar-join-title"
               className="relative w-full max-w-2xl bg-white rounded-[40px] shadow-2xl overflow-hidden flex flex-col md:flex-row"
             >
               <div className="w-full md:w-2/5 bg-cedar p-10 text-white flex flex-col justify-between">
                 <div>
                   <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mb-6">
-                    <ShieldCheck className="w-6 h-6 text-gold" />
+                    <ShieldCheck className="w-6 h-6 text-gold" aria-hidden="true" />
                   </div>
-                  <h3 className="text-3xl font-serif font-bold mb-4">Join the Tour Network</h3>
-                  <p className="text-white/70 text-sm leading-relaxed mb-8">
-                    Empower your business and connect with global travelers seeking authentic Moroccan experiences.
-                  </p>
+                  <h3 id="bazaar-join-title" className="text-3xl font-serif font-bold mb-4">{t('bazaar.joinTitle')}</h3>
+                  <p className="text-white/80 text-sm leading-relaxed mb-8">{t('bazaar.joinText')}</p>
                   
                   <div className="space-y-4">
-                    <div className="flex items-center gap-3 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-gold" />
-                      <span>Verified Badge</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-gold" />
-                      <span>Direct Booking Tools</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-gold" />
-                      <span>Analytics Dashboard</span>
-                    </div>
+                    {(['bazaar.benefit1', 'bazaar.benefit2', 'bazaar.benefit3'] as const).map((k) => (
+                      <div key={k} className="flex items-center gap-3 text-sm">
+                        <CheckCircle2 className="w-4 h-4 text-gold" aria-hidden="true" />
+                        <span>{t(k)}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
                 
                 <div className="mt-12 pt-8 border-t border-white/10">
-                  <div className="text-xs font-bold text-gold uppercase tracking-widest mb-2">Applying is free</div>
-                  <div className="text-sm text-white/70">Seller pricing is announced before public launch.</div>
+                  <div className="text-xs font-bold text-gold uppercase tracking-widest mb-2">{t('bazaar.free')}</div>
+                  <div className="text-sm text-white/80">{t('bazaar.pricingLater')}</div>
                 </div>
               </div>
 
               <div className="w-full md:w-3/5 p-10 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-center mb-8">
-                    <h4 className="text-xl font-bold">Registration</h4>
-                    <button onClick={() => { setShowJoinModal(false); setIsSuccess(false); }} className="text-slate-400 hover:text-slate-600 transition-colors">
-                      <ArrowLeft className="w-5 h-5" />
+                    <h4 className="text-xl font-bold">{t('bazaar.registration')}</h4>
+                    <button type="button" onClick={() => { setShowJoinModal(false); setIsSuccess(false); }} aria-label={t('common.close')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-slate-500 hover:text-slate-700 transition-colors">
+                      <X className="w-5 h-5" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -266,34 +268,34 @@ export const BazaarSection: React.FC<{
                       <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-200 shadow-sm">
                         <Check className="w-8 h-8" />
                       </div>
-                      <h4 className="text-2xl font-serif font-bold text-slate-900">Application received</h4>
-                      <p className="text-sm text-slate-500 max-w-sm mx-auto">
-                        We review every {registrationType} before the stall goes live in the Bazaar, and will reply by email.
-                      </p>
+                      <h4 className="text-2xl font-serif font-bold text-slate-900">{t('host.received')}</h4>
+                      <p className="text-sm text-slate-600 max-w-sm mx-auto">{t('bazaar.receivedText')}</p>
                       <button 
+                        type="button"
                         onClick={() => { setShowJoinModal(false); setIsSuccess(false); }}
-                        className="mt-6 px-6 py-3 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition shadow-md shadow-emerald-600/10 text-xs"
+                        className="btn-secondary mt-6"
                       >
-                        Go back to marketplace
+                        {t('bazaar.back')}
                       </button>
                     </motion.div>
                   ) : (
                     <form onSubmit={handleStartSubscription} className="space-y-6">
                       <div>
-                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">I am a...</label>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div id="bazaar-kind-label" className="block text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">{t('bazaar.iAm')}</div>
+                        <div role="group" aria-labelledby="bazaar-kind-label" className="grid grid-cols-3 gap-3">
                           {(['artisan', 'business', 'guide'] as const).map((type) => (
                             <button
                               key={type}
                               type="button"
                               onClick={() => setRegistrationType(type)}
-                              className={`py-3 rounded-xl border text-xs font-bold transition-all capitalize ${
+                              aria-pressed={registrationType === type}
+                              className={`min-h-[44px] rounded-xl border text-xs font-bold transition-all ${
                                 registrationType === type 
                                   ? 'bg-gold border-gold text-white shadow-md' 
-                                  : 'bg-white border-slate-100 text-slate-500 hover:border-gold/40'
+                                  : 'bg-white border-slate-200 text-slate-600 hover:border-gold/40'
                               }`}
                             >
-                              {type}
+                              {t(`bazaar.kind.${type}` as Key)}
                             </button>
                           ))}
                         </div>
@@ -303,7 +305,8 @@ export const BazaarSection: React.FC<{
                         <input 
                           type="text" 
                           required
-                          placeholder="Business/Stall Name" 
+                          placeholder={t('bazaar.namePh')}
+                          aria-label={t('bazaar.namePh')}
                           value={businessName}
                           onChange={(e) => setBusinessName(e.target.value)}
                           className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all text-sm text-slate-800"
@@ -311,14 +314,16 @@ export const BazaarSection: React.FC<{
                         <input 
                           type="email" 
                           required
-                          placeholder="Contact Email" 
+                          placeholder={t('bazaar.emailPh')}
+                          aria-label={t('bazaar.emailPh')}
                           value={contactEmail}
                           onChange={(e) => setContactEmail(e.target.value)}
                           className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:border-gold transition-all text-sm text-slate-800"
                         />
                         <textarea 
                           required
-                          placeholder="Tell us about your craft/service..." 
+                          placeholder={t('bazaar.descPh')}
+                          aria-label={t('bazaar.descPh')}
                           rows={3}
                           value={craftDescription}
                           onChange={(e) => setCraftDescription(e.target.value)}
@@ -330,13 +335,11 @@ export const BazaarSection: React.FC<{
                         <button 
                           type="submit"
                           disabled={isSubmitting}
-                          className="w-full bg-gold text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-cedar transition-all shadow-lg shadow-gold/20 disabled:opacity-50"
+                          className="btn-primary w-full disabled:opacity-50"
                         >
-                          <CheckCircle2 className="w-5 h-5" /> {isSubmitting ? 'Submitting…' : 'Apply to join'}
+                          <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> {isSubmitting ? t('host.submitting') : t('bazaar.apply')}
                         </button>
-                        <p className="text-[10px] text-center text-slate-400 mt-4">
-                          By joining, you agree to our Terms of Service and Privacy Policy. Direct micro-transactions.
-                        </p>
+                        <p className="text-xs text-center text-slate-600 mt-4">{t('bazaar.legal')}</p>
                       </div>
                     </form>
                   )}

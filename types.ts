@@ -169,6 +169,11 @@ export interface Expense {
   approvalPath?: 'manager' | 'finance' | 'manager_finance';
   approvalStep?: 'manager' | 'finance' | null;
   approverId?: string | null;
+  /** MSJ-222: cost centre or project (ERP code) the claim is charged to. */
+  costCentreId?: string | null;
+  costCentreCode?: string | null;
+  /** MSJ-221: per diem and mileage claims are computed by the database. */
+  kind?: 'standard' | 'per_diem' | 'mileage';
 }
 
 export interface VirtualCard {

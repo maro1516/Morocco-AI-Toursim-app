@@ -173,6 +173,14 @@ await journey('10 feedback dialog opens from the footer and validates (nothing i
   await page.locator('footer').getByRole('button', { name: 'Rate Morocco AI Tour' }).click();
   const dlg = page.getByRole('dialog', { name: 'How is Morocco AI Tour working for you?' });
   await expectVisible(dlg, 'feedback dialog');
+  // MSJ-351: nothing (the assistant button) may sit over the dialog: its Send button is hit-testable along its whole width.
+  const covered = await page.evaluate(() => {
+    const d = document.querySelector('[role="dialog"][aria-modal="true"]');
+    const b = [...d.querySelectorAll('button')].find((x) => /send feedback/i.test(x.textContent || ''));
+    const r = b.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].filter((f) => !b.contains(document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2))).length;
+  });
+  if (covered) throw new Error('something covers the Send feedback button (MSJ-351)');
   await dlg.getByRole('button', { name: 'Send feedback' }).click();
   await expectVisible(dlg.getByRole('alert').filter({ hasText: 'Pick a rating' }), 'rating required');
   // The page behind the dimmed overlay is scanned on its own in journey 1.

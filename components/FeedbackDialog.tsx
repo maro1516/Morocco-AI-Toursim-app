@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Loader2, MessageSquareHeart, Star, X } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { useI18n } from '../services/i18n';
@@ -21,7 +22,8 @@ export const FeedbackDialog: React.FC<{ open: boolean; onClose: () => void }> = 
     catch (err) { setError(err instanceof Error ? err.message : String(err)); setState('error'); }
   };
 
-  return (
+  // On <body>, not inside the footer: the footer is its own stacking context and the assistant button would cover "Send" (MSJ-351).
+  return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-slate-900/40 p-4" onClick={close}>
       <div role="dialog" aria-modal="true" aria-labelledby="feedback-title" onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
@@ -63,6 +65,7 @@ export const FeedbackDialog: React.FC<{ open: boolean; onClose: () => void }> = 
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Stall } from '../types';
-import { Star, ShoppingBag, ArrowLeft, Heart, Users, ShieldCheck, CheckCircle2, Check, Sparkles } from 'lucide-react';
+import { Star, ClipboardList, ArrowLeft, Heart, Users, ShieldCheck, CheckCircle2, Check, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useStalls } from '../hooks/useStalls';
 import { track } from '../services/telemetry';
@@ -182,11 +182,13 @@ export const BazaarSection: React.FC<{
                           <h4 className="font-bold text-slate-900">{product.name}</h4>
                           <div className="text-sm font-bold text-marrakech mt-1">{priceText(product, t('price.onRequest'))}</div>
                         </div>
+                        {/* MSJ-328: a request, not an order (no payment until MSJ-186). */}
                         <button 
                           onClick={() => onBook({ ...product, stall: selectedStall.name })}
-                          className="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-cedar transition-all"
+                          aria-label={`${t('bazaar.request')}: ${product.name}`}
+                          className="btn-primary px-4 text-sm"
                         >
-                          <ShoppingBag className="w-4 h-4" /> Order
+                          <ClipboardList className="w-4 h-4" aria-hidden="true" /> {t('bazaar.request')}
                         </button>
                       </div>
                     </div>

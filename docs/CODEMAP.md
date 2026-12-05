@@ -10,7 +10,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/AuditManagement.tsx` | Audit log viewer | 384 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
 | `components/BazaarSection.tsx` | Bazaar marketplace section | 348 |
-| `components/BookingModal.tsx` | Booking request flow (pending, no payment taken) | 208 |
+| `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
 | `components/BrowseStalls.tsx` | Stall directory and filters | 316 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
 | `components/CityCard.tsx` | City card with AI insights | 219 |
@@ -193,6 +193,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/uxDefinitionOfDone.test.ts` | MSJ-306: PR template, frontend agent and CONTRIBUTING keep the UX definition of done | 30 |
 | `test/fixtures/hardcoded-strings-baseline.json` | MSJ-205: per-file count of hard-coded strings (ratchet baseline) | 50 |
 | `test/hardcodedStrings.test.ts` | MSJ-205 ratchet: translated files stay at zero, no file gains hard-coded strings; Arabic strings have no Latin letters (allow-list: brand, OSM/CARTO, Google) | 55 |
+| `test/bookingRequestModal.test.tsx` | MSJ-328: brand colours, no "$"/total/promised reply time, amount 0 for an unverified price | 45 |
 | `test/designTokens.test.tsx` | MSJ-310: no stray red/purple link or button colours on the 6 screens, tokens exist, one logo, no fake AI auto-fill | 50 |
 | `test/navigationSignifiers.test.tsx` | MSJ-309: strip arrow shows only on overflow and scrolls a screen; trip bar event | 60 |
 | `test/destinationsList.test.tsx` | MSJ-307: 12 cards + show all, no city twice, type chips with counts, sticky trip bar, no empty Budget; filter counts | 90 |

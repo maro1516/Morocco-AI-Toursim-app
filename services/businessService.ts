@@ -287,3 +287,32 @@ export const invoiceApi = {
     return (rows ?? []).map((r) => ({ id: r.id, supplier: r.merchant, amount: Number(r.amount), currency: r.currency, date: r.expense_date, status: r.status, reason: 'same_amount_date' }));
   },
 };
+
+// ---------- MSJ-225: duty of care ----------
+export interface TravellerTrip { tripId: string; userId: string; traveller: string; country: string; city: string; start: string; end: string }
+
+export const dutyApi = {
+  async travellers(from: string, to: string): Promise<TravellerTrip[]> {
+    const rows = unwrap(await supabase.rpc('company_travellers', { _from: from, _to: to }), 'Loading travellers') as Row[];
+    return (rows ?? []).map((r) => ({ tripId: r.trip_id, userId: r.user_id, traveller: r.traveller, country: r.country, city: r.city, start: r.start_date, end: r.end_date }));
+  },
+  async getOptOut(userId: string): Promise<boolean> {
+    const r = unwrap(await supabase.from('profiles').select('duty_of_care_opt_out').eq('id', userId).maybeSingle(), 'Loading your setting');
+    return Boolean(r?.duty_of_care_opt_out);
+  },
+  async setOptOut(optOut: boolean): Promise<void> {
+    guardDemo();
+    unwrap(await supabase.rpc('set_duty_of_care_opt_out', { _opt_out: optOut }), 'Saving your setting');
+  },
+};
+
+/** Trips grouped by city, busiest first. */
+export function groupByCity(trips: TravellerTrip[]): { city: string; country: string; trips: TravellerTrip[] }[] {
+  const m = new Map<string, { city: string; country: string; trips: TravellerTrip[] }>();
+  for (const t of trips) {
+    const k = `${t.city.trim().toLowerCase()}|${t.country.trim().toLowerCase()}`;
+    if (!m.has(k)) m.set(k, { city: t.city.trim(), country: t.country.trim(), trips: [] });
+    m.get(k)!.trips.push(t);
+  }
+  return [...m.values()].sort((a, b) => b.trips.length - a.trips.length || a.city.localeCompare(b.city));
+}

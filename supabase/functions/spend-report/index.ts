@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   const from = Deno.env.get('REPORT_FROM') ?? 'Morocco AI Tour <reports@moroccoaitour.com>';
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
-  const { data: due, error } = await db.schema('private').rpc('due_report_schedules');
+  const { data: due, error } = await db.rpc('due_report_schedules');
   if (error) return json(500, { error: error.message });
 
   const results: { id: string; sent: boolean; reason?: string }[] = [];

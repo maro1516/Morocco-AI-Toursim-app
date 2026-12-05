@@ -101,3 +101,11 @@ returns setof public.report_schedules language sql stable security definer set s
 $$;
 revoke all on function private.due_report_schedules(timestamptz) from public, anon, authenticated;
 grant execute on function private.due_report_schedules(timestamptz) to service_role;
+
+-- The API exposes only the public schema, so the Edge Function reaches the list through this wrapper (service role only).
+create or replace function public.due_report_schedules()
+returns setof public.report_schedules language sql stable security definer set search_path = '' as $$
+  select * from private.due_report_schedules(now());
+$$;
+revoke all on function public.due_report_schedules() from public, anon, authenticated;
+grant execute on function public.due_report_schedules() to service_role;

@@ -4,6 +4,7 @@ import { X, CheckCircle2, AlertCircle, Info, Bell, Clock } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import { subscribeSession } from '../services/session';
 import { useI18n } from '../services/i18n';
+import { useMenu } from '../hooks/useMenu';
 
 export interface Notification {
   id: string;
@@ -24,10 +25,26 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
+/** How long a toast stays on screen before it leaves by itself. */
+export const TOAST_DURATION_MS = 5000;
+const MAX_TOASTS = 3;
+
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  // Toasts are tracked apart from the bell history: each one owns a timer (see ToastItem),
+  // so leaving the screen never depends on the read flag.
+  const [toastIds, setToastIds] = useState<string[]>([]);
 
   const unreadCount = notifications.filter(n => !n.read).length;
+
+  const markAsRead = useCallback((id: string) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToastIds(prev => prev.filter(x => x !== id));
+    markAsRead(id);
+  }, [markAsRead]);
 
   const addNotification = useCallback((notif: Omit<Notification, 'id' | 'timestamp'>) => {
     const id = crypto.randomUUID();
@@ -38,20 +55,17 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       read: false
     };
     setNotifications(prev => [newNotif, ...prev].slice(0, 50));
-
-    // Auto-dismiss toast after 5s
-    setTimeout(() => {
-      markAsRead(id);
-    }, 5000);
+    setToastIds(prev => [id, ...prev].slice(0, MAX_TOASTS));
   }, []);
-
-  const markAsRead = (id: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
-  };
 
   const clearAll = () => {
     setNotifications([]);
+    setToastIds([]);
   };
+
+  const visibleToasts = toastIds
+    .map(id => notifications.find(n => n.id === id))
+    .filter((n): n is Notification => !!n && !n.read);
 
   // Live notifications for the signed-in user (Supabase Realtime; RLS limits rows to that user or everyone).
   useEffect(() => {
@@ -77,7 +91,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   return (
     <NotificationContext.Provider value={{ notifications, unreadCount, addNotification, markAsRead, clearAll }}>
       {children}
-      <NotificationToast notifications={notifications.filter(n => !n.read).slice(0, 3)} onDismiss={markAsRead} />
+      <NotificationToast notifications={visibleToasts} onDismiss={dismissToast} />
     </NotificationContext.Provider>
   );
 };
@@ -86,6 +100,15 @@ export const useNotifications = () => {
   const context = useContext(NotificationContext);
   if (!context) throw new Error('useNotifications must be used within a NotificationProvider');
   return context;
+};
+
+/** Starts the toast's own countdown on mount and clears it on unmount. */
+const ToastTimer: React.FC<{ id: string; onExpire: (id: string) => void }> = ({ id, onExpire }) => {
+  useEffect(() => {
+    const timer = setTimeout(() => onExpire(id), TOAST_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [id, onExpire]);
+  return null;
 };
 
 const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (id: string) => void }> = ({ notifications, onDismiss }) => {
@@ -101,6 +124,7 @@ const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (i
             exit={{ opacity: 0, scale: 0.95 }}
             className="pointer-events-auto group bg-white rounded-2xl shadow-xl border border-slate-200/60 p-3 max-w-sm flex gap-3 items-center"
           >
+            <ToastTimer id={notif.id} onExpire={onDismiss} />
             <div className={`p-2 rounded-xl shrink-0 ${
               notif.type === 'success' ? 'bg-emerald-500 text-white' :
               notif.type === 'error' ? 'bg-rose-500 text-white' :
@@ -135,11 +159,14 @@ const NotificationToast: React.FC<{ notifications: Notification[], onDismiss: (i
 export const NotificationBell: React.FC = () => {
   const { unreadCount, notifications, markAsRead, clearAll } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useMenu('notifications', isOpen, setIsOpen);
 
   return (
-    <div className="relative">
-      <button 
+    <div className="relative" ref={menuRef}>
+      <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-label="Notifications"
         className="relative p-2 text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
       >
         <Bell className="w-5 h-5" />

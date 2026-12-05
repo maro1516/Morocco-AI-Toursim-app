@@ -5,7 +5,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | File | Purpose | Lines |
 | --- | --- | --- |
 | `App.tsx` | Root: routing between sections, global state, layout | 542 |
-| `components/AITooltip.tsx` | AITooltip UI | 93 |
+| `components/AITooltip.tsx` | AITooltip UI; uses useMenu (MSJ-326) | 94 |
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
 | `components/AuditManagement.tsx` | Audit log viewer | 384 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
@@ -20,14 +20,17 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/EcoTour.tsx` | EcoTour UI | 167 |
 | `components/FlightStatus.tsx` | FlightStatus UI | 264 |
 | `components/Footer.tsx` | Footer, newsletter, social banners | 561 |
-| `components/GlobalSearch.tsx` | AI-assisted global search | 124 |
+| `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
 | `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save | 930 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
-| `components/Navbar.tsx` | Navbar UI | 354 |
+| `components/Navbar.tsx` | Navbar UI; more and user menus use useMenu (MSJ-326) | 357 |
 | `components/NewExpenseModal.tsx` | New expense with AI categorisation | 222 |
-| `components/NotificationProvider.tsx` | Notification context + WebSocket client | 238 |
+| `components/NotificationProvider.tsx` | Notification context + WebSocket client; toasts leave after 5 s via their own timers (MSJ-326, test/NotificationToast.test.tsx); bell menu uses useMenu | 270 |
+| `hooks/useMenu.ts` | MSJ-326: shared open-menu coordinator (one open menu at a time), outside-click and Escape close (tested by test/menuCoordinator.test.tsx) | 83 |
+| `test/NotificationToast.test.tsx` | MSJ-326: toast 5 s lifetime, per-toast timers, bell history, bell closes on outside click | 120 |
+| `test/menuCoordinator.test.tsx` | MSJ-326: one open menu at a time, outside click, Escape, unmount | 90 |
 | `components/PolicyBuilder.tsx` | Travel policy editor with AI suggestions | 298 |
 | `components/ReservationBasket.tsx` | ReservationBasket UI | 119 |
 | `components/SmartImage.tsx` | SmartImage UI | 96 |

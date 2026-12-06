@@ -442,7 +442,7 @@ const App: React.FC = () => {
       case 'roadmap':
         return (
           <div className="max-w-7xl mx-auto px-6 py-12">
-            <RoadmapVisual roadmap={roadmap} reservations={reservations} />
+            <RoadmapVisual roadmap={roadmap} reservations={reservations} onOpenCity={(slug) => go('destinations', { city: slug })} />
           </div>
         );
       case 'bazaar':

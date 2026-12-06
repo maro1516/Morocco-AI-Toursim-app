@@ -39,12 +39,6 @@ export const AuditManagement: React.FC = () => {
           <p className="text-sm md:text-base text-slate-600">Manage quality standards, safety audits, and operational playbooks.</p>
         </div>
         <div className="flex w-full md:w-auto gap-3">
-          <button className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all">
-            <Settings className="w-4 h-4" /> Settings
-          </button>
-          <button className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 bg-cedar text-white rounded-xl text-sm font-bold hover:bg-gold transition-all shadow-lg shadow-cedar/20">
-            <Plus className="w-4 h-4" /> New Audit
-          </button>
         </div>
       </div>
 
@@ -106,9 +100,6 @@ export const AuditManagement: React.FC = () => {
                           <div className="text-[10px] md:text-xs text-slate-500 truncate">{item.location} • {item.date}</div>
                         </div>
                       </div>
-                      <button className="p-2 text-slate-400 hover:text-slate-600 shrink-0">
-                        <ChevronRight className="w-5 h-5" />
-                      </button>
                     </div>
                   ))}
                 </div>
@@ -128,9 +119,6 @@ export const AuditManagement: React.FC = () => {
                   </div>
                 </div>
                 <p className="text-center text-white/60 text-sm mb-8">Your platform is currently meeting 94% of Moroccan Tourism Quality Standards.</p>
-                <button className="w-full py-3 bg-gold text-white rounded-xl font-bold text-sm hover:bg-white hover:text-slate-900 transition-all">
-                  View Gap Analysis
-                </button>
               </div>
             </div>
           </motion.div>
@@ -150,8 +138,6 @@ export const AuditManagement: React.FC = () => {
                 <input type="text" placeholder="Search reports..." className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl outline-none" />
               </div>
               <div className="flex gap-2 w-full md:w-auto">
-                <button className="flex-1 md:flex-none flex items-center justify-center p-3 bg-slate-50 rounded-xl text-slate-500"><Filter className="w-4 h-4" /></button>
-                <button className="flex-1 md:flex-none flex items-center justify-center p-3 bg-slate-50 rounded-xl text-slate-500"><Download className="w-4 h-4" /></button>
               </div>
             </div>
             <div className="p-4 md:p-8 space-y-4">
@@ -171,9 +157,6 @@ export const AuditManagement: React.FC = () => {
                       <div className="text-[10px] md:text-xs font-bold text-emerald-600">COMPLIANT</div>
                       <div className="text-[10px] text-slate-400">Score: 98/100</div>
                     </div>
-                    <button className="p-2 text-slate-400 group-hover:text-gold transition-all">
-                      <Share2 className="w-5 h-5" />
-                    </button>
                   </div>
                 </div>
               ))}
@@ -214,9 +197,6 @@ export const AuditManagement: React.FC = () => {
                       <div key={j} aria-hidden="true" className="w-8 h-8 rounded-full border-2 border-white bg-slate-300" />
                     ))}
                   </div>
-                  <button className="flex items-center gap-2 text-sm font-bold text-cedar hover:text-gold transition-all">
-                    View Details <ArrowRight className="w-4 h-4" />
-                  </button>
                 </div>
               </div>
             ))}

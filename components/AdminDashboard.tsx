@@ -259,9 +259,6 @@ export const AdminDashboard: React.FC<{
                 />
               </div>
               <div className="flex gap-2">
-                <button className="p-3 bg-slate-50 rounded-xl text-slate-500 hover:text-slate-700 transition-all">
-                  <Filter className="w-4 h-4" />
-                </button>
               </div>
             </div>
 
@@ -427,9 +424,6 @@ export const AdminDashboard: React.FC<{
                             </button>
                           </div>
                         )}
-                        <button className="p-2 text-slate-400 hover:text-slate-600 transition-all ml-2">
-                          <MoreVertical className="w-4 h-4" />
-                        </button>
                       </td>
                     </tr>
                   ))}

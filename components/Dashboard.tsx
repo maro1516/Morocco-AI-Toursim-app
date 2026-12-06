@@ -7,6 +7,7 @@ import {
   Bell, Award, MessageSquare, Zap, Gift, Globe, ShieldCheck, 
   CreditCard, Briefcase, ChevronRight, ArrowUpRight, Sparkles
 } from 'lucide-react';
+import BookingTypeIcon from './atoms/BookingTypeIcon';
 import { dataService } from '../services/dataService';
 import { canOpen } from '../services/navigation';
 import { reportError } from '../services/telemetry';
@@ -297,7 +298,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                         <div key={booking.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-colors">
                           <div className="flex items-center gap-4">
                             <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-sm">
-                              {booking.type === 'bazaar' ? '🛍️' : booking.type === 'hotel' ? '🏨' : '🐪'}
+                              <BookingTypeIcon type={booking.type} />
                             </div>
                             <div>
                               <h4 className="font-bold text-slate-900">{booking.itemName}</h4>
@@ -401,7 +402,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                 <div key={booking.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-sm">
-                      {booking.type === 'bazaar' ? '🛍️' : booking.type === 'hotel' ? '🏨' : '🐪'}
+                      <BookingTypeIcon type={booking.type} />
                     </div>
                     <div>
                       <h4 className="font-bold text-slate-900">{booking.itemName}</h4>

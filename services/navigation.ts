@@ -1,7 +1,7 @@
 // One definition of the app's navigation, grouped by who it is for.
 // Travellers see travel features only; company tools appear for company roles.
 import {
-  Compass, MapPinned, Plane, Map as MapIcon, ShoppingBag, CalendarDays, Sun, Leaf, Wallet, Briefcase,
+  MapPinned, BedDouble, Plane, ShoppingBag, CalendarDays, Sun, Leaf, Wallet, Briefcase,
   Calculator, CreditCard, Users, Wind, FileText, PieChart, ShieldAlert, ClipboardCheck, UserRound, Eye, BookOpen, Syringe,
   type LucideIcon,
 } from 'lucide-react';
@@ -15,14 +15,15 @@ export interface NavGroup { title: string; titleKey: Key; items: NavItem[] }
 
 /** Shown in the top bar on desktop. */
 export const PRIMARY_NAV: NavItem[] = [
-  { id: 'home', label: 'Explore', key: 'nav.home', icon: Compass },
+  // MSJ-413: four links in the order a traveller plans (where → plan → stay and do → crafts). The logo is home.
   { id: 'destinations', label: 'Destinations', key: 'nav.destinations', icon: MapPinned },
   { id: 'planner', label: 'Trip Planner', key: 'nav.planner', icon: Plane },
-  { id: 'builder', label: 'Tour Builder', key: 'nav.builder', icon: MapIcon },
+  { id: 'experiences', label: 'Experiences & Riads', key: 'nav.experiences', icon: BedDouble },
   { id: 'bazaar', label: 'Bazaar', key: 'nav.bazaar', icon: ShoppingBag },
 ];
 
 const TRAVEL_MORE: NavItem[] = [
+  // MSJ-415: the tour builder is now the planner's "Day-by-Day Builder" tab (/tour-builder redirects there).
   { id: 'roadmap', label: 'My roadmap', key: 'nav.roadmap', icon: CalendarDays },
   { id: 'sahara', label: 'Sahara mode', key: 'nav.sahara', icon: Sun },
   { id: 'kit', label: 'Travel kit', key: 'nav.kit', icon: Syringe },

@@ -11,7 +11,7 @@ begin
   insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
   select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rls-' || id || '@example.invalid', '', now(), now(), '{}', '{}' from unnest(array[a, b]) id;
   insert into public.companies(name) values ('RLS test (rolled back)') returning id into c;
-  insert into public.travel_policies(company_id, max_hotel_price_per_night, max_flight_price) values (c, 800, 3000);
+  insert into public.policy_groups(company_id, name, is_default, max_hotel_price_per_night, max_flight_price) values (c, 'Company policy', true, 800, 3000);
   insert into public.profiles(id, email, name, company_id) values (a, 'a@example.invalid', 'a', c), (b, 'b@example.invalid', 'b', null)
     on conflict (id) do update set company_id = excluded.company_id;
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);

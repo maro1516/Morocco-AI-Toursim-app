@@ -48,5 +48,117 @@
   "ait-ben-haddou": {
     "whyGo": "Aït Ben Haddou is a fortified village of earthen houses rising above a river on the old caravan route between the Sahara and Marrakech. Listed by UNESCO, it is one of the best-preserved ksars in Morocco and has appeared in many films and series. Climb to the granary at the top for the view over the valley.",
     "tips": ["Arrive early in the morning or late in the afternoon for softer light and fewer groups.", "It is about 30 kilometres from Ouarzazate.", "Wear good shoes: the paths are steep and uneven."]
+  },
+  "volubilis-moulay-idriss": {
+    "whyGo": "Volubilis is the best-preserved Roman city in Morocco: a hillside of columns, a triumphal arch and floor mosaics still in place, with wheat fields and olive groves all around. A short drive away, the white town of Moulay Idriss Zerhoun spills over two hills around the shrine of the founder of Morocco's first dynasty. Together they make an easy day from Meknès or Fès.",
+    "tips": ["Go early in the morning or late in the afternoon: the site has little shade.", "Hire an official guide at the entrance if you want the stories behind the mosaics.", "Climb to the viewpoint above Moulay Idriss for the classic view over the town."]
+  },
+  "tetouan": {
+    "whyGo": "Tétouan's medina, a UNESCO site, was rebuilt by refugees from Andalusia and still feels different from the rest of Morocco: whitewashed lanes, Andalusian doorways and quiet craft streets at the foot of the Rif. It is close to the Mediterranean coast and makes a calm stop between Tangier and Chefchaouen.",
+    "tips": ["Visit the artisan school by the Bab el-Okla gate to see zellige and woodwork being made.", "Enter the medina by the Royal Palace square and work your way up through the souks.", "Combine it with Chefchaouen, which is a short drive into the mountains."]
+  },
+  "asilah": {
+    "whyGo": "Asilah is a small Atlantic town with a whitewashed medina inside Portuguese ramparts. Its walls are painted with murals by artists who come for its yearly arts festival, and the sunset from the sea walls is the town's daily event. It is an easy, relaxed first or last stop near Tangier.",
+    "tips": ["Walk the ramparts at sunset, the most beautiful time in town.", "Paradise Beach, south of town, is reached by a track: go with a local driver.", "Asilah is very quiet outside summer: a good place to rest between big cities."]
+  },
+  "larache": {
+    "whyGo": "Larache is an unpolished Atlantic port with a Spanish-era square, a small medina and the Balcón Atlántico promenade over the ocean. Just outside town lie the ruins of ancient Lixus, one of the oldest settlements in Morocco, on a hill above the Loukkos river. Larache is also a good place to see an everyday Moroccan port town, with few visitors outside summer.",
+    "tips": ["Visit Lixus with time to climb to the top of the hill for the view over the river.", "Eat fish by the port, where Larache's catch comes in.", "Pair it with Asilah, a short drive south of Tangier on the same coast."]
+  },
+  "al-hoceima": {
+    "whyGo": "Al Hoceima sits on a bay of clear Mediterranean water framed by the Rif mountains. Beaches such as Quemado are close to the centre, and Al Hoceima National Park protects cliffs, coves and coastal trails. It is a place for sea, swimming and quiet coastal walks rather than monuments.",
+    "tips": ["Come between June and September for swimming; spring is best for walking in the national park.", "Take a boat or a local driver to reach coves such as Cala Iris.", "Roads through the Rif are winding: plan more time than the distance suggests."]
+  },
+  "ifrane": {
+    "whyGo": "Ifrane looks like a small Alpine town dropped into the Middle Atlas: sloping roofs, tidy parks and cool air. Around it, cedar forests and the Michlifen plateau make easy walks in summer and snowy landscapes in winter. It is a refreshing stop between Fès and the south.",
+    "tips": ["Bring a warm layer: the town is high and nights are cold, even in spring.", "Take a photo with the stone lion, the town's landmark.", "Drive on to the cedar forests near Azrou to look for Barbary macaques."]
+  },
+  "azrou": {
+    "whyGo": "Azrou is a Middle Atlas market town surrounded by some of the largest cedar forests in North Africa, where groups of Barbary macaques live. It is a good base for forest walks and for meeting the region's Amazigh artisans at the local cooperative. Its name means 'rock' in Tamazight, after the large rock that stands by the town. The Cèdre Gouraud area nearby is the best-known spot for cedars and macaques: plan at least half a day in the forest.",
+    "tips": ["Do not feed the macaques: it harms them and makes them aggressive.", "Visit the artisan cooperative for carpets and cedar woodwork.", "Combine Azrou with Ifrane on the road between Fès and Midelt."]
+  },
+  "imlil-toubkal": {
+    "whyGo": "Imlil is the mountain village where walks to Jebel Toubkal, the highest peak in North Africa at 4,167 m, begin. Even without the summit, the valleys around it offer walks between Amazigh villages, walnut trees and terraced fields, with the High Atlas all around.",
+    "tips": ["A local mountain guide is required for the Toubkal ascent; book through a licensed guide or your lodge.", "The summit is a two-day trip with a night at the refuge; allow time to adapt to the altitude.", "Expect snow on the high trails in winter and early spring: check conditions before you go."]
+  },
+  "ouzoud-falls": {
+    "whyGo": "The Ouzoud Falls are the tallest waterfalls in Morocco, dropping about 110 m in several tiers into a green gorge. Paths lead down through olive groves to the bottom, where small boats go close to the spray, and Barbary macaques live in the trees around.",
+    "tips": ["Arrive early to enjoy the falls before day-trip groups.", "Wear shoes with grip: the paths are steep and can be wet.", "It is a long day trip from Marrakech; staying a night nearby is more relaxed."]
+  },
+  "beni-mellal": {
+    "whyGo": "Béni Mellal is an agricultural city at the foot of the Middle Atlas, surrounded by olive and orange groves. Above town, the Ain Asserdoun spring and its gardens are the local favourite, and the Kasbah Ras el-Ain gives a view over the plain. It is a practical base for the Bin el-Ouidane lake and the Ouzoud Falls.",
+    "tips": ["Go up to Kasbah Ras el-Ain late in the day for the view over the plain.", "Use the city as a stop between Marrakech and Fès through the Middle Atlas.", "Bin el-Ouidane lake is a scenic drive into the mountains."]
+  },
+  "midelt": {
+    "whyGo": "Midelt stands on a high plateau between the Middle and High Atlas, with views of the Ayachi range. It is known for its apple orchards and for fossil and mineral markets, and it is a natural stop on the long road from Fès to the desert. The Cirque de Jaffar nearby is a dramatic mountain drive.",
+    "tips": ["Use Midelt to break the journey between Fès and Merzouga.", "Buy fossils and minerals from reputable shops and ask what is real and what is polished.", "The Cirque de Jaffar track is best with a 4x4 and a local driver."]
+  },
+  "tinghir-todra-gorge": {
+    "whyGo": "Tinghir is an oasis town in a long palm grove, and a few kilometres away the Todra Gorge narrows between rock walls up to 300 m high. Walking through the gorge in the morning light, then through the palm grove and old kasbahs, is one of the highlights of the road between the Atlas and the desert.",
+    "tips": ["Visit the narrowest part of the gorge early, before tour buses arrive.", "Walk back through the palm grove for village life away from the road.", "The gorge is a well-known rock-climbing area: go with a local guide if you want to climb."]
+  },
+  "dades-valley": {
+    "whyGo": "The Dadès Valley follows a river lined with kasbahs, palm trees and fields, on what is often called the Road of a Thousand Kasbahs. North of Boumalne Dadès, the road climbs through the Dadès Gorge in famous hairpin bends, past red rock formations known as the Monkey Fingers.",
+    "tips": ["Stop at the viewpoint above the hairpin bends for the classic photo.", "Stay a night in the valley rather than only driving through.", "Walk among the Monkey Fingers rocks with a local guide: the paths are not marked."]
+  },
+  "zagora": {
+    "whyGo": "Zagora is the gateway to the Drâa Valley, Morocco's longest palm grove, and to the desert beyond it. The famous 'Tombouctou 52 jours' sign recalls the caravans that once left from here. Nearby, the Tinfou dunes give a first taste of the Sahara, and the village of Tamegroute keeps an old library of manuscripts and green pottery.",
+    "tips": ["The dunes near Zagora are smaller than Erg Chebbi or Erg Chigaga: good for a short desert night.", "Visit Tamegroute's library and pottery workshops on the way south.", "Avoid the hottest summer months, when temperatures are very high."]
+  },
+  "errachidia": {
+    "whyGo": "Errachidia is the regional capital of Drâa-Tafilalet and a crossroads on the way to Erg Chebbi. To the north, the Ziz Valley is a ribbon of palm groves below desert cliffs, and the Blue Spring of Meski is a shaded pool in the palms. It is a practical stop before the dunes of Merzouga.",
+    "tips": ["Stop at the Ziz Valley viewpoint north of town for the view over the palms.", "Use the city for supplies before the desert: fuel, cash and water.", "Meski's spring is a pleasant break on the drive south."]
+  },
+  "taroudant": {
+    "whyGo": "Taroudant is a market town in the Souss valley, wrapped in some of the best-preserved earthen ramparts in Morocco. Its souks are lively but relaxed, which is why it is often called 'little Marrakech'. Argan cooperatives nearby show how the oil of the region is made. The Berber souk sells spices, olives, argan products and leather, and prices are often gentler than in Marrakech. The High Atlas and the Tizi n'Test pass rise to the north of town.",
+    "tips": ["Tour the ramparts by calèche (horse carriage) in the late afternoon.", "Visit an argan cooperative run by women to see the oil being made.", "Taroudant is a calm base between Agadir and the High Atlas."]
+  },
+  "tafraoute": {
+    "whyGo": "Tafraoute lies in the Anti-Atlas among huge pink granite boulders, in a valley of almond trees and Amazigh villages. The Ameln Valley below Jebel Lkest is lined with villages, and the painted rocks nearby are an unusual sight. In late winter, almond blossom covers the valley. The village itself has a weekly market and small shops selling the region's leather slippers. It is a quiet place to spend two or three days walking and cycling.",
+    "tips": ["Come in February for the almond blossom.", "Rent a bicycle or walk between the villages of the Ameln Valley.", "Roads are narrow and winding: allow time to reach Tafraoute from Agadir."]
+  },
+  "taghazout": {
+    "whyGo": "Taghazout is a fishing village north of Agadir that became Morocco's surf capital. Breaks such as Anchor Point draw experienced surfers, and surf schools teach beginners on easier beaches nearby. Inland, Paradise Valley has palm-lined pools in a rocky gorge.",
+    "tips": ["Beginners should take lessons with a surf school; Anchor Point is for experienced surfers.", "The best waves come in autumn and winter.", "Go to Paradise Valley on a weekday morning to avoid crowds."]
+  },
+  "sidi-ifni": {
+    "whyGo": "Sidi Ifni is a former Spanish town on the Atlantic with art-deco buildings, a slow pace and long, misty beaches. To the north, the Legzira beach is known for its red rock arches, and the cliffs around town are a spot for paragliding. The town was Spanish until 1969 and still keeps a lighthouse, an old airfield and a calm seafront. It suits travellers who like empty beaches, fish lunches and slow days.",
+    "tips": ["Visit Legzira at low tide to walk under the rock arches.", "Look at the art-deco buildings around the main square.", "Bring a layer: the ocean mist keeps the coast cool even in summer."]
+  },
+  "guelmim": {
+    "whyGo": "Guelmim is known as the gateway to the Sahara, a historic stop for caravans and still home to a weekly camel market. Around it, the Abaynou hot springs and the ruins of Fort Bou Jerif make good excursions into the desert landscape between the Anti-Atlas and the ocean. Guelmim's people include many Sahrawi families, and the town is a good place to see desert dress, tea customs and camel trading. It marks the change from the Anti-Atlas to the Sahara.",
+    "tips": ["Ask locally which day the camel market runs and arrive early.", "Combine Guelmim with Sidi Ifni and the coast.", "Carry water and fuel when heading into the desert roads beyond town."]
+  },
+  "laayoune": {
+    "whyGo": "Laâyoune is the largest city of Morocco's southern provinces, with wide modern avenues around Place Mechouar. Outside the city, the Atlantic coast offers dunes meeting the ocean, the Foum El Oued beach and the Naila lagoon, a wetland that draws birdlife. The city lies inland on the Saguia el-Hamra river, with the ocean and its fishing port at Foum El Oued about twenty minutes away. It is a starting point for the long desert roads of the deep south.",
+    "tips": ["Visit the Naila lagoon with a local guide for birds and dunes by the sea.", "Distances are long in the south: plan flights or long drives.", "Bring sun protection and a windproof layer for the coast.", "Carry your passport: police checkpoints are common on the roads of the south."]
+  },
+  "dakhla": {
+    "whyGo": "Dakhla lies on a narrow peninsula alongside a 40 km lagoon, where steady winds and flat water have made it a world destination for kitesurfing. Beyond the water sports, the White Dune and Dragon Island show where the desert meets the lagoon, and the area is known for its oysters. The lagoon is also good for calmer activities: boat trips, birdwatching and swims at low tide. Dakhla's seafood, oysters above all, is famous across Morocco.",
+    "tips": ["Wind is strong for most of the year: ideal for kitesurfing, but bring a windproof layer.", "Book lessons with an established kite school if you are a beginner.", "Dakhla is far from other destinations: most visitors fly in.", "Bring sunglasses and sun cream: the light on the lagoon and the white dunes is intense."]
+  },
+  "el-jadida": {
+    "whyGo": "El Jadida's old Portuguese city of Mazagan is a UNESCO World Heritage site: ramparts on the Atlantic, quiet lanes and the vaulted Portuguese Cistern, where light falls through the roof onto still water. It is an easy trip from Casablanca, with beaches such as Sidi Bouzid nearby.",
+    "tips": ["Visit the Portuguese Cistern when the sun is high for the light on the water.", "Walk the ramparts to the bastions for views over the port.", "It is an easy day trip from Casablanca by train or car."]
+  },
+  "safi": {
+    "whyGo": "Safi is an Atlantic port and the pottery capital of Morocco. On the potters' hill, workshops shape and fire the glazed ceramics sold all over the country, and the Portuguese sea castle stands above the waves. The coast nearby has strong surf breaks. Safi's medina, the National Ceramics Museum in the old kasbah and the fishing harbour are all close together. The town sees few tourists, so it gives a real picture of life on the Atlantic coast.",
+    "tips": ["Visit the potters' hill to watch the kilns and buy directly from workshops.", "The Portuguese sea castle is best seen from the waterfront.", "Combine Safi with Essaouira or Oualidia along the coast."]
+  },
+  "oujda": {
+    "whyGo": "Oujda is the capital of eastern Morocco, close to the Algerian border, with a lively medina entered through Bab Sidi Abdelouahab. The city is known for its Andalusian and gharnati music, and the Sidi Yahya oasis is a green escape just outside. It is a gateway to the Mediterranean beaches of Saïdia. The old medina has covered markets, small mosques and cafés where locals play cards, and the city's food mixes Moroccan and eastern influences. Oujda feels far from the tourist routes and is welcoming to curious visitors.",
+    "tips": ["Ask locally about concerts of Andalusian music.", "Use Oujda as a base for Saïdia and the Moulouya estuary.", "Flights and trains link Oujda to the rest of the country.", "Try the local dishes of the east, such as karane, a chickpea flan sold on the street."]
+  },
+  "saidia": {
+    "whyGo": "Saïdia, nicknamed the Blue Pearl of the Mediterranean, has a sandy beach about 14 km long and warm water in summer. The Moulouya estuary next to it is a protected wetland with birdlife, and a marina sits on the eastern side of the town. Saïdia also has an old kasbah near the beach, and the Beni Snassen mountains, with their caves and gorges, are a short drive inland. Families from across eastern Morocco spend their summer holidays here.",
+    "tips": ["Come in summer for swimming; the town is quiet in winter.", "Walk or cycle to the Moulouya estuary for birdwatching.", "Oujda is the nearest city with flights and trains.", "Summer weekends are busy with holidaymakers: book a room early for July and August."]
+  },
+  "nador": {
+    "whyGo": "Nador sits on the Marchica lagoon, one of the largest lagoons on the Mediterranean, with a corniche along the water. Mount Gourougou above the city gives views over the lagoon and the sea. It is a practical entry point to the eastern Mediterranean coast. The lagoon is separated from the sea by a long sand bar, with beaches on the outer side. The Gourougou forest is home to Barbary macaques, and Melilla lies just to the north.",
+    "tips": ["Walk the corniche along the lagoon at the end of the day.", "Drive up Mount Gourougou for the view.", "Combine Nador with Saïdia and Al Hoceima on a Mediterranean coast trip."]
+  },
+  "kenitra": {
+    "whyGo": "Kénitra is a river city on the Sebou, close to the Atlantic. Nearby, Mehdia beach and its kasbah overlook the river mouth, and the Sidi Boughaba lake reserve is a protected wetland known for birdlife. It is an easy trip from Rabat. Mehdia beach is popular with surfers and families from Rabat, and the river Sebou is one of the widest in Morocco. Kénitra is also a stop on the high-speed train line to Tangier.",
+    "tips": ["Visit Sidi Boughaba in winter for migrating birds.", "Climb to the kasbah of Mehdia for the view over the river mouth.", "Trains link Kénitra to Rabat and Tangier."]
   }
 }

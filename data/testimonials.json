@@ -1,0 +1,4 @@
+{
+  "_comment": "MSJ-391: traveller quotes shown on the home page. Only real reviews, with the traveller's written consent. Each entry needs quote, name (as the traveller agreed to be named), from (city or country), date (YYYY-MM) and source (where the review was given, e.g. 'feedback form'). The section stays hidden while the list is empty. Never invent, edit or translate a quote's meaning.",
+  "items": []
+}

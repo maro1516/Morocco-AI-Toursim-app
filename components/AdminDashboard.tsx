@@ -7,6 +7,7 @@ import {
   Download, PieChart, BarChart3, ArrowUpRight, ArrowDownRight, Plus,
   ShieldCheck
 } from 'lucide-react';
+import BookingTypeIcon from './atoms/BookingTypeIcon';
 import { dataService, StallApplication } from '../services/dataService';
 import { bookingMix, confirmedRevenue, monthlySeries, toCsv } from '../services/analytics';
 import { User, Booking, USER_ROLES } from '../types';
@@ -259,9 +260,6 @@ export const AdminDashboard: React.FC<{
                 />
               </div>
               <div className="flex gap-2">
-                <button className="p-3 bg-slate-50 rounded-xl text-slate-500 hover:text-slate-700 transition-all">
-                  <Filter className="w-4 h-4" />
-                </button>
               </div>
             </div>
 
@@ -393,7 +391,7 @@ export const AdminDashboard: React.FC<{
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-sm">
-                            {booking.type === 'bazaar' ? '🛍️' : booking.type === 'hotel' ? '🏨' : '🐪'}
+                            <BookingTypeIcon type={booking.type} />
                           </div>
                           <div className="text-sm font-medium text-slate-700">{booking.itemName}</div>
                         </div>
@@ -427,9 +425,6 @@ export const AdminDashboard: React.FC<{
                             </button>
                           </div>
                         )}
-                        <button className="p-2 text-slate-400 hover:text-slate-600 transition-all ml-2">
-                          <MoreVertical className="w-4 h-4" />
-                        </button>
                       </td>
                     </tr>
                   ))}

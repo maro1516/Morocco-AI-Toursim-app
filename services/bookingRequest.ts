@@ -1,0 +1,171 @@
+import { Lang } from './experienceTaxonomy';
+import { readTripDraft } from './tripDraft';
+
+// Zero-payment booking request (MSJ-419). No account, password or card is ever collected.
+export type BookingRequestKind = 'experience' | 'riad' | 'trip';
+
+export interface BookingRequestSource {
+  kind: BookingRequestKind;
+  id?: string;
+  name?: string;
+  city?: string;
+  price?: number;
+}
+
+export interface BookingRequestForm {
+  startDate: string;
+  endDate: string;
+  guests: number;
+  notes: string;
+  fullName: string;
+  email: string;
+  phone: string;
+}
+
+export type RequestErrorKey = 'required' | 'email' | 'phone' | 'dates' | 'guests';
+export type RequestErrors = Partial<Record<keyof BookingRequestForm, RequestErrorKey>>;
+
+export interface BookingRequestRecord {
+  id: string;
+  createdAt: string;
+  status: 'pending';
+  lang: Lang;
+  source: BookingRequestSource;
+  items: { id: string; name: string; type: string; city?: string }[];
+  form: BookingRequestForm;
+}
+
+export const OPEN_BOOKING_REQUEST_EVENT = 'mat_open_booking_request';
+export const BOOKING_REQUESTS_KEY = 'mat_booking_requests';
+export const LANG_KEY = 'mat_lang';
+export const LANGS: { id: Lang; label: string }[] = [
+  { id: 'en', label: 'EN' },
+  { id: 'fr', label: 'FR' },
+  { id: 'ar', label: 'AR' },
+];
+
+export const emptyForm = (): BookingRequestForm => ({
+  startDate: '', endDate: '', guests: 2, notes: '', fullName: '', email: '', phone: '',
+});
+
+export const getStoredLang = (): Lang => {
+  try {
+    const v = typeof window !== 'undefined' ? window.localStorage.getItem(LANG_KEY) : null;
+    return v === 'fr' || v === 'ar' ? v : 'en';
+  } catch {
+    return 'en';
+  }
+};
+
+export const setStoredLang = (lang: Lang): void => {
+  try { window.localStorage.setItem(LANG_KEY, lang); } catch { /* ignore */ }
+};
+
+export const openBookingRequest = (source: BookingRequestSource): void => {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(OPEN_BOOKING_REQUEST_EVENT, { detail: source }));
+};
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export const validateRequest = (f: BookingRequestForm): RequestErrors => {
+  const e: RequestErrors = {};
+  if (!f.startDate) e.startDate = 'required';
+  else if (!ISO_DATE.test(f.startDate)) e.startDate = 'dates';
+  if (f.endDate && (!ISO_DATE.test(f.endDate) || f.endDate < f.startDate)) e.endDate = 'dates';
+  if (!Number.isInteger(f.guests) || f.guests < 1 || f.guests > 20) e.guests = 'guests';
+  if (!f.fullName.trim()) e.fullName = 'required';
+  if (!f.email.trim()) e.email = 'required';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'email';
+  const digits = f.phone.replace(/\D/g, '');
+  if (!f.phone.trim()) e.phone = 'required';
+  else if (digits.length < 7 || digits.length > 15) e.phone = 'phone';
+  return e;
+};
+
+export const readBookingRequests = (): BookingRequestRecord[] => {
+  try {
+    const raw = window.localStorage.getItem(BOOKING_REQUESTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const newRequestId = (): string =>
+  'REQ-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+
+// Builds the items list: one item for an experience or riad, the whole saved draft for a trip.
+export const requestItems = (source: BookingRequestSource): BookingRequestRecord['items'] => {
+  if (source.kind === 'trip') {
+    return readTripDraft().items.map(i => ({ id: i.id, name: i.name, type: i.type, city: i.city }));
+  }
+  return [{ id: source.id ?? 'unknown', name: source.name ?? 'Request', type: source.kind, city: source.city }];
+};
+
+export const submitBookingRequest = (
+  source: BookingRequestSource,
+  form: BookingRequestForm,
+  lang: Lang,
+): BookingRequestRecord => {
+  const errors = validateRequest(form);
+  if (Object.keys(errors).length > 0) throw new Error('Invalid booking request');
+  const record: BookingRequestRecord = {
+    id: newRequestId(),
+    createdAt: new Date().toISOString(),
+    status: 'pending',
+    lang,
+    source,
+    items: requestItems(source),
+    form: { ...form, fullName: form.fullName.trim(), email: form.email.trim(), phone: form.phone.trim(), notes: form.notes.trim() },
+  };
+  window.localStorage.setItem(BOOKING_REQUESTS_KEY, JSON.stringify([record, ...readBookingRequests()]));
+  return record;
+};
+
+export interface RequestCopy {
+  title: string; for: string; startDate: string; endDate: string; guests: string; notes: string;
+  notesHint: string; fullName: string; email: string; phone: string; phoneHint: string;
+  reassurance: string; submit: string; successTitle: string; successBody: string; reference: string;
+  close: string; language: string; requestSpot: string; checkAvailability: string; requestFullTrip: string;
+  errors: Record<RequestErrorKey, string>;
+}
+
+export const REQUEST_COPY: Record<Lang, RequestCopy> = {
+  en: {
+    title: 'Request Reservation', for: 'Request for', startDate: 'Preferred start date', endDate: 'Preferred end date (optional)',
+    guests: 'Guests', notes: 'Notes (optional)', notesHint: 'Dietary needs, arrival time, special occasions...',
+    fullName: 'Full name', email: 'Email', phone: 'WhatsApp / phone', phoneHint: 'With country code, e.g. +212 6...',
+    reassurance: 'No payment due now. You pay on site, and only after the host confirms.',
+    submit: 'Send request', successTitle: 'Request sent', successBody: 'The host will reply by email or WhatsApp. Nothing has been charged.',
+    reference: 'Your reference', close: 'Close', language: 'Language',
+    requestSpot: 'Request Spot', checkAvailability: 'Check Availability', requestFullTrip: 'Request Full Trip',
+    errors: { required: 'This field is required.', email: 'Enter a valid email address.', phone: 'Enter a valid phone number (7-15 digits).', dates: 'Check the dates: the end cannot be before the start.', guests: 'Choose between 1 and 20 guests.' },
+  },
+  fr: {
+    title: 'Demande de r\u00e9servation', for: 'Demande pour', startDate: 'Date de d\u00e9but souhait\u00e9e', endDate: 'Date de fin souhait\u00e9e (facultatif)',
+    guests: 'Voyageurs', notes: 'Notes (facultatif)', notesHint: 'R\u00e9gime alimentaire, heure d\u2019arriv\u00e9e, occasion sp\u00e9ciale...',
+    fullName: 'Nom complet', email: 'E-mail', phone: 'WhatsApp / t\u00e9l\u00e9phone', phoneHint: 'Avec l\u2019indicatif, ex. +212 6...',
+    reassurance: 'Aucun paiement maintenant. Vous payez sur place, et seulement apr\u00e8s la confirmation de l\u2019h\u00f4te.',
+    submit: 'Envoyer la demande', successTitle: 'Demande envoy\u00e9e', successBody: 'L\u2019h\u00f4te vous r\u00e9pondra par e-mail ou WhatsApp. Rien n\u2019a \u00e9t\u00e9 d\u00e9bit\u00e9.',
+    reference: 'Votre r\u00e9f\u00e9rence', close: 'Fermer', language: 'Langue',
+    requestSpot: 'Demander une place', checkAvailability: 'V\u00e9rifier la disponibilit\u00e9', requestFullTrip: 'Demander tout le voyage',
+    errors: { required: 'Ce champ est obligatoire.', email: 'Saisissez une adresse e-mail valide.', phone: 'Saisissez un num\u00e9ro valide (7 \u00e0 15 chiffres).', dates: 'V\u00e9rifiez les dates : la fin ne peut pas pr\u00e9c\u00e9der le d\u00e9but.', guests: 'Choisissez entre 1 et 20 voyageurs.' },
+  },
+  ar: {
+    title: '\u0637\u0644\u0628 \u062d\u062c\u0632', for: '\u0637\u0644\u0628 \u0644\u0640', startDate: '\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0628\u062f\u0627\u064a\u0629 \u0627\u0644\u0645\u0641\u0636\u0644', endDate: '\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u0645\u0641\u0636\u0644 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)',
+    guests: '\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641', notes: '\u0645\u0644\u0627\u062d\u0638\u0627\u062a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)', notesHint: '\u0646\u0638\u0627\u0645 \u063a\u0630\u0627\u0626\u064a\u060c \u0648\u0642\u062a \u0627\u0644\u0648\u0635\u0648\u0644\u060c \u0645\u0646\u0627\u0633\u0628\u0629 \u062e\u0627\u0635\u0629...',
+    fullName: '\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644', email: '\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a', phone: '\u0648\u0627\u062a\u0633\u0627\u0628 / \u0647\u0627\u062a\u0641', phoneHint: '\u0645\u0639 \u0645\u0641\u062a\u0627\u062d \u0627\u0644\u0628\u0644\u062f\u060c \u0645\u062b\u0644 +212 6...',
+    reassurance: '\u0644\u0627 \u064a\u0644\u0632\u0645 \u0623\u064a \u062f\u0641\u0639 \u0627\u0644\u0622\u0646. \u062a\u062f\u0641\u0639 \u0641\u064a \u0627\u0644\u0645\u0643\u0627\u0646\u060c \u0648\u0628\u0639\u062f \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0645\u0636\u064a\u0641 \u0641\u0642\u0637.',
+    submit: '\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628', successTitle: '\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628', successBody: '\u0633\u064a\u0631\u062f \u0627\u0644\u0645\u0636\u064a\u0641 \u0639\u0628\u0631 \u0627\u0644\u0628\u0631\u064a\u062f \u0623\u0648 \u0648\u0627\u062a\u0633\u0627\u0628. \u0644\u0645 \u064a\u062a\u0645 \u062e\u0635\u0645 \u0623\u064a \u0645\u0628\u0644\u063a.',
+    reference: '\u0645\u0631\u062c\u0639\u0643', close: '\u0625\u063a\u0644\u0627\u0642', language: '\u0627\u0644\u0644\u063a\u0629',
+    requestSpot: '\u0627\u0637\u0644\u0628 \u0645\u0643\u0627\u0646\u0627', checkAvailability: '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u062a\u0648\u0641\u0631', requestFullTrip: '\u0627\u0637\u0644\u0628 \u0627\u0644\u0631\u062d\u0644\u0629 \u0643\u0627\u0645\u0644\u0629',
+    errors: { required: '\u0647\u0630\u0627 \u0627\u0644\u062d\u0642\u0644 \u0645\u0637\u0644\u0648\u0628.', email: '\u0623\u062f\u062e\u0644 \u0628\u0631\u064a\u062f\u0627 \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0627 \u0635\u062d\u064a\u062d\u0627.', phone: '\u0623\u062f\u062e\u0644 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u0635\u062d\u064a\u062d\u0627 (7 \u0625\u0644\u0649 15 \u0631\u0642\u0645\u0627).', dates: '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e: \u0644\u0627 \u064a\u0645\u0643\u0646 \u0623\u0646 \u062a\u0643\u0648\u0646 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 \u0642\u0628\u0644 \u0627\u0644\u0628\u062f\u0627\u064a\u0629.', guests: '\u0627\u062e\u062a\u0631 \u0645\u0646 1 \u0625\u0644\u0649 20 \u0636\u064a\u0641\u0627.' },
+  },
+};
+
+export const requestButtonLabel = (kind: BookingRequestKind, lang: Lang = getStoredLang()): string => {
+  const c = REQUEST_COPY[lang];
+  return kind === 'riad' ? c.checkAvailability : kind === 'trip' ? c.requestFullTrip : c.requestSpot;
+};

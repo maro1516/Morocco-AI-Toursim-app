@@ -2,6 +2,7 @@
 import React from 'react';
 import { SAHARA_TREKS } from '../../constants';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
+import { openBookingRequest } from '../../services/bookingRequest';
 import { Clock, Mountain, Sun } from 'lucide-react';
 
 export const SaharaTreks: React.FC = () => {
@@ -13,6 +14,7 @@ export const SaharaTreks: React.FC = () => {
       {SAHARA_TREKS.map((trek) => (
         <ExperienceCard
           key={trek.id}
+          onRequest={() => openBookingRequest({ kind: 'experience', id: String(trek.id), name: trek.title, price: trek.price })}
           title={trek.title}
           subtitle={trek.difficulty}
           image={trek.image}

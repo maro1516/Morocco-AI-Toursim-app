@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Bookmark, Trash2, Minus, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTripDraft } from '../hooks/useTripDraft';
+import { openBookingRequest, requestButtonLabel } from '../services/bookingRequest';
 import { removeTripItem, setTripDates, setTripGuests, tripNights, tripSubtotal } from '../services/tripDraft';
 
 interface TripDraftDrawerProps {
@@ -9,14 +10,14 @@ interface TripDraftDrawerProps {
   onClose: () => void;
 }
 
-// Slide-over for the shared trip draft (MSJ-417). The CTA announces the request; MSJ-419 handles it.
+// Slide-over for the shared trip draft (MSJ-417). The CTA opens the zero-payment request drawer (MSJ-419).
 export const TripDraftDrawer: React.FC<TripDraftDrawerProps> = ({ isOpen, onClose }) => {
   const draft = useTripDraft();
   const nights = tripNights(draft);
   const subtotal = tripSubtotal(draft);
 
   const requestReservation = () => {
-    window.dispatchEvent(new CustomEvent('mat_request_reservation', { detail: draft }));
+    openBookingRequest({ kind: 'trip' });
     onClose();
   };
 
@@ -133,7 +134,7 @@ export const TripDraftDrawer: React.FC<TripDraftDrawerProps> = ({ isOpen, onClos
                 onClick={requestReservation}
                 className="w-full rounded-2xl bg-gold py-3 font-bold text-white transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Request Reservation
+                {requestButtonLabel('trip')}
               </button>
             </div>
           </motion.div>

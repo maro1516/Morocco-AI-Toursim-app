@@ -13,6 +13,7 @@ import { BookingModal } from './components/BookingModal';
 import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
 import { ReservationBasket } from './components/ReservationBasket';
+import { BookingRequestDrawer } from './components/BookingRequestDrawer';
 import { TripDraftDrawer, TripDraftMobileBar } from './components/TripDraftDrawer';
 import { useTripDraft } from './hooks/useTripDraft';
 import { useRoadmap } from './hooks/useRoadmap';
@@ -403,6 +404,7 @@ const App: React.FC = () => {
       />
 
       <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
+      <BookingRequestDrawer />
       <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
 
       <Navbar 

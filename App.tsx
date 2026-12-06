@@ -431,10 +431,10 @@ const App: React.FC = () => {
                 onShowNotification={showNotification}
               />
             )}
-            {exploreTab === 'riads' && <RiadCollection />}
-            {exploreTab === 'treks' && <SaharaTreks />}
-            {exploreTab === 'events' && <CulturalEvents />}
-            {exploreTab === 'food' && <FoodExperiences />}
+            {exploreTab === 'riads' && <RiadCollection onOpenCity={(slug) => go('destinations', { city: slug })} />}
+            {exploreTab === 'treks' && <SaharaTreks onOpenCity={(slug) => go('destinations', { city: slug })} />}
+            {exploreTab === 'events' && <CulturalEvents onOpenCity={(slug) => go('destinations', { city: slug })} />}
+            {exploreTab === 'food' && <FoodExperiences onOpenCity={(slug) => go('destinations', { city: slug })} />}
           </div>
         );
       case 'planner':

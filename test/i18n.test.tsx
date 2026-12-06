@@ -32,7 +32,7 @@ describe('i18n', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^العربية/ }));
     expect(document.documentElement.dir).toBe('rtl');
-    expect(screen.getByRole('button', { name: 'خطط رحلتي' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'ابدأ رحلتي إلى المغرب' })).toBeDefined(); // MSJ-413
 
     fireEvent.click(screen.getByRole('button', { name: /^English/ }));
     expect(document.documentElement.dir).toBe('ltr');

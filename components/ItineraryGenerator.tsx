@@ -33,6 +33,7 @@ import { PassportStamps } from './PassportStamps';
 import { drawPostcard, sharePostcard } from '../services/postcard';
 import { drawStoryCard } from '../services/storyCard';
 import { featureOn } from '../config/features';
+import { guidePlan } from '../services/guidePlans';
 import { mood as moodById, readyTrip, type Mood, type ReadyTrip, type Style } from '../services/quickTrips';
 import type { City } from '../types';
 
@@ -249,13 +250,26 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   // /planner?trip=<id> or ?mood=<id> (from the home page): build that trip straight away, once.
   const [quickParam] = useState(() => {
     const q = new URLSearchParams(window.location.search);
-    return { trip: readyTrip(q.get('trip')), mood: moodById(q.get('mood')), go: q.get('go') === '1' };
+    // MSJ-415: ?cities=<slug,slug>&days=<n> (from a travel guide or a shared link) builds that trip.
+    // ?guide=<slug> ("Load This Itinerary Into Trip Planner") is the guide's cities and length, built at once.
+    const plan = guidePlan(q.get('guide'));
+    const days = plan?.days ?? Number(q.get('days'));
+    return {
+      trip: readyTrip(q.get('trip')), mood: moodById(q.get('mood')), go: q.get('go') === '1' || Boolean(plan),
+      cities: plan?.cities ?? (q.get('cities') ?? '').split(',').filter(Boolean), days: Number.isFinite(days) && days >= 1 && days <= 30 ? Math.round(days) : undefined,
+    };
   });
   const autoRan = useRef(false);
   useEffect(() => {
     if (autoRan.current || !cities.length) return;
     if (quickParam.trip) { autoRan.current = true; quickTrip(quickParam.trip); }
     else if (quickParam.mood) { autoRan.current = true; quickMood(quickParam.mood); }
+    else if (quickParam.go && quickParam.cities.length) {
+      autoRan.current = true;
+      const names = quickParam.cities.map((slug) => cities.find((c) => citySlug(c) === slug)?.name).filter((n): n is string => Boolean(n));
+      if (quickParam.days) setDuration(quickParam.days);
+      void handleGenerate({ cities: names.length ? names : undefined, duration: quickParam.days, entry: 'guide' });
+    }
     else if (quickParam.go) {
       autoRan.current = true;
       // ?dest=<slug>&go=1 (Surprise me on home) or ?go=1 (Build my trip now on home).

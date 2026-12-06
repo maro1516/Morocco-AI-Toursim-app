@@ -433,10 +433,10 @@ const App: React.FC = () => {
                 onShowNotification={showNotification}
               />
             )}
-            {exploreTab === 'riads' && <RiadCollection />}
-            {exploreTab === 'treks' && <SaharaTreks />}
-            {exploreTab === 'events' && <CulturalEvents />}
-            {exploreTab === 'food' && <FoodExperiences />}
+            {exploreTab === 'riads' && <RiadCollection onOpenCity={(slug) => go('destinations', { city: slug })} />}
+            {exploreTab === 'treks' && <SaharaTreks onOpenCity={(slug) => go('destinations', { city: slug })} />}
+            {exploreTab === 'events' && <CulturalEvents onOpenCity={(slug) => go('destinations', { city: slug })} />}
+            {exploreTab === 'food' && <FoodExperiences onOpenCity={(slug) => go('destinations', { city: slug })} />}
           </div>
         );
       case 'planner':
@@ -444,7 +444,7 @@ const App: React.FC = () => {
       case 'roadmap':
         return (
           <div className="max-w-7xl mx-auto px-6 py-12">
-            <RoadmapVisual roadmap={roadmap} reservations={reservations} />
+            <RoadmapVisual roadmap={roadmap} reservations={reservations} onOpenCity={(slug) => go('destinations', { city: slug })} />
           </div>
         );
       case 'bazaar':

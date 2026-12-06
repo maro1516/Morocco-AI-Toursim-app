@@ -89,7 +89,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
 
   it('renders the welcome hero carousel of the Explore view by default', async () => {
     renderApp();
-    expect(screen.getByRole('heading', { level: 1, name: AI_ENABLED ? /Plan Your Trip to Morocco with AI/i : /^Plan Your Trip to Morocco$/i })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: /^Your trip to Morocco, from medina to dunes$/i })).toBeDefined();
     expect(screen.getByText(/Where Morocco wins hearts/i)).toBeDefined();
     expect(screen.getByText(/Worth waking up early for/i)).toBeDefined();
   });

@@ -1,7 +1,8 @@
 // MSJ-413/414 (epic MSJ-409): the "Experiences & Riads" page at /experiences, target of the top-bar link and of
 // "See Riads & Experiences in [City]". Category pills and a city picker, kept in the URL
 // (/experiences?category=riads&city=marrakech) so links land pre-filtered; arriving for a city shows a
-// dismissible banner with a "Show All Morocco" reset. Save-to-trip and booking requests come with MSJ-410/411.
+// dismissible banner with a "Show All Morocco" reset. Each card can be saved to the trip draft (MSJ-417) or
+// requested without payment (MSJ-419); ?day= from the Trip Planner shows which day is being planned (MSJ-418).
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapPin, X, Info } from 'lucide-react';
 import { SmartImage } from './SmartImage';
@@ -15,6 +16,11 @@ import {
 } from '../services/catalog';
 import { canShowPrice } from '../services/pricing';
 import { slugify } from '../services/slug';
+import { useTripDraft } from '../hooks/useTripDraft';
+import { toggleTripItem } from '../services/tripDraft';
+import { openBookingRequest, requestButtonLabel } from '../services/bookingRequest';
+import { parseExploreParams } from '../services/experienceTaxonomy';
+import { TripContextBanner } from './TripContextBanner';
 
 const pill = (on: boolean) =>
   `inline-flex items-center gap-1.5 min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep ${
@@ -34,6 +40,10 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
   // The banner shows when the page was opened for the trip's cities (from the planner or a city page).
   const [context, setContext] = useState(() => filter.cities.length > 0);
   const [open, setOpen] = useState<ExperienceDetailItem | null>(null);
+  const draft = useTripDraft();
+  const savedIds = new Set(draft.items.map((i) => i.id));
+  // The URL is rewritten to the filters below, so the planner's day is read once.
+  const [planDay] = useState(() => parseExploreParams(window.location.search).day);
 
   useEffect(() => {
     const path = `/experiences${catalogQuery(filter)}`;
@@ -102,8 +112,11 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
         <button type="button" onClick={showAll} className="mb-6 min-h-[44px] rounded-xl bg-cedar px-5 text-sm font-bold text-white">{ft('exp.showAll')}</button>
       )}
 
+      {planDay && <TripContextBanner day={planDay} city={filter.cities[0] ? cityName(filter.cities[0]) : undefined} />}
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-catalog>
         {shown.map((item) => {
+          const kind = item.category === 'riads' ? 'riad' : 'experience';
+          const saved = savedIds.has(item.id);
           return (
             <li key={item.id} className="flex flex-col rounded-2xl bg-white border border-slate-100 shadow-sm overflow-hidden" data-catalog-item={item.category}>
               <button type="button" className="relative aspect-[4/3] overflow-hidden text-start group" aria-label={t('detail.open', { title: item.title })}
@@ -119,6 +132,18 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
                 {item.city && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-500"><MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {item.city}</p>}
                 <p className="mt-2 text-sm text-slate-600 line-clamp-3 flex-1">{item.description}</p>
                 <p className="mt-2 text-xs font-semibold text-slate-500">{canShowPrice(item) ? `$${item.price}` : ft('exp.priceOnRequest')}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" aria-pressed={saved}
+                    onClick={() => toggleTripItem({ id: item.id, type: kind, name: item.title, city: item.city })}
+                    className={`min-h-[44px] rounded-full border px-4 text-xs font-bold transition-colors ${saved ? 'border-gold-deep bg-gold-deep text-white' : 'border-gold-deep/50 text-cedar hover:border-gold-deep'}`}>
+                    {saved ? t('trip.saved') : t('trip.save')}
+                  </button>
+                  <button type="button"
+                    onClick={() => openBookingRequest({ kind, id: item.id, name: item.title, city: item.city })}
+                    className="min-h-[44px] rounded-full bg-cedar px-4 text-xs font-bold text-white hover:bg-slate-900">
+                    {requestButtonLabel(kind)}
+                  </button>
+                </div>
               </div>
             </li>
           );

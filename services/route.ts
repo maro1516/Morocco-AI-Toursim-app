@@ -3,19 +3,23 @@
 
 export type Route =
   | { tab: 'home' }
-  | { tab: 'privacy' | 'terms' | 'sahara' | 'profile' | 'faq' | 'credits' | 'planner' | 'map' }
+  | { tab: 'privacy' | 'terms' | 'sahara' | 'profile' | 'faq' | 'credits' | 'planner' | 'map' | 'experiences' }
   | { tab: 'destinations'; city?: string }
   | { tab: 'guide'; guide: string }
   | { tab: 'guides' }
   | { tab: 'notfound' };
 
-const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner', 'map'] as const;
+const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner', 'map', 'experiences'] as const;
+
+/** MSJ-415: the planner, tour builder and advisor are one workspace; old and spoken addresses land there. */
+const PLANNER_ALIASES = ['trip-planner', 'tour-builder'];
 
 export function parsePath(pathname: string): Route {
   const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
   if (parts[0] === 'destinations' && parts.length <= 2) return { tab: 'destinations', city: parts[1] };
   if (parts[0] === 'guides' && parts.length <= 2) return parts[1] ? { tab: 'guide', guide: parts[1] } : { tab: 'guides' };
   if (parts.length === 0) return { tab: 'home' };
+  if (parts.length === 1 && PLANNER_ALIASES.includes(parts[0])) return { tab: 'planner' };
   const simple = SIMPLE.find((t) => t === parts[0]);
   // Anything else is a broken link: show "Page not found" rather than the home page (MSJ-165).
   return simple && parts.length === 1 ? { tab: simple } : { tab: 'notfound' };

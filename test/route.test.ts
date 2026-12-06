@@ -59,7 +59,7 @@ describe('role-gated screens (MSJ-157)', () => {
     expect(canOpen('planner', undefined, false)).toBe(true);
     const visitorItems = secondaryNav(undefined, false).flatMap((g) => g.items.map((i) => i.id));
     // MSJ-291: visitors no longer see "View as a profile".
-    expect(visitorItems).toEqual(['roadmap', 'sahara', 'kit']);
+    expect(visitorItems).toEqual(['roadmap', 'sahara', 'kit']); // MSJ-415: the builder is a planner tab now
   });
 });
 

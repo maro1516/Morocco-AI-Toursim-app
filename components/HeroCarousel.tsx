@@ -4,13 +4,22 @@ import { SmartImage } from './SmartImage';
 import { aiKey, useI18n } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import { Download } from 'lucide-react';
-import { openAssistant } from './TravelAssistant';
 import { promptInstall, useInstallState } from '../services/install';
 import { useExperiment } from '../services/experiments';
+import { useFlowI18n } from '../services/i18nFlow';
+import { MOODS, type Mood } from '../services/quickTrips';
+import { openAssistant } from './TravelAssistant';
+import MoodIcon from './atoms/MoodIcon';
+import type { Key } from '../services/i18n';
 
 interface HeroCarouselProps {
   setActiveTab?: (tab: any) => void;
+  /** MSJ-413: a mood swatch builds that trip in the planner. */
+  onMood?: (m: Mood) => void;
 }
+
+/** MSJ-413: the four trip moods shown as a compact swatch in the hero corner. */
+const HERO_MOODS = MOODS.filter((m) => ['dunes', 'medinas', 'ocean', 'mountains'].includes(m.id));
 
 const SLIDE_MS = 6000;
 
@@ -19,7 +28,19 @@ const SLIDE_MS = 6000;
  * is already loaded when it appears and the banner never fades through black.
  * The background is a warm sand gradient that shows while the first photo loads.
  */
-export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
+/** Scroll to the one-tap planner on the home page and put focus on its heading; elsewhere open the planner. */
+function scrollToQuickStart(): boolean {
+  const target = typeof document !== 'undefined' ? document.getElementById('quick-title') : null;
+  if (!target) return false;
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  (target as HTMLElement).focus({ preventScroll: true });
+  return true;
+}
+
+export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab, onMood }) => {
+  const { ft } = useFlowI18n();
+  const startPlanning = () => { if (!scrollToQuickStart()) setActiveTab?.('planner'); };
   const { t } = useI18n();
   // MSJ-79: prepared A/B test on the main button; off by default, so everyone sees the control.
   const heroCta = useExperiment('home-hero-cta');
@@ -63,18 +84,21 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
           {t('hero.value')}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
+          {/* MSJ-413: one primary action ("Start My Morocco Trip", to the one-tap planner just below) and the
+              advisor as a quiet secondary link. Destinations are the first item of the top bar. */}
           <button
-            onClick={() => setActiveTab?.('planner')}
+            onClick={startPlanning}
             className="btn-primary w-full sm:w-auto sm:px-10 min-h-[56px] shadow-2xl"
           >
-            {heroCta === 'start-free-plan' ? t('hero.planFree') : t('hero.plan')}
+            {heroCta === 'start-free-plan' ? t('hero.planFree') : ft('hero.start')}
           </button>
-          <button
-            onClick={() => openAssistant('advice')}
-            className="btn-secondary w-full sm:w-auto sm:px-10 min-h-[56px] border-white/60"
+          <a
+            href="/planner"
+            onClick={(e) => { e.preventDefault(); openAssistant('advice'); }}
+            className="inline-flex items-center justify-center min-h-[48px] px-4 text-white font-semibold underline underline-offset-4 decoration-white/50 hover:decoration-white drop-shadow"
           >
-            {t('hero.advisor')}
-          </button>
+            {ft('hero.askAdvisor')}
+          </a>
         </div>
         {install === 'available' && (
           <button type="button" onClick={() => promptInstall()}
@@ -83,6 +107,19 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
           </button>
         )}
       </div>
+
+      {/* MSJ-413: the four trip moods, compact, in the corner: one tap builds that trip. */}
+      {onMood && (
+        <div role="group" aria-label={ft('hero.moods')} className="absolute top-3 end-3 sm:top-5 sm:end-5 z-10 flex gap-1 rounded-full bg-white/85 backdrop-blur p-1 shadow-lg">
+          {HERO_MOODS.map((m) => (
+            <button key={m.id} type="button" onClick={() => onMood(m)}
+              aria-label={ft('hero.moodAria', { mood: t(m.labelKey as Key) })} title={t(m.labelKey as Key)}
+              className="inline-flex items-center justify-center w-11 h-11 rounded-full hover:bg-ivoire focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-deep">
+              <MoodIcon id={m.id} />
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* MSJ-210: no fade on the first slide at load (largest paint); fade on slide changes only. */}
       <p key={current} aria-live="off"

@@ -26,7 +26,8 @@ export function parseCategories(text: string): string[] {
 
 export const policyApi = {
   async listGroups(): Promise<PolicyGroup[]> {
-    return unwrap(await supabase.from('policy_groups').select('*').order('name'), 'Loading policy groups').map(toGroup);
+    // The company's default group is the company policy (MSJ-367), edited on the Spend screen, not listed here.
+    return unwrap(await supabase.from('policy_groups').select('*').eq('is_default', false).order('name'), 'Loading policy groups').map(toGroup);
   },
   async createGroup(companyId: string, g: Omit<PolicyGroup, 'id'>): Promise<PolicyGroup> {
     guardDemo();

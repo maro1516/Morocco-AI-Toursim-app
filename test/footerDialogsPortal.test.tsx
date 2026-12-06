@@ -25,6 +25,6 @@ describe('footer dialogs are not inside the footer (MSJ-351)', () => {
   });
 
   it('Host-a-stall dialog', () => {
-    expect(open('Host a Stall (Artisan Register)').closest('footer')).toBeNull();
+    expect(open('Host a stall (artisans)').closest('footer')).toBeNull();
   });
 });

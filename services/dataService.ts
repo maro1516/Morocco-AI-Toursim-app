@@ -366,7 +366,8 @@ export const dataService = {
     if (isDemo()) throw new DemoWriteBlocked();
     return toCard(unwrap(await supabase.from('virtual_cards').update({ status }).eq('id', id).select('*').single(), 'Updating card'));
   },
-  /** Saves the company's enforced limits (travel managers and admins; RLS checks the role). */
+  /** Saves the company's enforced limits: the company's default policy group (MSJ-367).
+   *  Travel managers, finance managers and admins; RLS checks the role. */
   async saveTravelPolicy(p: Omit<TravelPolicy, 'id'> & { id?: string }): Promise<TravelPolicy> {
     if (isDemo()) throw new DemoWriteBlocked();
     const row = {
@@ -374,14 +375,15 @@ export const dataService = {
       max_flight_price: p.maxFlightPrice, allowed_categories: p.allowedCategories,
     };
     const res = p.id
-      ? await supabase.from('travel_policies').update(row).eq('id', p.id).select('*').single()
-      : await supabase.from('travel_policies').insert(row).select('*').single();
+      ? await supabase.from('policy_groups').update(row).eq('id', p.id).eq('is_default', true).select('*').single()
+      : await supabase.from('policy_groups').insert({ ...row, name: 'Company policy', is_default: true }).select('*').single();
     return toPolicy(unwrap(res, 'Saving travel policy'));
   },
+  /** The company policy = the company's default policy group (MSJ-367). */
   async getTravelPolicy(companyId?: string): Promise<TravelPolicy | null> {
     if (!companyId) return null;
     const row = unwrap(
-      await supabase.from('travel_policies').select('*').eq('company_id', companyId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      await supabase.from('policy_groups').select('*').eq('company_id', companyId).eq('is_default', true).maybeSingle(),
       'Loading travel policy',
     );
     return row ? toPolicy(row) : null;

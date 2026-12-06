@@ -16,7 +16,7 @@ describe('brand (MSJ-164)', () => {
     expect(manifest.short_name).toBe(BRAND);
   });
   it('titles end with "| Morocco AI Tour", the home title included', () => {
-    expect(HOME_TITLE).toBe('AI Trip Planner for Morocco | Morocco AI Tour');
+    expect(HOME_TITLE).toBe('Morocco Trip Planner: Medinas, Riads and the Sahara | Morocco AI Tour');
     expect(pageTitle('FAQ')).toBe('FAQ | Morocco AI Tour');
     expect(read('index.html')).toContain(`<title>${HOME_TITLE}</title>`);
   });

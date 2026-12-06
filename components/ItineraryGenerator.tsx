@@ -19,7 +19,7 @@ import {
   Thermometer, CloudRain, Sun, Wind, Map as MapIcon, Clock, DollarSign, 
   Navigation, MapPin, Sparkles, Briefcase, Heart, Compass, History, 
   Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon, Wand2,
-  Utensils, Car, Bed, Route, Search, ExternalLink, Plus, X, Share2
+  Utensils, Car, Bed, Route, Search, ExternalLink, Plus, X, Share2, Mail, Smartphone, Lightbulb
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { User } from '../types';
@@ -33,6 +33,7 @@ import { PassportStamps } from './PassportStamps';
 import { drawPostcard, sharePostcard } from '../services/postcard';
 import { drawStoryCard } from '../services/storyCard';
 import { featureOn } from '../config/features';
+import { guidePlan } from '../services/guidePlans';
 import { mood as moodById, readyTrip, type Mood, type ReadyTrip, type Style } from '../services/quickTrips';
 import type { City } from '../types';
 
@@ -249,13 +250,26 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   // /planner?trip=<id> or ?mood=<id> (from the home page): build that trip straight away, once.
   const [quickParam] = useState(() => {
     const q = new URLSearchParams(window.location.search);
-    return { trip: readyTrip(q.get('trip')), mood: moodById(q.get('mood')), go: q.get('go') === '1' };
+    // MSJ-415: ?cities=<slug,slug>&days=<n> (from a travel guide or a shared link) builds that trip.
+    // ?guide=<slug> ("Load This Itinerary Into Trip Planner") is the guide's cities and length, built at once.
+    const plan = guidePlan(q.get('guide'));
+    const days = plan?.days ?? Number(q.get('days'));
+    return {
+      trip: readyTrip(q.get('trip')), mood: moodById(q.get('mood')), go: q.get('go') === '1' || Boolean(plan),
+      cities: plan?.cities ?? (q.get('cities') ?? '').split(',').filter(Boolean), days: Number.isFinite(days) && days >= 1 && days <= 30 ? Math.round(days) : undefined,
+    };
   });
   const autoRan = useRef(false);
   useEffect(() => {
     if (autoRan.current || !cities.length) return;
     if (quickParam.trip) { autoRan.current = true; quickTrip(quickParam.trip); }
     else if (quickParam.mood) { autoRan.current = true; quickMood(quickParam.mood); }
+    else if (quickParam.go && quickParam.cities.length) {
+      autoRan.current = true;
+      const names = quickParam.cities.map((slug) => cities.find((c) => citySlug(c) === slug)?.name).filter((n): n is string => Boolean(n));
+      if (quickParam.days) setDuration(quickParam.days);
+      void handleGenerate({ cities: names.length ? names : undefined, duration: quickParam.days, entry: 'guide' });
+    }
     else if (quickParam.go) {
       autoRan.current = true;
       // ?dest=<slug>&go=1 (Surprise me on home) or ?go=1 (Build my trip now on home).
@@ -753,7 +767,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       disabled={postcardBusy}
                       className="flex items-center gap-2 px-5 py-2.5 bg-white text-gold-deep rounded-xl text-sm font-bold hover:bg-ivoire transition-all disabled:opacity-60"
                     >
-                      <span aria-hidden="true">💌</span>
+                      <Mail className="w-4 h-4" aria-hidden="true" />
                       {postcardBusy ? t('postcard.making') : t('postcard.share')}
                     </button>
                     {featureOn('youth') && youthMood && (
@@ -763,7 +777,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                         disabled={storyBusy}
                         className="flex items-center gap-2 px-5 py-2.5 bg-white text-gold-deep rounded-xl text-sm font-bold hover:bg-ivoire transition-all disabled:opacity-60"
                       >
-                        <span aria-hidden="true">📱</span>
+                        <Smartphone className="w-4 h-4" aria-hidden="true" />
                         {storyBusy ? t('postcard.making') : t('youth.story.share')}
                       </button>
                     )}
@@ -895,7 +909,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                           </div>
 
                           <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex gap-2">
-                            <span className="font-bold">💡 Pro Tip:</span>
+                            <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span className="font-bold">{t('planner.proTip')}</span>
                             <span>{item.tips}</span>
                           </div>
                         </div>
@@ -906,7 +921,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
                 <div className="mt-12 pt-8 border-t border-slate-100">
                   <h4 className="text-xl font-bold font-serif mb-4 flex items-center gap-2">
-                    <span className="text-2xl" aria-hidden="true">🍯</span> {t('planner.insights')}
+                    <Landmark className="w-6 h-6 text-gold-deep" aria-hidden="true" /> {t('planner.insights')}
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {result.culturalAdvice.map((advice, i) => (

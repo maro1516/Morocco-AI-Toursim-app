@@ -1,3 +1,4 @@
+import { addTripCity, buildExploreUrl } from '../services/tripDraft';
 
 import React, { useState, useEffect } from 'react';
 import { generateItinerary } from '../services/geminiService';
@@ -686,6 +687,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                             )}
                           </div>
                           
+                          <div className="flex flex-wrap gap-4 mb-2">
+                            <a href={buildExploreUrl(item.location)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">Browse Riads in {item.location}</a>
+                            <a href={buildExploreUrl(item.location, item.day)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">Add Experiences for Day {item.day}</a>
+                          </div>
                           <div className="flex flex-wrap gap-4 mb-4">
                             {item.commuteTime && (
                               <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">

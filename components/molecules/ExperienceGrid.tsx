@@ -24,6 +24,8 @@ interface ExperienceCardProps {
     text: string;
   }[];
   onClick?: () => void;
+  /** Accessible name of the card when it opens a detail (MSJ-377). */
+  openLabel?: string;
   reviews?: {
     tripadvisor?: { rating: number; count: number };
     trustpilot?: { rating: number; count: number };
@@ -42,6 +44,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   badge,
   footerInfo,
   onClick,
+  openLabel,
   reviews
 }) => {
   // MSJ-303: never invent reviews or ratings. Third-party scores render only when real ones are passed in;
@@ -55,8 +58,13 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -8 }}
-      className="group flex flex-col h-full bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500 cursor-pointer"
+      className={`group flex flex-col h-full bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500 ${onClick ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold' : ''}`}
+      // MSJ-377: a card that looks clickable must open something; without onClick it is plain content.
       onClick={onClick}
+      {...(onClick ? {
+        role: 'button', tabIndex: 0, 'aria-label': openLabel ?? title,
+        onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } },
+      } : {})}
     >
       <div className="relative h-64 shrink-0 overflow-hidden">
         <SmartImage
@@ -163,9 +171,11 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               </div>
             ))}
           </div>
-          <button className="p-1.5 md:p-2 bg-slate-50 text-slate-400 rounded-xl group-hover:bg-gold group-hover:text-white transition-all">
-            <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
-          </button>
+          {onClick && (
+            <span aria-hidden="true" className="p-1.5 md:p-2 bg-slate-50 text-slate-400 rounded-xl group-hover:bg-gold group-hover:text-white transition-all">
+              <ArrowRight className="w-4 h-4 md:w-5 md:h-5 rtl:rotate-180" />
+            </span>
+          )}
         </div>
       </div>
     </motion.div>

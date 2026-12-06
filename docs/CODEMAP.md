@@ -303,3 +303,4 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `docs/ux/2026-12-05-company-tools-norman-audit.md` | Norman audit of the company tools, 8.5/10 (corporate area was ~6/10) | 85 |
 | `docs/security/processing-register.md` | Draft register of processing for the CNDP filing (MSJ-185): P1-P7 from MSJ-217 | 26 |
 | `docs/runbooks/mileage-routing.md · spend-reports.md · receipt-ai.md · mfa-recovery.md · mcp-connector.md` | Owner set-up and recovery for MSJ-221/222/224/226/227 | - |
+| `scripts/dead-buttons.mjs` | MSJ-386: lists every `<button>` in components/ and App.tsx with no onClick/submit/spread/disabled; `npm run lint:buttons`; run in CI by `test/deadButtons.test.ts` | 55 |

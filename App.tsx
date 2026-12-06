@@ -8,6 +8,7 @@ import { CityCard } from './components/CityCard';
 import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
 import { QuickStart } from './components/QuickStart';
+import { TrustStrip } from './components/TrustStrip';
 import { YouthSection } from './components/YouthSection';
 import { featureOn } from './config/features';
 import { WhereToCard } from './components/molecules/WhereToCard';
@@ -418,6 +419,7 @@ const App: React.FC = () => {
                     </div>
                   </div>
                 </section>
+                <TrustStrip />
               </>
             )}
 

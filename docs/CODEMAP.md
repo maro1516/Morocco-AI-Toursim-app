@@ -177,6 +177,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods + 4 youth moods (YOUTH_MOODS) (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
 | `services/mapQuery.ts` | Map brain (MSJ-250/253): offline question matching, filters, nearest-neighbour route over data/morocco.json; no AI | 139 |
 | `components/QuickStart.tsx` | One-tap trip panel on home and planner: moods, Surprise me reveal, Build my trip now, 3 ready-made trips (MSJ-238/239/241) | 150 |
+| `components/TrustStrip.tsx` | Home trust section: four promises the product keeps (free to plan, requests not payments, credited photos, offline) and traveller quotes from `data/testimonials.json` only when complete and consented; hidden when empty (MSJ-391) | 80 |
+| `data/testimonials.json` | Real, consented traveller quotes for TrustStrip (quote, name, from, date YYYY-MM, source). Empty until real reviews exist (MSJ-391) | - |
 | `components/DarijaCard.tsx` · `data/darija.json` | Darija phrase of the day, 30 phrases, pronunciation; draft until native proofreading (MSJ-243, MSJ-207) | 60 |
 | `components/map/RouteAnimation.tsx` | Route that draws itself + numbered stop pins ("1–3"), CSS only, reduced-motion aware (MSJ-242) | 90 |
 | `docs/brand/voice.md` | Host voice rules and before/after examples (MSJ-240) | 40 |

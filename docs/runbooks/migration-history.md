@@ -1,0 +1,50 @@
+# Runbook: migration history (MSJ-368)
+
+`supabase db push` decides what to run by comparing the **versions** in
+`supabase_migrations.schema_migrations` with the file names in `supabase/migrations/`.
+If they differ, it replays migrations that are already applied, or refuses to run.
+
+Check any database, read-only: `SUPABASE_ACCESS_TOKEN=… npm run check:migrations -- --project <ref> --pending 33,34`
+(workflow `Migration history` runs it daily on production and preprod).
+
+## What was wrong (checked 2026-12-05/06, read-only)
+
+Production migrations were applied through the dashboard / MCP `apply_migration`, which records the
+**time of application** as the version (`20261204192420_iam`) instead of the file's (`20261204000030_iam`).
+
+| Production history | Count | Notes |
+| --- | --- | --- |
+| Same SQL as the file, other version | 39 | SQL compared with comments removed. 002 differs only by the later `to_regprocedure` guard (same effect in prod, the function exists). 018 was applied in two steps. |
+| Row with no file | 1 | `20261202113858_approval_notifications_own_action`: second step of 018, already in the 018 file. |
+| File run by hand, no row | 1 | `008_owner_admin` (SQL editor). Effect present: the owner has the admin role. |
+| Not applied | 2 | `033_support_leads` (no `leads`/`support_agents` tables), `034_youth_analytics_events` (check constraint without the youth events). |
+
+Preprod (`enxrdrnxymkzmdregfly`) is only partly migrated (9 rows, 18 tables) because its CI secrets are
+missing (MSJ-295), and its 034 row has a timestamp version too (`20261205110327`).
+
+## Fix (owner only: production writes need Marouane's approval)
+
+The free plan has no point-in-time recovery, so the repair keeps its own backup of the history table.
+
+1. **Dress rehearsal** (done in the PR, rerun if migrations changed): `bash supabase/ops/msj368_rehearsal.sh`.
+   Expected: guard aborts on a tampered history, repair gives 40/40 in step, rollback restores the exact
+   rows, 033 + 034 apply, 48 lead checks pass.
+2. **Repair the history** (history table only, one transaction, aborts if prod differs from the
+   2026-12-06 snapshot): run `supabase/ops/msj368_repair_history.sql` in the SQL editor.
+3. **Check**: `npm run check:migrations -- --project bdketbmewlhnjbdzlkhb --pending 33,34` → 40 in step, 033/034 waiting.
+4. **Apply 033 and 034** with their file versions:
+   `supabase link --project-ref bdketbmewlhnjbdzlkhb && supabase db push --dry-run` must list exactly
+   033 and 034; then `supabase db push`. Without the CLI: run each file in one transaction followed by
+   `insert into supabase_migrations.schema_migrations(version, name) values ('<file version>', '<name>')`.
+5. **Check again** with no `--pending`: 42/42. Set repo variable `PROD_PENDING_MIGRATIONS` to empty, update `docs/STATE.md`.
+6. **Preprod**: `update supabase_migrations.schema_migrations set version = '20261205000034' where version = '20261205110327' and name = 'youth_analytics_events';`
+   then let `deploy-preprod.yml` push the rest once its secrets exist.
+
+**Rollback** of step 2: `supabase/ops/msj368_repair_history.rollback.sql` (restores the backup table).
+Rollback of 033: the `Revert:` line at the top of the file. 034 only widens a check constraint.
+After a week of green checks: `drop table supabase_migrations.schema_migrations_bak_msj368;`
+
+## Rule from now on
+
+Never apply a production migration through the dashboard or MCP `apply_migration`: they stamp a new version.
+Use `supabase db push` (after a green check), or run the file and insert the history row with the file's version.

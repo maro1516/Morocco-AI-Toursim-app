@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
         
         <div className="hidden md:flex flex-1 justify-center px-4 items-center">
           <div className="flex items-center gap-1">
-            {/* Visible 5 Items */}
+            {/* MSJ-389: four main links (the tour builder moved to More). */}
             <div className="flex gap-1">
               {visibleItems.map((item) => (
                 <button 

@@ -30,8 +30,8 @@ insert into auth.users (id, email, aud, role, raw_user_meta_data) values
 insert into public.companies (id, name) values ('c4000000-0000-4000-8000-000000000001', 'T4 Co');
 update public.profiles set company_id = 'c4000000-0000-4000-8000-000000000001' where id = 'a4000000-0000-4000-8000-000000000001';
 insert into public.user_roles (user_id, role) values ('a4000000-0000-4000-8000-000000000002', 'admin') on conflict do nothing;
-insert into public.travel_policies (company_id, max_hotel_price_per_night, max_flight_price, allowed_categories)
-values ('c4000000-0000-4000-8000-000000000001', 1000, 3000, array['Hotel','Meal','Transport']);
+insert into public.policy_groups (company_id, name, is_default, max_hotel_price_per_night, max_flight_price, allowed_categories)
+values ('c4000000-0000-4000-8000-000000000001', 'Company policy', true, 1000, 3000, array['Hotel','Meal','Transport']);
 
 select pg_temp.check('Hotel over the cap is non-compliant',
   pg_temp.as_user('a4000000-0000-4000-8000-000000000001',

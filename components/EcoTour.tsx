@@ -110,9 +110,6 @@ export const EcoTour: React.FC<{ onShowNotification?: (message: string, type?: a
             <h3 className="text-2xl font-bold font-serif mb-2">Offset Your Trip</h3>
             <p className="text-emerald-100 text-sm mb-6">Calculate and offset the carbon footprint of your upcoming journey.</p>
           </div>
-          <button className="w-full bg-white text-emerald-900 py-4 rounded-xl font-bold hover:bg-emerald-50 transition-colors flex items-center justify-center gap-2">
-            Calculate Emissions <ArrowRight className="w-5 h-5" />
-          </button>
         </div>
       </div>
 

@@ -57,5 +57,5 @@ jobs:
           bash supabase/tests/run-local.sh supabase/tests/iam_msj291_test.sql supabase/tests/doc_editor_msj292_test.sql \
             supabase/tests/partners_msj259_test.sql supabase/tests/booking_msj260_test.sql supabase/tests/hidden_gems_msj248_test.sql \
             supabase/tests/vat_msj34_test.sql supabase/tests/rls_isolation_test.sql supabase/tests/approvals_msj218_test.sql \
-            supabase/tests/leads_msj319_test.sql supabase/tests/organisations_msj373_test.sql supabase/tests/offers_msj374_test.sql | tee sql.log
+            supabase/tests/leads_msj319_test.sql supabase/tests/db_audit_msj369_test.sql supabase/tests/single_policy_msj367_test.sql supabase/tests/policy_groups_msj219_test.sql supabase/tests/organisations_msj373_test.sql supabase/tests/regions_msj372_test.sql supabase/tests/offers_msj374_test.sql | tee sql.log
           if grep -E '\| f +\||\| FAIL +\||ERROR:' sql.log; then echo "::error::SQL test failed"; exit 1; fi

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
+import MoodIcon from './atoms/MoodIcon';
 import { useI18n, type Key } from '../services/i18n';
 import { track } from '../services/telemetry';
 import { youthMoodsFor, youthSeason } from '../config/seasons';
@@ -29,7 +30,7 @@ export const YouthSection: React.FC<{ onMood: (m: Mood) => void; now?: Date }> =
             aria-label={t('youth.moodAria', { n: String(DEFAULT_DAYS), mood: t(m.labelKey as Key) })}
             className="min-h-[48px] inline-flex items-center gap-2 px-4 rounded-full border border-slate-200 bg-ivoire text-slate-900 font-bold hover:border-gold hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors"
           >
-            <span aria-hidden="true" className="text-xl">{m.emoji}</span>
+            <MoodIcon id={m.id} />
             {t(m.labelKey as Key)}
           </button>
         ))}

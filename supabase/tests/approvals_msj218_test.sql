@@ -43,8 +43,8 @@ insert into public.user_roles (user_id, role) values
   ('d2000000-0000-4000-8000-000000000007', 'finance_manager');
 update public.profiles set manager_id = 'd2000000-0000-4000-8000-000000000002' where id = 'd2000000-0000-4000-8000-000000000003';
 update public.profiles set manager_id = 'd2000000-0000-4000-8000-000000000005' where id = 'd2000000-0000-4000-8000-000000000006';
-insert into public.travel_policies (company_id, max_hotel_price_per_night, max_flight_price, allowed_categories)
-  values ('d1000000-0000-4000-8000-000000000001', 1000, 5000, '{}');
+insert into public.policy_groups (company_id, name, is_default, max_hotel_price_per_night, max_flight_price, allowed_categories)
+  values ('d1000000-0000-4000-8000-000000000001', 'Company policy', true, 1000, 5000, '{}');
 
 -- Claims are entered by their owners, so the routing runs exactly as in the app.
 -- Each id is captured in a temp table so later tests can use it.

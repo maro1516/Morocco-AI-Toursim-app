@@ -1,13 +1,13 @@
 {
   "brand": "Morocco AI Tour",
   "url": "https://moroccoaitour.com",
-  "homeTitle": "AI Trip Planner for Morocco",
+  "homeTitle": "Morocco Trip Planner: Medinas, Riads and the Sahara",
   "defaultLang": "en",
   "aiEnabled": false,
   "hiddenGemsEnabled": true,
   "description": {
-    "aiOn": "Plan your Morocco trip with an AI assistant. Explore {n} destinations, interactive maps and custom itineraries.",
-    "aiOff": "Plan your Morocco trip: explore {n} destinations, interactive maps and custom itineraries, with answers from our Morocco travel guide."
+    "aiOn": "Riad rooftops, souks at dusk, Sahara nights. Plan your Morocco trip across {n} destinations, with maps, day-by-day itineraries and a travel assistant.",
+    "aiOff": "Riad rooftops, souks at dusk, Sahara nights. Plan your Morocco trip across {n} destinations, with maps, day-by-day itineraries and local tips."
   },
   "manifest": {
     "aiOn": "Plan your trip to Morocco: {n} destinations, maps, an AI travel assistant, Sahara mode for no-signal areas, and local artisans.",

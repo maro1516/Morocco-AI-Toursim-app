@@ -141,7 +141,8 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
 
 // ---------- pages ----------
 const out = [];
-const FEATURED = Object.keys(notes);
+// MSJ-391: every destination now has notes, so the home lists the 12 best-known ones (the first written).
+const FEATURED = Object.keys(notes).slice(0, 12);
 
 const homeFaq = [
   { q: 'Is Morocco AI Tour free to use?', a: 'Yes. Exploring destinations, planning itineraries, the maps, Sahara mode and the assistant are free. Bookings are requests to local providers, who confirm and tell you how to pay.' },
@@ -158,7 +159,7 @@ out.push(page({
 <img src="${esc(commonsDirect(HERO_SAHARA, 960))}" srcset="${[500, 960, 1280].map((w) => `${esc(commonsDirect(HERO_SAHARA, w))} ${w}w`).join(', ')}" sizes="100vw" alt="" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-center" />
 <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60"></div>
 <div class="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
-<p class="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">${AI_ON ? 'Plan Your Trip to Morocco with AI' : 'Plan Your Trip to Morocco'}</p>
+<p class="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">Your trip to Morocco, from medina to dunes</p>
 <div class="w-full max-w-7xl mx-auto"><p class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-black text-white mb-4 sm:mb-6 drop-shadow-2xl leading-tight tracking-tight">Sahara Gold</p>
 <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-white/90 font-light max-w-4xl mx-auto drop-shadow-lg mb-8 sm:mb-12">Endless dunes and starlit nights</p></div>
 <a href="/planner" class="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-gold text-white rounded-full font-bold text-sm sm:text-base uppercase tracking-widest text-center">Plan my trip</a>
@@ -166,12 +167,12 @@ out.push(page({
   title: `${site.homeTitle} | ${BRAND}`,
   description: fillN(AI_ON ? SITE_CFG.description.aiOn : SITE_CFG.description.aiOff),
   ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', publisher: { '@id': `${SITE}/#org` } }, faqLd(homeFaq)],
-  body: `<h1>${AI_ON ? 'Plan Your Trip to Morocco with AI' : 'Plan Your Trip to Morocco'}</h1>
+  body: `<h1>Your trip to Morocco, from medina to dunes</h1>
 <p class="seo-cta"><a class="seo-btn" href="/planner">Plan my Morocco trip</a> <a href="/destinations">Browse all ${cities.length} destinations</a></p>
-<p>Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the ${AI_ON ? 'AI ' : ''}trip planner turn your choices into a day-by-day itinerary with a route map.</p>
+<p>Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars: Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the ${AI_ON ? 'AI ' : ''}trip planner turn your choices into a day-by-day itinerary with a route map.</p>
 <h2>What you can do</h2>
 <ul>
-<li><strong>Plan a trip with AI:</strong> tell the planner how many days you have, your interests, budget and season, and get a realistic itinerary that groups nearby places and avoids long detours.</li>
+<li><strong>Plan a trip${AI_ON ? ' with AI' : ''}:</strong> tell the planner how many days you have, your interests, budget and season, and get a realistic itinerary that groups nearby places and avoids long detours.</li>
 <li><strong>Build your own tour:</strong> pick cities on the map and the tour builder orders them into the shortest route.</li>
 <li><strong>Explore destinations:</strong> every destination has photos, highlights, landmarks, climate and nearby places.</li>
 <li><strong>Ask the travel advisor:</strong> ${AI_ON ? 'questions about food, transport, safety, customs or the best season get an AI answer in seconds' : 'questions about food, transport, safety, customs or the best season are answered from our Morocco travel guide (AI answers are coming)'}, and a help mode answers questions about bookings and your account.</li>
@@ -292,6 +293,7 @@ for (const g of guides) {
 <p>${esc(g.intro)}</p>
 ${g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${md(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((l) => `<li>${md(l)}</li>`).join('')}</ul>` : ''}`).join('')}
 ${city ? `<p>Destination page: <a href="/destinations/${g.city}">${esc(city.name)} travel guide</a>.</p>` : ''}
+<p class="seo-cta"><a class="seo-btn" href="/planner?guide=${g.slug}">Load This Itinerary Into Trip Planner</a></p>
 ${faqHtml(g.faq)}`,
   }));
 }

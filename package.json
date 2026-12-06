@@ -15,6 +15,7 @@
     "e2e": "node scripts/e2e.mjs",
     "ux:shots": "node scripts/ux-shots.mjs",
     "check:sitemap": "node scripts/check-sitemap.mjs",
+    "check:migrations": "node scripts/check-migrations.mjs",
     "lint:content": "node scripts/lint-content.mjs",
     "photo-credits": "node scripts/photo-credits.mjs",
     "audit:seo": "node scripts/seo-audit.mjs",

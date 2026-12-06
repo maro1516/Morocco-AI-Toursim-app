@@ -1,4 +1,4 @@
-import { addTripCity, buildExploreUrl } from '../services/tripDraft';
+import { addTripCity, buildExploreUrl, readTripDraft, setTripStartDate, dayToDate } from '../services/tripDraft';
 
 import React, { useState, useEffect } from 'react';
 import { generateItinerary } from '../services/geminiService';
@@ -57,6 +57,7 @@ const TRAVEL_STYLES = [
 
 export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend, onShowNotification }) => {
   const [duration, setDuration] = useState(7);
+  const [startDate, setStartDate] = useState<string>(() => readTripDraft().startDate ?? '');
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [budget, setBudget] = useState('moderate');
   const [season, setSeason] = useState<'spring' | 'summer' | 'autumn' | 'winter'>('spring');
@@ -312,6 +313,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
               className="w-full accent-gold mb-2"
             />
             <div className="text-right text-gold font-bold">{duration} Days</div>
+            <label className="block text-sm font-semibold text-slate-700 mt-4 mb-2">Trip start date</label>
+            <input type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); setTripStartDate(e.target.value); }} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
 
           <div>
@@ -689,7 +692,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                           
                           <div className="flex flex-wrap gap-4 mb-2">
                             <a href={buildExploreUrl(item.location)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">Browse Riads in {item.location}</a>
-                            <a href={buildExploreUrl(item.location, item.day)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">Add Experiences for Day {item.day}</a>
+                            <a href={buildExploreUrl(item.location, item.day)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">Add Experiences for Day {item.day}{dayToDate(startDate, item.day) ? ` (${dayToDate(startDate, item.day)})` : ''}</a>
                           </div>
                           <div className="flex flex-wrap gap-4 mb-4">
                             {item.commuteTime && (

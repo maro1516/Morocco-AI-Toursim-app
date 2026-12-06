@@ -1,3 +1,4 @@
+import { getCategoryLabel } from '../services/experienceTaxonomy';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -195,10 +196,10 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
           <h4 className="font-bold mb-6 text-slate-900 border-l-2 border-gold pl-3">Explore</h4>
           <ul className="space-y-4 text-slate-500 text-sm">
             <li onClick={() => { setActiveTab('home'); setExploreTab('cities'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">City Guides <ExternalLink className="w-3 h-3 text-slate-300" /></li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('riads'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">Riad Collection <ExternalLink className="w-3 h-3 text-slate-300" /></li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('treks'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">Sahara Treks <ExternalLink className="w-3 h-3 text-slate-300" /></li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('events'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">Cultural Events <ExternalLink className="w-3 h-3 text-slate-300" /></li>
-            <li onClick={() => { setActiveTab('home'); setExploreTab('food'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">Explore Menus <ExternalLink className="w-3 h-3 text-slate-300" /></li>
+            <li onClick={() => { setActiveTab('home'); setExploreTab('riads'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">{getCategoryLabel('riads')} <ExternalLink className="w-3 h-3 text-slate-300" /></li>
+            <li onClick={() => { setActiveTab('home'); setExploreTab('treks'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">{getCategoryLabel('treks')} <ExternalLink className="w-3 h-3 text-slate-300" /></li>
+            <li onClick={() => { setActiveTab('home'); setExploreTab('events'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">{getCategoryLabel('events')} <ExternalLink className="w-3 h-3 text-slate-300" /></li>
+            <li onClick={() => { setActiveTab('home'); setExploreTab('food'); }} className="hover:text-gold cursor-pointer transition-colors flex items-center gap-2">{getCategoryLabel('food')} <ExternalLink className="w-3 h-3 text-slate-300" /></li>
           </ul>
         </div>
         <div>

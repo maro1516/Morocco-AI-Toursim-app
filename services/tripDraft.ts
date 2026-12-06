@@ -32,6 +32,10 @@ export const addTripCity = (city: string): void => {
   if (!draft.cities.includes(city)) writeTripDraft({ ...draft, cities: [...draft.cities, city] });
 };
 
+export const setTripStartDate = (startDate: string | undefined): void => {
+  writeTripDraft({ ...readTripDraft(), startDate: startDate || undefined });
+};
+
 export const clearTripCities = (): void => {
   writeTripDraft({ ...readTripDraft(), cities: [] });
 };

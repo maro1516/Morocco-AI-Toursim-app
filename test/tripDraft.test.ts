@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildExploreUrl, dayToDate } from '../services/tripDraft';
+import { buildExploreUrl, dayToDate, readTripDraft, setTripStartDate } from '../services/tripDraft';
 
 describe('buildExploreUrl', () => {
   it('links to the stays tab with the city', () => {
@@ -20,5 +20,15 @@ describe('dayToDate', () => {
   });
   it('rejects a malformed start date', () => {
     expect(dayToDate('31/01/2027', 1)).toBeUndefined();
+  });
+});
+
+describe('start date', () => {
+  it('persists the start date in the draft', () => {
+    const store: Record<string, string> = {};
+    (globalThis as any).window = { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } };
+    setTripStartDate('2027-03-10');
+    expect(readTripDraft().startDate).toBe('2027-03-10');
+    delete (globalThis as any).window;
   });
 });

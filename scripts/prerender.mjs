@@ -141,7 +141,8 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
 
 // ---------- pages ----------
 const out = [];
-const FEATURED = Object.keys(notes);
+// MSJ-391: every destination now has notes, so the home lists the 12 best-known ones (the first written).
+const FEATURED = Object.keys(notes).slice(0, 12);
 
 const homeFaq = [
   { q: 'Is Morocco AI Tour free to use?', a: 'Yes. Exploring destinations, planning itineraries, the maps, Sahara mode and the assistant are free. Bookings are requests to local providers, who confirm and tell you how to pay.' },

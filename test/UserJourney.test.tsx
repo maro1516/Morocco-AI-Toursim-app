@@ -102,14 +102,12 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     expect((await screen.findAllByRole('heading', { name: AI_ENABLED ? /AI Trip Planner/i : /^Trip Planner$/i }))[0]).toBeDefined();
   });
 
-  it('navigates to Tour Architect and verifies elements', async () => {
+  it('opens the Day-by-Day Builder as a tab of the trip planner (MSJ-415)', async () => {
     renderApp();
-    // MSJ-389: the tour builder lives in the "More" menu, not the top bar.
-    fireEvent.click(screen.getAllByRole('button', { name: /^More/i })[0]);
-    const builderBtns = await screen.findAllByRole('menuitem', { name: /Tour Builder/i }).catch(() => screen.getAllByRole('button', { name: /Tour Builder/i }));
-    expect(builderBtns.length).toBeGreaterThan(0);
-    fireEvent.click(builderBtns[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Trip Planner/i })[0]);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Day-by-Day Builder' }));
     expect((await screen.findAllByText(/Tour Architect/i))[0]).toBeDefined();
+    expect(window.location.search).toBe('?mode=builder');
   });
 
   it('hides company tools from travellers', () => {

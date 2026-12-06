@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 const KEY = 'mat_roadmap_v1';
+export const DRAFT_KEY = 'mat_trip_draft';
 
 function load(): string[] {
   try {
@@ -18,7 +19,12 @@ const current = () => (state ??= load());
 function write(next: string[]) {
   if (next === state) return;
   state = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+    // MSJ-414: the shared trip state other pages read (`mat_trip_draft`); MSJ-417 adds dates, guests and items.
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? '{}') ?? {};
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, cities: next }));
+  } catch { /* storage blocked */ }
   listeners.forEach((l) => l());
 }
 

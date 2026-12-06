@@ -19,7 +19,7 @@ import {
   Thermometer, CloudRain, Sun, Wind, Map as MapIcon, Clock, DollarSign, 
   Navigation, MapPin, Sparkles, Briefcase, Heart, Compass, History, 
   Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon, Wand2,
-  Utensils, Car, Bed, Route, Search, ExternalLink, Plus, X, Share2
+  Utensils, Car, Bed, Route, Search, ExternalLink, Plus, X, Share2, Mail, Smartphone, Lightbulb
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { User } from '../types';
@@ -753,7 +753,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                       disabled={postcardBusy}
                       className="flex items-center gap-2 px-5 py-2.5 bg-white text-gold-deep rounded-xl text-sm font-bold hover:bg-ivoire transition-all disabled:opacity-60"
                     >
-                      <span aria-hidden="true">💌</span>
+                      <Mail className="w-4 h-4" aria-hidden="true" />
                       {postcardBusy ? t('postcard.making') : t('postcard.share')}
                     </button>
                     {featureOn('youth') && youthMood && (
@@ -763,7 +763,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                         disabled={storyBusy}
                         className="flex items-center gap-2 px-5 py-2.5 bg-white text-gold-deep rounded-xl text-sm font-bold hover:bg-ivoire transition-all disabled:opacity-60"
                       >
-                        <span aria-hidden="true">📱</span>
+                        <Smartphone className="w-4 h-4" aria-hidden="true" />
                         {storyBusy ? t('postcard.making') : t('youth.story.share')}
                       </button>
                     )}
@@ -895,7 +895,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                           </div>
 
                           <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex gap-2">
-                            <span className="font-bold">💡 Pro Tip:</span>
+                            <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span className="font-bold">{t('planner.proTip')}</span>
                             <span>{item.tips}</span>
                           </div>
                         </div>
@@ -906,7 +907,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
                 <div className="mt-12 pt-8 border-t border-slate-100">
                   <h4 className="text-xl font-bold font-serif mb-4 flex items-center gap-2">
-                    <span className="text-2xl" aria-hidden="true">🍯</span> {t('planner.insights')}
+                    <Landmark className="w-6 h-6 text-gold-deep" aria-hidden="true" /> {t('planner.insights')}
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {result.culturalAdvice.map((advice, i) => (

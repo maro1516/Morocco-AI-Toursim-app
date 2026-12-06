@@ -26,7 +26,7 @@ import { useAuth } from './hooks/useAuth';
 import { imageService } from './services/imageService';
 import { 
   ArrowRight, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
-  Wifi, WifiOff, MapPin
+  Wifi, WifiOff, MapPin, CookingPot
 } from 'lucide-react';
 import { SmartImage } from './components/SmartImage';
 import { Navbar } from './components/Navbar';
@@ -399,13 +399,13 @@ const App: React.FC = () => {
                       </button>
                     </div>
                     <div className="relative">
-                      <SmartImage src={PHOTOS.riad} className="rounded-[40px] shadow-2xl h-[500px] w-full object-cover" alt={t('home.riadAlt')} />
+                      <SmartImage src={PHOTOS.riad} className="rounded-2xl shadow-2xl aspect-[4/5] max-h-[500px] w-full object-cover" alt={t('home.riadAlt')} />
                       <motion.div 
                         animate={{ y: [0, -10, 0] }}
                         transition={{ repeat: Infinity, duration: 4 }}
                         className="absolute -bottom-10 -left-10 glass-effect p-8 rounded-3xl shadow-2xl max-w-[280px]"
                       >
-                        <div className="text-4xl mb-4">🍲</div>
+                        <CookingPot className="w-10 h-10 mb-4 text-gold-deep" strokeWidth={1.5} aria-hidden="true" />
                         <div className="font-bold text-2xl text-slate-900">{t('home.tasteTitle')}</div>
                         <p className="text-slate-600 mt-2">{t('home.tasteText')}</p>
                         <button 

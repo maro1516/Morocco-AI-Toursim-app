@@ -26,8 +26,13 @@ import {
   MapPin,
   Star,
   CalendarDays,
-  ChevronRight as ChevronRightIcon
+  ChevronRight as ChevronRightIcon,
+  Hotel,
+  Ticket
 } from 'lucide-react';
+
+// Lucide 'hotel' as raw SVG for the Leaflet marker (MSJ-390: no emoji, brand cedar instead of red).
+const HOTEL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M10 22v-6.57M14 15.43V22M15 16a5 5 0 0 0-6 0M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01"/></svg>';
 import { MapContainer, Marker, Popup, Polyline } from 'react-leaflet';
 import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from '../map/MapKit';
 import L from 'leaflet';
@@ -184,7 +189,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                   selectedDateReservations.map((res) => (
                     <div key={res.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-4">
                       <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-xl shadow-sm">
-                        {res.category === 'Hotel' ? '🏨' : '🐪'}
+                        {res.category === 'Hotel' ? <Hotel className="w-5 h-5 text-gold-deep" aria-hidden="true" /> : <Ticket className="w-5 h-5 text-gold-deep" aria-hidden="true" />}
                       </div>
                       <div className="flex-1">
                         <h4 className="text-sm font-bold text-slate-900">{res.name}</h4>
@@ -287,7 +292,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                     position={position}
                     icon={L.divIcon({
                       className: 'custom-div-icon',
-                      html: `<div class="w-8 h-8 bg-red-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white text-xs">🏨</div>`,
+                      html: `<div class="w-8 h-8 bg-[#0F4C3A] rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white">${HOTEL_SVG}</div>`,
                       iconSize: [32, 32],
                       iconAnchor: [16, 16],
                     })}

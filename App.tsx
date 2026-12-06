@@ -13,6 +13,8 @@ import { BookingModal } from './components/BookingModal';
 import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
 import { ReservationBasket } from './components/ReservationBasket';
+import { TripDraftDrawer, TripDraftMobileBar } from './components/TripDraftDrawer';
+import { useTripDraft } from './hooks/useTripDraft';
 import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
@@ -67,6 +69,8 @@ const App: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isBasketOpen, setIsBasketOpen] = useState(false);
+  const [isTripDraftOpen, setIsTripDraftOpen] = useState(false);
+  const tripDraft = useTripDraft();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const { currentUser, activeRole, setActiveRole, logout } = useAuth();
@@ -398,6 +402,9 @@ const App: React.FC = () => {
         onClear={clearReservations}
       />
 
+      <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
+      <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
+
       <Navbar 
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -411,6 +418,8 @@ const App: React.FC = () => {
         setIsAuthModalOpen={setIsAuthModalOpen}
         setIsBasketOpen={setIsBasketOpen}
         reservationsCount={reservations.length}
+        tripDraftCount={tripDraft.items.length}
+        onOpenTripDraft={() => setIsTripDraftOpen(true)}
         handleLogout={handleLogout}
         isVisible={isNavbarVisible}
       />

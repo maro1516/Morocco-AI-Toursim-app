@@ -21,6 +21,8 @@ interface ExperienceCardProps {
     text: string;
   }[];
   onClick?: () => void;
+  saved?: boolean;
+  onToggleSave?: () => void;
   reviews?: {
     tripadvisor?: { rating: number; count: number };
     trustpilot?: { rating: number; count: number };
@@ -38,6 +40,8 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   badge,
   footerInfo,
   onClick,
+  saved,
+  onToggleSave,
   reviews
 }) => {
   // Use mock reviews if not provided, for demo
@@ -141,6 +145,17 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               </div>
             )}
         </div>
+
+        {onToggleSave && (
+          <button
+            type="button"
+            aria-pressed={!!saved}
+            onClick={(e) => { e.stopPropagation(); onToggleSave(); }}
+            className={`mb-4 self-start rounded-full border px-3 py-1.5 text-xs font-bold transition-all ${saved ? 'border-gold bg-gold text-white' : 'border-gold/40 text-gold hover:bg-gold/10'}`}
+          >
+            {saved ? '✓ Saved to Trip' : '+ Save to Trip'}
+          </button>
+        )}
 
         <p className="text-slate-600 text-sm leading-relaxed mb-4 md:mb-6 line-clamp-2">
           {description}

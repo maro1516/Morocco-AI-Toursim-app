@@ -1,7 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ShoppingBag, Compass, CalendarDays, Plane, Map as MapIcon, 
+  ShoppingBag, Bookmark, Compass, CalendarDays, Plane, Map as MapIcon, 
   PieChart, ShieldAlert, ClipboardCheck, Wallet, User as UserIcon, 
   LogOut, Menu, X as CloseIcon, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
   MoreHorizontal
@@ -23,6 +23,8 @@ interface NavbarProps {
   setIsAuthModalOpen: (open: boolean) => void;
   setIsBasketOpen: (open: boolean) => void;
   reservationsCount: number;
+  tripDraftCount?: number;
+  onOpenTripDraft?: () => void;
   handleLogout: () => void;
   isVisible: boolean;
 }
@@ -44,6 +46,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   setIsAuthModalOpen,
   setIsBasketOpen,
   reservationsCount,
+  tripDraftCount = 0,
+  onOpenTripDraft,
   handleLogout,
   isVisible
 }) => {
@@ -207,6 +211,19 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           </div>
 
           <NotificationBell />
+
+          {onOpenTripDraft && (
+            <button
+              type="button"
+              onClick={onOpenTripDraft}
+              aria-label={`My Trip Draft, ${tripDraftCount} items`}
+              className="relative hidden sm:flex items-center gap-2 px-3 py-2 rounded-full border border-gold/40 text-xs font-bold text-slate-600 hover:text-gold hover:border-gold transition-all"
+            >
+              <Bookmark className="w-4 h-4" />
+              My Trip Draft
+              <span className="min-w-[1.25rem] h-5 px-1 bg-gold text-white text-[10px] font-bold rounded-full flex items-center justify-center">{tripDraftCount}</span>
+            </button>
+          )}
 
           <button 
             onClick={() => setIsBasketOpen(true)}

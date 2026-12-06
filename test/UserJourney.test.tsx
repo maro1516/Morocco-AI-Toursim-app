@@ -104,7 +104,9 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
 
   it('navigates to Tour Architect and verifies elements', async () => {
     renderApp();
-    const builderBtns = screen.getAllByRole('button', { name: /Tour Builder/i });
+    // MSJ-389: the tour builder lives in the "More" menu, not the top bar.
+    fireEvent.click(screen.getAllByRole('button', { name: /^More/i })[0]);
+    const builderBtns = await screen.findAllByRole('menuitem', { name: /Tour Builder/i }).catch(() => screen.getAllByRole('button', { name: /Tour Builder/i }));
     expect(builderBtns.length).toBeGreaterThan(0);
     fireEvent.click(builderBtns[0]);
     expect((await screen.findAllByText(/Tour Architect/i))[0]).toBeDefined();

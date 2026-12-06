@@ -14,6 +14,9 @@ import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
 import { ReservationBasket } from './components/ReservationBasket';
 import { BookingRequestDrawer } from './components/BookingRequestDrawer';
+import { MyBookingsDrawer } from './components/MyBookingsDrawer';
+import { readBookingRequests } from './services/bookingRequest';
+import { openMyBookings, BOOKING_REQUESTS_CHANGED_EVENT } from './services/myBookings';
 import { TripDraftDrawer, TripDraftMobileBar } from './components/TripDraftDrawer';
 import { useTripDraft } from './hooks/useTripDraft';
 import { useRoadmap } from './hooks/useRoadmap';
@@ -72,6 +75,13 @@ const App: React.FC = () => {
   const [isBasketOpen, setIsBasketOpen] = useState(false);
   const [isTripDraftOpen, setIsTripDraftOpen] = useState(false);
   const tripDraft = useTripDraft();
+  const [myBookingsCount, setMyBookingsCount] = useState(() => readBookingRequests().length);
+  useEffect(() => {
+    const refresh = () => setMyBookingsCount(readBookingRequests().length);
+    window.addEventListener(BOOKING_REQUESTS_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => { window.removeEventListener(BOOKING_REQUESTS_CHANGED_EVENT, refresh); window.removeEventListener('storage', refresh); };
+  }, []);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const { currentUser, activeRole, setActiveRole, logout } = useAuth();
@@ -405,6 +415,7 @@ const App: React.FC = () => {
 
       <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
       <BookingRequestDrawer />
+      <MyBookingsDrawer />
       <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
 
       <Navbar 
@@ -422,6 +433,8 @@ const App: React.FC = () => {
         reservationsCount={reservations.length}
         tripDraftCount={tripDraft.items.length}
         onOpenTripDraft={() => setIsTripDraftOpen(true)}
+        myBookingsCount={myBookingsCount}
+        onOpenMyBookings={openMyBookings}
         handleLogout={handleLogout}
         isVisible={isNavbarVisible}
       />

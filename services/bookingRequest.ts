@@ -121,6 +121,7 @@ export const submitBookingRequest = (
     form: { ...form, fullName: form.fullName.trim(), email: form.email.trim(), phone: form.phone.trim(), notes: form.notes.trim() },
   };
   window.localStorage.setItem(BOOKING_REQUESTS_KEY, JSON.stringify([record, ...readBookingRequests()]));
+  if (typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('mat_booking_requests_changed'));
   return record;
 };
 

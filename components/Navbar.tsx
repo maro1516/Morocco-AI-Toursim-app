@@ -3,7 +3,7 @@ import { Avatar } from './atoms/Avatar';
 import { PRIMARY_NAV, secondaryNav } from '../services/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ClipboardList, Compass, CalendarDays, Plane, Map as MapIcon, 
+  ClipboardList, Bookmark, Compass, CalendarDays, Plane, Map as MapIcon,
   PieChart, ShieldAlert, ClipboardCheck, Wallet, User as UserIcon, 
   LogOut, Menu, X as CloseIcon, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
   MoreHorizontal, LayoutDashboard
@@ -33,6 +33,8 @@ interface NavbarProps {
   setIsAuthModalOpen: (open: boolean) => void;
   setIsBasketOpen: (open: boolean) => void;
   reservationsCount: number;
+  tripDraftCount?: number;
+  onOpenTripDraft?: () => void;
   handleLogout: () => void;
   isVisible: boolean;
 }
@@ -54,6 +56,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   setIsAuthModalOpen,
   setIsBasketOpen,
   reservationsCount,
+  tripDraftCount = 0,
+  onOpenTripDraft,
   handleLogout,
   isVisible
 }) => {
@@ -196,6 +200,19 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           </div>
 
           {currentUser && <NotificationBell />}
+
+          {onOpenTripDraft && (
+            <button
+              type="button"
+              onClick={onOpenTripDraft}
+              aria-label={`${t('trip.draft')}: ${tripDraftCount}`}
+              className="relative hidden sm:flex items-center gap-2 px-3 py-2 rounded-full border border-gold/40 text-xs font-bold text-slate-600 hover:text-gold hover:border-gold transition-all"
+            >
+              <Bookmark className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden 2xl:inline">{t('trip.draft')}</span>
+              <span className="min-w-[1.25rem] h-5 px-1 bg-gold text-white text-[10px] font-bold rounded-full flex items-center justify-center">{tripDraftCount}</span>
+            </button>
+          )}
 
           <button 
             onClick={() => setIsBasketOpen(true)}

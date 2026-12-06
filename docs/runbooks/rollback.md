@@ -6,6 +6,9 @@
 - Manual, from the console: Firebase console → Hosting → Release history → previous release → "Rollback".
 - Then check `/`, `/destinations`, `/guides`, `/sahara` return 200 and run the Playwright smoke test.
 
+- One release, through git (keeps master equal to prod): `scripts/rollback-release.sh <merge-sha> master`
+  opens a revert PR; merging it redeploys production. Same for `preprod`.
+
 **Edge Functions**
 - `git log supabase/functions/<name>` → `git checkout <good-sha> -- supabase/functions/<name>` → `supabase functions deploy <name>`.
 

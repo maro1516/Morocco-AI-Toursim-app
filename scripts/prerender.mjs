@@ -293,6 +293,7 @@ for (const g of guides) {
 <p>${esc(g.intro)}</p>
 ${g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${md(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((l) => `<li>${md(l)}</li>`).join('')}</ul>` : ''}`).join('')}
 ${city ? `<p>Destination page: <a href="/destinations/${g.city}">${esc(city.name)} travel guide</a>.</p>` : ''}
+<p class="seo-cta"><a class="seo-btn" href="/planner?guide=${g.slug}">Load This Itinerary Into Trip Planner</a></p>
 ${faqHtml(g.faq)}`,
   }));
 }

@@ -6,6 +6,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { SmartImage } from './SmartImage';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { RichText } from './atoms/RichText';
+import { useFlowI18n } from '../services/i18nFlow';
 
 export interface Guide {
   datePublished: string;
@@ -22,6 +23,7 @@ const link = 'text-cedar font-semibold underline underline-offset-2 hover:text-g
 /** One travel guide (same text as the pre-rendered /guides/<slug> page). */
 export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
   const { t, lang } = useI18n();
+  const { ft } = useFlowI18n();
   const g = GUIDES.find((x) => x.slug === slug);
   useDocumentMeta(g?.metaTitle ?? pageTitle('Travel guides'), g?.description ?? '', g ? `/guides/${g.slug}` : '/guides');
   if (!g) return <GuidesIndex go={go} />;
@@ -49,9 +51,12 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
           {s.list && <ul className="list-disc pl-6 space-y-2">{s.list.map((l) => <li key={l.slice(0, 40)}><RichText text={l} /></li>)}</ul>}
         </section>
       ))}
+      {/* MSJ-415: the guide hands its itinerary to the planner (?guide=<slug>), so reading leads to planning. */}
       <div className="flex flex-wrap gap-3 my-10">
-        <button type="button" onClick={() => go('destinations', { city: g.city })} className="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold hover:bg-cedar">See the destination</button>
-        <button type="button" onClick={() => go('planner')} className="px-5 py-3 rounded-2xl bg-gold text-white font-bold hover:bg-cedar">Plan this trip with AI</button>
+        <a href={`/planner?guide=${g.slug}`} data-load-guide
+          onClick={(e) => { e.preventDefault(); go('planner'); window.history.replaceState(null, '', `/planner?guide=${g.slug}`); }}
+          className="inline-flex items-center min-h-[48px] px-5 py-3 rounded-2xl bg-gold text-white font-bold hover:bg-cedar">{ft('guide.load')}</a>
+        <button type="button" onClick={() => go('destinations', { city: g.city })} className="min-h-[48px] px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold hover:bg-cedar">{ft('guide.seeDestination')}</button>
       </div>
       <section>
         <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">Frequently asked questions</h2>

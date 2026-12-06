@@ -1,3 +1,4 @@
+import { TripContextBanner } from './components/TripContextBanner';
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -50,7 +51,7 @@ import { FoodExperiences } from './components/organisms/FoodExperiences';
 const App: React.FC = () => {
   const { addNotification } = useNotifications();
   const [activeTab, setActiveTab] = useState<Tab>('home');
-  const [exploreTab, setExploreTab] = useState<ExploreTab>('overview');
+  const [exploreTab, setExploreTab] = useState<ExploreTab>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('explore') === 'riads') ? 'riads' : 'overview');
   const [selectedBookingItem, setSelectedBookingItem] = useState<any>(null);
   const [isNavbarVisible, setIsNavbarVisible] = useState(true);
 
@@ -301,6 +302,7 @@ const App: React.FC = () => {
                 onShowNotification={showNotification}
               />
             )}
+            {exploreTab === 'riads' && <TripContextBanner />}
             {exploreTab === 'riads' && <RiadCollection />}
             {exploreTab === 'treks' && <SaharaTreks />}
             {exploreTab === 'events' && <CulturalEvents />}

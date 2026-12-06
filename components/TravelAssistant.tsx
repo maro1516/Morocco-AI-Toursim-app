@@ -124,7 +124,10 @@ export const TravelAssistant: React.FC = () => {
   // The label is a first-view hint: it also folds after a few seconds so it never sits on content for long.
   const [settled, setSettled] = useState(false);
   useEffect(() => { const id = window.setTimeout(() => setSettled(true), 6000); return () => window.clearTimeout(id); }, []);
-  const fabCollapsed = scrolled || tripBar || settled;
+  // MSJ-392: on phones the long label sat over the mood chips in the thumb zone, so the button starts compact
+  // there, with a short visible word under the icon (never an unlabelled icon).
+  const [isPhone] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches);
+  const fabCollapsed = isPhone || scrolled || tripBar || settled;
 
   return (
     <>
@@ -141,10 +144,12 @@ export const TravelAssistant: React.FC = () => {
         aria-label={fabLabel}
         title={fabLabel}
         data-collapsed={fabCollapsed ? 'true' : 'false'}
-        className={`fixed bottom-6 end-6 h-14 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center gap-2 z-40 hover:bg-cedar transition-all ${fabCollapsed ? 'w-14' : 'ps-4 pe-5'}`}
+        className={`fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] end-4 sm:bottom-6 sm:end-6 h-14 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center z-40 hover:bg-cedar transition-all ${fabCollapsed ? 'w-14 flex-col gap-0' : 'gap-2 ps-4 pe-5'}`}
       >
-        <Sparkles className="w-6 h-6 shrink-0" aria-hidden="true" />
-        {!fabCollapsed && <span className="text-sm font-bold whitespace-nowrap">{fabLabel}</span>}
+        <Sparkles className={`${fabCollapsed ? 'w-5 h-5' : 'w-6 h-6'} shrink-0`} aria-hidden="true" />
+        {fabCollapsed
+          ? <span aria-hidden="true" className="text-[10px] leading-none font-bold mt-0.5">{t('chat.fabShort')}</span>
+          : <span className="text-sm font-bold whitespace-nowrap">{fabLabel}</span>}
       </motion.button>
 
       {/* Chat Window */}

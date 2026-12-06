@@ -40,18 +40,17 @@ export type MoodId = 'dunes' | 'medinas' | 'ocean' | 'mountains' | 'food' | 'y-b
 export interface Mood {
   id: MoodId;
   labelKey: string;
-  emoji: string;
   style: Style;
   /** Tags used in data/morocco.json; the guide ranks destinations by them. */
   interests: string[];
 }
 
 export const MOODS: Mood[] = [
-  { id: 'dunes', labelKey: 'quick.mood.dunes', emoji: '🐪', style: 'adventure', interests: ['Desert', 'Stargazing', 'Camping'] },
-  { id: 'medinas', labelKey: 'quick.mood.medinas', emoji: '🕌', style: 'culture', interests: ['History', 'Artisans', 'Architecture', 'Culture'] },
-  { id: 'ocean', labelKey: 'quick.mood.ocean', emoji: '🌊', style: 'coastal', interests: ['Beach', 'Surf', 'Seafood'] },
-  { id: 'mountains', labelKey: 'quick.mood.mountains', emoji: '⛰️', style: 'adventure', interests: ['Hiking', 'Mountains', 'Nature'] },
-  { id: 'food', labelKey: 'quick.mood.food', emoji: '🍵', style: 'culinary', interests: ['Shopping', 'Seafood', 'Culture'] },
+  { id: 'dunes', labelKey: 'quick.mood.dunes', style: 'adventure', interests: ['Desert', 'Stargazing', 'Camping'] },
+  { id: 'medinas', labelKey: 'quick.mood.medinas', style: 'culture', interests: ['History', 'Artisans', 'Architecture', 'Culture'] },
+  { id: 'ocean', labelKey: 'quick.mood.ocean', style: 'coastal', interests: ['Beach', 'Surf', 'Seafood'] },
+  { id: 'mountains', labelKey: 'quick.mood.mountains', style: 'adventure', interests: ['Hiking', 'Mountains', 'Nature'] },
+  { id: 'food', labelKey: 'quick.mood.food', style: 'culinary', interests: ['Shopping', 'Seafood', 'Culture'] },
 ];
 
 /**
@@ -59,10 +58,10 @@ export const MOODS: Mood[] = [
  * Tags are real tags in data/morocco.json (a test checks it). Nothing here claims an event, a venue or a price.
  */
 export const YOUTH_MOODS: Mood[] = [
-  { id: 'y-beach', labelKey: 'youth.mood.beach', emoji: '🏖️', style: 'coastal', interests: ['Beach', 'Surf', 'Sun'] },
-  { id: 'y-nights', labelKey: 'youth.mood.nights', emoji: '🌙', style: 'culture', interests: ['Nightlife', 'Culture', 'Beach'] },
-  { id: 'y-snow', labelKey: 'youth.mood.snow', emoji: '🏔️', style: 'adventure', interests: ['Mountains', 'Nature', 'Hiking'] },
-  { id: 'y-adrenaline', labelKey: 'youth.mood.adrenaline', emoji: '🪂', style: 'adventure', interests: ['Surf', 'Kitesurf', 'Hiking', 'Adventure'] },
+  { id: 'y-beach', labelKey: 'youth.mood.beach', style: 'coastal', interests: ['Beach', 'Surf', 'Sun'] },
+  { id: 'y-nights', labelKey: 'youth.mood.nights', style: 'culture', interests: ['Nightlife', 'Culture', 'Beach'] },
+  { id: 'y-snow', labelKey: 'youth.mood.snow', style: 'adventure', interests: ['Mountains', 'Nature', 'Hiking'] },
+  { id: 'y-adrenaline', labelKey: 'youth.mood.adrenaline', style: 'adventure', interests: ['Surf', 'Kitesurf', 'Hiking', 'Adventure'] },
 ];
 
 export const DEFAULT_DAYS = 7;

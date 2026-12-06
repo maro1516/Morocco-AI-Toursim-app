@@ -1,3 +1,4 @@
+import { addTripCity, buildExploreUrl, readTripDraft, setTripStartDate, dayToDate } from '../services/tripDraft';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { aiKey, useI18n, type Key } from '../services/i18n';
@@ -64,6 +65,7 @@ const STYLE_INTEREST: Record<string, string> = {
 export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend, onShowNotification }) => {
   const { t, lang } = useI18n();
   const [duration, setDuration] = useState(7);
+  const [startDate, setStartDate] = useState<string>(() => readTripDraft().startDate ?? '');
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [budget, setBudget] = useState('moderate');
   const [season, setSeason] = useState<'spring' | 'summer' | 'autumn' | 'winter'>('spring');
@@ -422,6 +424,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
               className="w-full accent-gold mb-2"
             />
             <div className="text-end text-gold font-bold" aria-hidden="true">{t('planner.days', { n: String(duration) })}</div>
+            <label htmlFor="trip-start-date" className="block text-sm font-semibold text-slate-700 mt-4 mb-2">{t('planner.startDate')}</label>
+            <input id="trip-start-date" type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); setTripStartDate(e.target.value); }} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
 
           <div>
@@ -839,6 +843,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                             )}
                           </div>
                           
+                          <div className="flex flex-wrap gap-4 mb-2">
+                            <a href={buildExploreUrl(item.location)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">{t('planner.browseRiads', { city: item.location })}</a>
+                            <a href={buildExploreUrl(item.location, item.day)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">{t('planner.addExperiences', { n: String(item.day) })}{dayToDate(startDate, item.day) ? ` (${dayToDate(startDate, item.day)})` : ''}</a>
+                          </div>
                           <div className="flex flex-wrap gap-4 mb-4">
                             {item.commuteTime && (
                               <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">

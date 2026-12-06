@@ -4,6 +4,7 @@ import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
 import { ExperienceDetail, type ExperienceDetailItem } from '../molecules/ExperienceDetail';
 import { useI18n } from '../../services/i18n';
 import { Clock, MapPin } from 'lucide-react';
+import { openBookingRequest } from '../../services/bookingRequest';
 
 export const FoodExperiences: React.FC<{ onOpenCity?: (slug: string) => void }> = ({ onOpenCity }) => {
   const { t } = useI18n();
@@ -27,6 +28,7 @@ export const FoodExperiences: React.FC<{ onOpenCity?: (slug: string) => void }> 
               { icon: <Clock className="w-3.5 h-3.5" />, text: food.duration },
               { icon: <MapPin className="w-3.5 h-3.5" />, text: food.city },
             ]}
+            onRequest={() => openBookingRequest({ kind: 'experience', id: String(food.id), name: food.title, city: food.city })}
             openLabel={t('detail.open', { title: food.title })}
             onClick={() => setOpen({
               title: food.title, subtitle: food.type, image: food.image, description: food.description, city: food.city,

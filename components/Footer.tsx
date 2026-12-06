@@ -87,8 +87,8 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
           <h2 className="font-bold mb-3 md:mb-6 text-slate-900 border-s-2 border-gold ps-3">{t('nav.home')}</h2>
           <ul className="space-y-1 text-slate-500 text-sm">
             {([
-              ['cities', 'explore.cities'], ['riads', 'footer.riads'], ['treks', 'explore.treks'],
-              ['events', 'footer.events'], ['food', 'footer.food'],
+              ['cities', 'explore.cities'], ['riads', 'explore.riads'], ['treks', 'explore.treks'],
+              ['events', 'explore.events'], ['food', 'explore.food'],
             ] as const).map(([tab, key]) => (
               <li key={tab}>
                 <button type="button" onClick={() => { setActiveTab('home'); setExploreTab(tab); window.scrollTo(0, 0); }} className={link}>

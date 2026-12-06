@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { SmartImage } from '../SmartImage';
 import { Star, MapPin, Clock, Calendar, ArrowRight } from 'lucide-react';
 import { canShowPrice } from '../../services/pricing';
+import { BookingRequestKind, requestButtonLabel } from '../../services/bookingRequest';
+import { useI18n } from '../../services/i18n';
 
 interface ExperienceCardProps {
   title: string;
@@ -26,6 +28,10 @@ interface ExperienceCardProps {
   onClick?: () => void;
   /** Accessible name of the card when it opens a detail (MSJ-377). */
   openLabel?: string;
+  saved?: boolean;
+  onToggleSave?: () => void;
+  onRequest?: () => void;
+  requestKind?: BookingRequestKind;
   reviews?: {
     tripadvisor?: { rating: number; count: number };
     trustpilot?: { rating: number; count: number };
@@ -45,10 +51,15 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   footerInfo,
   onClick,
   openLabel,
+  saved,
+  onToggleSave,
+  onRequest,
+  requestKind = 'experience',
   reviews
 }) => {
   // MSJ-303: never invent reviews or ratings. Third-party scores render only when real ones are passed in;
   // the bundled seed rating is not a review, so it is not shown either.
+  const { t } = useI18n();
   const finalReviews = reviews ?? {};
   void rating;
 
@@ -147,6 +158,27 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
               </div>
             )}
         </div>
+
+        {onToggleSave && (
+          <button
+            type="button"
+            aria-pressed={!!saved}
+            onClick={(e) => { e.stopPropagation(); onToggleSave(); }}
+            className={`mb-4 self-start rounded-full border px-3 py-1.5 text-xs font-bold transition-all ${saved ? 'border-gold bg-gold text-white' : 'border-gold/40 text-gold hover:bg-gold/10'}`}
+          >
+            {saved ? t('trip.saved') : t('trip.save')}
+          </button>
+        )}
+
+        {onRequest && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onRequest(); }}
+            className="mb-4 self-start rounded-full bg-slate-900 px-4 py-1.5 text-xs font-bold text-white transition-all hover:bg-gold"
+          >
+            {requestButtonLabel(requestKind as BookingRequestKind)}
+          </button>
+        )}
 
         <p className="text-slate-600 text-sm leading-relaxed mb-4 md:mb-6 line-clamp-2">
           {description}

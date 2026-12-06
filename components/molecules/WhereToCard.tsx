@@ -25,7 +25,7 @@ export const WhereToCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
       <span>
         <span className="block text-lg font-serif font-bold text-slate-900">{t('whereTo.title')}</span>
         <span className="block text-sm text-slate-600 mt-1">{t('whereTo.text', { n: String(pins.length) })}</span>
-        <span className="inline-flex items-center min-h-[44px] mt-2 text-sm font-semibold text-gold-deep group-hover:underline">{t('whereTo.cta')} →</span>
+        <span className="inline-flex items-center min-h-[44px] mt-2 text-sm font-semibold text-gold-deep group-hover:underline">{t('whereTo.cta')} <span aria-hidden="true" className="rtl-flip ms-1">→</span></span>
       </span>
       <svg viewBox={`0 0 ${W} ${H}`} width="120" height={Math.round((120 * H) / W)} aria-hidden="true" className="rounded-xl bg-amber-50">
         {pins.map((p) => <circle key={p.id} cx={p.x} cy={p.y} r="5" fill="#8C6A1C" stroke="#fff" strokeWidth="2" />)}

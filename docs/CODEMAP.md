@@ -52,11 +52,12 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/fintech/TourPay.tsx` | Payment UI (mock) | 189 |
 | `components/map/MapKit.tsx` | Shared Leaflet setup: icons, tiles, FitToPoints, Morocco view | 46 |
 | `components/molecules/ExpenseRow.tsx` | ExpenseRow UI | 60 |
-| `components/molecules/ExperienceGrid.tsx` | ExperienceCard UI | 195 |
+| `components/molecules/ExperienceGrid.tsx` | ExperienceCard UI; clickable (role=button, Enter/Space) only when given onClick, arrow shown only then (MSJ-377) | 205 |
+| `components/molecules/ExperienceDetail.tsx` | MSJ-377: detail sheet for riad/trek/event/food cards: description, highlights, trek itinerary, add city to trip, open city guide; no price/rating; tests `test/experienceDetail.test.tsx` | 125 |
 | `components/molecules/VirtualCard.tsx` | Card tile with masked number | 52 |
 | `components/organisms/CulturalEvents.tsx` | CulturalEvents UI | 29 |
 | `components/organisms/FoodExperiences.tsx` | FoodExperiences UI | 30 |
-| `components/organisms/RiadCollection.tsx` | RiadCollection UI | 36 |
+| `components/organisms/RiadCollection.tsx` | RiadCollection UI; card opens ExperienceDetail (MSJ-377, same in SaharaTreks, CulturalEvents, FoodExperiences) | 40 |
 | `components/organisms/RoadmapVisual.tsx` | Roadmap: map + calendar of planned stops and reservation requests; EN/FR/AR (MSJ-205) | 384 |
 | `components/organisms/SaharaTreks.tsx` | SaharaTreks UI | 30 |
 | `constants.tsx` | Static content: hero images, cities, stalls, categories (seed source) | 179 |

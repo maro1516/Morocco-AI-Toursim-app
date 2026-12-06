@@ -274,7 +274,7 @@ const App: React.FC = () => {
                     key={tab.id}
                     onClick={() => setExploreTab(tab.id as ExploreTab)}
                     aria-current={exploreTab === tab.id ? 'true' : undefined}
-                    className={`min-h-[44px] py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
+                    className={`min-h-[44px] min-w-[44px] px-1 py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
                       exploreTab === tab.id 
                         ? 'border-gold text-gold' 
                         : 'border-transparent text-slate-500 hover:text-cedar'
@@ -298,7 +298,7 @@ const App: React.FC = () => {
                     <a
                       href="/destinations"
                       onClick={(e) => { e.preventDefault(); go('destinations'); }}
-                      className="text-gold font-bold hover:underline flex items-center gap-2 text-sm md:text-base"
+                      className="text-gold font-bold hover:underline flex items-center gap-2 min-h-[44px] text-sm md:text-base"
                     >
                       {t('home.allN', { n: String(cities.length) })} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </a>
@@ -340,7 +340,7 @@ const App: React.FC = () => {
                     </div>
                     <button 
                       onClick={() => setExploreTab('cities')}
-                      className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2"
+                      className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2 min-h-[44px]"
                     >
                       {t('home.allDestinations')} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </button>
@@ -403,7 +403,7 @@ const App: React.FC = () => {
                       <motion.div 
                         animate={{ y: [0, -10, 0] }}
                         transition={{ repeat: Infinity, duration: 4 }}
-                        className="absolute -bottom-10 -left-10 glass-effect p-8 rounded-3xl shadow-2xl max-w-[280px]"
+                        className="absolute -bottom-10 start-4 md:-start-10 glass-effect p-6 md:p-8 rounded-3xl shadow-2xl max-w-[280px]"
                       >
                         <div className="text-4xl mb-4">🍲</div>
                         <div className="font-bold text-2xl text-slate-900">{t('home.tasteTitle')}</div>
@@ -412,7 +412,7 @@ const App: React.FC = () => {
                           onClick={() => setExploreTab('food')}
                           className="link mt-4"
                         >
-                          {t('home.tasteLink')} <span aria-hidden="true">→</span>
+                          {t('home.tasteLink')} <span aria-hidden="true" className="rtl-flip">→</span>
                         </button>
                       </motion.div>
                     </div>

@@ -1,3 +1,5 @@
+import { parseExploreParams } from './services/experienceTaxonomy';
+import { TripContextBanner } from './components/TripContextBanner';
 
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -21,6 +23,9 @@ import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
 import { ReservationBasket } from './components/ReservationBasket';
 import { ScrollStrip } from './components/molecules/ScrollStrip';
+import { BookingRequestDrawer } from './components/BookingRequestDrawer';
+import { TripDraftDrawer, TripDraftMobileBar } from './components/TripDraftDrawer';
+import { useTripDraft } from './hooks/useTripDraft';
 import { useRoadmap } from './hooks/useRoadmap';
 import { useReservations } from './hooks/useReservations';
 import { useAuth } from './hooks/useAuth';
@@ -158,7 +163,7 @@ const App: React.FC = () => {
   useEffect(() => {
     track('page_view', { tab: activeTab }, window.location.pathname);
   }, [activeTab, routeCity, routeGuide]);
-  const [exploreTab, setExploreTab] = useState<ExploreTab>('overview');
+  const [exploreTab, setExploreTab] = useState<ExploreTab>(() => (typeof window !== 'undefined' ? parseExploreParams(window.location.search).category : undefined) ?? 'overview');
   const [selectedBookingItem, setSelectedBookingItem] = useState<any>(null);
   const [isNavbarVisible, setIsNavbarVisible] = useState(true);
 
@@ -174,6 +179,8 @@ const App: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isBasketOpen, setIsBasketOpen] = useState(false);
+  const [isTripDraftOpen, setIsTripDraftOpen] = useState(false);
+  const tripDraft = useTripDraft();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions } = useAuth();
@@ -434,6 +441,7 @@ const App: React.FC = () => {
                 onShowNotification={showNotification}
               />
             )}
+            {exploreTab === 'riads' && <TripContextBanner />}
             {exploreTab === 'riads' && <RiadCollection onOpenCity={(slug) => go('destinations', { city: slug })} />}
             {exploreTab === 'treks' && <SaharaTreks onOpenCity={(slug) => go('destinations', { city: slug })} />}
             {exploreTab === 'events' && <CulturalEvents onOpenCity={(slug) => go('destinations', { city: slug })} />}
@@ -577,6 +585,10 @@ const App: React.FC = () => {
       />
 
       <EnvBanner />
+      <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
+      <BookingRequestDrawer />
+      <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
+
       <Navbar 
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -590,6 +602,8 @@ const App: React.FC = () => {
         setIsAuthModalOpen={setIsAuthModalOpen}
         setIsBasketOpen={setIsBasketOpen}
         reservationsCount={reservations.length}
+        tripDraftCount={tripDraft.items.length}
+        onOpenTripDraft={() => setIsTripDraftOpen(true)}
         handleLogout={handleLogout}
         isVisible={isNavbarVisible}
       />

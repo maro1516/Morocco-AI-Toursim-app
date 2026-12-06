@@ -7,6 +7,7 @@ import { Clock, Mountain } from 'lucide-react';
 
 // The trek data has no city field: the start town is the city the traveller adds or opens.
 const TREK_CITY: Record<string, string> = { 'trek-01': 'Merzouga', 'trek-02': 'Zagora' };
+import { openBookingRequest } from '../../services/bookingRequest';
 
 export const SaharaTreks: React.FC<{ onOpenCity?: (slug: string) => void }> = ({ onOpenCity }) => {
   const { t } = useI18n();
@@ -30,6 +31,7 @@ export const SaharaTreks: React.FC<{ onOpenCity?: (slug: string) => void }> = ({
               { icon: <Clock className="w-3.5 h-3.5" />, text: trek.duration },
               { icon: <Mountain className="w-3.5 h-3.5" />, text: trek.difficulty },
             ]}
+            onRequest={() => openBookingRequest({ kind: 'experience', id: String(trek.id), name: trek.title, city: TREK_CITY[trek.id] })}
             openLabel={t('detail.open', { title: trek.title })}
             onClick={() => setOpen({
               title: trek.title, subtitle: trek.difficulty, image: trek.image, description: trek.description,

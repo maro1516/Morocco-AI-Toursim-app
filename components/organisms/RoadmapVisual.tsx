@@ -1,5 +1,6 @@
 import { useI18n } from '../../services/i18n';
 import { ScrollStrip } from '../molecules/ScrollStrip';
+import { citySlug } from '../../services/slug';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -20,7 +21,6 @@ import {
   Calendar as CalendarIcon, 
   Map as MapIcon, 
   Navigation, 
-  Info,
   CheckCircle2,
   Clock,
   MapPin,
@@ -44,9 +44,11 @@ import { City, ReservationItem } from '../../types';
 interface RoadmapVisualProps {
   roadmap: string[];
   reservations: ReservationItem[];
+  /** MSJ-385: "Explore" in a map popup opens the city guide. */
+  onOpenCity?: (slug: string) => void;
 }
 
-export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservations }) => {
+export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservations, onOpenCity }) => {
   const { t } = useI18n();
   const cities = useCities();
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -266,9 +268,11 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                           </div>
                         </div>
 
-                        <button className="w-full mt-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-bold hover:bg-gold transition-all">
-                          {t('roadmap.explore')}
-                        </button>
+                        {onOpenCity && (
+                          <button type="button" onClick={() => onOpenCity(citySlug(city))} className="w-full mt-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-bold hover:bg-gold transition-all">
+                            {t('roadmap.explore')}
+                          </button>
+                        )}
                       </div>
                     </Popup>
                   </Marker>
@@ -346,11 +350,6 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
       <div className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm">
         <div className="flex items-center justify-between mb-8">
           <h3 className="text-2xl font-serif font-bold text-slate-900">{t('roadmap.browse')}</h3>
-          <div className="flex gap-2">
-            <button className="p-2 bg-slate-50 rounded-xl text-slate-400 hover:text-gold transition-all">
-              <Info className="w-5 h-5" />
-            </button>
-          </div>
         </div>
 
         <ScrollStrip className="gap-6 pb-4" fadeFrom="from-white">

@@ -99,9 +99,6 @@ export const CorporateEventHub: React.FC = () => {
                 </div>
               </div>
 
-              <button className="w-full py-4 bg-slate-50 text-indigo-600 rounded-xl font-bold hover:bg-slate-100 transition-colors flex items-center justify-center gap-2">
-                Manage Event <ArrowRight className="w-5 h-5" />
-              </button>
             </div>
           </motion.div>
         ))}

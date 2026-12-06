@@ -4,8 +4,12 @@ import { RIADS } from '../../constants';
 import { parseExploreParams } from '../../services/experienceTaxonomy';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
 import { MapPin, Star, Coffee, Wifi, Waves } from 'lucide-react';
+import { useTripDraft } from '../../hooks/useTripDraft';
+import { toggleTripItem } from '../../services/tripDraft';
 
 export const RiadCollection: React.FC = () => {
+  const draft = useTripDraft();
+  const savedIds = new Set(draft.items.map(i => i.id));
   const city = typeof window !== 'undefined' ? parseExploreParams(window.location.search).city : undefined;
   const inCity = city ? RIADS.filter(r => r.city.toLowerCase() === city.toLowerCase()) : RIADS;
   // Fall back to every riad when the city has none, so the tab is never empty.
@@ -23,6 +27,8 @@ export const RiadCollection: React.FC = () => {
           image={riad.image}
           description={riad.description}
           price={riad.price}
+          saved={savedIds.has(riad.id)}
+          onToggleSave={() => toggleTripItem({ id: riad.id, type: 'riad', name: riad.name, city: riad.city, price: riad.price })}
           rating={riad.rating}
           tags={riad.amenities}
           badge={{

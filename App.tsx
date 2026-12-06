@@ -1,3 +1,4 @@
+import { EXPERIENCE_CATEGORIES, parseExploreParams } from './services/experienceTaxonomy';
 import { TripContextBanner } from './components/TripContextBanner';
 
 import React, { useState, useEffect } from 'react';
@@ -51,7 +52,7 @@ import { FoodExperiences } from './components/organisms/FoodExperiences';
 const App: React.FC = () => {
   const { addNotification } = useNotifications();
   const [activeTab, setActiveTab] = useState<Tab>('home');
-  const [exploreTab, setExploreTab] = useState<ExploreTab>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('explore') === 'riads') ? 'riads' : 'overview');
+  const [exploreTab, setExploreTab] = useState<ExploreTab>(() => (typeof window !== 'undefined' ? parseExploreParams(window.location.search).category : undefined) ?? 'overview');
   const [selectedBookingItem, setSelectedBookingItem] = useState<any>(null);
   const [isNavbarVisible, setIsNavbarVisible] = useState(true);
 
@@ -146,10 +147,7 @@ const App: React.FC = () => {
                 {[
                   { id: 'overview', label: 'Overview' },
                   { id: 'cities', label: 'City Guides' },
-                  { id: 'riads', label: 'Riads' },
-                  { id: 'treks', label: 'Sahara Treks' },
-                  { id: 'events', label: 'Events' },
-                  { id: 'food', label: 'Food' },
+                  ...EXPERIENCE_CATEGORIES.map(c => ({ id: c.id, label: c.label.en })),
                 ].map(tab => (
                   <button 
                     key={tab.id}

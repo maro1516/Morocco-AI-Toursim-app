@@ -1,16 +1,21 @@
 
 import React from 'react';
 import { RIADS } from '../../constants';
+import { parseExploreParams } from '../../services/experienceTaxonomy';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
 import { MapPin, Star, Coffee, Wifi, Waves } from 'lucide-react';
 
 export const RiadCollection: React.FC = () => {
+  const city = typeof window !== 'undefined' ? parseExploreParams(window.location.search).city : undefined;
+  const inCity = city ? RIADS.filter(r => r.city.toLowerCase() === city.toLowerCase()) : RIADS;
+  // Fall back to every riad when the city has none, so the tab is never empty.
+  const list = inCity.length > 0 ? inCity : RIADS;
   return (
     <ExperienceGrid 
       title="The Riad Collection" 
       description="Experience authentic Moroccan hospitality in our curated selection of boutique riads, where tradition meets modern luxury."
     >
-      {RIADS.map((riad) => (
+      {list.map((riad) => (
         <ExperienceCard
           key={riad.id}
           title={riad.name}

@@ -58,7 +58,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -8 }}
-      className={`group flex flex-col h-full bg-white rounded-[32px] overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500 ${onClick ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold' : ''}`}
+      className={`group flex flex-col h-full bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-500 ${onClick ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold' : ''}`}
       // MSJ-377: a card that looks clickable must open something; without onClick it is plain content.
       onClick={onClick}
       {...(onClick ? {
@@ -66,7 +66,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
         onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } },
       } : {})}
     >
-      <div className="relative h-64 shrink-0 overflow-hidden">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
         <SmartImage
           src={image}
           alt={title}

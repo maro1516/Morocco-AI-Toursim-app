@@ -8,6 +8,7 @@ import { CityCard } from './components/CityCard';
 import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
 import { QuickStart } from './components/QuickStart';
+import { TrustStrip } from './components/TrustStrip';
 import { YouthSection } from './components/YouthSection';
 import { featureOn } from './config/features';
 import { WhereToCard } from './components/molecules/WhereToCard';
@@ -26,7 +27,7 @@ import { useAuth } from './hooks/useAuth';
 import { imageService } from './services/imageService';
 import { 
   ArrowRight, Sparkles, Compass, CalendarDays, Plane, MapIcon, Wallet, ShoppingBag, PieChart, ShieldAlert, ClipboardCheck, Leaf, Briefcase, Calculator, CreditCard, Users, Wind, FileText,
-  Wifi, WifiOff, MapPin
+  Wifi, WifiOff, MapPin, CookingPot
 } from 'lucide-react';
 import { SmartImage } from './components/SmartImage';
 import { Navbar } from './components/Navbar';
@@ -274,7 +275,7 @@ const App: React.FC = () => {
                     key={tab.id}
                     onClick={() => setExploreTab(tab.id as ExploreTab)}
                     aria-current={exploreTab === tab.id ? 'true' : undefined}
-                    className={`min-h-[44px] py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
+                    className={`min-h-[44px] min-w-[44px] px-1 py-3 md:py-4 text-xs md:text-sm font-bold whitespace-nowrap border-b-2 transition-all ${
                       exploreTab === tab.id 
                         ? 'border-gold text-gold' 
                         : 'border-transparent text-slate-500 hover:text-cedar'
@@ -298,7 +299,7 @@ const App: React.FC = () => {
                     <a
                       href="/destinations"
                       onClick={(e) => { e.preventDefault(); go('destinations'); }}
-                      className="text-gold font-bold hover:underline flex items-center gap-2 text-sm md:text-base"
+                      className="text-gold font-bold hover:underline flex items-center gap-2 min-h-[44px] text-sm md:text-base"
                     >
                       {t('home.allN', { n: String(cities.length) })} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </a>
@@ -340,7 +341,7 @@ const App: React.FC = () => {
                     </div>
                     <button 
                       onClick={() => setExploreTab('cities')}
-                      className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2"
+                      className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2 min-h-[44px]"
                     >
                       {t('home.allDestinations')} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </button>
@@ -399,25 +400,26 @@ const App: React.FC = () => {
                       </button>
                     </div>
                     <div className="relative">
-                      <SmartImage src={PHOTOS.riad} className="rounded-[40px] shadow-2xl h-[500px] w-full object-cover" alt={t('home.riadAlt')} />
+                      <SmartImage src={PHOTOS.riad} className="rounded-2xl shadow-2xl aspect-[4/5] max-h-[500px] w-full object-cover" alt={t('home.riadAlt')} />
                       <motion.div 
                         animate={{ y: [0, -10, 0] }}
                         transition={{ repeat: Infinity, duration: 4 }}
-                        className="absolute -bottom-10 -left-10 glass-effect p-8 rounded-3xl shadow-2xl max-w-[280px]"
+                        className="absolute -bottom-10 start-4 md:-start-10 glass-effect p-6 md:p-8 rounded-3xl shadow-2xl max-w-[280px]"
                       >
-                        <div className="text-4xl mb-4">🍲</div>
+                        <CookingPot className="w-10 h-10 mb-4 text-gold-deep" strokeWidth={1.5} aria-hidden="true" />
                         <div className="font-bold text-2xl text-slate-900">{t('home.tasteTitle')}</div>
                         <p className="text-slate-600 mt-2">{t('home.tasteText')}</p>
                         <button 
                           onClick={() => setExploreTab('food')}
                           className="link mt-4"
                         >
-                          {t('home.tasteLink')} <span aria-hidden="true">→</span>
+                          {t('home.tasteLink')} <span aria-hidden="true" className="rtl-flip">→</span>
                         </button>
                       </motion.div>
                     </div>
                   </div>
                 </section>
+                <TrustStrip />
               </>
             )}
 

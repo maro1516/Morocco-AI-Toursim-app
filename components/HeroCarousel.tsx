@@ -4,9 +4,9 @@ import { SmartImage } from './SmartImage';
 import { aiKey, useI18n } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import { Download } from 'lucide-react';
-import { openAssistant } from './TravelAssistant';
 import { promptInstall, useInstallState } from '../services/install';
 import { useExperiment } from '../services/experiments';
+import { useCities } from '../services/cityService';
 
 interface HeroCarouselProps {
   setActiveTab?: (tab: any) => void;
@@ -19,7 +19,19 @@ const SLIDE_MS = 6000;
  * is already loaded when it appears and the banner never fades through black.
  * The background is a warm sand gradient that shows while the first photo loads.
  */
+/** Scroll to the one-tap planner on the home page and put focus on its heading; elsewhere open the planner. */
+function scrollToQuickStart(): boolean {
+  const target = typeof document !== 'undefined' ? document.getElementById('quick-title') : null;
+  if (!target) return false;
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  (target as HTMLElement).focus({ preventScroll: true });
+  return true;
+}
+
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
+  const cityCount = useCities().length;
+  const startPlanning = () => { if (!scrollToQuickStart()) setActiveTab?.('planner'); };
   const { t } = useI18n();
   // MSJ-79: prepared A/B test on the main button; off by default, so everyone sees the control.
   const heroCta = useExperiment('home-hero-cta');
@@ -63,18 +75,22 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab }) => {
           {t('hero.value')}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
+          {/* MSJ-389: one primary action. "Plan my trip" leads to the one-tap planner just below (the same
+              path as "Build my trip now"), and the only other choice is a quiet link to the destinations.
+              The travel guide keeps its own floating button, so the hero no longer repeats it. */}
           <button
-            onClick={() => setActiveTab?.('planner')}
+            onClick={startPlanning}
             className="btn-primary w-full sm:w-auto sm:px-10 min-h-[56px] shadow-2xl"
           >
             {heroCta === 'start-free-plan' ? t('hero.planFree') : t('hero.plan')}
           </button>
-          <button
-            onClick={() => openAssistant('advice')}
-            className="btn-secondary w-full sm:w-auto sm:px-10 min-h-[56px] border-white/60"
+          <a
+            href="/destinations"
+            onClick={(e) => { if (!setActiveTab) return; e.preventDefault(); setActiveTab('destinations'); window.scrollTo(0, 0); }}
+            className="inline-flex items-center justify-center min-h-[48px] px-4 text-white font-semibold underline-offset-4 hover:underline drop-shadow"
           >
-            {t('hero.advisor')}
-          </button>
+            {t('hero.browse', { n: String(cityCount) })}
+          </a>
         </div>
         {install === 'available' && (
           <button type="button" onClick={() => promptInstall()}

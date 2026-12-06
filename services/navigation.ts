@@ -18,11 +18,12 @@ export const PRIMARY_NAV: NavItem[] = [
   { id: 'home', label: 'Explore', key: 'nav.home', icon: Compass },
   { id: 'destinations', label: 'Destinations', key: 'nav.destinations', icon: MapPinned },
   { id: 'planner', label: 'Trip Planner', key: 'nav.planner', icon: Plane },
-  { id: 'builder', label: 'Tour Builder', key: 'nav.builder', icon: MapIcon },
   { id: 'bazaar', label: 'Bazaar', key: 'nav.bazaar', icon: ShoppingBag },
 ];
 
 const TRAVEL_MORE: NavItem[] = [
+  // MSJ-389: the tour builder overlaps the trip planner, so it moved out of the top bar into More.
+  { id: 'builder', label: 'Tour Builder', key: 'nav.builder', icon: MapIcon },
   { id: 'roadmap', label: 'My roadmap', key: 'nav.roadmap', icon: CalendarDays },
   { id: 'sahara', label: 'Sahara mode', key: 'nav.sahara', icon: Sun },
   { id: 'kit', label: 'Travel kit', key: 'nav.kit', icon: Syringe },

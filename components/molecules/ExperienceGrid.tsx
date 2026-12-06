@@ -3,6 +3,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { SmartImage } from '../SmartImage';
 import { Star, MapPin, Clock, Calendar, ArrowRight } from 'lucide-react';
+import { BookingRequestKind, requestButtonLabel } from '../../services/bookingRequest';
 
 interface ExperienceCardProps {
   title: string;
@@ -23,6 +24,8 @@ interface ExperienceCardProps {
   onClick?: () => void;
   saved?: boolean;
   onToggleSave?: () => void;
+  onRequest?: () => void;
+  requestKind?: BookingRequestKind;
   reviews?: {
     tripadvisor?: { rating: number; count: number };
     trustpilot?: { rating: number; count: number };
@@ -42,6 +45,8 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   onClick,
   saved,
   onToggleSave,
+  onRequest,
+  requestKind = 'experience',
   reviews
 }) => {
   // Use mock reviews if not provided, for demo
@@ -154,6 +159,16 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
             className={`mb-4 self-start rounded-full border px-3 py-1.5 text-xs font-bold transition-all ${saved ? 'border-gold bg-gold text-white' : 'border-gold/40 text-gold hover:bg-gold/10'}`}
           >
             {saved ? '✓ Saved to Trip' : '+ Save to Trip'}
+          </button>
+        )}
+
+        {onRequest && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onRequest(); }}
+            className="mb-4 self-start rounded-full bg-slate-900 px-4 py-1.5 text-xs font-bold text-white transition-all hover:bg-gold"
+          >
+            {requestButtonLabel(requestKind)}
           </button>
         )}
 

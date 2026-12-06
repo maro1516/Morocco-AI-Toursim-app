@@ -6,6 +6,7 @@ import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
 import { MapPin, Star, Coffee, Wifi, Waves } from 'lucide-react';
 import { useTripDraft } from '../../hooks/useTripDraft';
 import { toggleTripItem } from '../../services/tripDraft';
+import { openBookingRequest } from '../../services/bookingRequest';
 
 export const RiadCollection: React.FC = () => {
   const draft = useTripDraft();
@@ -28,6 +29,8 @@ export const RiadCollection: React.FC = () => {
           description={riad.description}
           price={riad.price}
           saved={savedIds.has(riad.id)}
+          requestKind="riad"
+          onRequest={() => openBookingRequest({ kind: 'riad', id: riad.id, name: riad.name, city: riad.city, price: riad.price })}
           onToggleSave={() => toggleTripItem({ id: riad.id, type: 'riad', name: riad.name, city: riad.city, price: riad.price })}
           rating={riad.rating}
           tags={riad.amenities}

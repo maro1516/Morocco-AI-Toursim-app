@@ -2,6 +2,7 @@
 import React from 'react';
 import { FOOD_EXPERIENCES } from '../../constants';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
+import { openBookingRequest } from '../../services/bookingRequest';
 import { Utensils, Clock, MapPin } from 'lucide-react';
 
 export const FoodExperiences: React.FC = () => {
@@ -13,6 +14,7 @@ export const FoodExperiences: React.FC = () => {
       {FOOD_EXPERIENCES.map((food) => (
         <ExperienceCard
           key={food.id}
+          onRequest={() => openBookingRequest({ kind: 'experience', id: String(food.id), name: food.title, price: food.price })}
           title={food.title}
           subtitle={food.type}
           image={food.image}

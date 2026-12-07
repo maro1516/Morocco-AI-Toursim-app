@@ -20,6 +20,8 @@ export function parsePath(pathname: string): Route {
   if (parts[0] === 'guides' && parts.length <= 2) return parts[1] ? { tab: 'guide', guide: parts[1] } : { tab: 'guides' };
   if (parts.length === 0) return { tab: 'home' };
   if (parts.length === 1 && PLANNER_ALIASES.includes(parts[0])) return { tab: 'planner' };
+  // MSJ-411: private request link (/my-bookings?token=…) opens the My Bookings drawer over the home page.
+  if (parts.length === 1 && parts[0] === 'my-bookings') return { tab: 'home' };
   const simple = SIMPLE.find((t) => t === parts[0]);
   // Anything else is a broken link: show "Page not found" rather than the home page (MSJ-165).
   return simple && parts.length === 1 ? { tab: simple } : { tab: 'notfound' };

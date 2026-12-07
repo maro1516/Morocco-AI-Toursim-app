@@ -7,6 +7,10 @@
     "city": "marrakech",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Koutoubia_Mosque,Marrakech,Morocco.jpg?width=1200",
     "intro": "Three days is enough to see the essentials of Marrakech without rushing: one day in the old medina, one day for palaces, gardens and museums, and one day out of the city, either in the High Atlas or on the Atlantic coast at Essaouira. This plan keeps walking distances short, avoids the hottest hours in summer, and leaves room for getting lost in the souks, which is part of the experience.",
+    "author": {
+      "name": "Marouane Chaabani",
+      "bio": "Founder of Morocco AI Tour. Moroccan engineer, graduate of the École Nationale Supérieure des Mines de Rabat, with nine years of experience leading digital, data and cloud projects for groups such as Stellantis and TotalEnergies. He started Morocco AI Tour to make planning a trip to Morocco simpler and more honest."
+    },
     "sections": [
       {
         "heading": "Day 1: The medina, the souks and Jemaa el-Fnaa",
@@ -76,6 +80,10 @@
     "city": "merzouga",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg?width=1200",
     "intro": "Sleeping in the Sahara is the highlight of many trips to Morocco, but the desert is far from the big cities and the choice of destination changes the whole experience. This guide explains the two main options, how long the journey really takes, what desert camps are like, and how to stay safe and comfortable.",
+    "author": {
+      "name": "Marouane Chaabani",
+      "bio": "Founder of Morocco AI Tour. Moroccan engineer, graduate of the École Nationale Supérieure des Mines de Rabat, with nine years of experience leading digital, data and cloud projects for groups such as Stellantis and TotalEnergies. He started Morocco AI Tour to make planning a trip to Morocco simpler and more honest."
+    },
     "sections": [
       {
         "heading": "Merzouga or Zagora?",
@@ -143,6 +151,10 @@
     "city": "fes",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chefchaouen_(Blue_City).jpg?width=1200",
     "intro": "Morocco is a year-round destination, but its climate varies a lot between the Mediterranean north, the Atlantic coast, the mountains and the desert. The best time to go depends on where you want to be and what you want to do. Spring and autumn are good almost everywhere; summer favours the coast and the mountains; winter favours the south and the desert by day.",
+    "author": {
+      "name": "Marouane Chaabani",
+      "bio": "Founder of Morocco AI Tour. Moroccan engineer, graduate of the École Nationale Supérieure des Mines de Rabat, with nine years of experience leading digital, data and cloud projects for groups such as Stellantis and TotalEnergies. He started Morocco AI Tour to make planning a trip to Morocco simpler and more honest."
+    },
     "sections": [
       {
         "heading": "Spring (March to May)",
@@ -210,6 +222,10 @@
     "city": "fes",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Medina_of_Fes,_Marocco.jpg?width=1200",
     "intro": "AI travel tools promise a full Morocco trip in a few seconds: pick your dates, type your interests, and a planner lays out the route from Marrakech to the Sahara and on to Fès. The idea is useful, but it helps to know what happens behind the screen before you trust it with ten days of your holiday. This guide explains how Morocco AI tours work, step by step, what the planning tools do well, where they still get Morocco wrong, and when a licensed local guide is the better choice. It also explains how planning and booking work on Morocco AI Tour, so you know exactly what you get.",
+    "author": {
+      "name": "Marouane Chaabani",
+      "bio": "Founder of Morocco AI Tour. Moroccan engineer, graduate of the École Nationale Supérieure des Mines de Rabat, with nine years of experience leading digital, data and cloud projects for groups such as Stellantis and TotalEnergies. He started Morocco AI Tour to make planning a trip to Morocco simpler and more honest."
+    },
     "sections": [
       {
         "heading": "Why use AI to plan your Morocco trip?",

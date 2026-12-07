@@ -304,7 +304,8 @@ for (const g of guides) {
 ${g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${md(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((l) => `<li>${md(l)}</li>`).join('')}</ul>` : ''}`).join('')}
 ${city ? `<p>Destination page: <a href="/destinations/${g.city}">${esc(city.name)} travel guide</a>.</p>` : ''}
 <p class="seo-cta"><a class="seo-btn" href="/planner?guide=${g.slug}">Load This Itinerary Into Trip Planner</a></p>
-${faqHtml(g.faq)}`,
+${faqHtml(g.faq)}
+${g.author?.name ? `<aside class="seo-author"><h2>About the author</h2><p><strong>${esc(g.author.name)}</strong>${g.author.bio ? `: ${esc(g.author.bio)}` : ''}</p></aside>` : ''}`,
   }));
 }
 

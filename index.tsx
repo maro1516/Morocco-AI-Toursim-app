@@ -4,7 +4,8 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { NotificationProvider } from './components/NotificationProvider';
-import { OAuthConsent } from './components/business/OAuthConsent';
+// MSJ-232: the consent page is rare and pulls the business dictionary: load it only on /oauth/consent.
+const OAuthConsent = React.lazy(() => import('./components/business/OAuthConsent').then((m) => ({ default: m.OAuthConsent })));
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -19,7 +20,7 @@ const root = ReactDOM.createRoot(rootElement);
 const isConsent = window.location.pathname.replace(/\/$/, '') === '/oauth/consent';
 root.render(
   <React.StrictMode>
-    {isConsent ? <OAuthConsent /> : (
+    {isConsent ? <React.Suspense fallback={null}><OAuthConsent /></React.Suspense> : (
       <NotificationProvider>
         <App />
       </NotificationProvider>

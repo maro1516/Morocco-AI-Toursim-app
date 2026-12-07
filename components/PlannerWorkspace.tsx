@@ -10,7 +10,7 @@ import { AI_ENABLED } from '../services/brand';
 import { useCities } from '../services/cityService';
 import { citySlug } from '../services/slug';
 import { setRoadmapState } from '../hooks/useRoadmap';
-import { openAssistant } from './TravelAssistant';
+import { openAssistant } from '../services/assistant';
 import { guidePlan } from '../services/guidePlans';
 import { GUIDES } from './GuidePage';
 

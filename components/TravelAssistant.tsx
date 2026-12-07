@@ -18,14 +18,8 @@ interface Message {
   notice?: string;
 }
 
-export type AssistantMode = 'advice' | 'support';
-
-/**
- * Opens the assistant from anywhere (e.g. the footer's Help link).
- * `prefill` puts a question in the input box without sending it, so the visitor can edit it first.
- */
-export const openAssistant = (mode: AssistantMode = 'advice', prefill?: string) =>
-  window.dispatchEvent(new CustomEvent('mat:open-assistant', { detail: { mode, prefill } }));
+import type { AssistantMode } from '../services/assistant';
+export { openAssistant, type AssistantMode } from '../services/assistant';
 
 const greeting = (mode: AssistantMode, name?: string, lang: Lang = getLang()): Message => ({
   id: 'welcome',

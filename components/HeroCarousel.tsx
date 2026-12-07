@@ -8,7 +8,7 @@ import { promptInstall, useInstallState } from '../services/install';
 import { useExperiment } from '../services/experiments';
 import { useFlowI18n } from '../services/i18nFlow';
 import { MOODS, type Mood } from '../services/quickTrips';
-import { openAssistant } from './TravelAssistant';
+import { openAssistant } from '../services/assistant';
 import MoodIcon from './atoms/MoodIcon';
 import type { Key } from '../services/i18n';
 

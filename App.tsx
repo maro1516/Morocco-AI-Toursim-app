@@ -7,8 +7,8 @@ import { useCities } from './services/cityService';
 import { installErrorReporting, track } from './services/telemetry';
 import { ConsentBanner } from './components/ConsentBanner';
 import { CityCard } from './components/CityCard';
-import { TravelAssistant } from './components/TravelAssistant';
 import { HeroCarousel } from './components/HeroCarousel';
+import { TravelAssistant } from './components/TravelAssistant';
 import { QuickStart } from './components/QuickStart';
 import { TrustStrip } from './components/TrustStrip';
 import { YouthSection } from './components/YouthSection';
@@ -18,14 +18,8 @@ import { DarijaCard } from './components/DarijaCard';
 import { MoroccoClock } from './components/MoroccoClock';
 import { HiddenGemCard } from './components/HiddenGemCard';
 import { PassportStamps } from './components/PassportStamps';
-import { BookingModal } from './components/BookingModal';
-import { AuthModal } from './components/AuthModal';
 import { Destinations } from './components/Destinations';
-import { ReservationBasket } from './components/ReservationBasket';
 import { ScrollStrip } from './components/molecules/ScrollStrip';
-import { BookingRequestDrawer } from './components/BookingRequestDrawer';
-import { MyBookingsDrawer } from './components/MyBookingsDrawer';
-import { HostReviewPage } from './components/HostReviewPage';
 import { readBookingRequests } from './services/bookingRequest';
 import { openMyBookings, BOOKING_REQUESTS_CHANGED_EVENT } from './services/myBookings';
 import { TripDraftDrawer, TripDraftMobileBar } from './components/TripDraftDrawer';
@@ -69,7 +63,6 @@ import { FoodExperiences } from './components/organisms/FoodExperiences';
 import { PHOTOS } from './data/photos';
 
 // Screens load on demand (route-level code splitting).
-import { SaharaMode } from './components/SaharaMode';
 import { parsePath, pathFor } from './services/route';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
@@ -77,7 +70,6 @@ import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
 import { citySlug } from './services/slug';
 import { DemoBanner, SampleDataNote } from './components/atoms/DemoBanner';
-import { MfaChallenge } from './components/business/MfaChallenge';
 import { EnvBanner } from './components/atoms/EnvBanner';
 import { DEMO_PROFILES, ProfilesPage } from './components/ProfilesPage';
 
@@ -90,6 +82,15 @@ import { useOnline } from './services/tripPack';
 import { useI18n } from './services/i18n';
 import { AI_ENABLED, HOME_TITLE, pageTitle, siteDescription } from './services/brand';
 import { priceText } from './services/pricing';
+// MSJ-232: overlays, drawers and modals closed on first paint load after it (smaller main bundle).
+const BookingModal = lazy(() => import('./components/BookingModal').then((m) => ({ default: m.BookingModal })));
+const AuthModal = lazy(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
+const ReservationBasket = lazy(() => import('./components/ReservationBasket').then((m) => ({ default: m.ReservationBasket })));
+const BookingRequestDrawer = lazy(() => import('./components/BookingRequestDrawer').then((m) => ({ default: m.BookingRequestDrawer })));
+const MyBookingsDrawer = lazy(() => import('./components/MyBookingsDrawer').then((m) => ({ default: m.MyBookingsDrawer })));
+const HostReviewPage = lazy(() => import('./components/HostReviewPage').then((m) => ({ default: m.HostReviewPage })));
+const SaharaMode = lazy(() => import('./components/SaharaMode').then((m) => ({ default: m.SaharaMode })));
+const MfaChallenge = lazy(() => import('./components/business/MfaChallenge').then((m) => ({ default: m.MfaChallenge })));
 const ProfilePage = lazy(() => import('./components/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const GuidePage = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidePage })));
 const GuidesIndex = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidesIndex })));
@@ -567,6 +568,7 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-ivoire zellige-pattern">
+      <Suspense fallback={null}>
       {/* MSJ-226: asks for the authenticator code after a password sign-in, when the account has one. */}
       <MfaChallenge userId={currentUser?.id ?? null} onDone={(m) => showNotification(m, 'success')} />
       <AnimatePresence>
@@ -594,12 +596,15 @@ const App: React.FC = () => {
         onSignIn={() => setIsAuthModalOpen(true)}
         onBrowse={() => setActiveTab('destinations')}
       />
+      </Suspense>
 
       <EnvBanner />
       <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
-      <BookingRequestDrawer />
-      <MyBookingsDrawer />
-      <HostReviewPage />
+      <Suspense fallback={null}>
+        <BookingRequestDrawer />
+        <MyBookingsDrawer />
+        <HostReviewPage />
+      </Suspense>
       <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
 
       <Navbar 

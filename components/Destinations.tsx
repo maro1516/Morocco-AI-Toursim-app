@@ -19,7 +19,7 @@ import { SmartImage } from './SmartImage';
 import { MoroccoClock } from './MoroccoClock';
 import { senseFor } from '../services/senses';
 import { PhotoCredit } from './atoms/PhotoCredit';
-import { openAssistant } from './TravelAssistant';
+import { openAssistant } from '../services/assistant';
 import { useFlowI18n } from '../services/i18nFlow';
 import { GUIDES } from './GuidePage';
 

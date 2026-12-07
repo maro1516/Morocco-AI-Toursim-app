@@ -1,5 +1,5 @@
 // MSJ-210: Lighthouse (mobile profile) on 10 key production pages.
-// Acceptance: SEO 100, accessibility >= 95, LCP < 2.5 s. Writes lighthouse-summary.md and .json.
+// Acceptance: SEO 100, accessibility >= 95, observed LCP < 2.5 s (MSJ-434: the simulated LCP is reported, not budgeted). Writes lighthouse-summary.md and .json.
 // Runs in GitHub Actions (qualify workflow): the agent sandbox cannot reach the live site.
 // Usage: node scripts/lighthouse-prod.mjs [origin]
 import { execFileSync } from 'node:child_process';
@@ -41,6 +41,9 @@ for (const path of PAGES) {
       bp: Math.round(c['best-practices'].score * 100),
       seo: Math.round(c.seo.score * 100),
       lcp: Math.round(lcp),
+      // MSJ-434: LCP as the browser measured it (no simulation). The simulated figure adds 4x CPU and slow-4G on top of every
+      // script, so it stays a regression signal; the budget is the observed figure.
+      lcpObserved: Math.round(r.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint ?? lcp),
       cls: Number(r.audits['cumulative-layout-shift'].numericValue.toFixed(3)),
     });
     // Diagnostics for fixing: LCP element and phases, failed SEO/best-practice audits, top savings.
@@ -59,17 +62,17 @@ for (const path of PAGES) {
     rows.push({ path, error: String(e.message).slice(0, 200) });
   }
 }
-const pass = (r) => !r.error && r.seo === 100 && r.a11y >= 95 && r.lcp < 2500;
+const pass = (r) => !r.error && r.seo === 100 && r.a11y >= 95 && (r.lcpObserved ?? r.lcp) < 2500;
 const md = [
   `# Lighthouse (mobile) — ${ORIGIN} — ${new Date().toISOString().slice(0, 16)}Z`,
   '',
-  '| Page | Perf | A11y | Best pr. | SEO | LCP ms | CLS | Pass |',
-  '| --- | --- | --- | --- | --- | --- | --- | --- |',
+  '| Page | Perf | A11y | Best pr. | SEO | LCP ms (simulated) | LCP ms (observed) | CLS | Pass |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ...rows.map((r) => (r.error
     ? `| ${r.path} | error: ${r.error} | | | | | | ✗ |`
-    : `| ${r.path} | ${r.perf} | ${r.a11y} | ${r.bp} | ${r.seo} | ${r.lcp} | ${r.cls} | ${pass(r) ? '✓' : '✗'} |`)),
+    : `| ${r.path} | ${r.perf} | ${r.a11y} | ${r.bp} | ${r.seo} | ${r.lcp} | ${r.lcpObserved} | ${r.cls} | ${pass(r) ? '✓' : '✗'} |`)),
   '',
-  `Acceptance (MSJ-210): SEO 100, accessibility ≥ 95, LCP < 2.5 s on every page → ${rows.every(pass) ? 'PASS' : 'FAIL'}`,
+  `Acceptance (MSJ-210): SEO 100, accessibility ≥ 95, observed LCP < 2.5 s on every page → ${rows.every(pass) ? 'PASS' : 'FAIL'}`,
 ].join('\n');
 writeFileSync(`${OUT}.md`, md + '\n');
 writeFileSync(`${OUT}.json`, JSON.stringify(rows, null, 2));

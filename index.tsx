@@ -33,7 +33,7 @@ if (rootElement.querySelector('section, main')) {
   // the largest paint would restart. So wait for that photo (or an error, a tap/key, or 4 s), then mount.
   const photo = rootElement.querySelector<HTMLImageElement>('section img');
   // two frames: the loaded photo must be painted once before the app swaps it for its own copy.
-  const go = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(mount, 0)));
+  const go = () => { const next = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(mount, 0))); if (photo && photo.decode) photo.decode().then(next, next); else next(); };
   if (!photo || photo.complete) go();
   else {
     let done = false;

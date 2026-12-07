@@ -35,10 +35,10 @@ describe('youth section (epic MSJ-336)', () => {
     expect(youthMoodsFor(new Date(2027, 6, 20))[0].id).toBe('y-beach');
     expect(youthMoodsFor().map((m) => m.id).sort()).toEqual(YOUTH_MOODS.map((m) => m.id).sort());
   });
-  it('is on in development and preprod only, off in production', () => {
+  it('is on in development, preprod and production (MSJ-336, decided 2026-12-07)', () => {
     expect(featureOn('youth', 'preprod')).toBe(true);
     expect(featureOn('youth', 'development')).toBe(true);
-    expect(featureOn('youth', 'production')).toBe(false);
+    expect(featureOn('youth', 'production')).toBe(true);
   });
   it('a tap on a mood calls onMood; the notify button is a one-way fake door', () => {
     const onMood = vi.fn();

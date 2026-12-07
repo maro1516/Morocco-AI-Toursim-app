@@ -28,7 +28,21 @@ root.render(
   </React.StrictMode>
 );
 };
-if (rootElement.querySelector('section, main')) requestAnimationFrame(() => setTimeout(mount, 0)); else mount();
+if (rootElement.querySelector('section, main')) {
+  // MSJ-434: the app re-creates the hero photo. If it did that while the pre-rendered photo is still downloading,
+  // the largest paint would restart. So wait for that photo (or an error, a tap/key, or 4 s), then mount.
+  const photo = rootElement.querySelector<HTMLImageElement>('section img');
+  // two frames: the loaded photo must be painted once before the app swaps it for its own copy.
+  const go = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(mount, 0)));
+  if (!photo || photo.complete) go();
+  else {
+    let done = false;
+    const once = () => { if (done) return; done = true; ['load', 'error'].forEach((e) => photo.removeEventListener(e, once)); ['pointerdown', 'keydown'].forEach((e) => window.removeEventListener(e, once)); clearTimeout(timer); go(); };
+    const timer = setTimeout(once, 4000);
+    ['load', 'error'].forEach((e) => photo.addEventListener(e, once));
+    ['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, once, { once: true }));
+  }
+} else mount();
 
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {

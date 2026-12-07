@@ -320,3 +320,5 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/guidePlans.ts` | MSJ-415: cities and days behind each travel guide, for "Load This Itinerary Into Trip Planner" (`?guide=<slug>`) | 12 |
 | `components/ExperiencesHub.tsx` | MSJ-413/414: /experiences page, category pills + city picker kept in the URL, trip-context banner with "Show All Morocco" | 120 |
 | `components/PlannerWorkspace.tsx` | MSJ-415: /planner (also /trip-planner, /tour-builder) with two tabs, Travel Advisor (ItineraryGenerator) and Day-by-Day Builder (TourBuilder); header lists the trip's cities; ?guide= / ?cities= / ?mode=builder | 125 |
+| `supabase/migrations/20261207000055_harden_security_definer.sql` | MSJ-371 follow-up: no default EXECUTE for PUBLIC/anon on new public functions, anon revoked on signed-in RPCs, find_duplicate_invoices hides colleagues' invoice details, submit_booking_request payload + global rate caps, COMMENT on the 6 public-by-design RPCs (NOT applied) | 150 |
+| `supabase/tests/security_definer_msj371_test.sql` | Checks for 055: anon grants, default privileges, guest caps, duplicate masking (14 checks) | 85 |

@@ -99,6 +99,8 @@ export interface ServerBookingRow {
   ref: string; token_hash: string; status: BookingStatus; kind: 'experience' | 'riad' | 'trip'; items: RequestItem[];
   start_date: string; end_date: string | null; guests: number; host_note: string | null;
   proposed_start: string | null; proposed_end: string | null; created_at: string; updated_at: string;
+  /** MSJ-412 (migration 054); absent while only 053 is live. */
+  meeting_point?: string | null; host_whatsapp?: string | null; confirmed_at?: string | null; rated?: boolean;
 }
 
 export const sha256Hex = async (text: string): Promise<string> => {
@@ -117,9 +119,13 @@ export const mergeServerRows = (
     const update = {
       status: row.status, token,
       hostNote: row.host_note ?? undefined, proposedStart: row.proposed_start ?? undefined, proposedEnd: row.proposed_end ?? undefined,
+      meetingPoint: row.meeting_point ?? undefined, hostWhatsapp: row.host_whatsapp ?? undefined,
+      confirmedAt: row.confirmed_at ?? undefined, rated: row.rated ?? undefined,
     };
+    // accept_time moves the trip to the proposed dates on the server: keep the local copy in step.
+    const dates = { startDate: row.start_date, endDate: row.end_date ?? '' };
     const local = byRef.get(row.ref);
-    if (local) { byRef.set(row.ref, { ...local, ...update }); continue; }
+    if (local) { byRef.set(row.ref, { ...local, ...update, form: { ...local.form, ...dates } }); continue; }
     const first = row.items[0];
     byRef.set(row.ref, {
       id: row.ref, createdAt: row.created_at, lang, items: row.items, ...update,

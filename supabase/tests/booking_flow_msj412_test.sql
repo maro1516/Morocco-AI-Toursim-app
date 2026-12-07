@@ -20,6 +20,9 @@ begin
   return res;
 end $$;
 
+-- Since migration 055, new functions are not executable by PUBLIC: the helpers are granted explicitly.
+grant execute on function pg_temp.try(text), pg_temp.as_admin(text) to anon, authenticated;
+
 -- Three requests from anonymous travellers.
 set local role anon;
 insert into k412 select 'a', ref, token from public.submit_booking_request('riad', '[{"id":"r1","name":"Riad Dar","city":"Fes"}]', current_date + 10, current_date + 12, 2, null, 'Amina Test', 'a412@example.com', '+212600000001', 'fr');

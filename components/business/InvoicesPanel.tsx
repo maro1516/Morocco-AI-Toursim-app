@@ -165,7 +165,7 @@ export const InvoicesPanel: React.FC<{ user: User }> = ({ user }) => {
               <ul className="mt-2 list-disc ps-6 text-sm">
                 {dups.hits.map((h) => (
                   <li key={h.id}>{t('inv.dup.line', { supplier: h.supplier, amount: money(h.amount, h.currency), date: h.date,
-                    reason: t(`inv.dup.reason.${h.reason}` as BizKey), status: t(`inv.status.${h.status === 'pending' ? 'pending.manager' : h.status}` as BizKey) })}</li>
+                    reason: t(`inv.dup.reason.${h.reason}` as BizKey), status: h.status ? t(`inv.status.${h.status === 'pending' ? 'pending.manager' : h.status}` as BizKey) : t('inv.dup.colleague') })}</li>
                 ))}
               </ul>
               <div className="mt-3 flex flex-wrap gap-2">

@@ -59,6 +59,12 @@
         "a": "Only Muslims may enter. Everyone can see the minaret and walk in the surrounding gardens."
       }
     ],
+    "plan": {
+      "cities": [
+        "marrakech"
+      ],
+      "days": 3
+    },
     "datePublished": "2026-12-01",
     "dateModified": "2026-12-01"
   },
@@ -118,6 +124,14 @@
         "a": "Erg Chebbi at Merzouga and Erg Chigaga near M'Hamid have the highest dunes. Zagora's dunes are small."
       }
     ],
+    "plan": {
+      "cities": [
+        "marrakech",
+        "ouarzazate",
+        "merzouga"
+      ],
+      "days": 4
+    },
     "datePublished": "2026-12-01",
     "dateModified": "2026-12-01"
   },
@@ -177,6 +191,14 @@
         "a": "Yes. Most sites stay open, though some restaurants close during the day and hours change. Be discreet about eating in public."
       }
     ],
+    "plan": {
+      "cities": [
+        "fes",
+        "chefchaouen",
+        "marrakech"
+      ],
+      "days": 7
+    },
     "datePublished": "2026-12-01",
     "dateModified": "2026-12-01"
   },
@@ -332,6 +354,15 @@
         "a": "Yes. The guide data, the planner and the maps are saved on your phone, and Sahara mode keeps your itinerary and emergency information available offline in the desert and the mountains."
       }
     ],
+    "plan": {
+      "cities": [
+        "marrakech",
+        "dades-valley",
+        "merzouga",
+        "fes"
+      ],
+      "days": 7
+    },
     "datePublished": "2026-12-07",
     "dateModified": "2026-12-07"
   }

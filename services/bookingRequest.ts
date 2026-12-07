@@ -190,7 +190,7 @@ export async function sendBookingRequest(
 export interface RequestCopy {
   title: string; for: string; startDate: string; endDate: string; guests: string; notes: string;
   notesHint: string; fullName: string; email: string; phone: string; phoneHint: string;
-  reassurance: string; submit: string; successTitle: string; successBody: string; reference: string;
+  reassurance: string; fulfilment: string; submit: string; successTitle: string; successBody: string; reference: string;
   close: string; language: string; requestSpot: string; checkAvailability: string; requestFullTrip: string;
   errors: Record<RequestErrorKey, string>;
   sending: string; successServer: string; privateLink: string; copyLink: string; copied: string; openMyBookings: string; failed: string;
@@ -202,6 +202,7 @@ export const REQUEST_COPY: Record<Lang, RequestCopy> = {
     guests: 'Guests', notes: 'Notes (optional)', notesHint: 'Dietary needs, arrival time, special occasions...',
     fullName: 'Full name', email: 'Email', phone: 'WhatsApp / phone', phoneHint: 'With country code, e.g. +212 6...',
     reassurance: 'No payment due now. You pay on site, and only after the host confirms.',
+    fulfilment: 'Morocco AI Tour passes your request to the host, who provides the stay or activity. The host confirms the final price and their cancellation terms before you commit.',
     submit: 'Send request', successTitle: 'Request sent', successBody: 'Your email app opened with this request: send it so our team can check with the host. They reply by email or WhatsApp. Nothing has been charged.',
     reference: 'Your reference', close: 'Close', language: 'Language',
     requestSpot: 'Request Spot', checkAvailability: 'Check Availability', requestFullTrip: 'Request Full Trip',
@@ -215,6 +216,7 @@ export const REQUEST_COPY: Record<Lang, RequestCopy> = {
     guests: 'Voyageurs', notes: 'Notes (facultatif)', notesHint: 'R\u00e9gime alimentaire, heure d\u2019arriv\u00e9e, occasion sp\u00e9ciale...',
     fullName: 'Nom complet', email: 'E-mail', phone: 'WhatsApp / t\u00e9l\u00e9phone', phoneHint: 'Avec l\u2019indicatif, ex. +212 6...',
     reassurance: 'Aucun paiement maintenant. Vous payez sur place, et seulement apr\u00e8s la confirmation de l\u2019h\u00f4te.',
+    fulfilment: 'Morocco AI Tour transmet votre demande \u00e0 l\u2019h\u00f4te, qui fournit le s\u00e9jour ou l\u2019activit\u00e9. L\u2019h\u00f4te confirme le prix final et ses conditions d\u2019annulation avant que vous ne vous engagiez.',
     submit: 'Envoyer la demande', successTitle: 'Demande envoy\u00e9e', successBody: 'Votre messagerie s\u2019est ouverte avec cette demande : envoyez-la pour que notre \u00e9quipe v\u00e9rifie avec l\u2019h\u00f4te. R\u00e9ponse par e-mail ou WhatsApp. Rien n\u2019a \u00e9t\u00e9 d\u00e9bit\u00e9.',
     reference: 'Votre r\u00e9f\u00e9rence', close: 'Fermer', language: 'Langue',
     requestSpot: 'Demander une place', checkAvailability: 'V\u00e9rifier la disponibilit\u00e9', requestFullTrip: 'Demander tout le voyage',
@@ -228,6 +230,7 @@ export const REQUEST_COPY: Record<Lang, RequestCopy> = {
     guests: '\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641', notes: '\u0645\u0644\u0627\u062d\u0638\u0627\u062a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)', notesHint: '\u0646\u0638\u0627\u0645 \u063a\u0630\u0627\u0626\u064a\u060c \u0648\u0642\u062a \u0627\u0644\u0648\u0635\u0648\u0644\u060c \u0645\u0646\u0627\u0633\u0628\u0629 \u062e\u0627\u0635\u0629...',
     fullName: '\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644', email: '\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a', phone: '\u0648\u0627\u062a\u0633\u0627\u0628 / \u0647\u0627\u062a\u0641', phoneHint: '\u0645\u0639 \u0645\u0641\u062a\u0627\u062d \u0627\u0644\u0628\u0644\u062f\u060c \u0645\u062b\u0644 +212 6...',
     reassurance: '\u0644\u0627 \u064a\u0644\u0632\u0645 \u0623\u064a \u062f\u0641\u0639 \u0627\u0644\u0622\u0646. \u062a\u062f\u0641\u0639 \u0641\u064a \u0627\u0644\u0645\u0643\u0627\u0646\u060c \u0648\u0628\u0639\u062f \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0645\u0636\u064a\u0641 \u0641\u0642\u0637.',
+    fulfilment: 'تنقل جول طلبك إلى المضيف الذي يقدم الإقامة أو النشاط. يؤكد المضيف السعر النهائي وشروط الإلغاء قبل أن تلتزم.',
     submit: '\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628', successTitle: '\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628', successBody: 'فُتح بريدك الإلكتروني مع هذا الطلب: أرسله ليتحقق فريقنا مع المضيف. الرد عبر البريد أو واتساب. لم يتم خصم أي مبلغ.',
     reference: '\u0645\u0631\u062c\u0639\u0643', close: '\u0625\u063a\u0644\u0627\u0642', language: '\u0627\u0644\u0644\u063a\u0629',
     requestSpot: '\u0627\u0637\u0644\u0628 \u0645\u0643\u0627\u0646\u0627', checkAvailability: '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u062a\u0648\u0641\u0631', requestFullTrip: '\u0627\u0637\u0644\u0628 \u0627\u0644\u0631\u062d\u0644\u0629 \u0643\u0627\u0645\u0644\u0629',

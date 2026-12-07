@@ -15,7 +15,7 @@ export const openMyBookings = (): void => {
   window.dispatchEvent(new CustomEvent(OPEN_MY_BOOKINGS_EVENT));
 };
 
-// pending -> waiting for the host; approved -> waiting for the traveler; confirmed -> all done.
+// pending / time_proposed -> approval step still open (host reply or new agreement); approved -> waiting for the traveler; confirmed -> all done.
 export const stepsFor = (status: string): Step[] => {
   const states: StepState[] =
     status === 'confirmed' ? ['done', 'done', 'done']

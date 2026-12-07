@@ -12,6 +12,13 @@ const SITE = 'https://moroccoaitour.com';
 const SENSES = JSON.parse(fs.readFileSync(new URL('../data/senses.json', import.meta.url), 'utf8')).lines;
 const HERO_SAHARA = 'https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg'; // data/photos.ts HERO_PHOTOS.sahara
 const DIST = path.resolve('dist');
+// MSJ-434: the English strings of the first home render (components/HeroCarousel.tsx, AI off, no stored language).
+// test/hydrateHomeMsj434.test.tsx fails if these drift from services/i18n.ts, so the page never changes under the visitor.
+const HERO_EN = {
+  h1: 'Your trip to Morocco, from medina to dunes',
+  value: 'Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars. Pick a mood and we lay out your days, with a map and local tips.',
+  start: 'Start My Morocco Trip', advisor: 'Ask the Travel Advisor', slideTitle: 'Sahara Gold', slideSub: 'Endless dunes and starlit nights',
+};
 const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
 const cities = read('data/morocco.json');
 const guides = read('data/guides.json');
@@ -146,7 +153,7 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
   fs.mkdirSync(path.dirname(path.join(DIST, file)), { recursive: true });
   fs.writeFileSync(path.join(DIST, file), html);
   const text = body.replace(/<[^>]+>/g, ' ');
-  return { url, title, noindex, sources: sourcesFor(url, sources), words: text.split(/\s+/).filter(Boolean).length, h1: (body.match(/<h1[\s>]/g) ?? []).length };
+  return { url, title, noindex, sources: sourcesFor(url, sources), words: text.split(/\s+/).filter(Boolean).length, h1: ((hero ?? '') + body).match(/<h1[\s>]/g)?.length ?? 0 };
 }
 
 // ---------- pages ----------
@@ -165,20 +172,23 @@ out.push(page({
   url: '/',
   // MSJ-210: the app's first hero slide, painted from HTML and CSS before the JavaScript runs, so the
   // largest paint does not wait for React. Same classes as components/HeroCarousel.tsx (keep in step).
-  hero: `<section class="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-gradient-to-br from-[#E9D8B4] via-[#D9A86C] to-[#C65B39] flex items-center justify-center py-24">
-<img src="${esc(commonsDirect(HERO_SAHARA, 960))}" srcset="${[500, 960, 1280].map((w) => `${esc(commonsDirect(HERO_SAHARA, w))} ${w}w`).join(', ')}" sizes="100vw" alt="" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-center" />
-<div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60"></div>
+  hero: `<section aria-roledescription="carousel" class="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-gradient-to-br from-[#E9D8B4] via-[#D9A86C] to-[#C65B39] flex items-center justify-center py-24">
+<div class="absolute inset-0 transition-opacity duration-[1200ms] ease-in-out opacity-100"><img src="${esc(commonsDirect(HERO_SAHARA, 1280))}" srcset="${[500, 960, 1280].map((w) => `${esc(commonsDirect(HERO_SAHARA, w))} ${w}w`).join(', ')}" sizes="100vw" alt="${esc(HERO_EN.slideTitle)}" fetchpriority="high" class="w-full h-full object-cover object-center" /></div>
+<div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60 pointer-events-none"></div>
 <div class="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
-<p class="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-white/90 mb-4 drop-shadow">Your trip to Morocco, from medina to dunes</p>
-<div class="w-full max-w-7xl mx-auto"><p class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-black text-white mb-4 sm:mb-6 drop-shadow-2xl leading-tight tracking-tight">Sahara Gold</p>
-<p class="text-base sm:text-lg md:text-xl lg:text-2xl text-white/90 font-light max-w-4xl mx-auto drop-shadow-lg mb-8 sm:mb-12">Endless dunes and starlit nights</p></div>
-<a href="/planner" class="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-gold text-white rounded-full font-bold text-sm sm:text-base uppercase tracking-widest text-center">Plan my trip</a>
-</div></section>`,
+<h1 class="max-w-4xl mx-auto text-4xl sm:text-6xl md:text-7xl font-serif font-black text-white leading-[1.05] tracking-tight drop-shadow-2xl text-balance">${esc(HERO_EN.h1)}</h1>
+<p class="mt-4 sm:mt-6 mb-8 sm:mb-10 max-w-xl mx-auto text-base sm:text-xl text-white/95 font-normal leading-relaxed drop-shadow-lg">${esc(HERO_EN.value)}</p>
+<div class="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
+<a href="/planner" class="btn-primary w-full sm:w-auto sm:px-10 min-h-[56px] shadow-2xl">${esc(HERO_EN.start)}</a>
+<a href="/planner" class="inline-flex items-center justify-center min-h-[48px] px-4 text-white font-semibold underline underline-offset-4 decoration-white/50 hover:decoration-white drop-shadow">${esc(HERO_EN.advisor)}</a>
+</div>
+</div>
+<p aria-live="off" class="absolute bottom-[4.25rem] sm:bottom-24 inset-x-4 sm:inset-x-auto sm:start-10 text-center sm:text-start text-sm text-white/90 drop-shadow"><span class="font-semibold">${esc(HERO_EN.slideTitle)}</span><span class="text-white/75">: ${esc(HERO_EN.slideSub)}</span></p>
+</section>`,
   title: `${site.homeTitle} | ${BRAND}`,
   description: fillN(AI_ON ? SITE_CFG.description.aiOn : SITE_CFG.description.aiOff),
   ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', publisher: { '@id': `${SITE}/#org` } }, faqLd(homeFaq)],
-  body: `<h1>Your trip to Morocco, from medina to dunes</h1>
-<p class="seo-cta"><a class="seo-btn" href="/planner">Plan my Morocco trip</a> <a href="/destinations">Browse all ${cities.length} destinations</a></p>
+  body: `<p class="seo-cta"><a class="seo-btn" href="/planner">Plan my Morocco trip</a> <a href="/destinations">Browse all ${cities.length} destinations</a></p>
 <p>Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars: Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the ${AI_ON ? 'AI ' : ''}trip planner turn your choices into a day-by-day itinerary with a route map.</p>
 <h2>What you can do</h2>
 <ul>

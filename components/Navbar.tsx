@@ -35,6 +35,8 @@ interface NavbarProps {
   reservationsCount: number;
   tripDraftCount?: number;
   onOpenTripDraft?: () => void;
+  myBookingsCount?: number;
+  onOpenMyBookings?: () => void;
   handleLogout: () => void;
   isVisible: boolean;
 }
@@ -58,6 +60,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   reservationsCount,
   tripDraftCount = 0,
   onOpenTripDraft,
+  myBookingsCount = 0,
+  onOpenMyBookings,
   handleLogout,
   isVisible
 }) => {
@@ -200,6 +204,18 @@ export const Navbar: React.FC<NavbarProps> = memo(({
           </div>
 
           {currentUser && <NotificationBell />}
+
+          {onOpenMyBookings && myBookingsCount > 0 && (
+            <button
+              type="button"
+              onClick={onOpenMyBookings}
+              aria-label={`${t('nav.myBookings')}: ${myBookingsCount}`}
+              className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:text-gold hover:border-gold transition-all"
+            >
+              {t('nav.myBookings')}
+              <span className="min-w-[1.25rem] h-5 px-1 bg-slate-700 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{myBookingsCount}</span>
+            </button>
+          )}
 
           {onOpenTripDraft && (
             <button

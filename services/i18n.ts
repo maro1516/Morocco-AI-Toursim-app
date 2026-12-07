@@ -12,7 +12,7 @@ export const LANG_NAME: Record<Lang, string> = { en: 'English', fr: 'Français',
 const en = {
   'nav.home': 'Explore', 'nav.roadmap': 'My roadmap', 'nav.planner': 'Trip planner', 'nav.builder': 'Tour builder',
   'nav.spend': 'Spend', 'nav.bazaar': 'Bazaar', 'nav.dashboard': 'Dashboard', 'nav.signIn': 'Sign in',
-  'nav.signOut': 'Sign out', 'nav.more': 'More', 'nav.language': 'Language',
+  'nav.signOut': 'Sign out', 'nav.more': 'More', 'nav.myBookings': 'My Bookings', 'nav.language': 'Language',
   'explore.overview': 'Overview', 'explore.cities': 'City Guides', 'explore.riads': 'Riads', 'explore.treks': 'Sahara Treks',
   'explore.events': 'Events', 'explore.food': 'Food',
   'home.iconic': 'Where Morocco wins hearts', 'home.viewAll': 'See every city', 'home.popular': 'Worth waking up early for',
@@ -620,7 +620,7 @@ type Dict = Partial<Record<Key, string>>;
 const fr: Dict = {
   'nav.home': 'Explorer', 'nav.roadmap': 'Mon itinéraire', 'nav.planner': 'Planificateur', 'nav.builder': 'Créateur de circuit',
   'nav.spend': 'Dépenses', 'nav.bazaar': 'Bazar', 'nav.dashboard': 'Tableau de bord', 'nav.signIn': 'Se connecter',
-  'nav.signOut': 'Se déconnecter', 'nav.more': 'Plus', 'nav.language': 'Langue',
+  'nav.signOut': 'Se déconnecter', 'nav.more': 'Plus', 'nav.myBookings': 'Mes réservations', 'nav.language': 'Langue',
   'explore.overview': 'Aperçu', 'explore.cities': 'Guides des villes', 'explore.riads': 'Riads', 'explore.treks': 'Treks au Sahara',
   'explore.events': 'Événements', 'explore.food': 'Gastronomie',
   'home.iconic': 'Là où le Maroc fait chavirer les cœurs', 'home.viewAll': 'Voir toutes les villes', 'home.popular': 'Ça vaut le réveil matinal',
@@ -1224,7 +1224,7 @@ const fr: Dict = {
 const ar: Dict = {
   'nav.home': 'استكشف', 'nav.roadmap': 'خط رحلتي', 'nav.planner': 'مخطط الرحلات', 'nav.builder': 'مصمم الجولات',
   'nav.spend': 'المصاريف', 'nav.bazaar': 'السوق', 'nav.dashboard': 'لوحة التحكم', 'nav.signIn': 'تسجيل الدخول',
-  'nav.signOut': 'تسجيل الخروج', 'nav.more': 'المزيد', 'nav.language': 'اللغة',
+  'nav.signOut': 'تسجيل الخروج', 'nav.more': 'المزيد', 'nav.myBookings': 'حجوزاتي', 'nav.language': 'اللغة',
   'explore.overview': 'نظرة عامة', 'explore.cities': 'دليل المدن', 'explore.riads': 'الرياضات', 'explore.treks': 'رحلات الصحراء',
   'explore.events': 'الفعاليات', 'explore.food': 'المطبخ',
   'home.iconic': 'حيث يأسر المغرب القلوب', 'home.viewAll': 'شاهد كل المدن', 'home.popular': 'تستحق الاستيقاظ باكرًا',

@@ -74,6 +74,8 @@ for (const file of files) {
   const ld = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
   const ldTypes = [];
   let ldInvalid = 0;
+  // MSJ-442: no price, offer, rating or review in structured data until a partner confirms it (services/pricing.ts).
+  const ldUnverified = ld.some((b) => /"(price|lowPrice|highPrice|offers|aggregateRating|review|reviewRating)"\s*:/.test(b));
   for (const block of ld) {
     try {
       const j = JSON.parse(block);
@@ -97,6 +99,7 @@ for (const file of files) {
     noAlt,
     ldTypes,
     ldInvalid,
+    ldUnverified,
     hreflang,
     broken,
   });
@@ -115,6 +118,7 @@ for (const p of pages) {
     if (!p.canonical) add('error', p.path, 'no canonical');
     else if (p.canonical !== ORIGIN + (p.path === '/' ? '/' : p.path)) add('warn', p.path, `canonical ${p.canonical}`);
     if (p.ldTypes.length === 0) add('warn', p.path, 'no structured data');
+    if (p.ldUnverified) add('error', p.path, 'structured data carries a price, offer, rating or review that no partner confirmed [MSJ-442]');
     titles.set(p.title, [...(titles.get(p.title) || []), p.path]);
   }
   if (p.h1 !== 1) add(p.indexable ? 'error' : 'warn', p.path, `${p.h1} H1 elements`);

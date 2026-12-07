@@ -130,6 +130,13 @@ measured against revenue per user. The sprint starts the clock; the gate closes 
 - [~] MSJ-346 youth places: added Oukaïmeden ski area (Marrakech) and Anchor Point (Taghazout), sourced, no prices; Imsouane needs a new destination + verified photo · MSJ-347 fake-door readout
 - Human/blocked: MSJ-338 name · 341 (after MSJ-233) · 344 (PR #49, MSJ-333) · 348 · 349 · 350
 
+## Gamified explorer port (from gamified- repo)
+
+- [x] GAME-1 Port game logic (`src/game`: destinations, explorerLogic, weatherLogic + tests) — PR #102, pending CI (tsc, tests, build)
+- [ ] GAME-2 Port the game UI (`App.tsx` screens, components) to React inside `src/`; no Express server
+- [ ] GAME-3 Save player progress in Supabase with RLS, not localStorage
+- [ ] GAME-4 Route any AI prompt (`buildGenieWorldPrompt`) through the `ai` Edge Function, never from the browser
+
 ## What happened to the earlier tasks
 
 | Source | Task | Now |

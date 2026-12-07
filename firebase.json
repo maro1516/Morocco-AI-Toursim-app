@@ -37,6 +37,10 @@
       {
         "source": "/my-bookings",
         "destination": "/index.html"
+      },
+      {
+        "source": "/partner/review",
+        "destination": "/index.html"
       }
     ],
     "headers": [

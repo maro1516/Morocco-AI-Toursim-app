@@ -41,6 +41,11 @@ export interface BookingRequestRecord {
   hostNote?: string;
   proposedStart?: string;
   proposedEnd?: string;
+  /** MSJ-412: Trip Pass and rating data from the server. */
+  meetingPoint?: string;
+  hostWhatsapp?: string;
+  confirmedAt?: string;
+  rated?: boolean;
   lang: Lang;
   source: BookingRequestSource;
   items: { id: string; name: string; type: string; city?: string }[];

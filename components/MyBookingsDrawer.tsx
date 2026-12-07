@@ -6,6 +6,7 @@ import {
   OPEN_MY_BOOKINGS_EVENT, BOOKING_REQUESTS_CHANGED_EVENT, MY_BOOKINGS_COPY, stepsFor, estimateOnSite,
   buildMagicLink, parseMyBookingsParams, verifyToken,
 } from '../services/myBookings';
+import { HOST_COPY, buildHostReviewLink, unreadNoticeRequestIds, markNoticesRead } from '../services/hostReview';
 
 // Booking request tracker (MSJ-420): 3-step stepper per request, estimate paid on site, private link.
 export const MyBookingsDrawer: React.FC = () => {
@@ -14,10 +15,12 @@ export const MyBookingsDrawer: React.FC = () => {
   const [lang, setLang] = useState<Lang>(getStoredLang);
   const [notice, setNotice] = useState<'ok' | 'bad' | 'other' | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedHostId, setCopiedHostId] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string[]>([]);
 
   useEffect(() => {
     const reload = () => { setRecords(readBookingRequests()); setLang(getStoredLang()); };
-    const openIt = () => { reload(); setNotice(null); setOpen(true); };
+    const openIt = () => { reload(); setFresh(unreadNoticeRequestIds()); markNoticesRead(); setNotice(null); setOpen(true); };
     reload();
     const params = parseMyBookingsParams(window.location.search);
     if (params.open) {
@@ -40,6 +43,13 @@ export const MyBookingsDrawer: React.FC = () => {
 
   if (!open) return null;
   const c = MY_BOOKINGS_COPY[lang];
+  const hc = HOST_COPY[lang];
+
+  const copyHostLink = async (id: string) => {
+    const link = buildHostReviewLink(window.location.origin, id);
+    try { await navigator.clipboard.writeText(link); } catch { /* clipboard blocked: the link is still created */ }
+    setCopiedHostId(id);
+  };
 
   const copyLink = async (id: string) => {
     const link = buildMagicLink(window.location.origin, id);
@@ -92,6 +102,31 @@ export const MyBookingsDrawer: React.FC = () => {
                 <p className="text-xs text-slate-600">{c.dates}: {r.form.startDate}{r.form.endDate ? ` → ${r.form.endDate}` : ''} · {c.guests}: {r.form.guests}</p>
                 <p className="text-xs text-slate-600 mt-1">{estimate !== null ? `${c.estimate}: ${estimate} MAD` : c.quoted}</p>
                 <p className="text-[11px] text-slate-500 mt-1">{c.payOnSite}</p>
+
+                {r.hostResponse && (
+                  <div className="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+                    <p className="font-bold text-slate-900">
+                      {fresh.includes(r.id) && <span className="mr-2 rounded-full bg-gold text-white px-2 py-0.5 text-[10px]">{hc.newReply}</span>}
+                      {r.hostResponse.type === 'approved' ? hc.replyApproved : hc.replyProposed}
+                    </p>
+                    {r.hostResponse.type === 'approved' && r.hostResponse.note && <p className="mt-1">{hc.hostNote}: {r.hostResponse.note}</p>}
+                    {r.hostResponse.type === 'time_proposed' && (
+                      <>
+                        <p className="mt-1">{hc.proposedDates}: {r.hostResponse.startDate}{r.hostResponse.endDate ? ` → ${r.hostResponse.endDate}` : ''}</p>
+                        {r.hostResponse.reason && <p>{hc.proposedReason}: {r.hostResponse.reason}</p>}
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {r.status === 'pending' && (
+                  <div className="mt-3">
+                    <button type="button" onClick={() => copyHostLink(r.id)} className="text-xs font-bold text-slate-700 hover:underline">
+                      {copiedHostId === r.id ? hc.hostLinkCopied : hc.copyHostLink}
+                    </button>
+                    <p className="text-[11px] text-slate-500">{hc.hostLinkHint}</p>
+                  </div>
+                )}
 
                 <button type="button" onClick={() => copyLink(r.id)} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-gold hover:underline">
                   <LinkIcon className="w-3.5 h-3.5" />{copiedId === r.id ? c.copied : c.copyLink}

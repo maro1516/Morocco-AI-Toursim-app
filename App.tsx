@@ -15,6 +15,7 @@ import { Destinations } from './components/Destinations';
 import { ReservationBasket } from './components/ReservationBasket';
 import { BookingRequestDrawer } from './components/BookingRequestDrawer';
 import { MyBookingsDrawer } from './components/MyBookingsDrawer';
+import { HostReviewPage } from './components/HostReviewPage';
 import { readBookingRequests } from './services/bookingRequest';
 import { openMyBookings, BOOKING_REQUESTS_CHANGED_EVENT } from './services/myBookings';
 import { TripDraftDrawer, TripDraftMobileBar } from './components/TripDraftDrawer';
@@ -416,6 +417,7 @@ const App: React.FC = () => {
       <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
       <BookingRequestDrawer />
       <MyBookingsDrawer />
+      <HostReviewPage />
       <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
 
       <Navbar 

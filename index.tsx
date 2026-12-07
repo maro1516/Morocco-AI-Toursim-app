@@ -11,6 +11,9 @@ if (!rootElement) {
   throw new Error("Could not find root element to mount to");
 }
 
+// MSJ-232: let the browser paint the pre-rendered page first (hero, title, links), then mount the app on the
+// next frame. Without this, a fast network runs the bundle before the first paint and the visitor waits for React.
+const mount = () => {
 const root = ReactDOM.createRoot(rootElement);
 // MSJ-227: the OAuth consent screen for AI assistants is a page of its own (no app shell around it).
 const isConsent = window.location.pathname.replace(/\/$/, '') === '/oauth/consent';
@@ -23,6 +26,8 @@ root.render(
     )}
   </React.StrictMode>
 );
+};
+if (rootElement.querySelector('section, main')) requestAnimationFrame(() => setTimeout(mount, 0)); else mount();
 
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {

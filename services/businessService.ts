@@ -237,7 +237,8 @@ export interface SupplierInvoice {
   status: 'pending' | 'approved' | 'rejected'; approvalStep: 'manager' | 'finance' | null; approverId: string | null;
   submittedBy: string | null; createdAt: string;
 }
-export interface DuplicateHit { id: string; supplier: string; amount: number; currency: string; date: string; status: string; reason: string }
+/** status is null when the match is a colleague's invoice the caller cannot read (only the warning is shown). */
+export interface DuplicateHit { id: string; supplier: string; amount: number; currency: string; date: string; status: string | null; reason: string }
 export interface NewInvoice { supplier: string; invoiceNumber?: string; amount: number; currency: string; taxAmount: number; invoiceDate: string; dueDate?: string; bookingId?: string }
 
 const toInvoice = (r: Row): SupplierInvoice => ({

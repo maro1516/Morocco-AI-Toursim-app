@@ -20,7 +20,7 @@ export interface Feature {
 const ALL: AppEnv[] = ['development', 'preprod', 'production'];
 
 export const FEATURES: Feature[] = [
-  { id: 'youth', label: 'Youth section (working name, MSJ-336)', envs: ['development', 'preprod'], note: 'One-sprint growth experiment: add \'production\' only after the preprod check and MSJ-338 (name)' },
+  { id: 'youth', label: 'Youth section (working name, MSJ-336)', envs: ['development', 'preprod', 'production'], note: 'One-sprint growth experiment: add \'production\' only after the preprod check and MSJ-338 (name)' },
   { id: 'plan', label: 'Business plan & specification', envs: ALL, permission: 'business_plan.read', note: 'Content served from the database (internal_documents)' },
   { id: 'profiles', label: 'View as another role', envs: ALL, permission: 'view_as.use' },
   { id: 'eco', label: 'Eco-tourism (sample data)', envs: ALL, permission: 'preview.features' },

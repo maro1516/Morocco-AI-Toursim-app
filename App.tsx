@@ -51,6 +51,7 @@ import { RiadCollection } from './components/organisms/RiadCollection';
 import { SaharaTreks } from './components/organisms/SaharaTreks';
 import { CulturalEvents } from './components/organisms/CulturalEvents';
 import { FoodExperiences } from './components/organisms/FoodExperiences';
+import { canAccessScreen } from './config/accessPolicy';
 
 const App: React.FC = () => {
   const { addNotification } = useNotifications();
@@ -133,13 +134,21 @@ const App: React.FC = () => {
     { id: 'flight', label: 'Flight Status', icon: Plane },
     { id: 'bazaar', label: 'Grand Bazaar', icon: ShoppingBag },
     { id: 'dashboard', label: 'Dashboard', icon: PieChart },
-    ...(activeRole && ['admin', 'artisan', 'hotel_manager', 'trip_planner', 'agency_manager', 'travel_manager'].includes(activeRole) ? [
-      { id: 'admin', label: activeRole === 'admin' ? 'Admin' : 'Management', icon: ShieldAlert },
-      ...(activeRole === 'admin' ? [{ id: 'audit', label: 'Audit', icon: ClipboardCheck }] : [])
-    ] : [])
-  ];
+    { id: 'admin', label: activeRole === 'admin' ? 'Admin' : 'Management', icon: ShieldAlert },
+    { id: 'audit', label: 'Audit', icon: ClipboardCheck }
+  ].filter(item => canAccessScreen(activeRole, item.id, !!currentUser));
+
+  useEffect(() => {
+    if (!canAccessScreen(activeRole, activeTab, !!currentUser)) {
+      setActiveTab('home');
+    }
+  }, [activeRole, activeTab, currentUser]);
 
   const renderContent = () => {
+    // MSJ-365: enforce the access policy on the screen itself, not only on the menu.
+    if (!canAccessScreen(activeRole, activeTab, !!currentUser)) {
+      return null;
+    }
     switch (activeTab) {
       case 'home':
         return (

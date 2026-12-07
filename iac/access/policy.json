@@ -1,0 +1,282 @@
+{
+  "$comment": "Source unique de vérité pour les rôles, groupes, menus, écrans et droits API (MSJ-366). Toute modification passe par une PR revue par l'admin. Les comptes admin ne sont PAS listés ici : ils viennent de la variable d'environnement ACCESS_ADMIN_EMAILS (secret).",
+  "version": 1,
+  "defaults": {
+    "self_register_role": "user",
+    "google_signup_role": "user",
+    "unknown_role_fallback": "user",
+    "stale_account_days": 90
+  },
+  "roles": {
+    "admin": {
+      "group": "grp_admin",
+      "status": "active",
+      "privileged": true,
+      "description": "Super admin. Gère l'IAM, Business plan, View as, audit."
+    },
+    "user": {
+      "group": "grp_traveler",
+      "status": "active",
+      "privileged": false,
+      "description": "Voyageur (rôle par défaut à l'inscription)."
+    },
+    "artisan": {
+      "group": "grp_partner",
+      "status": "active",
+      "privileged": false,
+      "description": "Partenaire bazar / artisan."
+    },
+    "hotel_manager": {
+      "group": "grp_partner",
+      "status": "active",
+      "privileged": false,
+      "description": "Partenaire riad / hôtel."
+    },
+    "agency_manager": {
+      "group": "grp_partner",
+      "status": "active",
+      "privileged": false,
+      "description": "Partenaire agence de voyage."
+    },
+    "trip_planner": {
+      "group": "grp_partner",
+      "status": "active",
+      "privileged": false,
+      "description": "Fournisseur d'expériences / planificateur."
+    },
+    "travel_manager": {
+      "group": "grp_corporate_mgr",
+      "status": "active",
+      "privileged": true,
+      "description": "Gestionnaire voyages d'entreprise (voit les réservations de l'équipe)."
+    },
+    "finance_manager": {
+      "group": "grp_corporate_mgr",
+      "status": "active",
+      "privileged": true,
+      "description": "Gestionnaire finance d'entreprise (voit dépenses, cartes, audit)."
+    },
+    "employee": {
+      "group": "grp_corporate",
+      "status": "active",
+      "privileged": false,
+      "description": "Salarié d'une entreprise cliente."
+    },
+    "editor": {
+      "group": "grp_unused",
+      "status": "deprecated",
+      "privileged": false,
+      "description": "Défini dans types.ts, utilisé nulle part. À retirer."
+    },
+    "viewer": {
+      "group": "grp_unused",
+      "status": "deprecated",
+      "privileged": false,
+      "description": "Défini dans types.ts, utilisé nulle part. À retirer."
+    }
+  },
+  "screens": {
+    "home": {
+      "label": "Explore",
+      "audience": "public"
+    },
+    "roadmap": {
+      "label": "Roadmap",
+      "audience": "public"
+    },
+    "planner": {
+      "label": "Trip Planner",
+      "audience": "public"
+    },
+    "builder": {
+      "label": "Tour Architect",
+      "audience": "public"
+    },
+    "spend": {
+      "label": "Spend",
+      "audience": "public"
+    },
+    "eco": {
+      "label": "Eco-Tour",
+      "audience": "public"
+    },
+    "events": {
+      "label": "Corp Events",
+      "audience": "public"
+    },
+    "vat": {
+      "label": "VAT Recovery",
+      "audience": "public"
+    },
+    "cards": {
+      "label": "Virtual Cards",
+      "audience": "public"
+    },
+    "team": {
+      "label": "Team",
+      "audience": "public"
+    },
+    "carbon": {
+      "label": "Carbon Offset",
+      "audience": "public"
+    },
+    "policy": {
+      "label": "Policy Builder",
+      "audience": "public"
+    },
+    "wallet": {
+      "label": "Wallet",
+      "audience": "public"
+    },
+    "flight": {
+      "label": "Flight Status",
+      "audience": "public"
+    },
+    "bazaar": {
+      "label": "Grand Bazaar",
+      "audience": "public"
+    },
+    "dashboard": {
+      "label": "Dashboard",
+      "audience": "public"
+    },
+    "admin": {
+      "label": "Admin / Management",
+      "audience": "roles",
+      "roles": [
+        "admin",
+        "artisan",
+        "hotel_manager",
+        "agency_manager",
+        "trip_planner",
+        "travel_manager"
+      ]
+    },
+    "audit": {
+      "label": "Audit",
+      "audience": "roles",
+      "roles": [
+        "admin"
+      ]
+    }
+  },
+  "admin_tabs": {
+    "overview": [
+      "admin",
+      "trip_planner",
+      "agency_manager",
+      "travel_manager"
+    ],
+    "users": [
+      "admin"
+    ],
+    "bookings": [
+      "admin",
+      "artisan",
+      "hotel_manager",
+      "agency_manager",
+      "travel_manager"
+    ],
+    "disputes": [
+      "admin"
+    ],
+    "images": [
+      "admin",
+      "artisan",
+      "hotel_manager",
+      "trip_planner",
+      "agency_manager",
+      "travel_manager"
+    ]
+  },
+  "admin_only_features": [
+    "view_as",
+    "business_plan",
+    "role_management",
+    "db_populate",
+    "stall_write",
+    "audit_read_all"
+  ],
+  "api": {
+    "auth/login": {
+      "access": "public"
+    },
+    "auth/register": {
+      "access": "public",
+      "note": "Le rôle envoyé par le client est ignoré : defaults.self_register_role est imposé."
+    },
+    "auth/google/*": {
+      "access": "public"
+    },
+    "auth/profile": {
+      "access": "authenticated",
+      "note": "Le champ role est en lecture seule pour l'utilisateur."
+    },
+    "ai/city-insights": {
+      "access": "authenticated"
+    },
+    "ai/city-places": {
+      "access": "public"
+    },
+    "ai/city-details": {
+      "access": "public"
+    },
+    "ai/search-cities": {
+      "access": "public"
+    },
+    "ai/analyze-spending": {
+      "access": "authenticated"
+    },
+    "ai/parse-receipt": {
+      "access": "authenticated"
+    },
+    "ai/optimize-route": {
+      "access": "authenticated"
+    },
+    "expenses": {
+      "access": "authenticated",
+      "scope": "own"
+    },
+    "cards": {
+      "access": "authenticated",
+      "scope": "own"
+    },
+    "bookings": {
+      "access": "authenticated",
+      "scope": "own"
+    },
+    "itineraries": {
+      "access": "authenticated",
+      "scope": "own"
+    },
+    "policies": {
+      "access": "authenticated",
+      "scope": "company"
+    },
+    "audit-logs": {
+      "access": "authenticated",
+      "scope": "own",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "note": "Journal immuable : ni PUT/PATCH ni DELETE."
+    },
+    "stalls": {
+      "access": "public_read",
+      "write_roles": [
+        "admin"
+      ]
+    },
+    "db/populate": {
+      "access": "roles",
+      "roles": [
+        "admin"
+      ]
+    },
+    "dashboard/stats": {
+      "access": "authenticated",
+      "scope": "own"
+    }
+  }
+}

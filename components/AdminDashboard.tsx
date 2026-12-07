@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { dataService } from '../services/dataService';
-import { User, Booking, USER_ROLES } from '../types';
+import { User, Booking } from '../types';
+import { adminTabsFor, assignableRoles } from '../config/accessPolicy';
 import { 
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar, Cell
 } from 'recharts';
@@ -26,20 +27,15 @@ const ANALYTICS_DATA = [
   { name: 'Jul', revenue: 3490, bookings: 250 },
 ];
 
-const ROLE_TAB_ACCESS: Record<string, ('overview' | 'users' | 'bookings' | 'disputes' | 'images')[]> = {
-  admin: ['overview', 'users', 'bookings', 'disputes', 'images'],
-  artisan: ['bookings', 'images'],
-  hotel_manager: ['bookings', 'images'],
-  trip_planner: ['overview', 'images'],
-  agency_manager: ['overview', 'bookings', 'images'],
-  travel_manager: ['overview', 'bookings', 'images'],
-};
+type AdminTab = 'overview' | 'users' | 'bookings' | 'disputes' | 'images';
+// MSJ-366: tab access per role comes from iac/access/policy.json (admin_tabs).
 
 export const AdminDashboard: React.FC<{
   user: User | null;
   onShowNotification?: (message: string, type?: any) => void;
 }> = ({ user, onShowNotification }) => {
-  const availableTabs = user && ROLE_TAB_ACCESS[user.role] ? ROLE_TAB_ACCESS[user.role] : ['overview'];
+  const allowedTabs = adminTabsFor(user?.role) as AdminTab[];
+  const availableTabs: AdminTab[] = allowedTabs.length ? allowedTabs : ['overview'];
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'bookings' | 'disputes' | 'images'>(availableTabs[0]);
   const [users, setUsers] = useState<User[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -294,7 +290,7 @@ export const AdminDashboard: React.FC<{
                               'bg-blue-50 text-blue-600'
                             }`}
                           >
-                            {USER_ROLES.map((role) => (
+                            {assignableRoles().map((role) => (
                               <option key={role} value={role}>
                                 {role.replace(/_/g, ' ').toUpperCase()}
                               </option>

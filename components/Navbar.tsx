@@ -209,10 +209,10 @@ export const Navbar: React.FC<NavbarProps> = memo(({
             <button
               type="button"
               onClick={onOpenMyBookings}
-              aria-label={`My Bookings, ${myBookingsCount} requests`}
+              aria-label={`${t('nav.myBookings')}: ${myBookingsCount}`}
               className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:text-gold hover:border-gold transition-all"
             >
-              My Bookings
+              {t('nav.myBookings')}
               <span className="min-w-[1.25rem] h-5 px-1 bg-slate-700 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{myBookingsCount}</span>
             </button>
           )}

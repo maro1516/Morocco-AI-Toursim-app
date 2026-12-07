@@ -12,7 +12,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
 | `components/BrowseStalls.tsx` | Bazaar: stalls from the database only (loading/empty/no-match states, no sample fallback, no invented quote or address); "Request" opens the booking request; EN/FR/AR (MSJ-205) | 215 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
-| `components/CityCard.tsx` | City card with AI insights | 219 |
+| `components/CityCard.tsx` | City card with AI insights; highlight badges space-separated for text extraction (MSJ-438) | 224 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI; dead "Manage Event" removed (MSJ-385) | 161 |
 | `components/Dashboard.tsx` | Traveller dashboard on real Supabase data | 578 |
 | `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar` | 640 |
@@ -317,8 +317,10 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/dead-buttons.mjs` | MSJ-386: lists every `<button>` in components/ and App.tsx with no onClick/submit/spread/disabled; `npm run lint:buttons`; run in CI by `test/deadButtons.test.ts` | 55 |
 | `services/i18nFlow.ts` | Epics MSJ-409..412 strings (EN/FR/AR): header, handoff, planner tabs, catalogue, trip draft, requests, bookings, host console, trip pass; `useFlowI18n`; tests `test/flowEpic409.test.tsx` | 640 |
 | `services/catalog.ts` | MSJ-413/414: one Experiences & Riads catalogue (riads, treks, food, events from constants + activities from data/morocco.json), category/city filter, `?category=&city=` query | 105 |
-| `services/guidePlans.ts` | MSJ-415: cities and days behind each travel guide, for "Load This Itinerary Into Trip Planner" (`?guide=<slug>`) | 12 |
+| `services/guidePlans.ts` | MSJ-415: cities and days behind each travel guide (4 guides, incl. how-morocco-ai-tours-work), for "Load This Itinerary Into Trip Planner" (`?guide=<slug>`) | 14 |
 | `components/ExperiencesHub.tsx` | MSJ-413/414: /experiences page, category pills + city picker kept in the URL, trip-context banner with "Show All Morocco" | 120 |
 | `components/PlannerWorkspace.tsx` | MSJ-415: /planner (also /trip-planner, /tour-builder) with two tabs, Travel Advisor (ItineraryGenerator) and Day-by-Day Builder (TourBuilder); header lists the trip's cities; ?guide= / ?cities= / ?mode=builder | 125 |
 | `supabase/migrations/20261207000055_harden_security_definer.sql` | MSJ-371 follow-up: no default EXECUTE for PUBLIC/anon on new public functions, anon revoked on signed-in RPCs, find_duplicate_invoices hides colleagues' invoice details, submit_booking_request payload + global rate caps, COMMENT on the 6 public-by-design RPCs (NOT applied) | 150 |
 | `supabase/tests/security_definer_msj371_test.sql` | Checks for 055: anon grants, default privileges, guest caps, duplicate masking (14 checks) | 85 |
+| `data/guides.json` | The 4 travel guides (EN): /guides/<slug> pre-render + GuidePage; MSJ-446 added "How Morocco AI Tours Work" | 4 |
+| `hooks/useDocumentMeta.ts` | Title, description, canonical and og:title/description/url follow the screen | 16 |

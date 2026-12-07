@@ -22,6 +22,13 @@ Production migrations were applied through the dashboard / MCP `apply_migration`
 Preprod (`enxrdrnxymkzmdregfly`) is only partly migrated (9 rows, 18 tables) because its CI secrets are
 missing (MSJ-295), and its 034 row has a timestamp version too (`20261205110327`).
 
+**Preprod catch-up (2026-12-07, MSJ-273/295):** the 034 row was renamed to `20261205000034` and 005 + 009 were
+applied with their file versions. The rest (011-033, 040-055) goes through `scripts/preprod-catchup.sh`: one
+transaction per missing migration, file version recorded, skipped if already there, and 034's event list
+re-asserted after 019. Rehearsed on a local copy of the preprod state: 41 applied, 50 rows, rerun applies 0,
+`guest_booking_msj411` 11/11, `booking_flow_msj412` 25/25, `security_definer_msj371` 14/14. Once preprod is in
+step, the CI `database` job (`supabase db push`) keeps it there when its secrets are set.
+
 ## Fix (owner only: production writes need Marouane's approval)
 
 The free plan has no point-in-time recovery, so the repair keeps its own backup of the history table.

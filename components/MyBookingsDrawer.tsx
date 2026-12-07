@@ -7,6 +7,7 @@ import {
   buildMagicLink, parseMyBookingsParams, verifyToken,
 } from '../services/myBookings';
 import { HOST_COPY, buildHostReviewLink, unreadNoticeRequestIds, markNoticesRead } from '../services/hostReview';
+import { PASS_COPY, confirmBooking, acceptProposal, declineProposal, buildIcs, icsFileName, mapUrl, whatsappUrl } from '../services/tripPass';
 
 // Booking request tracker (MSJ-420): 3-step stepper per request, estimate paid on site, private link.
 export const MyBookingsDrawer: React.FC = () => {
@@ -44,11 +45,20 @@ export const MyBookingsDrawer: React.FC = () => {
   if (!open) return null;
   const c = MY_BOOKINGS_COPY[lang];
   const hc = HOST_COPY[lang];
+  const pc = PASS_COPY[lang];
 
   const copyHostLink = async (id: string) => {
     const link = buildHostReviewLink(window.location.origin, id);
     try { await navigator.clipboard.writeText(link); } catch { /* clipboard blocked: the link is still created */ }
     setCopiedHostId(id);
+  };
+
+  const downloadIcs = (r: BookingRequestRecord) => {
+    const blob = new Blob([buildIcs(r)], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = icsFileName(r); a.click();
+    URL.revokeObjectURL(url);
   };
 
   const copyLink = async (id: string) => {
@@ -116,6 +126,38 @@ export const MyBookingsDrawer: React.FC = () => {
                         {r.hostResponse.reason && <p>{hc.proposedReason}: {r.hostResponse.reason}</p>}
                       </>
                     )}
+                  </div>
+                )}
+
+                {r.status === 'approved' && (
+                  <button type="button" onClick={() => confirmBooking(r.id)} className="mt-3 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3">
+                    {pc.confirmCta}
+                  </button>
+                )}
+
+                {r.status === 'time_proposed' && (
+                  <div className="mt-3 flex flex-col gap-2">
+                    <button type="button" onClick={() => acceptProposal(r.id)} className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3">{pc.acceptCta}</button>
+                    <button type="button" onClick={() => declineProposal(r.id)} className="w-full rounded-xl border border-slate-300 text-slate-700 font-bold text-sm py-2">{pc.declineCta}</button>
+                  </div>
+                )}
+
+                {r.status === 'declined' && <p className="mt-3 text-xs font-semibold text-slate-600">{pc.declined}</p>}
+
+                {r.status === 'confirmed' && (
+                  <div className="mt-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3" aria-label={pc.passTitle}>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-extrabold text-emerald-800">{pc.passTitle}</p>
+                      <span className="rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[10px] font-bold">{pc.confirmedBadge}</span>
+                    </div>
+                    <p className="text-xs text-slate-700 mt-1">{r.items.map(i => i.name).join(', ')}</p>
+                    <p className="text-xs text-slate-700">{c.dates}: {r.form.startDate}{r.form.endDate ? ` → ${r.form.endDate}` : ''} · {c.guests}: {r.form.guests}</p>
+                    <p className="text-[11px] text-slate-600 mt-1">{pc.payOnSite}</p>
+                    <div className="mt-2 flex flex-wrap gap-3 text-xs font-bold">
+                      <a href={mapUrl(r)} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:underline">{pc.map}</a>
+                      <a href={whatsappUrl(r, lang)} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:underline">{pc.whatsapp}</a>
+                      <button type="button" onClick={() => downloadIcs(r)} className="text-emerald-800 hover:underline">{pc.calendar}</button>
+                    </div>
                   </div>
                 )}
 

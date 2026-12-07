@@ -14,9 +14,10 @@ const head = JSON.parse(readFileSync(headPath, 'utf8'));
 
 // Budgets (MSJ-210, same as lighthouse-prod.mjs). Absolute: the PR build must meet them on every page.
 const BUDGET = { seo: 100, a11y: 95, lcpMs: 2500 };
-// Regression: a page loses at least 10 performance points AND gets at least 500 ms slower than the base build.
-// Both must hold, so runner noise alone does not fail a PR.
-const REGRESSION = { perfPoints: 10, lcpMs: 500 };
+// Regression: a page loses at least 10 performance points AND its observed LCP gets at least 1 s slower than the base build.
+// Both must hold, so runner noise alone does not fail a PR. MSJ-434: measured on identical code, the simulated LCP of one page
+// moved by 4.5 s between two runs (3672 -> 8235 ms) and its observed LCP by 0.76 s, hence observed LCP and a 1 s step.
+const REGRESSION = { perfPoints: 10, lcpMs: 1000 };
 
 const basePages = new Map(base.map((r) => [r.path, r]));
 const failures = [];
@@ -40,9 +41,9 @@ for (const h of head) {
   if (observed >= BUDGET.lcpMs) notes.push(`observed LCP ${observed} ms ≥ ${BUDGET.lcpMs} ms`);
   if (b && !b.error) {
     const lost = b.perf - h.perf;
-    const slower = h.lcp - b.lcp;
+    const slower = observed - (b.lcpObserved ?? b.lcp);
     if (lost >= REGRESSION.perfPoints && slower >= REGRESSION.lcpMs) {
-      notes.push(`regression: perf −${lost}, LCP +${slower} ms vs base`);
+      notes.push(`regression: perf −${lost}, observed LCP +${slower} ms vs base`);
     }
   }
   for (const n of notes) failures.push(`${h.path}: ${n}`);
@@ -58,7 +59,7 @@ const out = [
   ...lines,
   '',
   `Budgets: SEO ${BUDGET.seo}, accessibility ≥ ${BUDGET.a11y}, observed LCP < ${BUDGET.lcpMs / 1000} s on every page. `
-    + `Regression: perf −${REGRESSION.perfPoints} and LCP +${REGRESSION.lcpMs} ms against the base build.`,
+    + `Regression: perf −${REGRESSION.perfPoints} and observed LCP +${REGRESSION.lcpMs} ms against the base build.`,
   '',
   passed ? '**Benchmark: PASS**' : `**Benchmark: FAIL**\n\n${failures.map((f) => `- ${f}`).join('\n')}`,
   '',

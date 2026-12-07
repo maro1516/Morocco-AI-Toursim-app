@@ -70,6 +70,13 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
           </details>
         ))}
       </section>
+      {/* MSJ-443: the author box, shown only when data/guides.json names a real author. */}
+      {g.author?.name && (
+        <aside className="mt-10 rounded-2xl bg-slate-50 p-5" data-guide-author>
+          <h2 className="text-lg font-serif font-bold text-slate-900 mb-2">{t('guide.aboutAuthor')}</h2>
+          <p className="text-sm leading-relaxed"><strong className="text-slate-900">{g.author.name}</strong>{g.author.bio ? `: ${g.author.bio}` : ''}</p>
+        </aside>
+      )}
     </article>
   );
 };

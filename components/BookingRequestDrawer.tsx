@@ -161,6 +161,8 @@ export const BookingRequestDrawer: React.FC = () => {
                   <p className="flex items-start gap-2 rounded-xl bg-green-50 p-3 text-xs font-bold text-green-800">
                     <ShieldCheck className="w-4 h-4 shrink-0" />{c.reassurance}
                   </p>
+                  {/* MSJ-443: who provides the service and where the cancellation terms come from, next to the button. */}
+                  <p className="text-xs text-slate-600" data-testid="request-fulfilment">{c.fulfilment}</p>
                   {failure && <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs font-bold text-red-700">{failure}</p>}
                   <button type="submit" disabled={sending} aria-busy={sending} className="w-full rounded-2xl bg-gold py-3 font-bold text-white transition-all hover:opacity-90 disabled:opacity-60">{sending ? c.sending : c.submit}</button>
                 </div>

@@ -146,10 +146,14 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
           </AnimatePresence>
 
           <div className="flex flex-wrap gap-2 mb-4">
-            {city.highlights.slice(0, 2).map((h) => (
-              <span key={h} className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-1 rounded">
-                {h}
-              </span>
+            {/* MSJ-438: a space between badges, so text extraction reads "Jemaa el-Fnaa Bahia Palace", not one glued word. */}
+            {city.highlights.slice(0, 2).map((h, i) => (
+              <React.Fragment key={h}>
+                {i > 0 && ' '}
+                <span className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-1 rounded">
+                  {h}
+                </span>
+              </React.Fragment>
             ))}
           </div>
 

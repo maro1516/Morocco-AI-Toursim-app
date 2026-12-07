@@ -14,6 +14,9 @@ export interface Guide {
   slug: string; title: string; metaTitle: string; description: string; city: string; image: string; intro: string;
   sections: { heading: string; paragraphs?: string[]; list?: string[] }[];
   faq: { q: string; a: string }[];
+  /** MSJ-443: a named author, only when a real one is confirmed. */
+  author?: { name: string; bio?: string };
+  plan?: { cities: string[]; days: number };
 }
 export const GUIDES = guides as Guide[];
 
@@ -35,7 +38,7 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
       </nav>
       <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-3 leading-tight">{g.title}</h1>
       <p className="text-sm text-slate-500 mb-6">
-        {t('guide.byline', { date: new Date(`${g.dateModified}T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
+        {t(g.author?.name ? 'guide.bylineBy' : 'guide.byline', { name: g.author?.name ?? '', date: new Date(`${g.dateModified}T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
       </p>
       <figure className="mb-8">
         <div className="relative rounded-3xl overflow-hidden aspect-video bg-slate-100">
@@ -67,6 +70,13 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
           </details>
         ))}
       </section>
+      {/* MSJ-443: the author box, shown only when data/guides.json names a real author. */}
+      {g.author?.name && (
+        <aside className="mt-10 rounded-2xl bg-slate-50 p-5" data-guide-author>
+          <h2 className="text-lg font-serif font-bold text-slate-900 mb-2">{t('guide.aboutAuthor')}</h2>
+          <p className="text-sm leading-relaxed"><strong className="text-slate-900">{g.author.name}</strong>{g.author.bio ? `: ${g.author.bio}` : ''}</p>
+        </aside>
+      )}
     </article>
   );
 };

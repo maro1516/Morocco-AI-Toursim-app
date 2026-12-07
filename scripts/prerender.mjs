@@ -87,7 +87,17 @@ const crumbLd = (items) => ({
 });
 const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 const faqHtml = (faq) => `<section><h2>Frequently asked questions</h2>${faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>`;
-const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Morocco AI Tour', url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: 'support@moroccoaitour.com' };
+// MSJ-442: a TravelAgency (a LocalBusiness) needs a postal address for rich results; it is declared only once the
+// operator's address is confirmed in data/legal-entity.json (MSJ-129). Until then, a plain Organization.
+const ENTITY = JSON.parse(fs.readFileSync(new URL('../data/legal-entity.json', import.meta.url), 'utf8'));
+const ORG = { '@type': ENTITY.address ? ['Organization', 'TravelAgency'] : 'Organization', '@id': `${SITE}/#org`, name: 'Morocco AI Tour', url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: 'support@moroccoaitour.com',
+  ...(ENTITY.address ? { legalName: ENTITY.companyName || undefined, address: { '@type': 'PostalAddress', streetAddress: ENTITY.address, addressCountry: 'MA' } } : {}),
+  areaServed: { '@type': 'Country', name: 'Morocco' }, knowsAbout: ['Morocco travel', 'Trip planning', 'Itineraries'] };
+// MSJ-443: a guide names its author only when data/guides.json carries a real one ("author": { name, bio }).
+const guideAuthor = (g) => g.author?.name ? { '@type': 'Person', name: g.author.name, ...(g.author.bio ? { description: g.author.bio } : {}) } : { '@type': 'Organization', name: `${BRAND} team`, url: SITE };
+// MSJ-442: the guide's route as a TouristTrip (no offer: no confirmed price exists, see services/pricing.ts).
+const tripLd = (g) => g.plan ? { '@type': 'TouristTrip', name: g.title, description: `${g.plan.days} days: ${g.plan.cities.map((x) => bySlug.get(x)?.name ?? x).join(', ')}. ${g.description}`, url: `${SITE}/guides/${g.slug}`, provider: { '@id': `${SITE}/#org` },
+  itinerary: { '@type': 'ItemList', numberOfItems: g.plan.cities.length, itemListElement: g.plan.cities.map((slug, i) => { const c = bySlug.get(slug); return { '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristDestination', name: c?.name ?? slug, url: `${SITE}/destinations/${slug}` } }; }) } } : null;
 
 /** Content files each page is built from (the sitemap's lastmod comes from their last change). */
 function sourcesFor(url, extra) {
@@ -285,16 +295,17 @@ for (const g of guides) {
   const city = bySlug.get(g.city);
   out.push(page({
     url: `/guides/${g.slug}`, title: g.metaTitle, description: g.description, image: g.image,
-    ld: [crumbLd(trail), { '@type': 'Article', headline: g.title, description: g.description, image: [commonsDirect(g.image)], author: { '@type': 'Organization', name: `${BRAND} team`, url: SITE }, publisher: { '@id': `${SITE}/#org` }, mainEntityOfPage: `${SITE}/guides/${g.slug}`, datePublished: g.datePublished, dateModified: g.dateModified }, faqLd(g.faq)],
+    ld: [crumbLd(trail), { '@type': 'Article', headline: g.title, description: g.description, image: [commonsDirect(g.image)], author: guideAuthor(g), publisher: { '@id': `${SITE}/#org` }, mainEntityOfPage: `${SITE}/guides/${g.slug}`, datePublished: g.datePublished, dateModified: g.dateModified }, faqLd(g.faq), tripLd(g)].filter(Boolean),
     body: `${crumbs(trail)}
 <h1>${esc(g.title)}</h1>
-<p class="seo-byline">By the ${BRAND} team · Updated <time datetime="${g.dateModified}">${new Date(g.dateModified + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>
+<p class="seo-byline">By ${g.author?.name ? esc(g.author.name) : `the ${BRAND} team`} · Updated <time datetime="${g.dateModified}">${new Date(g.dateModified + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>
 <img src="${esc(commonsDirect(g.image, 1280))}" fetchpriority="high" alt="${esc(g.title)}" width="1200" height="675" class="seo-hero" />
 <p>${esc(g.intro)}</p>
 ${g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${md(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((l) => `<li>${md(l)}</li>`).join('')}</ul>` : ''}`).join('')}
 ${city ? `<p>Destination page: <a href="/destinations/${g.city}">${esc(city.name)} travel guide</a>.</p>` : ''}
 <p class="seo-cta"><a class="seo-btn" href="/planner?guide=${g.slug}">Load This Itinerary Into Trip Planner</a></p>
-${faqHtml(g.faq)}`,
+${faqHtml(g.faq)}
+${g.author?.name ? `<aside class="seo-author"><h2>About the author</h2><p><strong>${esc(g.author.name)}</strong>${g.author.bio ? `: ${esc(g.author.bio)}` : ''}</p></aside>` : ''}`,
   }));
 }
 

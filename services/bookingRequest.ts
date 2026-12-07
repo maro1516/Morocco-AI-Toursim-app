@@ -26,7 +26,7 @@ export type RequestErrorKey = 'required' | 'email' | 'phone' | 'dates' | 'guests
 export type RequestErrors = Partial<Record<keyof BookingRequestForm, RequestErrorKey>>;
 
 // MSJ-421: the host answers a pending request by approving it or proposing another time/date.
-export type BookingStatus = 'pending' | 'approved' | 'time_proposed' | 'confirmed';
+export type BookingStatus = 'pending' | 'approved' | 'time_proposed' | 'confirmed' | 'declined';
 export interface HostResponse {
   type: 'approved' | 'time_proposed';
   note?: string;
@@ -41,6 +41,7 @@ export interface BookingRequestRecord {
   createdAt: string;
   status: BookingStatus;
   hostResponse?: HostResponse;
+  confirmedAt?: string;
   lang: Lang;
   source: BookingRequestSource;
   items: { id: string; name: string; type: string; city?: string }[];

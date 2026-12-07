@@ -20,6 +20,7 @@ export const stepsFor = (status: string): Step[] => {
   const states: StepState[] =
     status === 'confirmed' ? ['done', 'done', 'done']
     : status === 'approved' ? ['done', 'done', 'current']
+    : status === 'declined' ? ['done', 'todo', 'todo']
     : ['done', 'current', 'todo'];
   const keys: StepKey[] = ['requested', 'approval', 'confirmed'];
   return keys.map((key, i) => ({ key, state: states[i] }));

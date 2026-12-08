@@ -247,7 +247,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261205000033_support_leads.sql` | Support and lead contact (MSJ-319): `support_agents`, `leads` (state machine, routing by sender, SLA due time), append-only `lead_contacts`; RPCs `submit_lead`, `staff_record_lead`, `assign_lead`, `log_lead_contact`, `move_lead`, `lead_sla_breaches`; hourly SLA alert + 24-month purge (pg_cron). NOT applied: owner approval | 390 |
 | `supabase/tests/leads_msj319_test.sql` | 48 checks: routing, SLA hours, visibility per team, transitions, hand-over, append-only log, SLA alert once, abuse limit | 150 |
 | `docs/runbooks/support-leads.md` | Who answers what, state and sequence diagrams (Mermaid), daily founder routine, API table | 95 |
-| `docs/runbooks/migration-history.md` · `supabase/ops/msj368_*` | MSJ-368: prod history repair (SQL + rollback + snapshot + local rehearsal), applying 033/034, rule for future prod migrations | - |
+| `docs/runbooks/migration-history.md` · `supabase/ops/msj368_*` | MSJ-368: prod history repair (SQL + rollback + snapshot + local rehearsal), snapshot 2026-12-08 (50 rows, nothing pending), rule for future prod migrations | - |
 | `test/BusinessPlanEditor.test.tsx` | Editor: permission gate, edit + save, new section, stale error, restore | 110 |
 | `supabase/migrations/20261204000030_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
 | `supabase/migrations/20261204000031_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |

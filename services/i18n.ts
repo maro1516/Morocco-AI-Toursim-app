@@ -678,12 +678,13 @@ const LANG_CODES: Lang[] = ['en', 'fr', 'es', 'ar'];
 
 function initial(): Lang {
   // MSJ-444: the language prefix of a pre-rendered page (/fr/..., /es/...) decides the first render, so it matches the HTML.
-  const prefix = typeof window !== 'undefined' ? window.location.pathname.split('/')[1] : '';
-  if (prefix === 'fr' || prefix === 'es') return prefix;
+  // A choice the visitor made in the language menu (saved in KEY) wins over the URL, so a reload keeps it.
   try {
     const saved = localStorage.getItem(KEY) as Lang | null;
     if (saved && LANG_CODES.includes(saved)) return saved;
   } catch { /* storage blocked */ }
+  const prefix = typeof window !== 'undefined' ? window.location.pathname.split('/')[1] : '';
+  if (prefix === 'fr' || prefix === 'es') return prefix;
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').slice(0, 2);
   return nav === 'fr' || nav === 'ar' ? nav : 'en';
 }

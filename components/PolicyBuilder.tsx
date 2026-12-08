@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, FileText, Settings, CheckCircle, Building, Users, Wallet, Leaf, AlignLeft, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { aiService } from '../services/aiService';
 import { CompanyPolicyCard } from './molecules/CompanyPolicyCard';
+import { useBizI18n } from '../services/i18nBusiness';
 
 export const PolicyBuilder: React.FC = () => {
+  const { t: bt } = useBizI18n();
   const [isGenerating, setIsGenerating] = useState(false);
   const [policyText, setPolicyText] = useState<string | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
@@ -73,31 +75,31 @@ This policy outlines the guidelines and procedures for all business travel condu
         <div>
           <div className="flex items-center gap-2 text-purple-600 font-bold text-sm uppercase tracking-widest mb-2">
             <FileText className="w-5 h-5" />
-            Travel policy
+            {bt('policy.eyebrow')}
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold font-serif text-slate-900 mb-4">Travel Policy Builder</h1>
+          <h1 className="text-4xl md:text-5xl font-bold font-serif text-slate-900 mb-4">{bt('policy.title')}</h1>
           <p className="text-slate-600 text-lg max-w-2xl">
-            Set the limits your company's expenses are checked against, and draft a written policy from a template.
+            {bt('policy.intro')}
           </p>
         </div>
       </div>
 
       <CompanyPolicyCard />
 
-      <h2 className="text-2xl font-bold font-serif text-slate-900 mb-2">Written policy draft</h2>
-      <p className="text-sm text-slate-600 mb-6">A starting text built from a template with your answers. Review it before sharing; it does not change the limits above.</p>
+      <h2 className="text-2xl font-bold font-serif text-slate-900 mb-2">{bt('policy.draft.title')}</h2>
+      <p className="text-sm text-slate-600 mb-6">{bt('policy.draft.text')}</p>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Configuration Panel */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
             <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
               <Settings className="w-5 h-5 text-slate-500" />
-              Policy Parameters
+              {bt('policy.params')}
             </h2>
             
             <form onSubmit={handleGenerate} className="space-y-5">
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">Company Name</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{bt('policy.companyName')}</label>
                 <div className="relative">
                   <Building className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
                   <input 
@@ -106,16 +108,16 @@ This policy outlines the guidelines and procedures for all business travel condu
                     value={formData.companyName}
                     onChange={(e) => setFormData({...formData, companyName: e.target.value})}
                     className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
-                    placeholder="Acme Corp"
+                    placeholder={bt('policy.companyName.placeholder')}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">Company Size</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{bt('policy.companySize')}</label>
                 <div className="relative">
                   <Users className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
-                  <select aria-label="Company Size" 
+                  <select aria-label={bt('policy.companySize')} 
                     value={formData.size}
                     onChange={(e) => setFormData({...formData, size: e.target.value})}
                     className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 appearance-none"
@@ -129,10 +131,10 @@ This policy outlines the guidelines and procedures for all business travel condu
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">Budget Tier</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{bt('policy.budgetTier')}</label>
                 <div className="relative">
                   <Wallet className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
-                  <select aria-label="Budget Tier" 
+                  <select aria-label={bt('policy.budgetTier')} 
                     value={formData.budgetTier}
                     onChange={(e) => setFormData({...formData, budgetTier: e.target.value})}
                     className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 appearance-none"
@@ -145,10 +147,10 @@ This policy outlines the guidelines and procedures for all business travel condu
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1">Sustainability Focus</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{bt('policy.sustainability')}</label>
                 <div className="relative">
                   <Leaf className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
-                  <select aria-label="Sustainability Focus" 
+                  <select aria-label={bt('policy.sustainability')} 
                     value={formData.sustainability}
                     onChange={(e) => setFormData({...formData, sustainability: e.target.value})}
                     className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 appearance-none"
@@ -167,12 +169,12 @@ This policy outlines the guidelines and procedures for all business travel condu
                 {isGenerating ? (
                   <>
                     <Sparkles className="w-5 h-5 animate-pulse" />
-                    Building draft...
+                    {bt('policy.building')}
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-5 h-5" />
-                    Build draft
+                    {bt('policy.build')}
                   </>
                 )}
               </button>
@@ -186,7 +188,7 @@ This policy outlines the guidelines and procedures for all business travel condu
             <div className="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <FileText className="w-5 h-5 text-slate-500" />
-                Policy Document Preview
+                {bt('policy.preview')}
               </h2>
               {policyText && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
@@ -206,7 +208,7 @@ This policy outlines the guidelines and procedures for all business travel condu
                     className="h-full flex flex-col items-center justify-center text-slate-500 space-y-4"
                   >
                     <Sparkles className="w-12 h-12 animate-pulse text-purple-400" />
-                    <p className="font-medium">Building your draft from the template...</p>
+                    <p className="font-medium">{bt('policy.building.long')}</p>
                   </motion.div>
                 ) : policyText ? (
                   <motion.div 
@@ -247,14 +249,14 @@ This policy outlines the guidelines and procedures for all business travel condu
                             <button 
                               onClick={() => setFeedback('up')}
                               className={`p-1.5 rounded-lg hover:bg-purple-200 transition-colors ${feedback === 'up' ? 'text-emerald-700 bg-emerald-100' : 'text-purple-400'}`}
-                              title="Helpful"
+                              title={bt('policy.helpful')}
                             >
                               <ThumbsUp className="w-4 h-4" />
                             </button>
                             <button 
                               onClick={() => setFeedback('down')}
                               className={`p-1.5 rounded-lg hover:bg-purple-200 transition-colors ${feedback === 'down' ? 'text-red-600 bg-red-100' : 'text-purple-400'}`}
-                              title="Not helpful"
+                              title={bt('policy.notHelpful')}
                             >
                               <ThumbsDown className="w-4 h-4" />
                             </button>
@@ -278,7 +280,7 @@ This policy outlines the guidelines and procedures for all business travel condu
                     className="h-full flex flex-col items-center justify-center text-slate-500 space-y-4"
                   >
                     <FileText className="w-16 h-16 opacity-20" />
-                    <p className="font-medium">Fill out the parameters and click Generate to create a policy.</p>
+                    <p className="font-medium">{bt('policy.empty')}</p>
                   </motion.div>
                 )}
               </AnimatePresence>

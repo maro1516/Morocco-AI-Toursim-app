@@ -19,6 +19,10 @@ Production migrations were applied through the dashboard / MCP `apply_migration`
 | File run by hand, no row | 1 | `008_owner_admin` (SQL editor). Effect present: the owner has the admin role. |
 | Not applied | 2 | `033_support_leads` (no `leads`/`support_agents` tables), `034_youth_analytics_events` (check constraint without the youth events). |
 
+**Update 2026-12-08 (read-only):** production now has 50 rows. 033, 034 and 048-055 are recorded with their
+file versions; the 40 timestamped rows above are unchanged (snapshot `supabase/ops/msj368_prod_history_2026-12-08.txt`).
+Nothing is pending any more: only the history repair is left.
+
 Preprod (`enxrdrnxymkzmdregfly`) is only partly migrated (9 rows, 18 tables) because its CI secrets are
 missing (MSJ-295), and its 034 row has a timestamp version too (`20261205110327`).
 
@@ -34,21 +38,18 @@ step, the CI `database` job (`supabase db push`) keeps it there when its secrets
 The free plan has no point-in-time recovery, so the repair keeps its own backup of the history table.
 
 1. **Dress rehearsal** (done in the PR, rerun if migrations changed): `bash supabase/ops/msj368_rehearsal.sh`.
-   Expected: guard aborts on a tampered history, repair gives 40/40 in step, rollback restores the exact
-   rows, 033 + 034 apply, 48 lead checks pass.
-2. **Repair the history** (history table only, one transaction, aborts if prod differs from the
-   2026-12-06 snapshot): run `supabase/ops/msj368_repair_history.sql` in the SQL editor.
-3. **Check**: `npm run check:migrations -- --project bdketbmewlhnjbdzlkhb --pending 33,34` → 40 in step, 033/034 waiting.
-4. **Apply 033 and 034** with their file versions:
-   `supabase link --project-ref bdketbmewlhnjbdzlkhb && supabase db push --dry-run` must list exactly
-   033 and 034; then `supabase db push`. Without the CLI: run each file in one transaction followed by
-   `insert into supabase_migrations.schema_migrations(version, name) values ('<file version>', '<name>')`.
-5. **Check again** with no `--pending`: 42/42. Set repo variable `PROD_PENDING_MIGRATIONS` to empty, update `docs/STATE.md`.
-6. **Preprod**: `update supabase_migrations.schema_migrations set version = '20261205000034' where version = '20261205110327' and name = 'youth_analytics_events';`
-   then let `deploy-preprod.yml` push the rest once its secrets exist.
+   Expected (2026-12-08): guard aborts on a tampered history, repair gives 50/50 in step, rollback restores
+   the exact rows, repair again 50/50, 48 lead checks pass.
+2. **Repair the history** (history table only, one transaction, aborts if one of the 40 timestamped rows
+   differs from the snapshot; the row count must be the same before and after): run
+   `supabase/ops/msj368_repair_history.sql` in the SQL editor.
+3. **Check** with no `--pending`: `npm run check:migrations -- --project bdketbmewlhnjbdzlkhb` → 50/50 in step.
+   Set repo variable `PROD_PENDING_MIGRATIONS` to empty, update `docs/STATE.md`.
+4. From then on `supabase db push --dry-run` on prod must list nothing.
+5. **Preprod**: `update supabase_migrations.schema_migrations set version = '20261205000034' where version = '20261205110327' and name = 'youth_analytics_events';`
+   (done 2026-12-07) then let `deploy-preprod.yml` push the rest once its secrets exist.
 
 **Rollback** of step 2: `supabase/ops/msj368_repair_history.rollback.sql` (restores the backup table).
-Rollback of 033: the `Revert:` line at the top of the file. 034 only widens a check constraint.
 After a week of green checks: `drop table supabase_migrations.schema_migrations_bak_msj368;`
 
 ## Rule from now on

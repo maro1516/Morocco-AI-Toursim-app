@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, CheckCircle, Link as LinkIcon } from 'lucide-react';
-import { readBookingRequests, getStoredLang, BookingRequestRecord, writeBookingRecords } from '../services/bookingRequest';
+import { readBookingRequests, getStoredLang, copyLang, BookingRequestRecord, writeBookingRecords } from '../services/bookingRequest';
 import { Lang } from '../services/experienceTaxonomy';
 import { BookingLifecycleCard } from './BookingLifecycleCard';
 import {
@@ -24,7 +24,7 @@ export const MyBookingsDrawer: React.FC = () => {
       const local = readBookingRequests();
       const hasServer = !!linkToken || local.some(r => r.token);
       if (!hasServer) return;
-      const result = await fetchServerStatuses(local, linkToken, getStoredLang());
+      const result = await fetchServerStatuses(local, linkToken, copyLang(getStoredLang()));
       if (!result) { setNotice(n => n ?? 'offline'); return; }
       writeBookingRecords(result.records);
       setRecords(readBookingRequests());

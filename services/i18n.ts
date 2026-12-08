@@ -723,6 +723,15 @@ export const getLang = () => lang;
 export function setLang(next: Lang) {
   lang = next;
   try { localStorage.setItem(KEY, next); } catch { /* storage blocked */ }
+  // MSJ-444: the address shows the language of the page (/fr/..., /es/...), so a link copied from it keeps that language.
+  if (typeof window !== 'undefined') {
+    const rest = window.location.pathname.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
+    const prefix = next === 'fr' || next === 'es' ? `/${next}` : '';
+    const target = `${prefix}${rest}${window.location.search}${window.location.hash}`;
+    if (target !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(window.history.state, '', target);
+    }
+  }
   applyToDocument();
   emit();
   void loadLang(next);

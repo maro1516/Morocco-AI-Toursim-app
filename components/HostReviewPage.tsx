@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, Link as LinkIcon } from 'lucide-react';
-import { getStoredLang, LANGS, setStoredLang } from '../services/bookingRequest';
+import { getStoredLang, LANGS, setStoredLang, RequestLang } from '../services/bookingRequest';
 import type { Lang } from '../services/experienceTaxonomy';
 import { MY_BOOKINGS_COPY } from '../services/myBookings';
 import {
@@ -13,7 +13,7 @@ import {
 //   no token  admin console: requests waiting for an answer, copy a host link or answer directly (server checks admin).
 export const HostReviewPage: React.FC = () => {
   const [params] = useState(() => parseHostReviewParams(window.location.pathname, window.location.search));
-  const [lang, setLang] = useState<Lang>(getStoredLang);
+  const [lang, setLang] = useState<RequestLang>(getStoredLang);
   const [view, setView] = useState<HostView | null>(null);
   const [by, setBy] = useState<{ token?: string; ref?: string }>({ token: params.token });
   const [pending, setPending] = useState<PendingRow[] | null>(null);
@@ -46,7 +46,7 @@ export const HostReviewPage: React.FC = () => {
   }, []);
 
   if (!params.open) return null;
-  const changeLang = (l: Lang) => { setLang(l); setStoredLang(l); };
+  const changeLang = (l: RequestLang) => { setLang(l); setStoredLang(l); };
   const close = () => { window.location.href = '/'; };
 
   const send = async (e: React.FormEvent) => {

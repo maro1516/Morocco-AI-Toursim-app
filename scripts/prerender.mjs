@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Pre-renders every public page to static HTML after `vite build` (SEO-1..6, MSJ-145..150).
 // Crawlers get a real page per URL: its own title, description, canonical, one H1,
 // readable text, internal links and JSON-LD. The React app then takes over the page.
@@ -34,7 +35,32 @@ const site = read('data/site.json');
 const BRAND = site.brand;
 const sahara = read('data/sahara.json');
 const faqData = read('data/faq.json');
-const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+// MSJ-232: the pre-rendered page needs no JS to paint, so the app bundle must not compete with it. The module
+// script and its modulepreloads leave the HTML; a tiny same-origin loader (the CSP forbids inline scripts) adds
+// them right after the first frame. The app already mounts after that frame (index.tsx), so it starts no later
+// in practice, while on a slow phone link the HTML, fonts and hero image get the bandwidth first.
+const deferAppJs = (html) => {
+  const main = /<script type="module" crossorigin src="([^"]+)"><\/script>/.exec(html);
+  if (!main) return html; // already processed (prerender run twice) or a different template
+  const preloads = [...html.matchAll(/<link rel="modulepreload" crossorigin href="([^"]+)">/g)].map((m) => m[1]);
+  const code = `(function(){var P=${JSON.stringify(preloads)},M=${JSON.stringify(main[1])};` +
+    `function add(){P.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l);});` +
+    `var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=M;document.head.appendChild(s);}` +
+    `function go(){requestAnimationFrame(function(){setTimeout(add,0);});}` +
+    `if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();\n`;
+  const name = `/assets/boot-${createHash('sha256').update(code).digest('hex').slice(0, 10)}.js`;
+  fs.writeFileSync(path.join(DIST, name), code);
+  return html
+    .replace(main[0], `<script defer src="${name}"></script>`)
+    .replace(/\s*<link rel="modulepreload" crossorigin href="[^"]+">/g, '');
+};
+// MSJ-232: preload the hero's serif font. Without it the pre-rendered h1 first painted in the fallback font, and
+// the React hero (same box, web font) became a new, later LCP candidate: Lighthouse mobile LCP 5.2 s -> 2.2 s.
+const preloadHeroFont = (html) => {
+  const font = fs.readdirSync(path.join(DIST, 'assets')).find((f) => /^playfair-display-latin-wght-normal-.*\.woff2$/.test(f));
+  return !font || html.includes(`rel="preload" as="font"`) ? html : html.replace('<!--seo:head-->', `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${font}">\n    <!--seo:head-->`);
+};
+const template = preloadHeroFont(deferAppJs(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')));
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // **bold** and [Name](/destinations/<slug>) links (MSJ-285); only internal destination links are allowed.

@@ -174,6 +174,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/deploy.sh` | Build, deploy, smoke test, auto rollback | 23 |
 | `supabase/tests/rls_isolation.sql` | Rolled-back RLS/storage isolation checks | 66 |
 | `.github/workflows/deploy-preprod.yml` | Preprod: db push (if secrets), build:preprod, creates Hosting site moroccoaitour-pp if missing, CSP rewritten to preprod Supabase, deploy, smoke (MSJ-273) | - |
+| `.github/workflows/db-scripts.yml` · `docs/runbooks/db-scripts.md` | SQL without a laptop: preprod catch-up on every migration push to `preprod` (secret SUPABASE_DB_URL_PREPROD); production runs ONE file on demand, dry run by default, after the owner approves in the GitHub app (environment `production`) | - |
 | `.github/workflows/ci.yml` | CI: lint, unit, build, e2e (runs once on GitHub) | 30 |
 | `docs/HANDOVER.md` | Handover and deployment guide | 47 |
 | `docs/security/review-s2.md` | Security review S2-09 | 51 |

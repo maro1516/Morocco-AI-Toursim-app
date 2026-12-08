@@ -31,9 +31,16 @@ export function parsePath(pathname: string): Route {
   return simple && parts.length === 1 ? { tab: simple } : { tab: 'notfound' };
 }
 
+/** MSJ-444: '/fr' or '/es' when the visitor is on a localised page, so in-app links keep the language. */
+export function localePrefix(pathname: string): '' | '/fr' | '/es' {
+  const first = pathname.split('/')[1];
+  return first === 'fr' || first === 'es' ? `/${first}` : '';
+}
+
 export function pathFor(tab: string, opts: { city?: string; guide?: string } = {}): string {
-  if (tab === 'destinations') return opts.city ? `/destinations/${opts.city}` : '/destinations';
-  if (tab === 'guide' && opts.guide) return `/guides/${opts.guide}`;
-  if (tab === 'guides') return '/guides';
-  return (SIMPLE as readonly string[]).includes(tab) ? `/${tab}` : '/';
+  const prefix = typeof window !== 'undefined' ? localePrefix(window.location.pathname) : '';
+  if (tab === 'destinations') return prefix + (opts.city ? `/destinations/${opts.city}` : '/destinations');
+  if (tab === 'guide' && opts.guide) return `${prefix}/guides/${opts.guide}`;
+  if (tab === 'guides') return `${prefix}/guides`;
+  return prefix + ((SIMPLE as readonly string[]).includes(tab) ? `/${tab}` : '/');
 }

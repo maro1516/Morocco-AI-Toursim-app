@@ -13,11 +13,16 @@
 --      already in 20261202000018_approval_notifications.sql (the row stays in the backup);
 --   4. records 20261201000008_owner_admin as applied: run by hand in the SQL editor, effect verified
 --      (the owner has the admin role in public.user_roles);
---   5. checks the result: 40 rows, every version is a file version. Otherwise everything is rolled back.
--- Afterwards only 033 and 034 are pending. Rollback: msj368_repair_history.rollback.sql.
+--   5. checks the result: same row count as before, every version is a file version. Otherwise everything
+--      is rolled back.
+-- 2026-12-08: prod has 50 rows (the 40 timestamped ones below + 033, 034, 048-055 already recorded with
+-- their file versions). After the repair nothing is pending: `supabase db push` has nothing to replay. Rollback: msj368_repair_history.rollback.sql.
 -- Run by the owner only (docs/runbooks/migration-history.md).
 
 begin;
+
+create temp table msj368_before on commit drop as
+  select count(*)::int as n from supabase_migrations.schema_migrations;
 
 create table supabase_migrations.schema_migrations_bak_msj368 as
   select * from supabase_migrations.schema_migrations;
@@ -103,7 +108,7 @@ begin
   select count(*) into n from supabase_migrations.schema_migrations;
   select count(*) into bad from supabase_migrations.schema_migrations
    where version !~ '^2026\d{4}0000\d\d$';
-  if n <> 40 or bad <> 0 then
+  if n <> (select b.n from msj368_before b) or bad <> 0 then
     raise exception 'MSJ-368: unexpected result (% rows, % not file versions). Rolled back.', n, bad;
   end if;
 end $$;

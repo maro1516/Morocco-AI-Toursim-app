@@ -20,6 +20,17 @@
   .link {
     @apply inline-flex items-center gap-1 min-h-[44px] font-bold text-link underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep;
   }
+  /* MSJ-454: one card surface and one filter chip, shared by the screens (Framer mockups use the same values). */
+  .card {
+    @apply rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 min-h-[40px] px-4 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-800 transition-colors hover:border-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep;
+  }
+  .chip[aria-pressed='true'],
+  .chip[aria-selected='true'] {
+    @apply bg-cedar border-cedar text-white;
+  }
 }
 
 body {

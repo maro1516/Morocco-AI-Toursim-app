@@ -32,7 +32,7 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
   if (!g) return <GuidesIndex go={go} />;
   return (
     <article className="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-14 text-slate-700">
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500 mb-4">
+      <nav aria-label={t('guides.breadcrumb')} className="text-sm text-slate-500 mb-4">
         <button type="button" className="inline-flex items-center min-h-[44px] hover:text-gold" onClick={() => go('home')}>{t('nav.home')}</button> ›{' '}
         <button type="button" className="inline-flex items-center min-h-[44px] hover:text-gold" onClick={() => go('guides')}>{t('footer.guides')}</button>
       </nav>
@@ -62,7 +62,7 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
         <button type="button" onClick={() => go('destinations', { city: g.city })} className="min-h-[48px] px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold hover:bg-cedar">{ft('guide.seeDestination')}</button>
       </div>
       <section>
-        <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">Frequently asked questions</h2>
+        <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">{t('guides.faq')}</h2>
         {g.faq.map((f) => (
           <details key={f.q} className="mb-3 rounded-2xl bg-white border border-slate-100 p-4">
             <summary className="font-semibold cursor-pointer text-slate-900">{f.q}</summary>
@@ -82,11 +82,12 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
 };
 
 export const GuidesIndex: React.FC<{ go: Go }> = ({ go }) => {
+  const { t } = useI18n();
   useDocumentMeta(pageTitle('Morocco Travel Guides'), 'Practical Morocco travel guides: Marrakech in 3 days, how to plan a Sahara desert trip, and the best time to visit each region.', '/guides');
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 py-10 md:py-14">
-      <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-4">Morocco travel guides</h1>
-      <p className="text-slate-600 mb-8 max-w-2xl">Practical answers to the questions travellers ask most when planning Morocco.</p>
+      <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-4">{t('guides.index.title')}</h1>
+      <p className="text-slate-600 mb-8 max-w-2xl">{t('guides.index.text')}</p>
       <div className="grid md:grid-cols-3 gap-6">
         {GUIDES.map((g) => (
           <a key={g.slug} href={`/guides/${g.slug}`} onClick={(e) => { e.preventDefault(); go('guide', { guide: g.slug }); }}
@@ -95,7 +96,7 @@ export const GuidesIndex: React.FC<{ go: Go }> = ({ go }) => {
             <div className="p-5">
               <h2 className="font-serif font-bold text-lg text-slate-900 group-hover:text-cedar">{g.title}</h2>
               <p className="text-sm text-slate-600 mt-2 line-clamp-3">{g.description}</p>
-              <span className={`${link} text-sm inline-block mt-3`}>Read the guide</span>
+              <span className={`${link} text-sm inline-block mt-3`}>{t('guides.read')}</span>
             </div>
           </a>
         ))}

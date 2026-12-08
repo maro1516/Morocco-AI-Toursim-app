@@ -28,6 +28,8 @@ root.render(
     )}
   </React.StrictMode>
 );
+// MSJ-435: the app loads after the first paint, so tests and tools need a sign that it is running.
+requestAnimationFrame(() => { document.documentElement.dataset.app = 'mounted'; });
 };
 // MSJ-232: French/Arabic visitors mount once their dictionary chunk is in (i18nReady never rejects; English
 // resolves at once), so the first React render is already in their language.

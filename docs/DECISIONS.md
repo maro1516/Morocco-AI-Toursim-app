@@ -131,3 +131,15 @@ step (finance approves), and nothing in the app could approve or reject it.
 - **Consequences:** the IAM screen can still change the role map in a database; `drift.sql` shows it and
   `apply.sql` puts the policy back. Running `apply.sql` in production is an owner step (MSJ-368 process).
   PR #71's code is not ported.
+
+## ADR-015 Hosting moves from Firebase Hosting to Vercel, Git-linked to GitHub (MSJ-451) — accepted 2026-12-08
+Supersedes the hosting half of ADR-009. Owner's decision (2026-12-08): GitHub keeps the code, PRs and reviews; Vercel builds
+and deploys every push on its own builders, so deploys no longer depend on GitHub Actions minutes (billing block of 2026-12-07).
+- One Vercel project `moroccoaitour` (team moroccoaitour). Production branch `master` -> moroccoaitour.com; every other
+  branch (preprod included) is a Preview built with `build:preprod` against the preprod Supabase project.
+- `vercel.json` is generated from `firebase.json` (`node scripts/vercel-config.mjs`) and checked by `test/vercelConfig.test.ts`,
+  so both hosts serve identical rewrites, cache rules and security headers during the transition. Production hosts get the
+  Firebase CSP unchanged; every other host also allows the preprod Supabase project and sends `X-Robots-Tag: noindex`.
+- Env vars: none needed; the build reads the public `.env.production` / `.env.preprod` (publishable keys only, rule 5).
+- Firebase stays live and untouched until the owner validates the DNS cut-over (docs/runbooks/vercel-cutover.md);
+  then deploy-prod.yml / deploy-preprod.yml lose their Firebase deploy step. Supabase, Jira and Drive do not move.

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, CheckCircle, Link as LinkIcon } from 'lucide-react';
-import { readBookingRequests, getStoredLang, copyLang, BookingRequestRecord, writeBookingRecords } from '../services/bookingRequest';
+import { readBookingRequests, getStoredLang, copyLang, RequestLang, BookingRequestRecord, writeBookingRecords } from '../services/bookingRequest';
 import { Lang } from '../services/experienceTaxonomy';
 import { BookingLifecycleCard } from './BookingLifecycleCard';
 import {
@@ -12,7 +12,7 @@ import {
 export const MyBookingsDrawer: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [records, setRecords] = useState<BookingRequestRecord[]>([]);
-  const [lang, setLang] = useState<Lang>(getStoredLang);
+  const [lang, setLang] = useState<RequestLang>(getStoredLang);
   const [notice, setNotice] = useState<'ok' | 'bad' | 'other' | 'offline' | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const refreshRef = useRef<() => void>(() => {});
@@ -58,7 +58,7 @@ export const MyBookingsDrawer: React.FC = () => {
   }, []);
 
   if (!open) return null;
-  const c = MY_BOOKINGS_COPY[lang];
+  const c = MY_BOOKINGS_COPY[copyLang(lang)];
 
   const copyLink = async (id: string, token?: string) => {
     const link = buildMagicLink(window.location.origin, id, token);
@@ -117,7 +117,7 @@ export const MyBookingsDrawer: React.FC = () => {
                 <p className="text-xs text-slate-600 mt-1">{estimate !== null ? `${c.estimate}: ${estimate} MAD` : c.quoted}</p>
                 <p className="text-[11px] text-slate-500 mt-1">{c.payOnSite}</p>
 
-                {r.token && <BookingLifecycleCard record={r} lang={lang} onChanged={() => refreshRef.current()} />}
+                {r.token && <BookingLifecycleCard record={r} lang={copyLang(lang)} onChanged={() => refreshRef.current()} />}
 
                 <button type="button" onClick={() => copyLink(r.id, r.token)} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-gold hover:underline">
                   <LinkIcon className="w-3.5 h-3.5" />{copiedId === r.id ? c.copied : c.copyLink}

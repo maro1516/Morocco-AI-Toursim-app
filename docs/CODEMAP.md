@@ -70,7 +70,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `hooks/useRoadmap.ts` | Trip cities: one shared store (useSyncExternalStore) for every component, kept in localStorage, follows other tabs (MSJ-307 fix: card adds now reach the map route) | 55 |
 | `hooks/useStalls.ts` | Live marketplace stalls with bundled fallback | 11 |
 | `imageRegistry.ts` | Image URL registry used by SmartImage | 35 |
-| `index.tsx` | Entry: mounts App, registers service worker | 54 |
+| `index.tsx` | Entry: mounts App after the first frame and once the visitor's language chunk is in (`i18nReady`, MSJ-232), registers service worker | 58 |
 | `postcss.config.js` | postcss | 3 |
 | `public/service-worker.js` | Offline shell + bounded map-tile cache; never caches data/AI | 72 |
 | `scripts/gen-morocco-seed.mjs` | Generates supabase/seed/morocco_seed.sql from data/*.json | 39 |
@@ -140,7 +140,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
 | `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
-| `scripts/prerender.mjs` | Static HTML for every public page; TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287) | 439 |
+| `scripts/prerender.mjs` | Static HTML for every public page; TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166) | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
 | `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml` | - |
@@ -249,7 +249,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261205000033_support_leads.sql` | Support and lead contact (MSJ-319): `support_agents`, `leads` (state machine, routing by sender, SLA due time), append-only `lead_contacts`; RPCs `submit_lead`, `staff_record_lead`, `assign_lead`, `log_lead_contact`, `move_lead`, `lead_sla_breaches`; hourly SLA alert + 24-month purge (pg_cron). NOT applied: owner approval | 390 |
 | `supabase/tests/leads_msj319_test.sql` | 48 checks: routing, SLA hours, visibility per team, transitions, hand-over, append-only log, SLA alert once, abuse limit | 150 |
 | `docs/runbooks/support-leads.md` | Who answers what, state and sequence diagrams (Mermaid), daily founder routine, API table | 95 |
-| `docs/runbooks/migration-history.md` · `supabase/ops/msj368_*` | MSJ-368: prod history repair (SQL + rollback + snapshot + local rehearsal), applying 033/034, rule for future prod migrations | - |
+| `docs/runbooks/migration-history.md` · `supabase/ops/msj368_*` | MSJ-368: prod history repair (SQL + rollback + snapshot + local rehearsal), snapshot 2026-12-08 (50 rows, nothing pending), rule for future prod migrations | - |
 | `test/BusinessPlanEditor.test.tsx` | Editor: permission gate, edit + save, new section, stale error, restore | 110 |
 | `supabase/migrations/20261204000030_iam.sql` | IAM: permissions, role map, `has_permission`, `my_permissions`, admin allow-list (only m.chaabani@enim.ac.ma), guards (MSJ-291). Applied in production 2026-12-04 | 170 |
 | `supabase/migrations/20261204000031_internal_documents.sql` | `internal_documents` + business plan content behind IAM (MSJ-292). Applied in production 2026-12-04 | 40 |
@@ -286,6 +286,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/business/McpConnectorPanel.tsx` | MSJ-227 connector address, steps, what it can read, limits | 42 |
 | `components/business/OAuthConsent.tsx` | MSJ-227 OAuth consent page at /oauth/consent (Supabase Auth OAuth 2.1 server); rendered by index.tsx without the app shell | 73 |
 | `services/businessService.ts` | MSJ-217 data access for the company tools (policy, cards, rates/trips, spend, invoices, duty) + helpers (withErpCodes, groupByCity) | 318 |
+| `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts) | 610 |
 | `services/i18nBusiness.ts` | MSJ-217 EN/FR/AR strings for the company tools, money() formatter, useBizI18n; completeness test test/i18nBusiness.test.ts | 989 |
 | `services/cardMatching.ts` | MSJ-220 matching rule (mirrors SQL), overdue charges, card CSV parser | 77 |
 | `services/perDiem.ts` | MSJ-221 per diem days/rate/amount, mileage amount, routeKm (self-hosted OSRM via VITE_ROUTER_URL) | 46 |

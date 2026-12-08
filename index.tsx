@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { NotificationProvider } from './components/NotificationProvider';
+import { i18nReady } from './services/i18n';
 // MSJ-232: the consent page is rare and pulls the business dictionary: load it only on /oauth/consent.
 const OAuthConsent = React.lazy(() => import('./components/business/OAuthConsent').then((m) => ({ default: m.OAuthConsent })));
 
@@ -28,7 +29,10 @@ root.render(
   </React.StrictMode>
 );
 };
-if (rootElement.querySelector('section, main')) requestAnimationFrame(() => setTimeout(mount, 0)); else mount();
+// MSJ-232: French/Arabic visitors mount once their dictionary chunk is in (i18nReady never rejects; English
+// resolves at once), so the first React render is already in their language.
+const start = () => { void i18nReady.then(mount); };
+if (rootElement.querySelector('section, main')) requestAnimationFrame(() => setTimeout(start, 0)); else start();
 
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {

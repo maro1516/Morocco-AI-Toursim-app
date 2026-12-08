@@ -7,6 +7,14 @@
     "cleanUrls": true,
     "rewrites": [
       {
+        "source": "/fr/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/es/**",
+        "destination": "/index.html"
+      },
+      {
         "source": "/sahara",
         "destination": "/index.html"
       },

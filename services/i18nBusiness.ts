@@ -1099,14 +1099,15 @@ const ar: Dict = {
   'policy.notHelpful': 'غير مفيد',
 };
 
-export const BIZ_DICTS: Record<Lang, Dict> = { en, fr, ar };
+// MSJ-444: Spanish for the company tools is not written yet: these screens fall back to English (follow-up ticket).
+export const BIZ_DICTS: Record<Lang, Dict> = { en, fr, es: {} as Dict, ar };
 
 export function bt(key: BizKey, vars: Record<string, string | number> = {}, l: Lang = 'en'): string {
   const raw = BIZ_DICTS[l][key] ?? en[key];
   return raw.replace(/\{(\w+)\}/g, (_, k: string) => (vars[k] !== undefined ? String(vars[k]) : ''));
 }
 
-const LOCALE: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', ar: 'ar-MA' };
+const LOCALE: Record<Lang, string> = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES', ar: 'ar-MA' };
 
 /** Money in the reader's language. Figures always come from the database, never from this module. */
 export function money(amount: number, currency = 'MAD', l: Lang = 'en'): string {

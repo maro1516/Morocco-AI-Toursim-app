@@ -27,8 +27,8 @@ function lastChange(files) {
 const priority = (u) => (u === '/' ? '1.0' : /^\/(destinations|guides)\/./.test(u) ? '0.8' : u === '/privacy' || u === '/terms' ? '0.3' : u === '/faq' ? '0.5' : '0.7');
 const listed = pages.filter((p) => !p.noindex && !PRIVATE.test(p.url));
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${listed.map((p) => `  <url><loc>${SITE}${p.url}</loc><lastmod>${lastChange(p.sources)}</lastmod><priority>${priority(p.url)}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${listed.map((p) => `  <url><loc>${SITE}${p.url}</loc><lastmod>${lastChange(p.sources)}</lastmod><priority>${priority(p.url)}</priority>${(p.alternates ?? []).map((a) => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${SITE}${a.url}" />`).join('')}</url>`).join('\n')}
 </urlset>
 `;
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml);

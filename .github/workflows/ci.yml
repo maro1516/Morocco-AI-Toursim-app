@@ -29,6 +29,8 @@ jobs:
           npx vite preview --port 4173 &
           npx wait-on http://localhost:4173
           node scripts/e2e.mjs
+          # MSJ-386: click every visible button on home, destinations, a city and the planner; fail if one changes nothing.
+          node scripts/click-every-button.mjs
           # MSJ-305: phone crawl of every public page; fails on an invented price, rating, review or availability.
           CRAWL_BASE=http://localhost:4173 CRAWL_LOCAL_ONLY=1 CRAWL_ONLY=invented-number node scripts/site-crawl.mjs
       - uses: actions/upload-artifact@v4

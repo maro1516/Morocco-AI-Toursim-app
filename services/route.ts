@@ -16,6 +16,8 @@ const PLANNER_ALIASES = ['trip-planner', 'tour-builder'];
 
 export function parsePath(pathname: string): Route {
   const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  // MSJ-444: /fr/... and /es/... show the same screens, in that language (the language is read in services/i18n.ts).
+  if (parts[0] === 'fr' || parts[0] === 'es') parts.shift();
   if (parts[0] === 'destinations' && parts.length <= 2) return { tab: 'destinations', city: parts[1] };
   if (parts[0] === 'guides' && parts.length <= 2) return parts[1] ? { tab: 'guide', guide: parts[1] } : { tab: 'guides' };
   if (parts.length === 0) return { tab: 'home' };

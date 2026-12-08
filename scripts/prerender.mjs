@@ -20,6 +20,28 @@ const HERO_EN = {
   value: 'Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars. Pick a mood and we lay out your days, with a map and local tips.',
   start: 'Start My Morocco Trip', advisor: 'Ask the Travel Advisor', slideTitle: 'Sahara Gold', slideSub: 'Endless dunes and starlit nights',
 };
+// MSJ-444: the same hero in French and Spanish (the first screen of /fr/ and /es/). Strings equal the
+// dictionaries (hero.h1.off, hero.value, hero.s1.*, flow hero.start, hero.askAdvisor): test/hydrateHomeLang.test.ts.
+const HERO_FR = {
+  h1: 'Votre voyage au Maroc, de la médina aux dunes',
+  value: 'Un thé à la menthe sur la terrasse d’un riad, les souks au crépuscule, une nuit sous les étoiles du Sahara. Choisissez une envie : nous dessinons vos journées, avec carte et conseils locaux.',
+  start: 'Commencer mon voyage au Maroc',
+  advisor: 'Demander au conseiller voyage',
+  slideTitle: 'L\'or du Sahara',
+  slideSub: 'Des dunes à perte de vue et des nuits étoilées',
+};
+const HERO_ES = {
+  h1: 'Tu viaje a Marruecos, de la medina a las dunas',
+  value: 'Té de menta en la azotea de un riad, los zocos al atardecer, una noche bajo las estrellas del Sáhara. Elige un ambiente y te preparamos tus días, con mapa y consejos locales.',
+  start: 'Empieza mi viaje a Marruecos',
+  advisor: 'Pregunta al asesor de viajes',
+  slideTitle: 'Oro del Sáhara',
+  slideSub: 'Dunas infinitas y noches estrelladas',
+};
+// hreflang set for the home page: English at /, French at /fr/, Spanish at /es/ (reciprocal; x-default is English).
+const homeAlternates = [
+  { lang: 'en', url: '/' }, { lang: 'fr', url: '/fr/' }, { lang: 'es', url: '/es/' }, { lang: 'x-default', url: '/' },
+];
 const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
 const cities = read('data/morocco.json');
 const guides = read('data/guides.json');
@@ -164,7 +186,7 @@ function fitDescription(text, suffix = '', max = 160) {
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…';
 }
 
-function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [], hero = '' }) {
+function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [], hero = '', lang = 'en', alternates = [], chrome = null }) {
   const canonical = SITE + url;
   const head = `<!--seo:head-->
     <title>${esc(title)}</title>
@@ -172,19 +194,21 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
     ${fileName === '404.html' ? '' : `<link rel="canonical" href="${canonical}" />`}${noindex ? '\n    <meta name="robots" content="noindex, follow" />' : ''}
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
-    <meta property="og:url" content="${canonical}" />
+    <meta property="og:url" content="${canonical}" />${alternates.map((a) => `\n    <link rel="alternate" hreflang="${a.lang}" href="${SITE}${a.url}" />`).join('')}
     <meta property="og:image" content="${esc(commonsDirect(image ?? 'https://commons.wikimedia.org/wiki/Special:FilePath/Koutoubia_Mosque,Marrakech,Morocco.jpg?width=1200'))}" />
     <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORG, ...ld] }).replace(/</g, '\\u003c')}</script>
     <!--/seo:head-->`;
   const html = template
+    // MSJ-444: the page language is in the HTML the crawler reads (fr, es; English is the template default).
+    .replace('<html lang="en">', () => `<html lang="${lang}">`)
     // Function replacers: a string replacement would turn "$$" (budget) into "$".
     .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, () => head)
-    .replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, () => `<!--seo:body-->${hero}<div class="seo-page">${nav}<main>${body}</main>${footer}</div><!--/seo:body-->`);
+    .replace(/<!--seo:body-->[\s\S]*?<!--\/seo:body-->/, () => `<!--seo:body-->${hero}<div class="seo-page">${chrome ? chrome.nav : nav}<main>${body}</main>${chrome ? chrome.footer : footer}</div><!--/seo:body-->`);
   const file = fileName ?? (url === '/' ? 'index.html' : `${url.slice(1)}.html`);
   fs.mkdirSync(path.dirname(path.join(DIST, file)), { recursive: true });
   fs.writeFileSync(path.join(DIST, file), html);
   const text = body.replace(/<[^>]+>/g, ' ');
-  return { url, title, noindex, sources: sourcesFor(url, sources), words: text.split(/\s+/).filter(Boolean).length, h1: ((hero ?? '') + body).match(/<h1[\s>]/g)?.length ?? 0 };
+  return { url, title, noindex, alternates, sources: sourcesFor(url, sources), words: text.split(/\s+/).filter(Boolean).length, h1: ((hero ?? '') + body).match(/<h1[\s>]/g)?.length ?? 0 };
 }
 
 // ---------- pages ----------
@@ -201,6 +225,7 @@ const homeFaq = [
 ];
 out.push(page({
   url: '/',
+  alternates: homeAlternates,
   // MSJ-210: the app's first hero slide, painted from HTML and CSS before the JavaScript runs, so the
   // largest paint does not wait for React. Same classes as components/HeroCarousel.tsx (keep in step).
   hero: `<section aria-roledescription="carousel" class="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-gradient-to-br from-[#E9D8B4] via-[#D9A86C] to-[#C65B39] flex items-center justify-center py-24">
@@ -350,6 +375,56 @@ ${g.author?.name ? `<aside class="seo-author"><h2>About the author</h2><p><stron
   }));
 }
 
+// ---------- MSJ-444: the home page in French and Spanish (/fr/, /es/) ----------
+// The first screen (hero) is pre-rendered from HERO_FR / HERO_ES, and the intro is short. The app then shows the full
+// translated home once it hydrates. Other pages stay in English until they are translated (follow-up).
+const LOCAL_HOME = [
+  {
+    prefix: '/fr', lang: 'fr', hero: HERO_FR, home: 'Planifiez votre voyage au Maroc | Morocco AI Tour', desc: 'Thé à la menthe, souks au crépuscule et nuits sous les étoiles du Sahara. Planifiez votre voyage au Maroc avec cartes, itinéraires jour par jour et conseils locaux.', intro: 'Morocco AI Tour vous aide à planifier un voyage au Maroc, de la première idée au dernier jour sur la route : les lieux à voir, un plan jour par jour et une carte. Explorez {n} destinations dans les 12 régions du pays, de Marrakech et Fès aux rues bleues de Chefchaouen, des plages d’Essaouira aux dunes de Merzouga.', cta: 'Planifier mon voyage', seeAll: 'Voir les {n} destinations', featuredTitle: 'Destinations à découvrir', features: 'Le planificateur propose un itinéraire jour par jour, avec une carte que vous pouvez enregistrer et partager. Le mode Sahara prépare un pack hors ligne pour le désert, avec vos destinations, votre itinéraire, les numéros d’urgence et une liste de choses à emporter. Les guides de voyage expliquent comment organiser un séjour, du meilleur moment pour partir à la première journée. Les demandes de réservation sont envoyées à des prestataires locaux, qui confirment le séjour et indiquent comment payer.',
+    nav: {'destinations': 'Destinations', 'guides': 'Guides de voyage', 'sahara': 'Mode Sahara', 'label': 'Principal'},
+    foot: {'destinations': 'Toutes les destinations', 'guides': 'Guides de voyage', 'credits': 'Crédits photo', 'contact': 'Contact', 'privacyRequests': 'Demandes de confidentialité', 'faq': 'FAQ', 'privacy': 'Politique de confidentialité', 'terms': 'Conditions d’utilisation', 'choices': 'Choix de confidentialité', 'photos': 'Photos des destinations : contributeurs de Wikimedia Commons. Cartes © contributeurs OpenStreetMap.'},
+  },
+  {
+    prefix: '/es', lang: 'es', hero: HERO_ES, home: 'Planifica tu viaje a Marruecos | Morocco AI Tour', desc: 'Té de menta, zocos al atardecer y noches bajo las estrellas del Sáhara. Planifica tu viaje a Marruecos con mapas, itinerarios día a día y consejos locales.', intro: 'Morocco AI Tour te ayuda a planificar un viaje a Marruecos, desde la primera idea hasta el último día en la carretera: lugares que ver, un plan día a día y un mapa. Explora {n} destinos en las 12 regiones del país, de Marrakech y Fez a las calles azules de Chefchaouen, de las playas de Esaouira a las dunas de Merzouga.', cta: 'Planificar mi viaje', seeAll: 'Ver los {n} destinos', featuredTitle: 'Destinos para descubrir', features: 'El planificador propone un itinerario día a día, con un mapa que puedes guardar y compartir. El modo Sáhara prepara un paquete sin conexión para el desierto, con tus destinos, tu itinerario, los teléfonos de emergencia y una lista de equipaje. Las guías de viaje explican cómo organizar una estancia, desde la mejor época para viajar hasta el primer día. Las solicitudes de reserva se envían a proveedores locales, que confirman la estancia e indican cómo pagar.',
+    nav: {'destinations': 'Destinos', 'guides': 'Guías de viaje', 'sahara': 'Modo Sáhara', 'label': 'Principal'},
+    foot: {'destinations': 'Todos los destinos', 'guides': 'Guías de viaje', 'credits': 'Créditos de las fotos', 'contact': 'Contacto', 'privacyRequests': 'Solicitudes de privacidad', 'faq': 'Preguntas frecuentes', 'privacy': 'Política de privacidad', 'terms': 'Condiciones de uso', 'choices': 'Opciones de privacidad', 'photos': 'Fotos de los destinos: colaboradores de Wikimedia Commons. Mapas © colaboradores de OpenStreetMap.'},
+  },
+];
+for (const L of LOCAL_HOME) {
+  const H = L.hero;
+  const u = (path) => `${L.prefix}${path}`;
+  const chrome = {
+    nav: `<nav class="seo-nav" aria-label="${esc(L.nav.label)}"><a href="${L.prefix}/" class="seo-brand">Morocco AI Tour</a>
+<a href="${u('/destinations')}">${esc(L.nav.destinations)}</a><a href="${u('/guides')}">${esc(L.nav.guides)}</a><a href="${u('/sahara')}">${esc(L.nav.sahara)}</a></nav>`,
+    footer: `<footer class="seo-footer"><p><a href="${u('/destinations')}">${esc(L.foot.destinations)}</a> · <a href="${u('/guides')}">${esc(L.foot.guides)}</a></p>
+<p><a href="/credits">${esc(L.foot.credits)}</a> · <a href="mailto:support@moroccoaitour.com">${esc(L.foot.contact)}</a> · <a href="mailto:privacy@moroccoaitour.com">${esc(L.foot.privacyRequests)}</a> · <a href="${u('/faq')}">${esc(L.foot.faq)}</a> · <a href="${u('/privacy')}">${esc(L.foot.privacy)}</a> · <a href="${u('/terms')}">${esc(L.foot.terms)}</a> · <a href="/#privacy-choices">${esc(L.foot.choices)}</a> · ${esc(L.foot.photos)}</p>
+<p><a href="/">English</a> · <a href="/fr/">Français</a> · <a href="/es/">Español</a></p></footer>`,
+  };
+  const heroHtml = `<section aria-roledescription="carousel" class="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-gradient-to-br from-[#E9D8B4] via-[#D9A86C] to-[#C65B39] flex items-center justify-center py-24">
+<div class="absolute inset-0 transition-opacity duration-[1200ms] ease-in-out opacity-100"><img src="${esc(commonsDirect(HERO_SAHARA, 1280))}" srcset="${[500, 960, 1280].map((w) => `${esc(commonsDirect(HERO_SAHARA, w))} ${w}w`).join(', ')}" sizes="100vw" alt="${esc(H.slideTitle)}" fetchpriority="high" class="w-full h-full object-cover object-center" /></div>
+<div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/60 pointer-events-none"></div>
+<div class="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6 md:px-12 w-full">
+<h1 class="max-w-4xl mx-auto text-4xl sm:text-6xl md:text-7xl font-serif font-black text-white leading-[1.05] tracking-tight drop-shadow-2xl text-balance">${esc(H.h1)}</h1>
+<p class="mt-4 sm:mt-6 mb-8 sm:mb-10 max-w-xl mx-auto text-base sm:text-xl text-white/95 font-normal leading-relaxed drop-shadow-lg">${esc(H.value)}</p>
+<div class="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-center">
+<a href="${u('/planner')}" class="btn-primary w-full sm:w-auto sm:px-10 min-h-[56px] shadow-2xl">${esc(H.start)}</a>
+<a href="${u('/planner')}" class="inline-flex items-center justify-center min-h-[48px] px-4 text-white font-semibold underline underline-offset-4 decoration-white/50 hover:decoration-white drop-shadow">${esc(H.advisor)}</a>
+</div>
+</div>
+<p aria-live="off" class="absolute bottom-[4.25rem] sm:bottom-24 inset-x-4 sm:inset-x-auto sm:start-10 text-center sm:text-start text-sm text-white/90 drop-shadow"><span class="font-semibold">${esc(H.slideTitle)}</span><span class="text-white/75">: ${esc(H.slideSub)}</span></p>
+</section>`;
+  out.push(page({
+    url: `${L.prefix}/`, file: `${L.prefix.slice(1)}/index.html`, lang: L.lang, sources: ['services/i18n.ts', 'services/i18n.fr.ts', 'services/i18n.es.ts'],
+    alternates: homeAlternates, chrome, hero: heroHtml,
+    title: L.home, description: fitDescription(L.desc),
+    ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', inLanguage: L.lang, publisher: { '@id': `${SITE}/#org` } }],
+    body: `<p class="seo-cta"><a class="seo-btn" href="${u('/planner')}">${esc(L.cta)}</a> <a href="${u('/destinations')}">${esc(L.seeAll.replace('{n}', String(cities.length)))}</a></p>
+<p>${esc(L.intro.replace('{n}', String(cities.length)))}</p>
+<h2>${esc(L.featuredTitle)}</h2><ul class="seo-cards">${FEATURED.map((s) => bySlug.get(s)).filter(Boolean).map((c) => `<li><a href="${u(`/destinations/${citySlug(c)}`)}"><strong>${esc(c.name)}</strong></a></li>`).join('')}</ul>
+<p>${esc(L.features)}</p>`,
+  }));
+}
+
 // Legal
 const legalBlock = (b) => Array.isArray(b) ? `<ul>${b.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`
   : typeof b === 'object' ? `<table><thead><tr>${b.table.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map((r) => `<tr>${r.map((c, j) => j === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
@@ -473,7 +548,7 @@ out.push(page({
     fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   }
 }
-fs.writeFileSync(path.join(DIST, 'pages.json'), JSON.stringify(out.map(({ url, noindex, sources }) => ({ url, noindex, sources })), null, 1));
+fs.writeFileSync(path.join(DIST, 'pages.json'), JSON.stringify(out.map(({ url, noindex, sources, alternates }) => ({ url, noindex, sources, alternates })), null, 1));
 
 const bad = out.filter((p) => p.h1 !== 1);
 const thin = out.filter((p) => !p.noindex && p.words < (p.url === '/' ? 600 : 300));

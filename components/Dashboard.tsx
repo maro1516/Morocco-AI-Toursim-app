@@ -1,4 +1,6 @@
 
+import { citySlug } from '../services/slug';
+import { useI18n } from '../services/i18n';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCities } from '../services/cityService';
@@ -27,6 +29,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, onNavigate }) => {
+  const { t } = useI18n();
   const currentUser = propUser ?? null;
   const cities = useCities();
   const [userBookings, setUserBookings] = useState<Booking[]>([]);
@@ -106,20 +109,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
         <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-8 text-slate-400">
           <Users className="w-12 h-12" />
         </div>
-        <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">Welcome to Your Dashboard</h2>
-        <p className="text-slate-600 max-w-md mx-auto mb-10">Sign in to view your personalized travel insights, bookings, and favorite Moroccan treasures.</p>
+        <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">{t('dash.signedOut.title')}</h2>
+        <p className="text-slate-600 max-w-md mx-auto mb-10">{t('dash.signedOut.text')}</p>
         
         {onSignIn && (
           <button 
             onClick={onSignIn}
             className="px-8 py-4 bg-gold text-white rounded-2xl font-bold shadow-lg shadow-gold/20 hover:bg-cedar transition-all mb-12"
           >
-            Sign In to Your Account
+            {t('dash.signedOut.cta')}
           </button>
         )}
 
         <div className="bg-white p-12 rounded-[40px] shadow-sm border border-slate-100 max-w-4xl mx-auto">
-          <h3 className="text-2xl font-bold mb-8">Platform Overview</h3>
+          <h3 className="text-2xl font-bold mb-8">{t('dash.platform.title')}</h3>
           <div className={`grid grid-cols-1 md:grid-cols-2 ${stats.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-6`}>
             {stats.map((stat, i) => (
               <div key={i} className="text-left">
@@ -142,16 +145,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
     <div className="max-w-7xl mx-auto px-6 py-16">
       {loadFailed && (
         <div role="alert" className="mb-8 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
-          <span>Some of your trips or bookings could not be loaded. Check your connection and try again.</span>
+          <span>{t('dash.loadError')}</span>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="rounded-xl bg-amber-900 px-4 py-2 font-bold text-white hover:bg-amber-800">
-            Try again
+            {t('dash.retry')}
           </button>
         </div>
       )}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
         <div>
           <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">Salam, {currentUser.name?.split(' ')[0] || 'Explorer'}!</h2>
-          <p className="text-slate-600">Welcome to your personalized Morocco AI Tour dashboard.</p>
+          <p className="text-slate-600">{t('dash.welcome')}</p>
         </div>
       </div>
 
@@ -205,9 +208,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                       <div className="p-2 bg-gold/20 rounded-lg">
                         <Zap className="w-5 h-5 text-gold" />
                       </div>
-                      <span className="text-xs font-bold uppercase tracking-widest text-gold">AI Travel Insights</span>
+                      <span className="text-xs font-bold uppercase tracking-widest text-gold">{t('dash.insights.label')}</span>
                     </div>
-                    <h3 className="text-3xl font-serif font-bold mb-4">Personalized Recommendations</h3>
+                    <h3 className="text-3xl font-serif font-bold mb-4">{t('dash.insights.title')}</h3>
                     <div className="space-y-4 mb-8">
                       {dynamicInsights.map((insight, idx) => (
                         <motion.div 
@@ -230,7 +233,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                       {isGeneratingInsights ? (
                         <><Sparkles className="w-4 h-4 animate-pulse" /> Generating...</>
                       ) : (
-                        <><Sparkles className="w-4 h-4" /> Generate New Insights</>
+                        <><Sparkles className="w-4 h-4" /> {t('dash.insights.generate')}</>
                       )}
                     </button>
                   </div>
@@ -251,27 +254,27 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                         <h3 className="text-3xl sm:text-4xl font-serif font-bold mb-2">{nextBooking.itemName}</h3>
                         <p className="text-white/60 mb-8 max-w-md">Status: {nextBooking.status}. The provider confirms availability and how to pay.</p>
                         <button onClick={() => setActiveTab('bookings')} className="px-6 py-3 bg-gold text-white rounded-2xl font-bold text-sm flex items-center gap-2 hover:bg-gold/90 transition-all">
-                          My bookings <ArrowUpRight className="w-4 h-4" />
+                          {t('dash.myBookings')} <ArrowUpRight className="w-4 h-4" />
                         </button>
                       </>
                     ) : latestTrip ? (
                       <>
                         <div className="flex items-center gap-2 mb-6">
-                          <Badge variant="info">Latest saved trip</Badge>
+                          <Badge variant="info">{t('dash.latestTrip')}</Badge>
                           <span className="text-xs text-white/60 font-medium">{latestTrip.itinerary.length} days</span>
                         </div>
                         <h3 className="text-3xl sm:text-4xl font-serif font-bold mb-2">{latestTrip.title}</h3>
                         <p className="text-white/60 mb-8 max-w-md line-clamp-2">{latestTrip.summary}</p>
                         <button onClick={() => setOpenTrip(latestTrip)} className="px-6 py-3 bg-gold text-white rounded-2xl font-bold text-sm flex items-center gap-2 hover:bg-gold/90 transition-all">
-                          View itinerary <ArrowUpRight className="w-4 h-4" />
+                          {t('dash.viewItinerary')} <ArrowUpRight className="w-4 h-4" />
                         </button>
                       </>
                     ) : (
                       <>
-                        <h3 className="text-3xl font-serif font-bold mb-2">No trip planned yet</h3>
-                        <p className="text-white/60 mb-8 max-w-md">Tell the planner how many days you have and what you like. It builds a day-by-day plan you can save here.</p>
+                        <h3 className="text-3xl font-serif font-bold mb-2">{t('dash.noTrip.title')}</h3>
+                        <p className="text-white/60 mb-8 max-w-md">{t('dash.noTrip.text')}</p>
                         <button onClick={() => onNavigate?.('planner')} className="px-6 py-3 bg-gold text-white rounded-2xl font-bold text-sm flex items-center gap-2 hover:bg-gold/90 transition-all">
-                          Plan a trip <ArrowUpRight className="w-4 h-4" />
+                          {t('dash.planTrip')} <ArrowUpRight className="w-4 h-4" />
                         </button>
                       </>
                     )}
@@ -287,9 +290,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                   <div className="flex justify-between items-center mb-8">
                     <h3 className="text-xl font-bold flex items-center gap-2">
                       <Briefcase className="w-5 h-5 text-gold" />
-                      Recent Bookings
+                      {t('dash.recentBookings')}
                     </h3>
-                    <button onClick={() => setActiveTab('bookings')} className="text-sm font-bold text-gold hover:underline">View All</button>
+                    <button onClick={() => setActiveTab('bookings')} className="text-sm font-bold text-gold hover:underline">{t('dash.viewAll')}</button>
                   </div>
                   
                   {userBookings.length > 0 ? (
@@ -316,12 +319,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                     </div>
                   ) : (
                     <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                      <p className="text-slate-500 mb-4">No bookings yet. Start your adventure today!</p>
+                      <p className="text-slate-500 mb-4">{t('dash.noBookings')}</p>
                       <button 
                         onClick={() => onNavigate?.('home')}
                         className="px-6 py-2 bg-gold text-white rounded-xl text-sm font-bold shadow-lg shadow-gold/20"
                       >
-                        Explore Experiences
+                        {t('dash.exploreExperiences')}
                       </button>
                     </div>
                   )}
@@ -333,7 +336,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                 {business ? (
                 <div className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
                   <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-lg font-bold">Wallet Overview</h3>
+                    <h3 className="text-lg font-bold">{t('dash.wallet.title')}</h3>
                     <CreditCard className="w-5 h-5 text-slate-400" />
                   </div>
                   
@@ -341,16 +344,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                     {userCards.slice(0, 1).map(card => (
                       <div key={card.id} className="p-4 bg-slate-900 rounded-2xl text-white">
                         <div className="flex justify-between items-start mb-4">
-                          <div className="text-[10px] font-bold opacity-50 uppercase tracking-widest">Corporate Card</div>
+                          <div className="text-[10px] font-bold opacity-50 uppercase tracking-widest">{t('dash.wallet.card')}</div>
                           <div className="text-[10px] font-bold">**** {card.lastFour}</div>
                         </div>
                         <div className="text-xl font-bold mb-1">{(card.limit - card.spent).toLocaleString()} MAD</div>
-                        <div className="text-[10px] opacity-50">Available Balance</div>
+                        <div className="text-[10px] opacity-50">{t('dash.wallet.balance')}</div>
                       </div>
                     ))}
 
                     <div className="space-y-3">
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Recent Expenses</p>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{t('dash.wallet.expenses')}</p>
                       {userExpenses.slice(0, 2).map(exp => (
                         <div key={exp.id} className="flex justify-between items-center">
                           <div className="text-sm font-medium text-slate-900 truncate max-w-[120px]">{exp.merchant}</div>
@@ -363,19 +366,19 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                       onClick={() => onNavigate?.('spend')}
                       className="w-full py-3 bg-slate-50 text-slate-900 rounded-xl font-bold text-xs hover:bg-slate-100 transition-all flex items-center justify-center gap-2"
                     >
-                      Go to Spend Center <ChevronRight className="w-4 h-4" />
+                      {t('dash.wallet.goSpend')} <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
                 ) : (
                 <div className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
-                  <h3 className="text-lg font-bold mb-2">Travelling off-grid?</h3>
-                  <p className="text-sm text-slate-600 mb-6">Save your trip on this phone before you leave. Sahara mode keeps your plan, the nearest towns and emergency numbers working without signal.</p>
+                  <h3 className="text-lg font-bold mb-2">{t('dash.sahara.title')}</h3>
+                  <p className="text-sm text-slate-600 mb-6">{t('dash.sahara.text')}</p>
                   <button
                     onClick={() => onNavigate?.('sahara')}
                     className="w-full py-3 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-cedar transition-all flex items-center justify-center gap-2"
                   >
-                    Open Sahara mode <ChevronRight className="w-4 h-4" />
+                    {t('dash.sahara.open')} <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
                 )}
@@ -394,9 +397,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
             exit={{ opacity: 0, y: -10 }}
             className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100"
           >
-            <h3 className="text-xl font-bold mb-2">All Bookings</h3>
-            <p className="text-sm text-slate-500 mb-8">Bookings are requests. You can cancel a request free of charge until the provider confirms it.</p>
-            {userBookings.length === 0 && <p className="text-slate-500">No booking requests yet.</p>}
+            <h3 className="text-xl font-bold mb-2">{t('dash.allBookings')}</h3>
+            <p className="text-sm text-slate-500 mb-8">{t('dash.bookings.note')}</p>
+            {userBookings.length === 0 && <p className="text-slate-500">{t('dash.bookings.empty')}</p>}
             <div className="space-y-4">
               {userBookings.map((booking) => (
                 <div key={booking.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
@@ -419,7 +422,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                     {booking.status === 'pending' && (
                       <button type="button" onClick={() => setCancelling(booking)}
                         className="block ms-auto mt-2 text-xs font-bold text-red-700 hover:underline">
-                        Cancel request
+                        {t('dash.cancel.confirm')}
                       </button>
                     )}
                   </div>
@@ -491,13 +494,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                 <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
                   <Globe className="w-10 h-10" />
                 </div>
-                <h4 className="text-xl font-bold text-slate-900 mb-2">No Roadmaps Yet</h4>
-                <p className="text-slate-500 mb-8">Generate your first AI itinerary to see it here.</p>
+                <h4 className="text-xl font-bold text-slate-900 mb-2">{t('dash.roadmaps.empty')}</h4>
+                <p className="text-slate-500 mb-8">{t('dash.roadmaps.emptyText')}</p>
                 <button 
                   onClick={() => onNavigate?.('planner')}
                   className="px-8 py-3 bg-gold text-white rounded-2xl font-bold shadow-lg shadow-gold/20"
                 >
-                  Plan a Trip
+                  {t('dash.planTrip')}
                 </button>
               </div>
             )}
@@ -513,13 +516,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {favoriteCities.map((city) => (
-              <div key={city.id} className="group relative h-64 rounded-[32px] overflow-hidden cursor-pointer">
+              // MSJ-386: the card looked clickable and did nothing; it now opens the city guide.
+              <a key={city.id} href={`/destinations/${citySlug(city)}`} className="group relative block h-64 rounded-[32px] overflow-hidden">
                 <SmartImage src={city.image} alt={city.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-8 flex flex-col justify-end pointer-events-none">
                   <h4 className="text-2xl font-bold text-white">{city.name}</h4>
                   <p className="text-white/60 text-sm">Morocco</p>
                 </div>
-              </div>
+              </a>
             ))}
           </motion.div>
         )}
@@ -529,10 +533,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
 
       <ConfirmModal
         isOpen={!!cancelling}
-        title="Cancel this request?"
-        message={cancelling ? `Your request for ${cancelling.itemName} will be cancelled. The provider has not confirmed it yet, so this is free.` : ''}
-        confirmLabel="Cancel request"
-        cancelLabel="Keep it"
+        title={t('dash.cancel.title')}
+        message={cancelling ? t('dash.cancel.message', { item: cancelling.itemName }) : ''}
+        confirmLabel={t('dash.cancel.confirm')}
+        cancelLabel={t('dash.cancel.keep')}
         isDanger
         onClose={() => setCancelling(null)}
         onConfirm={async () => {

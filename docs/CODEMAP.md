@@ -7,14 +7,14 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `App.tsx` | Root: routing between sections, global state, layout | 542 |
 | `components/AITooltip.tsx` | AITooltip UI; uses useMenu (MSJ-326) | 94 |
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
-| `components/AuditManagement.tsx` | Audit log viewer; buttons with no action removed (MSJ-385) | 384 |
+| `components/AuditManagement.tsx` | Audit log viewer (audit_logs only); invented audits/rates/playbooks and fake "Clear Logs" removed (MSJ-386) | 73 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
 | `components/BrowseStalls.tsx` | Bazaar: stalls from the database only (loading/empty/no-match states, no sample fallback, no invented quote or address); "Request" opens the booking request; EN/FR/AR (MSJ-205) | 215 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
 | `components/CityCard.tsx` | City card with AI insights; highlight badges space-separated for text extraction (MSJ-438) | 224 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI; dead "Manage Event" removed (MSJ-385) | 161 |
-| `components/Dashboard.tsx` | Traveller dashboard on real Supabase data | 578 |
+| `components/Dashboard.tsx` | Traveller dashboard on real Supabase data; favourite cities link to /destinations/<slug> (MSJ-386) | 578 |
 | `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar` | 640 |
 | `components/molecules/CityFilterBar.tsx` | MSJ-307: type chips + region picker with faceted counts, clear; controlled (`services/cityFilters.ts`), reused by MSJ-209 | 70 |
 | `components/molecules/TripBar.tsx` | MSJ-307: sticky "Your trip: n cities · See route" bar, hidden when the trip is empty; fires `mat:tripbar` so the assistant button folds (MSJ-309) | 38 |
@@ -317,7 +317,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `docs/ux/2026-12-05-company-tools-norman-audit.md` | Norman audit of the company tools, 8.5/10 (corporate area was ~6/10) | 85 |
 | `docs/security/processing-register.md` | Draft register of processing for the CNDP filing (MSJ-185): P1-P7 from MSJ-217 | 26 |
 | `docs/runbooks/mileage-routing.md · spend-reports.md · receipt-ai.md · mfa-recovery.md · mcp-connector.md` | Owner set-up and recovery for MSJ-221/222/224/226/227 | - |
-| `scripts/dead-buttons.mjs` | MSJ-386: lists every `<button>` in components/ and App.tsx with no onClick/submit/spread/disabled; `npm run lint:buttons`; run in CI by `test/deadButtons.test.ts` | 55 |
+| `scripts/dead-buttons.mjs` | MSJ-386: lists every `<button>` in components/ and App.tsx with no onClick/submit/spread/disabled; `npm run lint:buttons`; also `cursor-pointer` elements without onClick (findDeadCards); run in CI by `test/deadButtons.test.ts` | 75 |
+| `scripts/click-every-button.mjs` | MSJ-386 (b): Playwright clicks every visible button on /, /destinations, a city, /planner; fails if nothing changes (URL, dialog, popup, DOM); CI step after e2e; `npm run e2e:buttons` | 95 |
 | `services/i18nFlow.ts` | Epics MSJ-409..412 strings (EN/FR/AR): header, handoff, planner tabs, catalogue, trip draft, requests, bookings, host console, trip pass; `useFlowI18n`; tests `test/flowEpic409.test.tsx` | 640 |
 | `services/catalog.ts` | MSJ-413/414: one Experiences & Riads catalogue (riads, treks, food, events from constants + activities from data/morocco.json), category/city filter, `?category=&city=` query | 105 |
 | `services/guidePlans.ts` | MSJ-415: cities and days behind each travel guide, read from data/guides.json `plan` (MSJ-442), for "Load This Itinerary Into Trip Planner" (`?guide=<slug>`) | 13 |

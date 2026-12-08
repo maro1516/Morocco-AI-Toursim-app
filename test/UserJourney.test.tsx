@@ -89,7 +89,7 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
 
   it('renders the welcome hero carousel of the Explore view by default', async () => {
     renderApp();
-    expect(screen.getByRole('heading', { level: 1, name: AI_ENABLED ? /Plan Your Trip to Morocco with AI/i : /^Plan Your Trip to Morocco$/i })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: /^Your trip to Morocco, from medina to dunes$/i })).toBeDefined();
     expect(screen.getByText(/Where Morocco wins hearts/i)).toBeDefined();
     expect(screen.getByText(/Worth waking up early for/i)).toBeDefined();
   });
@@ -102,12 +102,12 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     expect((await screen.findAllByRole('heading', { name: AI_ENABLED ? /AI Trip Planner/i : /^Trip Planner$/i }))[0]).toBeDefined();
   });
 
-  it('navigates to Tour Architect and verifies elements', async () => {
+  it('opens the Day-by-Day Builder as a tab of the trip planner (MSJ-415)', async () => {
     renderApp();
-    const builderBtns = screen.getAllByRole('button', { name: /Tour Builder/i });
-    expect(builderBtns.length).toBeGreaterThan(0);
-    fireEvent.click(builderBtns[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Trip Planner/i })[0]);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Day-by-Day Builder' }));
     expect((await screen.findAllByText(/Tour Architect/i))[0]).toBeDefined();
+    expect(window.location.search).toBe('?mode=builder');
   });
 
   it('hides company tools from travellers', () => {

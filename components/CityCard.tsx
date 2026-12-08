@@ -73,7 +73,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
       <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
         <button 
           onClick={handleToggleFavorite}
-          className={`p-2 rounded-full backdrop-blur-md transition-all shadow-md ${
+          className={`w-11 h-11 inline-flex items-center justify-center rounded-full backdrop-blur-md transition-all shadow-md ${
             isFavorite ? 'bg-marrakech text-white' : 'bg-white/80 text-slate-600 hover:bg-white'
           }`}
           title="Save to favorites"
@@ -84,7 +84,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
         </button>
         <button 
           onClick={toggleInteractiveMap}
-          className={`p-2 rounded-full backdrop-blur-md transition-all shadow-md ${
+          className={`w-11 h-11 inline-flex items-center justify-center rounded-full backdrop-blur-md transition-all shadow-md ${
             isInteractiveMap ? 'bg-gold text-white' : 'bg-white/80 text-slate-600 hover:bg-white'
           }`}
           title={isInteractiveMap ? 'Show photo' : 'Show map'}
@@ -146,10 +146,14 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
           </AnimatePresence>
 
           <div className="flex flex-wrap gap-2 mb-4">
-            {city.highlights.slice(0, 2).map((h) => (
-              <span key={h} className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-1 rounded">
-                {h}
-              </span>
+            {/* MSJ-438: a space between badges, so text extraction reads "Jemaa el-Fnaa Bahia Palace", not one glued word. */}
+            {city.highlights.slice(0, 2).map((h, i) => (
+              <React.Fragment key={h}>
+                {i > 0 && ' '}
+                <span className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-1 rounded">
+                  {h}
+                </span>
+              </React.Fragment>
             ))}
           </div>
 

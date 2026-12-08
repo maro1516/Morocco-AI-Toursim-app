@@ -31,8 +31,8 @@ update public.profiles set company_id = 'e1000000-0000-4000-8000-000000000001'
 update public.profiles set company_id = 'e1000000-0000-4000-8000-000000000002' where id = 'e2000000-0000-4000-8000-000000000004';
 insert into public.user_roles (user_id, role) values
   ('e2000000-0000-4000-8000-000000000001', 'travel_manager'), ('e2000000-0000-4000-8000-000000000004', 'travel_manager');
-insert into public.travel_policies (company_id, max_hotel_price_per_night, max_flight_price, allowed_categories)
-  values ('e1000000-0000-4000-8000-000000000001', 800, 3000, '{}');
+insert into public.policy_groups (company_id, name, is_default, max_hotel_price_per_night, max_flight_price, allowed_categories)
+  values ('e1000000-0000-4000-8000-000000000001', 'Company policy', true, 800, 3000, '{}');
 
 create temp table ids (k text primary key, id uuid);
 

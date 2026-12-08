@@ -19,7 +19,9 @@ import { SmartImage } from './SmartImage';
 import { MoroccoClock } from './MoroccoClock';
 import { senseFor } from '../services/senses';
 import { PhotoCredit } from './atoms/PhotoCredit';
-import { openAssistant } from './TravelAssistant';
+import { openAssistant } from '../services/assistant';
+import { useFlowI18n } from '../services/i18nFlow';
+import { GUIDES } from './GuidePage';
 
 import { User } from '../types';
 import { priceText } from '../services/pricing';
@@ -64,6 +66,12 @@ interface DestinationsProps {
   onCityChange?: (city: City | null) => void;
   /** "Plan a trip to <Name>": opens the planner with this destination pre-selected. */
   onPlanTrip?: (city: City) => void;
+  /** MSJ-414: "See Riads & Experiences in [City]" (opens /experiences?city=<slug>). */
+  onSeeExperiences?: (city: City) => void;
+  /** MSJ-414: shortcut shown after adding a city to the trip. */
+  onGoPlanner?: () => void;
+  /** MSJ-414: opens a travel guide from the "Travel Guides" toggle. */
+  onOpenGuide?: (slug: string) => void;
 }
 
 export const Destinations: React.FC<DestinationsProps> = ({ 
@@ -77,6 +85,9 @@ export const Destinations: React.FC<DestinationsProps> = ({
   initialCitySlug,
   onCityChange,
   onPlanTrip,
+  onSeeExperiences,
+  onGoPlanner,
+  onOpenGuide,
 }) => {
   const [selectedCity, setSelectedCityState] = useState<City | null>(null);
   const { t, lang } = useI18n();
@@ -95,6 +106,11 @@ export const Destinations: React.FC<DestinationsProps> = ({
   const [placeFilters, setPlaceFilters] = useState<PlaceFilters>(NO_PLACE_FILTERS);
   const [mapList, setMapList] = useState<{ cities: City[]; asked: boolean } | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const { ft } = useFlowI18n();
+  // MSJ-414: one destinations hub. "Travel Guides" swaps the city cards for the guides; the city page ends with a
+  // sticky handoff bar (add to trip, see riads & experiences) and confirms the add with a planner shortcut.
+  const [showGuides, setShowGuides] = useState(false);
+  const [justAdded, setJustAdded] = useState<string | null>(null);
   const seeRoute = () => {
     const target = document.getElementById('trip-route') ?? document.querySelector<HTMLElement>('[data-explore-map]');
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -234,12 +250,36 @@ export const Destinations: React.FC<DestinationsProps> = ({
 
       <section aria-labelledby="dest-all-title" className="mt-10 md:mt-14">
         <h2 id="dest-all-title" className="text-2xl md:text-3xl font-serif font-bold text-slate-900 mb-4">{t('dest.allTitle')}</h2>
-        <CityFilterBar cities={cities} value={placeFilters} onChange={(f) => { setPlaceFilters(f); setShowAll(false); }} controls="dest-grid" />
+        {!showGuides && <CityFilterBar cities={cities} value={placeFilters} onChange={(f) => { setPlaceFilters(f); setShowAll(false); }} controls="dest-grid" />}
+        {onOpenGuide && (
+          <button type="button" aria-pressed={showGuides} onClick={() => setShowGuides((v) => !v)} data-guides-toggle
+            className={`mt-3 inline-flex items-center gap-1.5 min-h-[44px] rounded-full border px-4 text-sm font-semibold ${showGuides ? 'border-cedar bg-cedar text-white' : 'border-gold-deep bg-white text-cedar hover:bg-ivoire'}`}>
+            {showGuides ? ft('dest.guidesBack') : ft('dest.guidesToggle')} {!showGuides && <span className="font-normal opacity-80">{GUIDES.length}</span>}
+          </button>
+        )}
+        {showGuides ? (
+          <ul className="mt-4 grid sm:grid-cols-3 gap-4" data-dest-guides>
+            {GUIDES.map((g) => (
+              <li key={g.slug}>
+                <a href={`/guides/${g.slug}`} onClick={(e) => { e.preventDefault(); onOpenGuide?.(g.slug); }}
+                  className="block h-full rounded-3xl overflow-hidden bg-white border border-slate-100 hover:border-gold hover:shadow-md">
+                  <div className="aspect-video bg-slate-100"><SmartImage src={g.image} alt="" className="w-full h-full object-cover" /></div>
+                  <div className="p-4">
+                    <span className="font-serif font-bold text-slate-900">{g.title}</span>
+                    <span className="block text-sm text-slate-600 mt-1 line-clamp-2">{g.description}</span>
+                    <span className="block text-sm font-semibold text-cedar mt-2">{ft('dest.guideRead')}</span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
         <p className="mt-3 mb-4 text-sm text-slate-600" role="status" aria-live="polite">
           {filteredCities.length ? t('dest.showing', { shown: String(displayedCities.length), total: String(filteredCities.length) }) : t('dest.noFilterMatch')}
         </p>
+        )}
 
-      <div id="dest-grid" className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
+      <div id="dest-grid" hidden={showGuides} className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8">
         {displayedCities.map((city, index) => {
           const isInRoadmap = roadmap.includes(city.id!);
           // MSJ-210: the first row is the largest paint on a phone: no fade-in, photo loaded first.
@@ -330,7 +370,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
           );
         })}
       </div>
-      {!showAll && filteredCities.length > FIRST_PAGE && (
+      {!showGuides && !showAll && filteredCities.length > FIRST_PAGE && (
         <div className="mt-6 flex justify-center">
           <button type="button" onClick={() => setShowAll(true)} aria-controls="dest-grid"
             className="min-h-[48px] rounded-full border border-slate-300 bg-white px-6 text-sm font-bold text-slate-900 hover:border-gold-deep">
@@ -405,7 +445,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                 </div>
               )}
 
-              <div className="p-6 md:p-10 overflow-y-auto">
+              <div className="p-6 md:p-10 overflow-y-auto flex-1 min-h-0">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
                   <div className="lg:col-span-2">
                     <h4 className="text-lg md:text-xl font-serif font-bold text-slate-900 mb-3 md:mb-4">{t('dest.about')}</h4>
@@ -553,6 +593,36 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   </div>
                 </div>
               </div>
+              {(() => {
+                const inTrip = roadmap.includes(selectedCity.id);
+                return (
+                  <div className="shrink-0 border-t border-slate-100 bg-white/95 backdrop-blur px-4 md:px-10 py-3 flex flex-col gap-2" data-handoff-bar>
+                    {justAdded === selectedCity.id && inTrip && (
+                      <p role="status" className="text-sm font-semibold text-emerald-800 flex flex-wrap items-center gap-2">
+                        <Check className="w-4 h-4" aria-hidden="true" /> {ft('handoff.added', { city: selectedCity.name })}
+                        {onGoPlanner && <button type="button" onClick={onGoPlanner} className="min-h-[44px] px-2 underline underline-offset-2 text-cedar">{ft('handoff.goPlanner')}</button>}
+                      </p>
+                    )}
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <button type="button" aria-pressed={inTrip}
+                        onClick={() => {
+                          if (inTrip) { onRemoveFromRoadmap(selectedCity.id); setJustAdded(null); }
+                          else { onAddToRoadmap(selectedCity.id); setJustAdded(selectedCity.id); }
+                        }}
+                        aria-label={inTrip ? ft('handoff.remove', { city: selectedCity.name }) : undefined}
+                        className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] rounded-xl px-4 text-sm font-bold ${inTrip ? 'bg-white border border-cedar/30 text-cedar' : 'bg-gold text-white hover:bg-cedar'}`}>
+                        {inTrip ? <><Check className="w-4 h-4" aria-hidden="true" /> {ft('handoff.inTrip', { city: selectedCity.name })}</> : ft('handoff.add', { city: selectedCity.name })}
+                      </button>
+                      {onSeeExperiences && (
+                        <button type="button" onClick={() => onSeeExperiences(selectedCity)}
+                          className="flex-1 inline-flex items-center justify-center min-h-[48px] rounded-xl px-4 text-sm font-bold bg-slate-900 text-white hover:bg-cedar">
+                          {ft('handoff.see', { city: selectedCity.name })}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </motion.div>
           </div>
         )}

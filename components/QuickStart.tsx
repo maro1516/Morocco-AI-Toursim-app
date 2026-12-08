@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Shuffle, ArrowRight, CalendarDays } from 'lucide-react';
+import MoodIcon from './atoms/MoodIcon';
 import { useI18n, type Key } from '../services/i18n';
 import { useCities } from '../services/cityService';
 import { DEFAULT_DAYS, MOODS, READY_TRIPS, bestSeason, pickSurprise, teaser, type Mood, type ReadyTrip } from '../services/quickTrips';
@@ -53,7 +54,7 @@ export const QuickStart: React.FC<QuickStartProps> = ({ onMood, onTrip, onBuildN
             aria-label={t('quick.moodAria', { n: String(DEFAULT_DAYS), mood: t(m.labelKey as Key) })}
             className="min-h-[48px] inline-flex items-center gap-2 px-4 rounded-full border border-slate-200 bg-ivoire text-slate-900 font-bold hover:border-gold hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold transition-colors disabled:opacity-50"
           >
-            <span aria-hidden="true" className="text-xl">{m.emoji}</span>
+            <MoodIcon id={m.id} />
             {t(m.labelKey as Key)}
           </button>
         ))}

@@ -3,7 +3,7 @@ import { ChevronDown, LifeBuoy, Mail } from 'lucide-react';
 import { SUPPORT_TOPICS, SUPPORT_EMAIL } from '../services/support';
 import { useI18n } from '../services/i18n';
 import { RichText } from './atoms/RichText';
-import { openAssistant } from './TravelAssistant';
+import { openAssistant } from '../services/assistant';
 
 /** Public FAQ (/faq): the same answers as the help chat, in the chosen language. */
 export const FaqPage: React.FC = () => {

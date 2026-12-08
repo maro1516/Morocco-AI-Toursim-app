@@ -1,13 +1,14 @@
 // One definition of the app's navigation, grouped by who it is for.
 // Travellers see travel features only; company tools appear for company roles.
 import {
-  Compass, MapPinned, Plane, Map as MapIcon, ShoppingBag, CalendarDays, Sun, Leaf, Wallet, Briefcase,
+  MapPinned, BedDouble, Plane, ShoppingBag, CalendarDays, Sun, Leaf, Wallet, Briefcase,
   Calculator, CreditCard, Users, Wind, FileText, PieChart, ShieldAlert, ClipboardCheck, UserRound, Eye, BookOpen, Syringe,
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from '../types';
 import type { Key } from './i18n';
 import { featureAllowed, featureOn } from '../config/features';
+import accessPolicy from '../iac/access/policy.json';
 
 /** `label` is the English text (tests, analytics); `key` is what the UI shows, translated. */
 export interface NavItem { id: string; label: string; key: Key; icon: LucideIcon }
@@ -15,14 +16,15 @@ export interface NavGroup { title: string; titleKey: Key; items: NavItem[] }
 
 /** Shown in the top bar on desktop. */
 export const PRIMARY_NAV: NavItem[] = [
-  { id: 'home', label: 'Explore', key: 'nav.home', icon: Compass },
+  // MSJ-413: four links in the order a traveller plans (where → plan → stay and do → crafts). The logo is home.
   { id: 'destinations', label: 'Destinations', key: 'nav.destinations', icon: MapPinned },
   { id: 'planner', label: 'Trip Planner', key: 'nav.planner', icon: Plane },
-  { id: 'builder', label: 'Tour Builder', key: 'nav.builder', icon: MapIcon },
+  { id: 'experiences', label: 'Experiences & Riads', key: 'nav.experiences', icon: BedDouble },
   { id: 'bazaar', label: 'Bazaar', key: 'nav.bazaar', icon: ShoppingBag },
 ];
 
 const TRAVEL_MORE: NavItem[] = [
+  // MSJ-415: the tour builder is now the planner's "Day-by-Day Builder" tab (/tour-builder redirects there).
   { id: 'roadmap', label: 'My roadmap', key: 'nav.roadmap', icon: CalendarDays },
   { id: 'sahara', label: 'Sahara mode', key: 'nav.sahara', icon: Sun },
   { id: 'kit', label: 'Travel kit', key: 'nav.kit', icon: Syringe },
@@ -54,8 +56,11 @@ const BUSINESS: NavItem[] = [
   { id: 'flight', label: 'Flight status', key: 'nav.flight', icon: Plane },
 ];
 
-const BUSINESS_ROLES: UserRole[] = ['admin', 'employee', 'finance_manager', 'travel_manager'];
-const MANAGEMENT_ROLES: UserRole[] = ['admin', 'artisan', 'hotel_manager', 'trip_planner', 'agency_manager', 'travel_manager'];
+// MSJ-366: who opens the role-gated screens comes from the access policy (iac/access/policy.json).
+// `npm run access:check` keeps the tabs listed there equal to the ones below.
+export const BUSINESS_ROLES = accessPolicy.screens.business.roles as UserRole[];
+export const MANAGEMENT_ROLES = accessPolicy.screens.management_console.roles as UserRole[];
+export const BUSINESS_TABS: readonly string[] = BUSINESS.map((i) => i.id);
 
 /**
  * Secondary navigation ("More" on desktop, the phone menu after the primary items).

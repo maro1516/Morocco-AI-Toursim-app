@@ -11,7 +11,7 @@ export const ConsentBanner: React.FC<{ onOpenPrivacy: () => void }> = ({ onOpenP
   // main action under it (moods, "Build my trip now") stays visible. Same choices everywhere.
   return (
     <div role="dialog" aria-live="polite" aria-label={t('footer.choices')}
-      className="fixed inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-4 sm:start-6 sm:max-w-md z-[90] bg-white border border-slate-200 shadow-2xl rounded-2xl p-3 sm:p-5">
+      className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-4 sm:start-6 sm:max-w-md z-[90] bg-white border border-slate-200 shadow-2xl rounded-2xl p-3 sm:p-5">
       <p className="text-[13px] leading-snug sm:text-sm text-slate-700">
         <span className="sm:hidden">{t('consent.short')}</span>
         <span className="hidden sm:inline">{t('consent.text')}</span>{' '}

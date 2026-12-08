@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Shield, Landmark, Check, Sparkles } from 'lucide-react';
 import { dataService } from '../services/dataService';
-import { openAssistant } from './TravelAssistant';
+import { openAssistant } from '../services/assistant';
 import { FeedbackDialog } from './FeedbackDialog';
 import { resetConsent, track } from '../services/telemetry';
 
@@ -73,22 +73,22 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
   };
 
   return (
-    <footer className="bg-slate-50 border-t border-slate-200 py-16 px-6 mt-20 relative z-40">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-        <div className="col-span-1 md:col-span-2">
+    <footer className="bg-slate-50 border-t border-slate-200 py-12 md:py-16 px-6 mt-20 relative z-40 pb-[calc(3rem+env(safe-area-inset-bottom))] md:pb-16">
+      <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 md:gap-12">
+        <div className="col-span-2 md:col-span-2">
           <div className="flex items-center gap-3 mb-6">
             <Logo size="sm" />
           </div>
-          <p className="text-slate-500 max-w-sm mb-8">
+          <p className="text-slate-500 max-w-sm md:mb-8">
             {t(aiKey('footer.tagline', AI_ENABLED))}
           </p>
         </div>
         <div>
-          <h2 className="font-bold mb-6 text-slate-900 border-s-2 border-gold ps-3">{t('nav.home')}</h2>
+          <h2 className="font-bold mb-3 md:mb-6 text-slate-900 border-s-2 border-gold ps-3">{t('nav.home')}</h2>
           <ul className="space-y-1 text-slate-500 text-sm">
             {([
-              ['cities', 'explore.cities'], ['riads', 'footer.riads'], ['treks', 'explore.treks'],
-              ['events', 'footer.events'], ['food', 'footer.food'],
+              ['cities', 'explore.cities'], ['riads', 'explore.riads'], ['treks', 'explore.treks'],
+              ['events', 'explore.events'], ['food', 'explore.food'],
             ] as const).map(([tab, key]) => (
               <li key={tab}>
                 <button type="button" onClick={() => { setActiveTab('home'); setExploreTab(tab); window.scrollTo(0, 0); }} className={link}>
@@ -100,7 +100,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
           </ul>
         </div>
         <div>
-          <h2 className="font-bold mb-6 text-slate-900 border-s-2 border-gold ps-3">{t('footer.platform')}</h2>
+          <h2 className="font-bold mb-3 md:mb-6 text-slate-900 border-s-2 border-gold ps-3">{t('footer.platform')}</h2>
           <ul className="space-y-1 text-slate-500 text-sm">
             <li><button type="button" onClick={() => setActiveModal('about')} className={link}>{t('footer.about')}</button></li>
             <li><button type="button" onClick={() => { setActiveModal('host'); setHostSuccess(false); }} className={`${link} font-bold text-cedar hover:underline`}>{t('footer.host')}</button></li>
@@ -110,12 +110,12 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
           </ul>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto pt-16 mt-16 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+      <div className="max-w-7xl mx-auto pt-10 mt-10 md:pt-16 md:mt-16 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
         <div>
         <LegalIdentity className="mb-1" />
         <p>© 2026 Morocco AI Tour. {t('footer.photosPrefix')} <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold">{COMMONS}</a> {t('footer.photosSuffix')}</p>
         </div>
-        <div className="flex flex-wrap justify-center gap-x-4">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1">
           <a href="/credits" onClick={(e) => { e.preventDefault(); setActiveTab('credits'); window.scrollTo(0, 0); }} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.credits')}</a>
           <a href={`mailto:${LEGAL.supportEmail}`} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.contact')}</a>
           <a href={`mailto:${LEGAL.privacyEmail}`} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.privacyRequests')}</a>

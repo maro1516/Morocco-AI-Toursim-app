@@ -21,6 +21,26 @@
       {
         "source": "/map",
         "destination": "/index.html"
+      },
+      {
+        "source": "/experiences",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/trip-planner",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/tour-builder",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/my-bookings",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/partner/review",
+        "destination": "/index.html"
       }
     ],
     "headers": [

@@ -21,18 +21,18 @@ describe('i18n', () => {
 
   it('switches language, remembers it and sets the page direction', () => {
     render(<><LanguageSwitcher /><HeroCarousel /></>);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(AI_ENABLED ? 'Plan Your Trip to Morocco with AI' : 'Plan Your Trip to Morocco');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Your trip to Morocco, from medina to dunes');
 
     fireEvent.click(screen.getByRole('button', { name: /^Français/ }));
     expect(getLang()).toBe('fr');
     expect(localStorage.getItem('mat_lang')).toBe('fr');
     expect(document.documentElement.lang).toBe('fr');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(AI_ENABLED ? "Planifiez votre voyage au Maroc avec l'IA" : 'Planifiez votre voyage au Maroc');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Votre voyage au Maroc, de la médina aux dunes');
     expect(screen.getByRole('button', { name: /^Français/ }).getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(screen.getByRole('button', { name: /^العربية/ }));
     expect(document.documentElement.dir).toBe('rtl');
-    expect(screen.getByRole('button', { name: 'خطط رحلتي' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'ابدأ رحلتي إلى المغرب' })).toBeDefined(); // MSJ-413
 
     fireEvent.click(screen.getByRole('button', { name: /^English/ }));
     expect(document.documentElement.dir).toBe('ltr');

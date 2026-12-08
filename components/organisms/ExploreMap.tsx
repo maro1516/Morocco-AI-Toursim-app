@@ -173,7 +173,7 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = fa
           <select className="mt-1 min-h-[44px] rounded-xl border border-slate-200 px-3 text-sm font-normal" value={filters.mood}
             onChange={(e) => setFilters({ ...filters, mood: e.target.value as MoodId | '' })}>
             <option value="">{t('map.any')}</option>
-            {MOODS.map((m) => <option key={m.id} value={m.id}>{m.emoji} {t(m.labelKey as Key)}</option>)}
+            {MOODS.map((m) => <option key={m.id} value={m.id}>{t(m.labelKey as Key)}</option>)}
           </select>
         </label>
         <label className="flex flex-col text-xs font-semibold text-slate-700">

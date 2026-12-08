@@ -93,7 +93,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
     const unsubscribeCards = dataService.subscribeToUserCards(user.id, setCards);
     dataService.getTravelPolicy(user.companyId).then(setPolicy).catch((e) => {
       reportError(e, 'travel policy');
-      onShowNotification?.('Your company travel policy could not be loaded, so expenses are not checked against it.', 'error');
+      onShowNotification?.(bt('spend.policy.loadError'), 'error');
     });
 
     return () => {
@@ -120,8 +120,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
   const [exportOpen, setExportOpen] = useState(false);
   /** MSJ-77: one claim per valid row; the database sets status and compliance as for any claim. */
   const importCsv = async (file: File) => {
-    if (!user || user.id === 'guest') { onShowNotification?.('Sign in to import expenses.', 'error'); return; }
-    if (file.size > 1_000_000) { onShowNotification?.('The file is too large (max 1 MB).', 'error'); return; }
+    if (!user || user.id === 'guest') { onShowNotification?.(bt('spend.import.signIn'), 'error'); return; }
+    if (file.size > 1_000_000) { onShowNotification?.(bt('spend.import.tooLarge'), 'error'); return; }
     const { rows, errors } = parseExpenseCsv(await file.text());
     if (!rows.length) { onShowNotification?.(errors[0] ?? 'No valid rows found.', 'error'); return; }
     setImporting(true);
@@ -168,14 +168,14 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
           <div>
-            <h1 className="text-4xl font-bold font-serif text-slate-900 mb-2">Spend Management</h1>
+            <h1 className="text-4xl font-bold font-serif text-slate-900 mb-2">{bt('spend.title')}</h1>
             <p className="text-slate-500 flex items-center gap-2">
               {user.role === 'finance_manager' ? (
-                <><Building2 className="w-4 h-4" /> Corporate Financial Overview</>
+                <><Building2 className="w-4 h-4" /> {bt('spend.subtitle.corporate')}</>
               ) : user.role === 'travel_manager' ? (
-                <><Users className="w-4 h-4" /> Team Travel Compliance</>
+                <><Users className="w-4 h-4" /> {bt('spend.subtitle.team')}</>
               ) : (
-                <><Wallet className="w-4 h-4" /> Personal Travel Budget</>
+                <><Wallet className="w-4 h-4" /> {bt('spend.subtitle.personal')}</>
               )}
             </p>
           </div>
@@ -187,7 +187,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importCsv(f); }} />
             </label>
             <button 
-              onClick={() => (expenses.length ? setExportOpen(true) : onShowNotification?.('No expenses to export', 'error'))}
+              onClick={() => (expenses.length ? setExportOpen(true) : onShowNotification?.(bt('spend.export.empty'), 'error'))}
               className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all"
             >
               <Download className="w-5 h-5" />
@@ -210,7 +210,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all"
             >
               <Plus className="w-5 h-5" />
-              New Expense
+              {bt('spend.newExpense')}
             </button>
           </div>
         </div>
@@ -222,8 +222,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               <TrendingUp className="w-6 h-6" />
             </div>
             <div className="text-slate-500 text-sm font-medium mb-1">
-              <AITooltip topic="Total Spent" context="Corporate travel expenses">
-                Total Spent
+              <AITooltip topic={bt('spend.totalSpent')} context="Corporate travel expenses">
+                {bt('spend.totalSpent')}
               </AITooltip>
             </div>
             <h3 className="text-2xl font-bold text-slate-900">
@@ -236,14 +236,14 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               <AlertCircle className="w-6 h-6" />
             </div>
             <div className="text-slate-500 text-sm font-medium mb-1">
-              <AITooltip topic="Pending Approval" context="Expense reports waiting for manager review">
-                Pending Approval
+              <AITooltip topic={bt('spend.pending')} context="Expense reports waiting for manager review">
+                {bt('spend.pending')}
               </AITooltip>
             </div>
             <h3 className="text-2xl font-bold text-slate-900">
               {expenses.filter(e => e.status === 'pending').length} Expenses
             </h3>
-            <p className="text-slate-500 text-xs mt-2">Requires immediate attention</p>
+            <p className="text-slate-500 text-xs mt-2">{bt('spend.pending.hint')}</p>
           </div>
 
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
@@ -251,8 +251,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div className="text-slate-500 text-sm font-medium mb-1">
-              <AITooltip topic="Compliance Rate" context="Percentage of expenses that strictly follow the corporate travel policy">
-                Compliance Rate
+              <AITooltip topic={bt('spend.compliance')} context="Percentage of expenses that strictly follow the corporate travel policy">
+                {bt('spend.compliance')}
               </AITooltip>
             </div>
             <h3 className="text-2xl font-bold text-slate-900">
@@ -275,8 +275,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               <CreditCard className="w-6 h-6" />
             </div>
             <div className="text-slate-500 text-sm font-medium mb-1">
-              <AITooltip topic="Virtual Cards" context="Active single-use or multi-use digital cards issued for specific travel expenses">
-                Virtual Cards
+              <AITooltip topic={bt('spend.cards')} context="Active single-use or multi-use digital cards issued for specific travel expenses">
+                {bt('spend.cards')}
               </AITooltip>
             </div>
             <h3 className="text-2xl font-bold text-slate-900">
@@ -301,7 +301,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                 <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
                   <Sparkles className="w-6 h-6" />
                 </div>
-                <h2 className="text-2xl font-bold font-serif">AI Spending Insights</h2>
+                <h2 className="text-2xl font-bold font-serif">{bt('spend.aiInsights')}</h2>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -315,7 +315,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                 </div>
                 <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/10">
                   <h4 className="font-bold mb-3 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4" /> Policy Warnings
+                    <AlertCircle className="w-4 h-4" /> {bt('spend.policyWarnings')}
                   </h4>
                   <p className="text-indigo-100 text-sm leading-relaxed">
                     {aiInsights.violations?.length ? aiInsights.violations.join(' ') : 'No policy issues found.'}
@@ -373,7 +373,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                 <div>
                   <h4 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-red-600" /> Spending Trends
+                    <TrendingUp className="w-5 h-5 text-red-600" /> {bt('spend.trends')}
                   </h4>
                   <div className="h-[300px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
@@ -391,7 +391,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                    <PieChartIcon className="w-5 h-5 text-indigo-600" /> Category Breakdown
+                    <PieChartIcon className="w-5 h-5 text-indigo-600" /> {bt('spend.categories')}
                   </h4>
                   <div className="h-[300px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
@@ -473,7 +473,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
 
             {activeTab === 'policy' && policy && (
               <div className="max-w-2xl">
-                <h4 className="text-lg font-bold text-slate-900 mb-8">Corporate Travel Policy</h4>
+                <h4 className="text-lg font-bold text-slate-900 mb-8">{bt('spend.policy.title')}</h4>
                 <div className="space-y-8">
                   <div className="flex items-center justify-between p-6 bg-slate-50 rounded-2xl">
                     <div className="flex items-center gap-4">
@@ -481,8 +481,8 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                         <Building2 className="w-5 h-5 text-slate-500" />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-900">Max Hotel Price</p>
-                        <p className="text-xs text-slate-500">Per night limit</p>
+                        <p className="font-bold text-slate-900">{bt('spend.policy.maxHotel')}</p>
+                        <p className="text-xs text-slate-500">{bt('spend.policy.perNight')}</p>
                       </div>
                     </div>
                     <span className="font-bold text-slate-900">{policy.maxHotelPricePerNight} MAD</span>
@@ -493,14 +493,14 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
                         <TrendingUp className="w-5 h-5 text-slate-500" />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-900">Max Flight Price</p>
-                        <p className="text-xs text-slate-500">Economy class standard</p>
+                        <p className="font-bold text-slate-900">{bt('spend.policy.maxFlight')}</p>
+                        <p className="text-xs text-slate-500">{bt('spend.policy.economy')}</p>
                       </div>
                     </div>
                     <span className="font-bold text-slate-900">{policy.maxFlightPrice} MAD</span>
                   </div>
                   <div>
-                    <p className="font-bold text-slate-900 mb-4">Allowed Categories</p>
+                    <p className="font-bold text-slate-900 mb-4">{bt('spend.policy.categories')}</p>
                     <div className="flex flex-wrap gap-3">
                       {policy.allowedCategories.map((cat) => (
                         <span key={cat} className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600">
@@ -536,7 +536,7 @@ export const SpendManagement: React.FC<SpendManagementProps> = ({ user, onShowNo
           try {
             await dataService.addExpense(expense); // the realtime subscription refreshes the list
             track('expense_submitted', { receipt: Boolean(expense.receiptUrl) });
-            onShowNotification?.('Expense submitted for approval', 'success');
+            onShowNotification?.(bt('spend.submitted'), 'success');
           } catch (err) {
             onShowNotification?.(err instanceof Error ? err.message : 'Could not save the expense.', 'error');
           }

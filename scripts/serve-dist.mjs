@@ -11,7 +11,9 @@ http.createServer((req, res) => {
   if (!fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html';
   if (!fs.existsSync(f)) f = path.join(root, 'index.html');
   const ext = path.extname(f); const body = fs.readFileSync(f);
-  const gz = /gzip/.test(req.headers['accept-encoding'] || '') && /html|js|css|json|svg|xml|txt|manifest/.test(types[ext] || '');
+  // Match on the extension: the old check tested the MIME type, and 'text/javascript' does not contain "js",
+  // so the JS bundles were measured uncompressed (Firebase serves them compressed).
+  const gz = /gzip/.test(req.headers['accept-encoding'] || '') && /^\.(html|js|mjs|css|json|svg|xml|txt|webmanifest)$/.test(ext);
   res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream', ...(gz ? { 'Content-Encoding': 'gzip' } : {}), 'Cache-Control': 'no-cache' });
   res.end(gz ? zlib.gzipSync(body) : body);
 }).listen(port);

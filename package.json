@@ -21,7 +21,9 @@
     "lint:content": "node scripts/lint-content.mjs",
     "photo-credits": "node scripts/photo-credits.mjs",
     "audit:seo": "node scripts/seo-audit.mjs",
-    "lighthouse:prod": "node scripts/lighthouse-prod.mjs"
+    "lighthouse:prod": "node scripts/lighthouse-prod.mjs",
+    "access:check": "node scripts/access-policy.mjs check",
+    "access:gen": "node scripts/access-policy.mjs gen"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -1,0 +1,110 @@
+# Database scripts without a laptop (2026-12-08, Marouane works from his phone).
+#
+# PREPROD (enxrdrnxymkzmdregfly): runs by itself on every push to `preprod` that touches a migration,
+#   and on demand (Actions > Database scripts > Run workflow > target preprod). It applies every missing
+#   migration with scripts/preprod-catchup.sh (one transaction per file, file version recorded, re-runnable).
+#
+# PRODUCTION (bdketbmewlhnjbdzlkhb): on demand only, and only after the owner approves the run in the
+#   GitHub app (environment `production` with Marouane as required reviewer). It runs ONE file:
+#   - a migration from supabase/migrations/ (its history row is written with the file's version, MSJ-368), or
+#   - a script from supabase/ops/.
+#   `dry_run: true` (the default) runs it inside a transaction that is rolled back, so the log shows what would fail.
+#
+# One-time set-up by the owner (phone browser is enough), see docs/runbooks/db-scripts.md:
+#   Settings > Environments > preprod     > secret SUPABASE_DB_URL_PREPROD
+#   Settings > Environments > production  > secret SUPABASE_DB_URL_PROD + required reviewer maro1516
+name: Database scripts
+on:
+  push:
+    branches: [preprod]
+    paths: ['supabase/migrations/**', 'scripts/preprod-catchup.sh']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'preprod or production'
+        type: choice
+        options: [preprod, production]
+        default: preprod
+      file:
+        description: 'production only: path of ONE file, e.g. supabase/migrations/20261208000056_x.sql or supabase/ops/x.sql'
+        required: false
+        default: ''
+      dry_run:
+        description: 'production only: run inside a transaction and roll back'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: db-scripts-${{ inputs.target || 'preprod' }}
+  cancel-in-progress: false
+jobs:
+  preprod:
+    if: github.event_name == 'push' || inputs.target == 'preprod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preprod
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL_PREPROD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret present
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Secret SUPABASE_DB_URL_PREPROD missing (Settings > Environments > preprod). See docs/runbooks/db-scripts.md."
+            exit 1
+          fi
+          case "$DB_URL" in *bdketbmewlhnjbdzlkhb*) echo "::error::This is the PRODUCTION database. Refusing."; exit 1;; esac
+      - name: Install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Apply missing migrations (catch-up)
+        run: |
+          bash scripts/preprod-catchup.sh > /tmp/catchup.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f /tmp/catchup.sql
+      - name: History after the run
+        run: psql "$DB_URL" -At -c "select count(*) || ' migrations, last ' || max(version) from supabase_migrations.schema_migrations" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  production:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production # required reviewer: the run waits for Marouane's approval in the GitHub app
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL_PROD }}
+      FILE: ${{ inputs.file }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check inputs
+        run: |
+          [ -n "$DB_URL" ] || { echo "::error::Secret SUPABASE_DB_URL_PROD missing (Settings > Environments > production)."; exit 1; }
+          case "$FILE" in
+            supabase/migrations/*.sql|supabase/ops/*.sql) ;;
+            *) echo "::error::file must be one .sql under supabase/migrations/ or supabase/ops/"; exit 1;;
+          esac
+          [ -f "$FILE" ] || { echo "::error::$FILE not found on this branch"; exit 1; }
+          case "$FILE" in *..*) echo "::error::no .. in the path"; exit 1;; esac
+      - name: Install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Build the script
+        run: |
+          {
+            echo "\\set ON_ERROR_STOP on"
+            echo "begin;"
+            case "$FILE" in
+              supabase/migrations/*)
+                b=$(basename "$FILE" .sql); v=${b%%_*}; n=${b#*_}
+                echo "do \$\$ begin if exists (select 1 from supabase_migrations.schema_migrations where version = '$v' or name = '$n')"
+                echo "  then raise exception 'migration % already applied', '$v'; end if; end \$\$;"
+                cat "$FILE"; echo
+                echo "insert into supabase_migrations.schema_migrations(version, name) values ('$v', '$n');"
+                ;;
+              *) cat "$FILE"; echo ;;
+            esac
+            if [ "$DRY_RUN" = "true" ]; then echo "rollback;"; else echo "commit;"; fi
+          } > /tmp/run.sql
+          echo "Dry run: $DRY_RUN · file: $FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run
+        run: psql "$DB_URL" -q -f /tmp/run.sql
+      - name: History after the run
+        run: psql "$DB_URL" -At -c "select count(*) || ' migrations, last ' || max(version) from supabase_migrations.schema_migrations" | tee -a "$GITHUB_STEP_SUMMARY"

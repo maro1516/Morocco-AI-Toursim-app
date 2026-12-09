@@ -1,4 +1,4 @@
-<!-- Title: MSJ-<n> short description. Target `preprod` (only `preprod` or `hotfix/*` go into `master`). -->
+<!-- Title: MSJ-<n>: short description (the Branch policy check enforces it). Target `preprod`, then `master` from the same feature branch (never `preprod` → `master`). -->
 
 **Jira:** MSJ-
 

@@ -261,6 +261,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/config.toml` | Supabase CLI config for CI (`db push --include-seed`) | 10 |
 | `test/iamEnvironments.test.tsx` | Environments, feature matrix, admin-only view as, business plan from the database | 95 |
 | `docs/ENVIRONMENTS.md` · `CONTRIBUTING.md` · `.github/{CODEOWNERS,pull_request_template.md,dependabot.yml}` | Environments, branch/PR flow, repo organisation (MSJ-290) | — |
+| `scripts/branch-policy.mjs` · `.github/workflows/{branch-policy,prune-branches}.yml` · `.github/rulesets/*.json` | MSJ-290: branch name / PR title / promotion rules checked on every PR (`Branch policy` check); manual merged-branch cleanup (dry run by default); importable rulesets that make CI, database, Branch policy and Feature gate required on master and preprod; tested in `test/branchPolicy.test.ts` | — |
 | `config/seasons.ts` | Youth section: season from date (summer = Marhaba window, winter Dec-Mar) and mood order (MSJ-340) | 30 |
 | `components/YouthSection.tsx` | Youth card on home behind flag `youth` (preprod only): 4 season moods, 18+ note, notify fake door (MSJ-336) | 62 |
 | `test/youth.test.tsx` | Youth moods use real tags, seasons, flag off in production, tap calls onMood | 50 |

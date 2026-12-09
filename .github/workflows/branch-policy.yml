@@ -1,0 +1,25 @@
+# MSJ-290: branch name, PR title and promotion rules on every pull request (rules in scripts/branch-policy.mjs).
+# Make the "Branch policy" check required with the rulesets in .github/rulesets/ (owner step, CONTRIBUTING.md).
+name: Branch policy
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions:
+  contents: read
+jobs:
+  policy:
+    name: Branch policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Values go through env, never interpolated into the script (PR titles are untrusted).
+      - run: node scripts/branch-policy.mjs check
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}

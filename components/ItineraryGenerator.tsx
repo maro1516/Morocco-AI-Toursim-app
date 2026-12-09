@@ -880,7 +880,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.hotel.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.hotel.description}</p>
-                                <div className="text-[10px] font-bold text-gold mt-2">{item.hotel.price}</div>
+                                <div className="text-[10px] font-bold text-gold mt-2">{/* MSJ-297: the AI's hotel price is a guess, never a quote. */}{t('price.onRequest')}</div>
                               </div>
                             )}
                             {item.monument && (

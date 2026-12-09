@@ -159,7 +159,7 @@ await journey('8 destination CTA opens the planner with that city (3 destination
 
 // MSJ-291: "View as" and the business plan are admin only. A visitor must not reach them, not even
 // with a demo role left in the tab (the old journey walked visitor → Admin demo → business plan).
-await journey('9 visitor: no "View as", no business plan, a stored demo role is ignored', phone, async (page) => {
+await journey('9 visitor: no "View as", no business plan, a stored demo role is ignored (MSJ-291, MSJ-296)', phone, async (page) => {
   await go(page, '/');
   await page.getByRole('button', { name: 'Open menu' }).click();
   await expectVisible(page.getByRole('button', { name: 'Sahara mode' }).filter({ visible: true }).first(), 'menu open');

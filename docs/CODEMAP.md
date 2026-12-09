@@ -63,7 +63,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `data/morocco.json` | 40 Morocco destinations / 50 places (single source of truth) | 1685 |
 | `data/morocco.ts` | Typed export of the dataset + the 12 regions | 12 |
 | `data/stalls.json` | Seed marketplace stalls | 50 |
-| `firebase.json` | Firebase Hosting config (SPA rewrite, cache and security headers) | 16 |
+| `firebase.json` | Firebase Hosting config (SPA rewrite, /fr/** and /es/** to the app shell (MSJ-444), cache and security headers) | 16 |
 | `vercel.json` | Vercel hosting config, GENERATED from firebase.json by scripts/vercel-config.mjs (same rewrites, cache, security headers; non-prod hosts: preprod Supabase in CSP + noindex) (MSJ-451) | 60 |
 | `hooks/useAuth.ts` | Current user + view role; demo roles ("view as") only with IAM `view_as.use` (MSJ-291) | 45 |
 | `hooks/useReservations.ts` | Unsent requests, kept in localStorage `mat_requests_v1` (MSJ-308) | 40 |
@@ -134,17 +134,17 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `data/photo-credits.json` | Commons author/licence per photo (npm run photo-credits) | 1 |
 | `services/brand.ts` | BRAND, pageTitle(), HOME_TITLE | 9 |
 | `services/geo.ts` | Straight-line km and nearest places | 22 |
-| `services/route.ts` | Paths <-> tabs (pushState/popstate); /planner?dest handled by the planner; MSJ-413/415: /experiences, /trip-planner and /tour-builder → planner; MSJ-411: /my-bookings → home (drawer) | 31 |
+| `services/route.ts` | Paths <-> tabs (pushState/popstate); MSJ-444: a leading /fr or /es is removed before matching; /planner?dest handled by the planner; MSJ-413/415: /experiences, /trip-planner and /tour-builder → planner; MSJ-411: /my-bookings → home (drawer) | 31 |
 | `services/bookingRequest.ts` | MSJ-419/411: request form, validation, copy EN/FR/AR; `sendBookingRequest` → RPC `submit_booking_request` (ref + private token), e-mail fallback only if the function is not deployed | 290 |
 | `services/bookingLifecycle.ts` | MSJ-412: host answer (`host_respond_booking`, admin console, host link), traveller actions, Trip Pass (.ics, OSM pin, WhatsApp), cross-sells, post-trip rating; copy EN/FR/AR | 200 |
 | `components/HostReviewPage.tsx` | MSJ-421: /partner/review overlay (host link or admin list) | 170 |
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
 | `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR; on-site estimate only from a partner-confirmed price (MSJ-297) | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
-| `scripts/prerender.mjs` | Static HTML for every public page; TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
+| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer, `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
 | `scripts/vercel-build.mjs` | Vercel buildCommand: branch master -> `npm run build`, other branches `build:preprod` + robots Disallow (MSJ-451) | 15 |
 | `scripts/vercel-config.mjs` | Writes/checks vercel.json from firebase.json (glob map, prod vs non-prod CSP by host) (MSJ-451) | 80 |
-| `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166) | 35 |
+| `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
 | `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml` | - |
 | `scripts/preprod-catchup.sh` | MSJ-273/295: SQL to bring the PREPROD database in step with supabase/migrations (one txn per missing file, file version recorded, idempotent) | - |
@@ -183,7 +183,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261203000024_vat_report.sql` | `vat_rules` (CGI 2026 rates and art. 106 exclusions), `expenses.supplier_ice`, view `vat_lines` (MSJ-34) | 70 |
 | `supabase/tests/shim.sql` · `run-local.sh` | Replay all migrations on local Postgres 16 and run SQL suites (`sudo -u postgres bash supabase/tests/run-local.sh <test.sql>`) | 90 |
 | `supabase/tests/vat_msj34_test.sql` | VAT rules and view: 17 checks (rates, art. 106, ICE, isolation) | 90 |
-| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210) + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
+| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210); MSJ-444: /fr/ and /es/ links resolve to their English route, slash canonicals allowed + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
 | `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods + 4 youth moods (YOUTH_MOODS) (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
@@ -292,6 +292,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/business/McpConnectorPanel.tsx` | MSJ-227 connector address, steps, what it can read, limits | 42 |
 | `components/business/OAuthConsent.tsx` | MSJ-227 OAuth consent page at /oauth/consent (Supabase Auth OAuth 2.1 server); rendered by index.tsx without the app shell | 73 |
 | `services/businessService.ts` | MSJ-217 data access for the company tools (policy, cards, rates/trips, spend, invoices, duty) + helpers (withErpCodes, groupByCity) | 318 |
+| `services/i18n.es.ts` | MSJ-444 Spanish dictionary (lazy chunk via LOADERS in services/i18n.ts; `/es/` path prefix sets the language); company tools (i18nBusiness) and flow strings in es fall back to English where not yet translated | 883 keys |
 | `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts) | 610 |
 | `services/i18nBusiness.ts` | MSJ-217 EN/FR/AR strings for the company tools, money() formatter, useBizI18n; completeness test test/i18nBusiness.test.ts | 989 |
 | `services/cardMatching.ts` | MSJ-220 matching rule (mirrors SQL), overdue charges, card CSV parser | 77 |

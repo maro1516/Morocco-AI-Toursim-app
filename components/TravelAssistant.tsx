@@ -28,7 +28,7 @@ const greeting = (mode: AssistantMode, name?: string, lang: Lang = getLang()): M
 });
 
 /** The language the AI is asked to answer in (its prompt is in English). */
-const AI_LANGUAGE: Record<Lang, string> = { en: 'English', fr: 'French', ar: 'Arabic' };
+const AI_LANGUAGE: Record<Lang, string> = { en: 'English', fr: 'French', es: 'Spanish', ar: 'Arabic' };
 
 export const TravelAssistant: React.FC = () => {
   const { currentUser } = useAuth();

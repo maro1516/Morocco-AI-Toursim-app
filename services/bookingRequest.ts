@@ -1,4 +1,8 @@
 import { Lang } from './experienceTaxonomy';
+// MSJ-444: the request drawer also speaks Spanish (other copy still uses Lang, which has no es yet).
+export type RequestLang = Lang | 'es';
+/** Copy for components that still have no Spanish text: Spanish shows the English copy. */
+export const copyLang = (l: RequestLang): Lang => (l === 'es' ? 'en' : l);
 import { readTripDraft } from './tripDraft';
 import { SUPPORT_EMAIL } from './support';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
@@ -48,7 +52,7 @@ export interface BookingRequestRecord {
   hostWhatsapp?: string;
   confirmedAt?: string;
   rated?: boolean;
-  lang: Lang;
+  lang: RequestLang;
   source: BookingRequestSource;
   items: { id: string; name: string; type: string; city?: string }[];
   form: BookingRequestForm;
@@ -57,9 +61,10 @@ export interface BookingRequestRecord {
 export const OPEN_BOOKING_REQUEST_EVENT = 'mat_open_booking_request';
 export const BOOKING_REQUESTS_KEY = 'mat_booking_requests';
 export const LANG_KEY = 'mat_lang';
-export const LANGS: { id: Lang; label: string }[] = [
+export const LANGS: { id: RequestLang; label: string }[] = [
   { id: 'en', label: 'EN' },
   { id: 'fr', label: 'FR' },
+  { id: 'es', label: 'ES' },
   { id: 'ar', label: 'AR' },
 ];
 
@@ -67,16 +72,16 @@ export const emptyForm = (): BookingRequestForm => ({
   startDate: '', endDate: '', guests: 2, notes: '', fullName: '', email: '', phone: '',
 });
 
-export const getStoredLang = (): Lang => {
+export const getStoredLang = (): RequestLang => {
   try {
     const v = typeof window !== 'undefined' ? window.localStorage.getItem(LANG_KEY) : null;
-    return v === 'fr' || v === 'ar' ? v : 'en';
+    return v === 'fr' || v === 'es' || v === 'ar' ? v : 'en';
   } catch {
     return 'en';
   }
 };
 
-export const setStoredLang = (lang: Lang): void => {
+export const setStoredLang = (lang: RequestLang): void => {
   try { window.localStorage.setItem(LANG_KEY, lang); } catch { /* ignore */ }
 };
 
@@ -126,7 +131,7 @@ export const requestItems = (source: BookingRequestSource): BookingRequestRecord
 export const submitBookingRequest = (
   source: BookingRequestSource,
   form: BookingRequestForm,
-  lang: Lang,
+  lang: RequestLang,
 ): BookingRequestRecord => {
   const errors = validateRequest(form);
   if (Object.keys(errors).length > 0) throw new Error('Invalid booking request');
@@ -164,7 +169,7 @@ export const saveBookingRecord = (record: BookingRequestRecord): void => {
 };
 
 export async function sendBookingRequest(
-  source: BookingRequestSource, form: BookingRequestForm, lang: Lang,
+  source: BookingRequestSource, form: BookingRequestForm, lang: RequestLang,
 ): Promise<{ record: BookingRequestRecord; channel: SendChannel }> {
   const errors = validateRequest(form);
   if (Object.keys(errors).length > 0) throw new Error('Invalid booking request');
@@ -198,7 +203,7 @@ export interface RequestCopy {
   sending: string; successServer: string; privateLink: string; copyLink: string; copied: string; openMyBookings: string; failed: string;
 }
 
-export const REQUEST_COPY: Record<Lang, RequestCopy> = {
+export const REQUEST_COPY: Record<RequestLang, RequestCopy> = {
   en: {
     title: 'Request Reservation', for: 'Request for', startDate: 'Preferred start date', endDate: 'Preferred end date (optional)',
     guests: 'Guests', notes: 'Notes (optional)', notesHint: 'Dietary needs, arrival time, special occasions...',
@@ -227,6 +232,20 @@ export const REQUEST_COPY: Record<Lang, RequestCopy> = {
     openMyBookings: 'Ouvrir Mes réservations', failed: 'Votre demande n\u2019a pas été envoyée : {msg}. Rien n\u2019a été débité. Réessayez.',
     errors: { required: 'Ce champ est obligatoire.', email: 'Saisissez une adresse e-mail valide.', phone: 'Saisissez un num\u00e9ro valide (7 \u00e0 15 chiffres).', dates: 'V\u00e9rifiez les dates : la fin ne peut pas pr\u00e9c\u00e9der le d\u00e9but.', guests: 'Choisissez entre 1 et 20 voyageurs.' },
   },
+  es: {
+    title: 'Solicitar reserva', for: 'Solicitud para', startDate: 'Fecha de inicio preferida', endDate: 'Fecha de fin preferida (opcional)',
+    guests: 'Viajeros', notes: 'Notas (opcional)', notesHint: 'Necesidades alimentarias, hora de llegada, ocasiones especiales...',
+    fullName: 'Nombre completo', email: 'Correo electrónico', phone: 'WhatsApp / teléfono', phoneHint: 'Con prefijo de país, p. ej. +212 6...',
+    reassurance: 'Ningún pago ahora. Pagas en el lugar, y solo después de que el anfitrión confirme.',
+    fulfilment: 'Morocco AI Tour envía tu solicitud al anfitrión, que ofrece la estancia o la actividad. El anfitrión confirma el precio final y sus condiciones de cancelación antes de que te comprometas.',
+    submit: 'Enviar solicitud', successTitle: 'Solicitud enviada', successBody: 'Tu aplicación de correo se ha abierto con esta solicitud: envíala para que nuestro equipo consulte con el anfitrión. Responden por correo o WhatsApp. No se ha cobrado nada.',
+    reference: 'Tu referencia', close: 'Cerrar', language: 'Idioma',
+    requestSpot: 'Solicitar plaza', checkAvailability: 'Consultar disponibilidad', requestFullTrip: 'Solicitar el viaje completo',
+    sending: 'Enviando…', successServer: 'Estado: solicitada. El anfitrión comprueba la disponibilidad y la respuesta aparece en Mis reservas. No se ha cobrado nada.',
+    privateLink: 'Tu enlace privado. Guárdalo para seguir esta solicitud desde cualquier dispositivo:', copyLink: 'Copiar enlace', copied: 'Enlace copiado',
+    openMyBookings: 'Abrir Mis reservas', failed: 'Tu solicitud no se ha enviado: {msg}. No se ha cobrado nada. Inténtalo de nuevo.',
+    errors: { required: 'Este campo es obligatorio.', email: 'Introduce una dirección de correo válida.', phone: 'Introduce un número de teléfono válido (de 7 a 15 cifras).', dates: 'Revisa las fechas: el fin no puede ser anterior al inicio.', guests: 'Elige entre 1 y 20 viajeros.' },
+  },
   ar: {
     title: '\u0637\u0644\u0628 \u062d\u062c\u0632', for: '\u0637\u0644\u0628 \u0644\u0640', startDate: '\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0628\u062f\u0627\u064a\u0629 \u0627\u0644\u0645\u0641\u0636\u0644', endDate: '\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u0645\u0641\u0636\u0644 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)',
     guests: '\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641', notes: '\u0645\u0644\u0627\u062d\u0638\u0627\u062a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)', notesHint: '\u0646\u0638\u0627\u0645 \u063a\u0630\u0627\u0626\u064a\u060c \u0648\u0642\u062a \u0627\u0644\u0648\u0635\u0648\u0644\u060c \u0645\u0646\u0627\u0633\u0628\u0629 \u062e\u0627\u0635\u0629...',
@@ -243,7 +262,7 @@ export const REQUEST_COPY: Record<Lang, RequestCopy> = {
   },
 };
 
-export const requestButtonLabel = (kind: BookingRequestKind, lang: Lang = getStoredLang()): string => {
+export const requestButtonLabel = (kind: BookingRequestKind, lang: RequestLang = getStoredLang()): string => {
   const c = REQUEST_COPY[lang];
   return kind === 'riad' ? c.checkAvailability : kind === 'trip' ? c.requestFullTrip : c.requestSpot;
 };

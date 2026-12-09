@@ -1,13 +1,13 @@
-// Lightweight i18n for the core journeys (S2-14): English, French, Arabic (RTL).
+// Lightweight i18n for the core journeys (S2-14): English, French, Spanish (MSJ-444), Arabic (RTL).
 // Strings are keyed by English source text's intent; missing keys fall back to English.
 import { useSyncExternalStore } from 'react';
 
-export type Lang = 'en' | 'fr' | 'ar';
+export type Lang = 'en' | 'fr' | 'es' | 'ar';
 export const LANGS: { code: Lang; label: string }[] = [
-  { code: 'en', label: 'EN' }, { code: 'fr', label: 'FR' }, { code: 'ar', label: 'ع' },
+  { code: 'en', label: 'EN' }, { code: 'fr', label: 'FR' }, { code: 'es', label: 'ES' }, { code: 'ar', label: 'ع' },
 ];
 /** Each language named in itself, so a reader can always find their own. */
-export const LANG_NAME: Record<Lang, string> = { en: 'English', fr: 'Français', ar: 'العربية' };
+export const LANG_NAME: Record<Lang, string> = { en: 'English', fr: 'Français', es: 'Español', ar: 'العربية' };
 
 const en = {
   'nav.home': 'Explore', 'nav.roadmap': 'My roadmap', 'nav.planner': 'Trip planner', 'nav.builder': 'Tour builder',
@@ -665,21 +665,26 @@ export type Dict = Partial<Record<Key, string>>;
 
 // MSJ-232: only English ships in the main bundle (it is the fallback and the type of every key). French and
 // Arabic are separate chunks fetched by loadLang(); until one arrives, t() answers in English.
-const DICTS: Record<Lang, Dict> = { en, fr: {}, ar: {} };
+const DICTS: Record<Lang, Dict> = { en, fr: {}, es: {}, ar: {} };
 const LOADERS: Record<Exclude<Lang, 'en'>, () => Promise<{ default: Dict }>> = {
   fr: () => import('./i18n.fr'),
+  es: () => import('./i18n.es'),
   ar: () => import('./i18n.ar'),
 };
 const loaded = new Set<Lang>(['en']);
 const pending = new Map<Lang, Promise<void>>();
 const KEY = 'mat_lang';
-const LANG_CODES: Lang[] = ['en', 'fr', 'ar'];
+const LANG_CODES: Lang[] = ['en', 'fr', 'es', 'ar'];
 
 function initial(): Lang {
+  // MSJ-444: the language prefix of a pre-rendered page (/fr/..., /es/...) decides the first render, so it matches the HTML.
+  // A choice the visitor made in the language menu (saved in KEY) wins over the URL, so a reload keeps it.
   try {
     const saved = localStorage.getItem(KEY) as Lang | null;
     if (saved && LANG_CODES.includes(saved)) return saved;
   } catch { /* storage blocked */ }
+  const prefix = typeof window !== 'undefined' ? window.location.pathname.split('/')[1] : '';
+  if (prefix === 'fr' || prefix === 'es') return prefix;
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').slice(0, 2);
   return nav === 'fr' || nav === 'ar' ? nav : 'en';
 }
@@ -718,6 +723,15 @@ export const getLang = () => lang;
 export function setLang(next: Lang) {
   lang = next;
   try { localStorage.setItem(KEY, next); } catch { /* storage blocked */ }
+  // MSJ-444: the address shows the language of the page (/fr/..., /es/...), so a link copied from it keeps that language.
+  if (typeof window !== 'undefined') {
+    const rest = window.location.pathname.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
+    const prefix = next === 'fr' || next === 'es' ? `/${next}` : '';
+    const target = `${prefix}${rest}${window.location.search}${window.location.hash}`;
+    if (target !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(window.history.state, '', target);
+    }
+  }
   applyToDocument();
   emit();
   void loadLang(next);

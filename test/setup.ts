@@ -3,7 +3,7 @@ import '@testing-library/jest-dom';
 import { loadLang } from '../services/i18n';
 
 // MSJ-232: French and Arabic are lazy chunks in the app; tests use them synchronously, so load them up front.
-await Promise.all([loadLang('fr'), loadLang('ar')]);
+await Promise.all([loadLang('fr'), loadLang('es'), loadLang('ar')]);
 
 // Global WebSocket mock for headless JSDOM environment
 class MockWebSocket {

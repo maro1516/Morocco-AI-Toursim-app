@@ -11,6 +11,8 @@ describe('i18n', () => {
   it('every key is translated in French and Arabic', () => {
     expect(missingKeys('fr')).toEqual([]);
     expect(missingKeys('ar')).toEqual([]);
+    // MSJ-444: Spanish has every key of the app dictionary (its copy still needs a native read).
+    expect(missingKeys('es')).toEqual([]);
   });
 
   it('fills placeholders and falls back to English', () => {

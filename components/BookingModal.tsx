@@ -7,7 +7,7 @@ import { dataService } from '../services/dataService';
 import { useAuth } from '../hooks/useAuth';
 import { track } from '../services/telemetry';
 import { useI18n } from '../services/i18n';
-import { canShowPrice, priceText } from '../services/pricing';
+import { canShowPrice, confirmedPrice, priceText } from '../services/pricing';
 
 interface BookingModalProps {
   item: any;
@@ -30,8 +30,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({ item, onClose }) => 
     dataService.getTravelPolicy(currentUser?.companyId).then(setPolicy).catch(() => setPolicy(null));
   }, [currentUser?.id]);
 
-  const total = item.price * formData.quantity;
-  const complianceResult = policy ? checkBookingCompliance({ price: total, category: item.category || 'Hotel' }, policy) : null;
+  // MSJ-297: no arithmetic on seed prices. Without a confirmed price there is no total and no
+  // price limit check (its message would print the invented amount); the category rule still applies.
+  const unit = confirmedPrice(item);
+  const total = unit === null ? null : unit * formData.quantity;
+  const complianceResult = policy ? checkBookingCompliance({ price: total ?? 0, category: item.category || 'Hotel' }, policy) : null;
 
   const handleNext = () => setStep(s => s + 1);
   const handleBack = () => setStep(s => s - 1);
@@ -49,7 +52,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ item, onClose }) => 
         itemName: item.stall ? `${item.name} (${item.stall})` : item.name,
         date: formData.date ? new Date(formData.date).toISOString() : new Date().toISOString(),
         // MSJ-328: never store a seed price; the partner sets it (same rule as the Requests panel).
-        amount: canShowPrice(item) ? total : 0,
+        amount: total ?? 0,
         customerName: formData.name || currentUser.name,
         adultConfirmed: adult,
       });

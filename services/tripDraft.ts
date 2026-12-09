@@ -4,6 +4,7 @@
 import { setRoadmapState } from '../hooks/useRoadmap';
 import { getCities } from './cityService';
 import { slugify } from './slug';
+import { confirmedPrice } from './pricing';
 export type TripItemType = 'riad' | 'experience' | 'destination';
 
 export interface TripItem {
@@ -12,6 +13,7 @@ export interface TripItem {
   name: string;
   city?: string;
   price?: number; // per night for riads, per booking otherwise
+  priceVerified?: boolean; // MSJ-297: only partner-confirmed prices count
 }
 
 export interface TripDraft {
@@ -142,8 +144,8 @@ export const tripNights = (draft: TripDraft): number => {
   return diff >= 1 ? diff : 1;
 };
 
-// Non-binding estimate: riads are priced per night, other items once.
+// Non-binding estimate: riads are priced per night, other items once. MSJ-297: unconfirmed prices count as 0.
 export const tripSubtotal = (draft: TripDraft): number => {
   const nights = tripNights(draft);
-  return (draft.items ?? []).reduce((sum, i) => sum + (i.price ?? 0) * (i.type === 'riad' ? nights : 1), 0);
+  return (draft.items ?? []).reduce((sum, i) => sum + (confirmedPrice(i) ?? 0) * (i.type === 'riad' ? nights : 1), 0);
 };

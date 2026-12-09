@@ -18,3 +18,9 @@ export function canShowPrice(item: PriceSource | null | undefined): boolean {
 export function priceText(item: PriceSource | null | undefined, onRequest: string, currency = '$'): string {
   return canShowPrice(item) ? `${currency}${item!.price}` : onRequest;
 }
+
+/** The confirmed amount, or null when no partner confirmed it. Use it before any arithmetic
+ *  (totals, estimates, policy checks) so an unverified number never reaches the screen. */
+export function confirmedPrice(item: PriceSource | null | undefined): number | null {
+  return canShowPrice(item) ? item!.price! : null;
+}

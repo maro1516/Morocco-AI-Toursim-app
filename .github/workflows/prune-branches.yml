@@ -1,0 +1,26 @@
+# MSJ-290: delete branches whose work is already merged. Manual only; a dry run unless "delete" is ticked.
+# Kept: master, preprod, main, release/*, release-*, and every branch with an open PR. Branches with closed,
+# unmerged PRs or no PR are listed for the owner, never deleted. A deleted branch can be restored from its PR page.
+name: Prune merged branches
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: Delete the branches listed (leave unticked for a dry run)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/branch-policy.mjs prune ${{ inputs.delete && '--delete' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

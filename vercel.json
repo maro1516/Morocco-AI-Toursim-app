@@ -1,0 +1,142 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/sahara",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/planner",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/map",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/experiences",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/trip-planner",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tour-builder",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/my-bookings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/partner/review",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/service-worker.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/((?:[^/]+/)*[^/.]*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(html|json|webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(), geolocation=(self), payment=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "^(moroccoaitour\\.com|www\\.moroccoaitour\\.com|moroccoaitour\\.vercel\\.app)$"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co wss://enxrdrnxymkzmdregfly.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}

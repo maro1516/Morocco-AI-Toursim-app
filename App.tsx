@@ -272,7 +272,7 @@ const App: React.FC = () => {
               <HiddenGemCard />
               <div className="grid gap-3 sm:grid-cols-2 items-start">
                 <DarijaCard />
-                <div className="rounded-2xl bg-white border border-slate-100 p-4 grid gap-2">
+                <div className="card grid gap-2">
                   <MoroccoClock />
                   <PassportStamps compact />
                 </div>

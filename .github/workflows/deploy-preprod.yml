@@ -68,11 +68,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:preprod
-      - name: Preprod hosting config (own site, never indexed)
+      # The CSP in firebase.json only allows the production Supabase project: without this rewrite every
+      # preprod API call (enxrdrnxymkzmdregfly) is blocked by the browser (MSJ-273).
+      - name: Preprod hosting config (own site, preprod Supabase in CSP, never indexed)
         run: |
           jq --arg site "$PP_SITE" '.hosting.site = $site
+            | .hosting.headers |= map(.headers |= map(if .key == "Content-Security-Policy"
+                then .value |= gsub("bdketbmewlhnjbdzlkhb"; "enxrdrnxymkzmdregfly") else . end))
             | .hosting.headers += [{"source":"**","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]' \
             firebase.json > firebase.preprod.json
+          grep -q enxrdrnxymkzmdregfly firebase.preprod.json || { echo "::error::CSP rewrite failed"; exit 1; }
+          if grep -q bdketbmewlhnjbdzlkhb firebase.preprod.json; then echo "::error::prod Supabase still in preprod CSP"; exit 1; fi
           printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
       - name: Deploy to Firebase Hosting (preprod site)
         env:
@@ -81,6 +87,13 @@ jobs:
           [ -n "$SA" ] || { echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is missing"; exit 1; }
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          # MSJ-273: every deploy failed with "404 sites/moroccoaitour-pp" because the Hosting site was never
+          # created in the project. Create it when missing (Spark allows several sites per project).
+          if ! npx --yes firebase-tools@13 hosting:sites:get "$PP_SITE" --project gen-lang-client-0843107815 --non-interactive >/dev/null 2>&1; then
+            echo "Hosting site $PP_SITE missing: creating it"
+            npx --yes firebase-tools@13 hosting:sites:create "$PP_SITE" --project gen-lang-client-0843107815 --non-interactive \
+              || { echo "::error::Could not create Hosting site $PP_SITE. Create it in Firebase console > Hosting > Add another site (MSJ-273)."; exit 1; }
+          fi
           npx --yes firebase-tools@13 deploy --only hosting --config firebase.preprod.json \
             --project gen-lang-client-0843107815 --non-interactive
           rm -f "$RUNNER_TEMP/sa.json"

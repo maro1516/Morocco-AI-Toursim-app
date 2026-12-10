@@ -8,6 +8,7 @@ import {
 import type { UserRole } from '../types';
 import type { Key } from './i18n';
 import { featureAllowed, featureOn } from '../config/features';
+import accessPolicy from '../iac/access/policy.json';
 
 /** `label` is the English text (tests, analytics); `key` is what the UI shows, translated. */
 export interface NavItem { id: string; label: string; key: Key; icon: LucideIcon }
@@ -55,8 +56,11 @@ const BUSINESS: NavItem[] = [
   { id: 'flight', label: 'Flight status', key: 'nav.flight', icon: Plane },
 ];
 
-const BUSINESS_ROLES: UserRole[] = ['admin', 'employee', 'finance_manager', 'travel_manager'];
-const MANAGEMENT_ROLES: UserRole[] = ['admin', 'artisan', 'hotel_manager', 'trip_planner', 'agency_manager', 'travel_manager'];
+// MSJ-366: who opens the role-gated screens comes from the access policy (iac/access/policy.json).
+// `npm run access:check` keeps the tabs listed there equal to the ones below.
+export const BUSINESS_ROLES = accessPolicy.screens.business.roles as UserRole[];
+export const MANAGEMENT_ROLES = accessPolicy.screens.management_console.roles as UserRole[];
+export const BUSINESS_TABS: readonly string[] = BUSINESS.map((i) => i.id);
 
 /**
  * Secondary navigation ("More" on desktop, the phone menu after the primary items).

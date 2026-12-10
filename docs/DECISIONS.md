@@ -118,6 +118,21 @@ step (finance approves), and nothing in the app could approve or reject it.
 - **Consequences:** two free projects is the Free-plan limit; preprod pauses after a week idle (wakes on use).
   Production migrations stay a deliberate owner step. See docs/ENVIRONMENTS.md.
 
+
+## ADR-014 Access policy as code on Supabase; PR #71 (Django) not resumed (MSJ-366) — accepted 2026-12-07
+- **Context:** PR #71 codified access for the retired stack (Django `sync_access`, `server.ts`, Firestore) and was
+  merged into the old `main` line, where the Django backend cannot start (no `urls.py`, no migrations). ADR-001
+  makes Supabase the only backend; roles and IAM already live in Postgres (migrations 030, 033, 050).
+- **Decision:** `iac/access/policy.json` is the single source for roles, IAM permissions, the role → permission
+  map and the role-gated screens (read by `services/navigation.ts`). `scripts/access-policy.mjs` validates it
+  against `public.app_role`, the migrations and the client, and generates `iac/access/generated/apply.sql`
+  (idempotent rebuild) and `drift.sql` (read-only diff). No e-mail in the file: admins stay in
+  `private.iam_admin_allowlist`. CI runs `npm run access:check` and the SQL test `access_policy_msj366_test.sql`.
+- **Consequences:** the IAM screen can still change the role map in a database; `drift.sql` shows it and
+  `apply.sql` puts the policy back. Running `apply.sql` in production is an owner step (MSJ-368 process).
+  PR #71's code is not ported.
+
+
 ## ADR-015 Hosting moves from Firebase Hosting to Vercel, Git-linked to GitHub (MSJ-451) — accepted 2026-12-08
 Supersedes the hosting half of ADR-009. Owner's decision (2026-12-08): GitHub keeps the code, PRs and reviews; Vercel builds
 and deploys every push on its own builders, so deploys no longer depend on GitHub Actions minutes (billing block of 2026-12-07).

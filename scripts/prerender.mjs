@@ -328,7 +328,7 @@ for (const c of cities) {
     body: `${crumbs(trail)}
 <h1>${esc(c.name)} travel guide</h1>
 ${SENSES[c.name]?.en ? `<p class="seo-sense"><em>${esc(SENSES[c.name].en)}</em></p>` : ''}
-<img src="${esc(commonsDirect(c.image, 960))}" fetchpriority="high" alt="${esc(`${c.name}, Morocco`)}" width="960" height="540" class="seo-hero" />
+<img src="${esc(commonsDirect(c.image, 960))}" srcset="${[500, 960].map((w) => `${esc(commonsDirect(c.image, w))} ${w}w`).join(', ')}" sizes="(min-width: 768px) 960px, 100vw" fetchpriority="high" alt="${esc(`${c.name}, Morocco`)}" width="960" height="540" class="seo-hero" />
 <p class="seo-meta">${esc(c.region)} · ${esc(c.category ?? '')}${c.unesco ? ' · UNESCO World Heritage' : ''}${c.budget ? ` · Budget: ${esc(c.budget)}` : ''}</p>
 ${planCta}
 <p>${esc(c.description)}</p>
@@ -365,7 +365,7 @@ for (const g of guides) {
     body: `${crumbs(trail)}
 <h1>${esc(g.title)}</h1>
 <p class="seo-byline">By ${g.author?.name ? esc(g.author.name) : `the ${BRAND} team`} · Updated <time datetime="${g.dateModified}">${new Date(g.dateModified + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>
-<img src="${esc(commonsDirect(g.image, 1280))}" fetchpriority="high" alt="${esc(g.title)}" width="1200" height="675" class="seo-hero" />
+<img src="${esc(commonsDirect(g.image, 1280))}" srcset="${[500, 960, 1280].map((w) => `${esc(commonsDirect(g.image, w))} ${w}w`).join(', ')}" sizes="(min-width: 768px) 960px, 100vw" fetchpriority="high" alt="${esc(g.title)}" width="1200" height="675" class="seo-hero" />
 <p>${esc(g.intro)}</p>
 ${g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${md(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((l) => `<li>${md(l)}</li>`).join('')}</ul>` : ''}`).join('')}
 ${city ? `<p>Destination page: <a href="/destinations/${g.city}">${esc(city.name)} travel guide</a>.</p>` : ''}

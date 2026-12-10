@@ -42,7 +42,13 @@ async function scan(page, label, context = 'document') {
   a11y.push({ page: label, violations: res });
 }
 
-const go = (page, path) => page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45_000 }).catch(() => {});
+// MSJ-435: the built page loads the app 600 ms after the window load event (or on the first tap, key or scroll), so wait
+// for the app to say it is running (html[data-app=mounted], set by index.tsx), then for the network to settle.
+const go = async (page, path) => {
+  await page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45_000 }).catch(() => {});
+  await page.waitForSelector('html[data-app="mounted"]', { state: 'attached', timeout: 20_000 }).catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+};
 const expectVisible = async (locator, what, timeout = 10_000) => {
   await locator.first().waitFor({ state: 'visible', timeout }).catch(() => { throw new Error(`not visible: ${what}`); });
 };

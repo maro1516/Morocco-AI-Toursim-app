@@ -43,7 +43,7 @@ function textWords(html) {
 
 function pathOf(file) {
   let r = '/' + relative(DIST, file).replace(/\\/g, '/');
-  r = r.replace(/index\.html$/, '').replace(/\.html$/, '');
+  r = r.replace(/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '');
   return r === '' ? '/' : r;
 }
 
@@ -86,7 +86,9 @@ for (const file of files) {
     }
   }
   const hrefs = [...html.matchAll(/<a[^>]+href="(\/[^"#?]*)/gi)].map((m) => m[1].replace(/\/$/, '') || '/');
-  const broken = [...new Set(hrefs.filter((h) => !known.has(h) && !/\.(png|jpg|svg|webmanifest|xml|txt|pdf)$/.test(h)))];
+  // MSJ-444: /fr/... and /es/... are the same app screens as the English route, in another language.
+  const isKnown = (h) => known.has(h) || known.has(h.replace(/^\/(fr|es)(?=\/|$)/, '') || '/');
+  const broken = [...new Set(hrefs.filter((h) => !isKnown(h) && !/\.(png|jpg|svg|webmanifest|xml|txt|pdf)$/.test(h)))];
   pages.push({
     path: pathOf(file),
     indexable: !robots.includes('noindex'),
@@ -116,7 +118,7 @@ for (const p of pages) {
       add('warn', p.path, `description length ${p.description.length} (aim 70-160)`);
     if (p.titleLen < 20 || p.titleLen > 65) add('warn', p.path, `title length ${p.titleLen} (aim 20-65)`);
     if (!p.canonical) add('error', p.path, 'no canonical');
-    else if (p.canonical !== ORIGIN + (p.path === '/' ? '/' : p.path)) add('warn', p.path, `canonical ${p.canonical}`);
+    else if (p.canonical !== ORIGIN + (p.path === '/' ? '/' : p.path) && p.canonical !== ORIGIN + p.path + '/') add('warn', p.path, `canonical ${p.canonical}`); // MSJ-444: /fr/ and /es/ keep their slash
     if (p.ldTypes.length === 0) add('warn', p.path, 'no structured data');
     if (p.ldUnverified) add('error', p.path, 'structured data carries a price, offer, rating or review that no partner confirmed [MSJ-442]');
     titles.set(p.title, [...(titles.get(p.title) || []), p.path]);

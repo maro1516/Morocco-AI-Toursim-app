@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, Link as LinkIcon } from 'lucide-react';
-import { getStoredLang, LANGS, setStoredLang } from '../services/bookingRequest';
+import { getStoredLang, LANGS, setStoredLang, RequestLang, copyLang } from '../services/bookingRequest';
 import type { Lang } from '../services/experienceTaxonomy';
 import { MY_BOOKINGS_COPY } from '../services/myBookings';
 import {
@@ -13,7 +13,7 @@ import {
 //   no token  admin console: requests waiting for an answer, copy a host link or answer directly (server checks admin).
 export const HostReviewPage: React.FC = () => {
   const [params] = useState(() => parseHostReviewParams(window.location.pathname, window.location.search));
-  const [lang, setLang] = useState<Lang>(getStoredLang);
+  const [lang, setLang] = useState<RequestLang>(getStoredLang);
   const [view, setView] = useState<HostView | null>(null);
   const [by, setBy] = useState<{ token?: string; ref?: string }>({ token: params.token });
   const [pending, setPending] = useState<PendingRow[] | null>(null);
@@ -24,8 +24,8 @@ export const HostReviewPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [shownLink, setShownLink] = useState<{ ref: string; link: string } | null>(null);
-  const c = LIFECYCLE_COPY[lang].host;
-  const statusLabel = MY_BOOKINGS_COPY[lang].status;
+  const c = LIFECYCLE_COPY[copyLang(lang)].host;
+  const statusLabel = MY_BOOKINGS_COPY[copyLang(lang)].status;
 
   const loadOne = async (target: { token?: string; ref?: string }) => {
     setState('loading'); setError(null); setAnswer({}); setAction('approve');
@@ -46,7 +46,7 @@ export const HostReviewPage: React.FC = () => {
   }, []);
 
   if (!params.open) return null;
-  const changeLang = (l: Lang) => { setLang(l); setStoredLang(l); };
+  const changeLang = (l: RequestLang) => { setLang(l); setStoredLang(l); };
   const close = () => { window.location.href = '/'; };
 
   const send = async (e: React.FormEvent) => {
@@ -81,11 +81,11 @@ export const HostReviewPage: React.FC = () => {
                   className={`rounded-full px-2 py-1 text-[10px] font-bold ${lang === l.id ? 'bg-gold text-white' : 'text-slate-500'}`}>{l.label}</button>
               ))}
             </div>
-            <button type="button" onClick={close} aria-label={MY_BOOKINGS_COPY[lang].close} className="p-2 text-slate-500"><X className="w-5 h-5" /></button>
+            <button type="button" onClick={close} aria-label={MY_BOOKINGS_COPY[copyLang(lang)].close} className="p-2 text-slate-500"><X className="w-5 h-5" /></button>
           </div>
         </div>
 
-        {state === 'loading' && <p className="text-sm text-slate-500">{LIFECYCLE_COPY[lang].working}</p>}
+        {state === 'loading' && <p className="text-sm text-slate-500">{LIFECYCLE_COPY[copyLang(lang)].working}</p>}
         {state === 'bad' && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{c.badLink}</p>}
         {state === 'adminOnly' && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{c.adminOnly}</p>}
         {state === 'done' && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{c.done}</p>}

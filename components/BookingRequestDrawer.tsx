@@ -3,8 +3,7 @@ import { X, ShieldCheck, CheckCircle, Link as LinkIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookingRequestForm, BookingRequestSource, OPEN_BOOKING_REQUEST_EVENT, REQUEST_COPY, LANGS, RequestErrors,
-  BookingRequestRecord, SendChannel, bookingRequestMailto, emptyForm, getStoredLang, requestItems, setStoredLang, sendBookingRequest, validateRequest, requestButtonLabel,
-} from '../services/bookingRequest';
+  BookingRequestRecord, SendChannel, bookingRequestMailto, emptyForm, getStoredLang, requestItems, setStoredLang, sendBookingRequest, validateRequest, requestButtonLabel, RequestLang } from '../services/bookingRequest';
 import { Lang } from '../services/experienceTaxonomy';
 import { readTripDraft } from '../services/tripDraft';
 import { buildMagicLink, openMyBookings } from '../services/myBookings';
@@ -12,7 +11,7 @@ import { buildMagicLink, openMyBookings } from '../services/myBookings';
 // Zero-payment request slide-over (MSJ-419). Only dates, guests, notes and contact details: no account, no card.
 export const BookingRequestDrawer: React.FC = () => {
   const [source, setSource] = useState<BookingRequestSource | null>(null);
-  const [lang, setLang] = useState<Lang>(getStoredLang);
+  const [lang, setLang] = useState<RequestLang>(getStoredLang);
   const [form, setForm] = useState<BookingRequestForm>(emptyForm);
   const [errors, setErrors] = useState<RequestErrors>({});
   const [sent, setSent] = useState<{ record: BookingRequestRecord; channel: SendChannel } | null>(null);
@@ -38,7 +37,7 @@ export const BookingRequestDrawer: React.FC = () => {
   const c = REQUEST_COPY[lang];
   const close = () => setSource(null);
   const set = <K extends keyof BookingRequestForm>(k: K, v: BookingRequestForm[K]) => setForm(f => ({ ...f, [k]: v }));
-  const changeLang = (l: Lang) => { setLang(l); setStoredLang(l); };
+  const changeLang = (l: RequestLang) => { setLang(l); setStoredLang(l); };
 
   // MSJ-411: the request goes to the server first; e-mail hand-off only when the server table is not live yet.
   const submit = async (e: React.FormEvent) => {

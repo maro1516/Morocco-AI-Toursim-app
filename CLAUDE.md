@@ -32,6 +32,14 @@ Goal: TRL9, i.e. proven with paying customers in production. One sprint = one TR
 - `supabase/migrations/` schema. Never edit an applied migration; add a new one.
 - `.claude/agents/`   personas. `.claude/commands/` run commands.
 
+## Reading code (Graphify)
+- Code structure questions (definitions, callers, impact, tests, file deps): use Graphify
+  first (`graphify_find`, `graphify_callers`, `graphify_impact` with `include_risk=true`,
+  `graphify_tests_for`, `graphify_file_neighbors`, `query_graph`), before grep or whole files.
+- Then read only the relevant line ranges, not whole files.
+- Compare the result's `commitSha` with `git rev-parse HEAD`; if they differ, read the
+  current file for anything changed since (`git diff --name-only <sha> HEAD`).
+
 ## Commands
 - `npm ci` · `npm run dev` · `npx tsc --noEmit` · `npx vitest run` · `npm run build`
 - `/next-task [persona]` · `/sprint <n>` · `/gate-check <n>` · `/handoff` · `/ops-check`

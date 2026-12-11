@@ -18,6 +18,7 @@ import { Search } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 import { MoroccoClock } from './MoroccoClock';
 import { senseFor } from '../services/senses';
+import { cityDisplayName } from '../services/cityNames';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { openAssistant } from '../services/assistant';
 import { useFlowI18n } from '../services/i18nFlow';
@@ -307,7 +308,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                     <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-gold" aria-hidden="true" />
                     <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest truncate">{city.category}</span>
                   </div>
-                  <h3 className="text-lg md:text-2xl font-bold font-serif leading-tight">{city.name}</h3>
+                  <h3 className="text-lg md:text-2xl font-bold font-serif leading-tight">{cityDisplayName(city.name, lang)}</h3>
                   {/* MSJ-246: one sensory line per destination. */}
                   {senseFor(city.name, lang) && <p className="hidden md:block mt-1 text-sm text-white/90 max-w-xs line-clamp-2">{senseFor(city.name, lang)}</p>}
                 </div>
@@ -409,7 +410,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <X className="w-5 h-5 md:w-6 md:h-6" />
                 </button>
                 <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 text-white">
-                  <h3 className="text-3xl md:text-4xl font-serif font-bold mb-2">{selectedCity.name}</h3>
+                  <h3 className="text-3xl md:text-4xl font-serif font-bold mb-2">{cityDisplayName(selectedCity.name, lang)}</h3>
                   {senseFor(selectedCity.name, lang) && <p className="text-lg text-white/95 italic mb-2 max-w-2xl">{senseFor(selectedCity.name, lang)}</p>}
                   {/* MSJ-247: Morocco is one time zone, so the city's local time is Morocco time. */}
                   <MoroccoClock className="!text-white/90 [&_strong]:!text-white [&_svg]:!text-white/80 mb-2" />

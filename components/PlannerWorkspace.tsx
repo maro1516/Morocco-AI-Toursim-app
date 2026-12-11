@@ -13,6 +13,7 @@ import { setRoadmapState } from '../hooks/useRoadmap';
 import { openAssistant } from '../services/assistant';
 import { guidePlan } from '../services/guidePlans';
 import { GUIDES } from './GuidePage';
+import { ShareButton } from './molecules/ShareButton';
 
 const ItineraryGenerator = lazy(() => import('./ItineraryGenerator').then((m) => ({ default: m.ItineraryGenerator })));
 const TourBuilder = lazy(() => import('./TourBuilder').then((m) => ({ default: m.TourBuilder })));
@@ -87,6 +88,11 @@ export const PlannerWorkspace: React.FC<Props> = ({ roadmap, onUpdateRoadmap, on
               </span>
             )) : <span className="text-sm text-slate-600">{ft('planner.noCities')}</span>}
           </div>
+          {/* MSJ-203: the route as a public link (/planner?cities=…) that opens the same cities for whoever gets it. */}
+          {tripCities.length > 0 && (
+            <ShareButton path={`/planner?cities=${tripCities.map((c) => citySlug(c)).join(',')}`} label="share.route"
+              title={tripCities.map((c) => c.name).join(', ')} />
+          )}
           {guide && start.plan && (
             <p role="status" className="text-sm text-cedar font-semibold">
               {ft('planner.fromGuide', { title: guide.title, cities: tripCities.filter((c) => start.ids.includes(c.id)).map((c) => c.name).join(', '), n: start.plan.days })}

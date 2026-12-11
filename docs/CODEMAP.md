@@ -15,7 +15,9 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/CityCard.tsx` | City card with AI insights; highlight badges space-separated for text extraction (MSJ-438) | 224 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI; dead "Manage Event" removed (MSJ-385) | 161 |
 | `components/Dashboard.tsx` | Traveller dashboard on real Supabase data; favourite cities link to /destinations/<slug> (MSJ-386) | 578 |
-| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar` | 640 |
+| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar`; MSJ-203: ShareButton on the city page, og:image = city photo | 640 |
+| `components/GuidePage.tsx` | One travel guide (same text as /guides/<slug>) + guides index; MSJ-415 load-into-planner; MSJ-203: ShareButton and an article social card with the guide photo | 109 |
+| `components/ProfilePage.tsx` | Traveller profile and settings form, explorer rank/quests/share, account data; MSJ-203: OfficialAccounts row (empty until handles are given) | 172 |
 | `components/molecules/CityFilterBar.tsx` | MSJ-307: type chips + region picker with faceted counts, clear; controlled (`services/cityFilters.ts`), reused by MSJ-209 | 70 |
 | `components/molecules/TripBar.tsx` | MSJ-307: sticky "Your trip: n cities · See route" bar, hidden when the trip is empty; fires `mat:tripbar` so the assistant button folds (MSJ-309) | 38 |
 | `components/atoms/Logo.tsx` | MSJ-310: the one logo lockup (header `<Logo />`, footer `<Logo size="sm" />`) | 20 |
@@ -23,7 +25,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/cityFilters.ts` | MSJ-307: `typeOf` (category → imperial/historic/desert/coast/mountain), `applyPlaceFilters`, `placeFilterCounts`, `FIRST_PAGE` | 55 |
 | `components/EcoTour.tsx` | EcoTour UI; dead "Calculate Emissions" removed (MSJ-385) | 167 |
 | `components/FlightStatus.tsx` | FlightStatus UI | 264 |
-| `components/Footer.tsx` | Footer links, legal row, About and Host-a-stall modals (honest copy, i18n EN/FR/AR, MSJ-205), feedback dialog | 330 |
+| `components/Footer.tsx` | Footer links, legal row, About and Host-a-stall modals (honest copy, i18n EN/FR/AR, MSJ-205), feedback dialog; MSJ-203: OfficialAccounts row (renders nothing until data/social.json lists the handles) | 330 |
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
@@ -116,6 +118,9 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/CreditsPage.tsx` | /credits: photo authors and licences (MSJ-158) | 33 |
 | `components/atoms/PhotoCredit.tsx` | Caption under a photo (never an overlay) | 29 |
 | `components/atoms/LegalIdentity.tsx` | Legal identity block from config/legal.ts (empty until MSJ-129) | 6 |
+| `components/atoms/OfficialAccounts.tsx` | MSJ-203: "Follow us" links to the official accounts; null while the list is empty; used in Footer and ProfilePage | 22 |
+| `components/molecules/ShareButton.tsx` | MSJ-203: `shareLink` (Web Share API → clipboard → failed) + ShareButton (44px, labelled "Share: <title>", always-mounted status, manual-copy box on failure); shares only public paths via shareUrl; tests `test/shareButton.test.tsx` | 82 |
+| `scripts/social-card.mjs` | MSJ-203: social card rules (SOCIAL_KEYS, socialProblems, PAGE_TYPES) for seo-audit; tests `test/socialCard.test.ts` | 37 |
 | `components/organisms/DestinationMap.tsx` | Lazy destination map: place, landmarks, nearest destinations; "nearby" only within 250 km, else 3 closest (MSJ-167, MSJ-280) | 84 |
 | `components/organisms/ExploreMap.tsx` | Interactive map (MSJ-250..256): ask, filters, surprise, route, guide card; starter chips + When/who sheet (MSJ-258); MSJ-307 props `placeFilters`, `hideCityList`, `onListChange`; `#trip-route` anchor; link to /map (MSJ-209) | 290 |
 | `components/ExploreMapPage.tsx` | MSJ-209: /map page. Map + list of the same places (list = text alternative), kind/region filters with counts, linked selection, list follows the map, clusters, rule-based suggestions (AI label only when AI on), add the city to the trip | 230 |
@@ -128,6 +133,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/InstallAppBanner.tsx` | Install banner, only from the 2nd visit (MSJ-171) | 69 |
 | `components/LegalPage.tsx` | Privacy/terms renderer for data/legal.json (tables, draft badge) | 71 |
 | `config/legal.ts` | Typed legal entity fields (data/legal-entity.json) | 27 |
+| `config/social.ts` | MSJ-203: SITE_URL, shareUrl(path), DEFAULT_SHARE_IMAGE, PAGE_SHARE_IMAGES, OFFICIAL_ACCOUNTS (https only) from data/social.json; accounts empty until the owner gives the handles | 30 |
+| `data/social.json` | MSJ-203: default and per-screen card photos (Commons links) + `accounts` (empty: never invent handles); read by config/social.ts and prerender | 7 |
 | `data/site.json` | Brand name, site URL (single source for titles) | 6 |
 | `data/sahara.json` | Sahara mode content (pre-rendered and in-app) | 43 |
 | `data/legal-entity.json` | Company identity, empty until MSJ-129 | 10 |
@@ -141,7 +148,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
 | `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR; on-site estimate only from a partner-confirmed price (MSJ-297) | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
-| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer, `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
+| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer, `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded; MSJ-203: per-page social card (og:type website/article for guides, og:image(+alt), twitter:title/description/image) from the page photo, else data/social.json pageImages/defaultImage; static "Follow us" row and Organization sameAs only when data/social.json has accounts | 470 |
 | `scripts/vercel-build.mjs` | Vercel buildCommand: branch master -> `npm run build`, other branches `build:preprod` + robots Disallow (MSJ-451) | 15 |
 | `scripts/vercel-config.mjs` | Writes/checks vercel.json from firebase.json (glob map, prod vs non-prod CSP by host) (MSJ-451) | 80 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
@@ -184,7 +191,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261203000024_vat_report.sql` | `vat_rules` (CGI 2026 rates and art. 106 exclusions), `expenses.supplier_ice`, view `vat_lines` (MSJ-34) | 70 |
 | `supabase/tests/shim.sql` · `run-local.sh` | Replay all migrations on local Postgres 16 and run SQL suites (`sudo -u postgres bash supabase/tests/run-local.sh <test.sql>`) | 90 |
 | `supabase/tests/vat_msj34_test.sql` | VAT rules and view: 17 checks (rates, art. 106, ICE, isolation) | 90 |
-| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210); MSJ-444: /fr/ and /es/ links resolve to their English route, slash canonicals allowed + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
+| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210); MSJ-444: /fr/ and /es/ links resolve to their English route, slash canonicals allowed + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI; MSJ-203: social card on every page and on the 6 shared page types (rules in scripts/social-card.mjs) | 162 |
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
 | `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods + 4 youth moods (YOUTH_MOODS) (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
@@ -331,7 +338,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/catalog.ts` | MSJ-413/414: one Experiences & Riads catalogue (riads, treks, food, events from constants + activities from data/morocco.json), category/city filter, `?category=&city=` query | 105 |
 | `services/guidePlans.ts` | MSJ-415: cities and days behind each travel guide, read from data/guides.json `plan` (MSJ-442), for "Load This Itinerary Into Trip Planner" (`?guide=<slug>`) | 13 |
 | `components/ExperiencesHub.tsx` | MSJ-413/414: /experiences page, category pills + city picker kept in the URL, trip-context banner with "Show All Morocco" | 120 |
-| `components/PlannerWorkspace.tsx` | MSJ-415: /planner (also /trip-planner, /tour-builder) with two tabs, Travel Advisor (ItineraryGenerator) and Day-by-Day Builder (TourBuilder); header lists the trip's cities; ?guide= / ?cities= / ?mode=builder | 125 |
+| `components/PlannerWorkspace.tsx` | MSJ-415: /planner (also /trip-planner, /tour-builder) with two tabs, Travel Advisor (ItineraryGenerator) and Day-by-Day Builder (TourBuilder); header lists the trip's cities; ?guide= / ?cities= / ?mode=builder; MSJ-203: "Share this route" (public /planner?cities=… link) when the trip has cities | 125 |
 | `supabase/migrations/20261207000055_harden_security_definer.sql` | MSJ-371 follow-up: no default EXECUTE for PUBLIC/anon on new public functions, anon revoked on signed-in RPCs, find_duplicate_invoices hides colleagues' invoice details, submit_booking_request payload + global rate caps, COMMENT on the 6 public-by-design RPCs (applied in prod, 2026-12-08 check) | 150 |
 | `supabase/tests/security_definer_msj371_test.sql` | Checks for 055: anon grants, default privileges, guest caps, duplicate masking (14 checks) | 85 |
 | `iac/access/policy.json` | MSJ-366: access policy as code (roles, IAM permissions, role → permission map, role-gated screens); no e-mail | - |
@@ -340,4 +347,4 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/accessPolicy.test.ts` · `supabase/tests/access_policy_msj366_test.sql` | MSJ-366: policy rules + parity (vitest); drift detected and repaired by apply.sql, idempotent (SQL 5/5) | 160 |
 | `docs/runbooks/access-policy.md` | MSJ-366: change, check and rebuild access; last production drift check | - |
 | `data/guides.json` | The 4 travel guides (EN): /guides/<slug> pre-render + GuidePage; MSJ-446 added "How Morocco AI Tours Work"; `plan` (cities, days) feeds the planner and TouristTrip; optional `author` (MSJ-443) | 4 |
-| `hooks/useDocumentMeta.ts` | Title, description, canonical and og:title/description/url follow the screen | 16 |
+| `hooks/useDocumentMeta.ts` | Title, description, canonical, Open Graph and Twitter card (title, description, url, type, image via commonsThumb 1280) follow the screen; tags created when missing (MSJ-203) | 43 |

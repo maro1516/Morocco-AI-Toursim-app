@@ -66,6 +66,7 @@ import { PHOTOS } from './data/photos';
 import { parsePath, pathFor } from './services/route';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
+import { PAGE_SHARE_IMAGES } from './config/social';
 import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
 import { citySlug } from './services/slug';
@@ -162,7 +163,7 @@ const App: React.FC = () => {
   }, []);
 
   const meta = TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
-  useDocumentMeta(meta.title, meta.description, pathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab));
+  useDocumentMeta(meta.title, meta.description, pathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab), { image: PAGE_SHARE_IMAGES[`/${activeTab}`] });
 
   useEffect(installErrorReporting, []);
   useEffect(() => {

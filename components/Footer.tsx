@@ -4,6 +4,7 @@ import { useI18n, aiKey, type Key } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import { LEGAL } from '../config/legal';
 import { LegalIdentity } from './atoms/LegalIdentity';
+import { OfficialAccounts } from './atoms/OfficialAccounts';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Shield, Landmark, Check, Sparkles } from 'lucide-react';
@@ -114,6 +115,8 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
         <div>
         <LegalIdentity className="mb-1" />
         <p>© 2026 Morocco AI Tour. {t('footer.photosPrefix')} <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold">{COMMONS}</a> {t('footer.photosSuffix')}</p>
+        {/* MSJ-203: official accounts; nothing renders until the owner gives the handles (data/social.json). */}
+        <OfficialAccounts className="mt-2" />
         </div>
         <div className="flex flex-wrap justify-center gap-x-5 gap-y-1">
           <a href="/credits" onClick={(e) => { e.preventDefault(); setActiveTab('credits'); window.scrollTo(0, 0); }} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.credits')}</a>

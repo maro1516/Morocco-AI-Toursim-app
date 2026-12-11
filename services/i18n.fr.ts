@@ -649,6 +649,15 @@ const fr: Dict = {
   'guides.read': 'Lire le guide',
   'guides.breadcrumb': 'Fil d\'Ariane',
   'dash.cancel.message': 'Votre demande pour {item} sera annulée. Le prestataire ne l\'a pas encore confirmée : c\'est gratuit.',
+  // MSJ-203: share links and the official accounts row.
+  'share.button': 'Partager',
+  'share.route': 'Partager cet itinéraire',
+  'share.aria': '{label} : {title}',
+  'share.shared': 'Partagé.',
+  'share.copied': 'Lien copié. Collez-le dans un message ou une publication.',
+  'share.failed': 'Cet appareil n\'a pas pu partager ni copier le lien. Copiez-le depuis le champ ci-dessous.',
+  'share.linkLabel': 'Lien à partager',
+  'social.follow': 'Suivez-nous',
 };
 
 export default fr;

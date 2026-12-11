@@ -649,6 +649,15 @@ const ar: Dict = {
   'guides.read': 'اقرأ الدليل',
   'guides.breadcrumb': 'مسار التنقل',
   'dash.cancel.message': 'سيُلغى طلبك لـ {item}. لم يؤكّده المزوّد بعد، لذا فالإلغاء مجاني.',
+  // MSJ-203: share links and the official accounts row.
+  'share.button': 'مشاركة',
+  'share.route': 'مشاركة هذا المسار',
+  'share.aria': '{label}: {title}',
+  'share.shared': 'تمت المشاركة.',
+  'share.copied': 'تم نسخ الرابط. الصقه في رسالة أو منشور.',
+  'share.failed': 'تعذّر على هذا الجهاز مشاركة الرابط أو نسخه. انسخه من الحقل أدناه.',
+  'share.linkLabel': 'الرابط للمشاركة',
+  'social.follow': 'تابعونا',
 };
 
 export default ar;

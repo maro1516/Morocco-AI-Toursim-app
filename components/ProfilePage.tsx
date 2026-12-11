@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { OfficialAccounts } from './atoms/OfficialAccounts';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { removeAvatar, updateProfile, uploadAvatar } from '../services/session';
@@ -164,6 +165,8 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
       </form>
 
       <AccountData />
+      {/* MSJ-203: our official accounts, once the owner gives them (renders nothing while data/social.json is empty). */}
+      <OfficialAccounts className="text-sm text-slate-600" />
     </div>
   );
 };

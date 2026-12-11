@@ -3,6 +3,7 @@ import { X, CheckCircle, Link as LinkIcon } from 'lucide-react';
 import { readBookingRequests, getStoredLang, copyLang, RequestLang, BookingRequestRecord, writeBookingRecords } from '../services/bookingRequest';
 import { Lang } from '../services/experienceTaxonomy';
 import { BookingLifecycleCard } from './BookingLifecycleCard';
+import { CryptoPayButton } from './CryptoPayButton';
 import {
   OPEN_MY_BOOKINGS_EVENT, BOOKING_REQUESTS_CHANGED_EVENT, MY_BOOKINGS_COPY, stepsFor, estimateOnSite,
   buildMagicLink, parseMyBookingsParams, verifyToken, fetchServerStatuses,
@@ -118,6 +119,7 @@ export const MyBookingsDrawer: React.FC = () => {
                 <p className="text-[11px] text-slate-500 mt-1">{c.payOnSite}</p>
 
                 {r.token && <BookingLifecycleCard record={r} lang={copyLang(lang)} onChanged={() => refreshRef.current()} />}
+                {r.token && <CryptoPayButton token={r.token} refId={r.id} lang={copyLang(lang)} />}
 
                 <button type="button" onClick={() => copyLink(r.id, r.token)} className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-gold hover:underline">
                   <LinkIcon className="w-3.5 h-3.5" />{copiedId === r.id ? c.copied : c.copyLink}

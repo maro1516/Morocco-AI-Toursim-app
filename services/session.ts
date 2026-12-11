@@ -10,7 +10,7 @@ type Listener = (user: User | null) => void;
 // Highest privilege first: decides the default view after sign-in.
 const ROLE_PRIORITY: UserRole[] = [
   'super_admin', 'admin', 'agency_manager', 'finance_manager', 'travel_manager', 'hotel_manager',
-  'trip_planner', 'artisan', 'editor', 'employee', 'viewer', 'user',
+  'chauffeur', 'trip_planner', 'artisan', 'editor', 'employee', 'viewer', 'user',
 ];
 
 let currentUser: User | null = null;

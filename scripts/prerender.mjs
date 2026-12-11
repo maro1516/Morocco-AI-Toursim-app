@@ -159,6 +159,7 @@ const guideAuthor = (g) => g.author?.name ? { '@type': 'Person', name: g.author.
 const tripLd = (g) => g.plan ? { '@type': 'TouristTrip', name: g.title, description: `${g.plan.days} days: ${g.plan.cities.map((x) => bySlug.get(x)?.name ?? x).join(', ')}. ${g.description}`, url: `${SITE}/guides/${g.slug}`, provider: { '@id': `${SITE}/#org` },
   itinerary: { '@type': 'ItemList', numberOfItems: g.plan.cities.length, itemListElement: g.plan.cities.map((slug, i) => { const c = bySlug.get(slug); return { '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristDestination', name: c?.name ?? slug, url: `${SITE}/destinations/${slug}` } }; }) } } : null;
 
+const COPY_IN_SCRIPT = new Set(['/', '/destinations', '/guides', '/planner', '/sahara', '/fr/', '/es/', '/credits', '/404']);
 /** Content files each page is built from (the sitemap's lastmod comes from their last change). */
 function sourcesFor(url, extra) {
   const base = url === '/' ? ['data/morocco.json', 'data/guides.json', 'data/destination_notes.json']
@@ -167,7 +168,10 @@ function sourcesFor(url, extra) {
     : url === '/privacy' || url === '/terms' ? ['data/legal.json']
     : url === '/faq' ? ['data/faq.json']
     : url === '/sahara' ? ['data/sahara.json'] : [];
-  return [...new Set([...base, ...extra, 'scripts/prerender.mjs'])];
+  // SEO-03: listing this script for every page gave all sitemap URLs the same lastmod (any template change bumped
+  // all of them), so search engines learn to ignore it. Destination and guide pages, legal pages, the FAQ and Sahara
+  // mode take their text from data files; only pages whose copy is written here also count the script.
+  return [...new Set([...base, ...extra, ...(COPY_IN_SCRIPT.has(url) ? ['scripts/prerender.mjs'] : [])])];
 }
 
 // MSJ-210: pick the first title variant that fits in 65 characters (else the shortest).
@@ -405,11 +409,15 @@ const LOCAL_HOME = [
     foot: {'destinations': 'Todos los destinos', 'guides': 'Guías de viaje', 'credits': 'Créditos de las fotos', 'contact': 'Contacto', 'privacyRequests': 'Solicitudes de privacidad', 'faq': 'Preguntas frecuentes', 'privacy': 'Política de privacidad', 'terms': 'Condiciones de uso', 'choices': 'Opciones de privacidad', 'photos': 'Fotos de los destinos: colaboradores de Wikimedia Commons. Mapas © colaboradores de OpenStreetMap.'},
   },
 ];
+const LOCAL_PAGES = new Set(['/']); // add a path here once its /fr/ and /es/ version is pre-rendered (MSJ-206)
 for (const L of LOCAL_HOME) {
   const H = L.hero;
-  const u = (path) => `${L.prefix}${path}`;
+  // SEO-01: link to the localised URL only when that page is pre-rendered in this language (today: the home).
+  // /fr/... and /es/... screens are app-only: Firebase serves them the English home HTML (lang="en", canonical "/"),
+  // so a crawler following these links found dozens of copies of the home page. Other pages link to the English page.
+  const u = (path) => (LOCAL_PAGES.has(path) ? `${L.prefix}${path}` : path);
   const chrome = {
-    nav: `<nav class="seo-nav" aria-label="${esc(L.nav.label)}"><a href="${L.prefix}/" class="seo-brand">Morocco AI Tour</a>
+    nav: `<nav class="seo-nav" aria-label="${esc(L.nav.label)}"><a href="${u('/')}" class="seo-brand">Morocco AI Tour</a>
 <a href="${u('/destinations')}">${esc(L.nav.destinations)}</a><a href="${u('/guides')}">${esc(L.nav.guides)}</a><a href="${u('/sahara')}">${esc(L.nav.sahara)}</a></nav>`,
     footer: `<footer class="seo-footer"><p><a href="${u('/destinations')}">${esc(L.foot.destinations)}</a> · <a href="${u('/guides')}">${esc(L.foot.guides)}</a></p>
 <p><a href="/credits">${esc(L.foot.credits)}</a> · <a href="mailto:support@moroccoaitour.com">${esc(L.foot.contact)}</a> · <a href="mailto:privacy@moroccoaitour.com">${esc(L.foot.privacyRequests)}</a> · <a href="${u('/faq')}">${esc(L.foot.faq)}</a> · <a href="${u('/privacy')}">${esc(L.foot.privacy)}</a> · <a href="${u('/terms')}">${esc(L.foot.terms)}</a> · <a href="/#privacy-choices">${esc(L.foot.choices)}</a> · ${esc(L.foot.photos)}</p>

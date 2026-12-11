@@ -16,7 +16,9 @@ describe('brand (MSJ-164)', () => {
     expect(manifest.short_name).toBe(BRAND);
   });
   it('titles end with "| Morocco AI Tour", the home title included', () => {
-    expect(HOME_TITLE).toBe('Morocco Trip Planner: Medinas, Riads and the Sahara | Morocco AI Tour');
+    expect(HOME_TITLE).toBe('Morocco Trip Planner: Medinas, Riads and Sahara | Morocco AI Tour');
+    // SEO-02: Google cuts titles past ~65 characters; the home title is the one that matters most.
+    expect(HOME_TITLE.length).toBeLessThanOrEqual(65);
     expect(pageTitle('FAQ')).toBe('FAQ | Morocco AI Tour');
     expect(read('index.html')).toContain(`<title>${HOME_TITLE}</title>`);
   });

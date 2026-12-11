@@ -2,6 +2,7 @@
 // Two tabs with a clear difference (Norman: conceptual model): the advisor suggests a whole itinerary
 // (ItineraryGenerator), the day-by-day builder lets the traveller order the cities (TourBuilder).
 // The header shows the trip's cities, so cities added on Destinations are already there (no blank screen).
+// With no cities saved, it shows the cities of the plan on screen instead of "No cities yet" above a plan.
 // ?guide=<slug> loads a travel guide's itinerary; ?cities=<slug,slug> adds those cities to the trip.
 import React, { Suspense, lazy, useState } from 'react';
 import { MessageCircle, MapPin, X } from 'lucide-react';
@@ -52,6 +53,8 @@ export const PlannerWorkspace: React.FC<Props> = ({ roadmap, onUpdateRoadmap, on
     return s;
   });
   const [mode, setMode] = useState<PlannerMode>(start.mode);
+  const [planCities, setPlanCities] = useState<string[]>([]);
+  const shownPlanCities = mode === 'advisor' ? planCities : [];
   const guide = start.plan ? GUIDES.find((g) => g.slug === start.plan!.guide) : undefined;
   const tripCities = roadmap.map((id) => cities.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => Boolean(c));
 
@@ -85,7 +88,16 @@ export const PlannerWorkspace: React.FC<Props> = ({ roadmap, onUpdateRoadmap, on
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </span>
-            )) : <span className="text-sm text-slate-600">{ft('planner.noCities')}</span>}
+            )) : shownPlanCities.length ? (
+              <>
+                {shownPlanCities.map((name) => (
+                  <span key={name} className="inline-flex items-center gap-1 rounded-full bg-ivoire border border-gold/30 px-3 min-h-[36px] text-sm font-semibold text-slate-800">
+                    <MapPin className="w-3.5 h-3.5 text-gold-deep" aria-hidden="true" /> {name}
+                  </span>
+                ))}
+                <span className="text-xs text-slate-600">{ft('planner.inPlan')}</span>
+              </>
+            ) : <span className="text-sm text-slate-600">{ft('planner.noCities')}</span>}
           </div>
           {guide && start.plan && (
             <p role="status" className="text-sm text-cedar font-semibold">
@@ -108,7 +120,7 @@ export const PlannerWorkspace: React.FC<Props> = ({ roadmap, onUpdateRoadmap, on
       <div role="tabpanel" id={`planner-panel-${mode}`} aria-labelledby={`planner-tab-${mode}`}>
         <Suspense fallback={<div className="min-h-[40vh]" />}>
           {mode === 'advisor'
-            ? <ItineraryGenerator roadmap={roadmap} onNavigateToSpend={onNavigateToSpend} onShowNotification={onShowNotification} />
+            ? <ItineraryGenerator roadmap={roadmap} onNavigateToSpend={onNavigateToSpend} onShowNotification={onShowNotification} onPlanCities={setPlanCities} />
             : <div className="max-w-7xl mx-auto px-4 md:px-6 py-8"><TourBuilder roadmap={roadmap} onUpdateRoadmap={onUpdateRoadmap} /></div>}
         </Suspense>
       </div>

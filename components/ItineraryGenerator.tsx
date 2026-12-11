@@ -19,7 +19,7 @@ import { rememberItinerary } from '../services/tripPack';
 import { 
   Thermometer, CloudRain, Sun, Wind, Map as MapIcon, Clock, DollarSign, 
   Navigation, MapPin, Sparkles, Briefcase, Heart, Compass, History, 
-  Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Beer, Landmark, Calendar as CalendarIcon, Wand2,
+  Send, Save, CheckCircle2, AlertCircle, Loader2, Hotel, Coffee, Landmark, Calendar as CalendarIcon, Wand2,
   Utensils, Car, Bed, Route, Search, ExternalLink, Plus, X, Share2, Mail, Smartphone, Lightbulb
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
@@ -35,6 +35,7 @@ import { drawPostcard, sharePostcard } from '../services/postcard';
 import { drawStoryCard } from '../services/storyCard';
 import { featureOn } from '../config/features';
 import { guidePlan } from '../services/guidePlans';
+import type { Travellers, TripPurpose } from '../services/guide';
 import { mood as moodById, readyTrip, type Mood, type ReadyTrip, type Style } from '../services/quickTrips';
 import type { City } from '../types';
 
@@ -83,6 +84,9 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   const [customDestinations, setCustomDestinations] = useState<string[]>([]);
   const [newDestination, setNewDestination] = useState('');
   const [currency, setCurrency] = useState<Currency>('USD');
+  // Who is travelling and why: the plan's pace, day trips, evening spots and advice follow them.
+  const [travellers, setTravellers] = useState<Travellers | undefined>(undefined);
+  const [purpose, setPurpose] = useState<TripPurpose>('holiday');
   const fx = useFx();
   const [splitOpen, setSplitOpen] = useState(false);
   useEffect(() => { void loadRates(); }, []);
@@ -191,7 +195,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   useEffect(() => {
     if (profile?.travelStyle) setStyle(profile.travelStyle);
     if (profile?.budgetLevel) setBudget(profile.budgetLevel);
-  }, [profile?.travelStyle, profile?.budgetLevel]);
+    // Saved interests that match the planner's categories, unless the traveller already picked some.
+    const saved = (profile?.interests ?? []).filter((i) => CATEGORIES.some((c) => c.name === i));
+    if (saved.length) setSelectedInterests((cur) => (cur.length ? cur : saved));
+  }, [profile?.travelStyle, profile?.budgetLevel, profile?.interests]);
 
   /** MSJ-238: quick paths pass their choices directly (state updates arrive after this call). */
   type GenOverrides = { duration?: number; style?: Style; interests?: string[]; cities?: string[]; entry?: string };
@@ -209,6 +216,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
         interests: useInterests.length ? useInterests : [STYLE_INTEREST[useStyle]],
         budget,
         season,
+        travellers,
+        purpose,
         roadmapCities: over.cities ?? (includeRoadmap ? allRoadmapNames : []),
         style: useStyle,
         isBusinessTrip,
@@ -443,6 +452,41 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                   }`}
                 >
                   {t(`planner.budget.${b}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">{t('planner.travellers')}</label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {(['solo', 'couple', 'family', 'friends'] as const).map((w) => (
+                <button
+                  key={w}
+                  onClick={() => setTravellers((cur) => (cur === w ? undefined : w))}
+                  aria-pressed={travellers === w}
+                  className={`py-2 rounded-xl border text-sm transition-all ${
+                    travellers === w ? 'bg-gold border-gold text-white shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:border-gold/40'
+                  }`}
+                >
+                  {t(`planner.travellers.${w}` as Key)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">{t('planner.purpose')}</label>
+            <div className="flex flex-wrap gap-2">
+              {(['holiday', 'family_visit', 'spiritual'] as const).map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setPurpose(g)}
+                  aria-pressed={purpose === g}
+                  className={`flex-1 py-2 px-3 rounded-xl border text-sm transition-all ${
+                    purpose === g ? 'bg-gold border-gold text-white shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:border-gold/40'
+                  }`}
+                >
+                  {t(`planner.purpose.${g}` as Key)}
                 </button>
               ))}
             </div>
@@ -854,12 +898,6 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                                 <span className="font-medium">Commute: {item.commuteTime}</span>
                               </div>
                             )}
-                            {item.commuteFees && (
-                              <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                                <DollarSign className="w-3.5 h-3.5 text-green-500" />
-                                <span className="font-medium">Fees: {item.commuteFees}</span>
-                              </div>
-                            )}
                           </div>
 
                           <ul className="space-y-2 mb-6">
@@ -896,7 +934,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                             {item.bar && (
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
-                                  <Beer className="w-4 h-4 text-orange-500" />
+                                  <Coffee className="w-4 h-4 text-orange-500" />
                                   <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Evening</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.bar.name}</h5>

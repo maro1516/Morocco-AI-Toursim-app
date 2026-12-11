@@ -82,6 +82,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/cityService.ts` | Morocco destinations: bundled data, live Supabase copy, useCities(), findCity() | 77 |
 | `services/dataService.ts` | All database access (stalls, bookings, expenses, approvals queue and decisions, cards, itineraries, audit, users, places, applications) | 403 |
 | `services/guide.ts` | Offline Morocco guide: chat answers, itineraries (profile-aware: budget, party, purpose, season; flags long legs, dropped stops, no repeated day trips), search, spend summary; plan text in the UI language via services/plannerText.ts (MSJ-487); one lesser-known nearby town every second leisure day (MSJ-490) | 351 |
+| `services/plannerText.ts` | MSJ-486/487: the trip planner's words in EN/FR/ES/AR (ItineraryGenerator card, budget and exchange-rate labels, offline guide sentences, slow days, advice); `pt()`; no React, used by services/guide.ts; tests `test/plannerText.test.ts` | 367 |
 | `services/imageService.ts` | Image generation/editing + cache | 89 |
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
@@ -330,7 +331,6 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `docs/runbooks/mileage-routing.md · spend-reports.md · receipt-ai.md · mfa-recovery.md · mcp-connector.md` | Owner set-up and recovery for MSJ-221/222/224/226/227 | - |
 | `scripts/dead-buttons.mjs` | MSJ-386: lists every `<button>` in components/ and App.tsx with no onClick/submit/spread/disabled; `npm run lint:buttons`; also `cursor-pointer` elements without onClick (findDeadCards); run in CI by `test/deadButtons.test.ts` | 75 |
 | `scripts/click-every-button.mjs` | MSJ-386 (b): Playwright clicks every visible button on /, /destinations, a city, /planner; fails if nothing changes (URL, dialog, popup, DOM); CI step after e2e; `npm run e2e:buttons` | 95 |
-| `services/plannerText.ts` | MSJ-486/487: the trip planner's words in EN/FR/ES/AR (ItineraryGenerator card, budget and exchange-rate labels, offline guide sentences, slow days, advice); `pt()`; no React, used by services/guide.ts; tests `test/plannerText.test.ts` | 367 |
 | `services/i18nFlow.ts` | Epics MSJ-409..412 strings (EN/FR/AR): header, handoff, planner tabs, catalogue, trip draft, requests, bookings, host console, trip pass; `useFlowI18n`; tests `test/flowEpic409.test.tsx` | 640 |
 | `services/catalog.ts` | MSJ-413/414: one Experiences & Riads catalogue (riads, treks, food, events from constants + activities from data/morocco.json), category/city filter, `?category=&city=` query | 105 |
 | `services/guidePlans.ts` | MSJ-415: cities and days behind each travel guide, read from data/guides.json `plan` (MSJ-442), for "Load This Itinerary Into Trip Planner" (`?guide=<slug>`) | 13 |

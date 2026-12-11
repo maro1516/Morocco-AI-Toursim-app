@@ -10,6 +10,7 @@ import { CityCard } from './components/CityCard';
 import { HeroCarousel } from './components/HeroCarousel';
 import { TravelAssistant } from './components/TravelAssistant';
 import { QuickStart } from './components/QuickStart';
+import { SampleItineraryPreview, sampleTripQuery } from './components/SampleItineraryPreview';
 import { TrustStrip } from './components/TrustStrip';
 import { YouthSection } from './components/YouthSection';
 import { featureOn } from './config/features';
@@ -261,6 +262,8 @@ const App: React.FC = () => {
             <HeroCarousel setActiveTab={setActiveTab} onMood={(m) => openPlanner(`mood=${m.id}`)} />
             {/* MSJ-238/239/241: decide fast. One tap from home to a built trip. */}
             <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12 grid gap-4">
+              {/* MSJ-440: what the planner gives, before any tap; "Customize this trip" pre-fills the planner. */}
+              <SampleItineraryPreview onCustomize={(trip) => openPlanner(sampleTripQuery(trip))} />
               <QuickStart
                 onMood={(m) => openPlanner(`mood=${m.id}`)}
                 onTrip={(trip) => openPlanner(`trip=${trip.id}`)}

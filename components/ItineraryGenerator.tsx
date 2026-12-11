@@ -235,8 +235,12 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   // ---------- MSJ-238/239/241: one-tap paths ----------
   const resultRef = useRef<HTMLDivElement>(null);
   const [readyNote, setReadyNote] = useState(false);
-  // The long form is folded away; it opens when the visitor arrives with a destination to edit.
-  const [showCustom, setShowCustom] = useState(() => Boolean(destParam) && new URLSearchParams(window.location.search).get('go') !== '1');
+  // The long form is folded away; it opens when the visitor arrives with a destination to edit,
+  // or with ?edit=1 (MSJ-440: "Customize this trip" on the home sample, form pre-filled by ?trip=).
+  const [showCustom, setShowCustom] = useState(() => {
+    const q = new URLSearchParams(window.location.search);
+    return q.get('edit') === '1' || (Boolean(destParam) && q.get('go') !== '1');
+  });
   const quickMood = (m: Mood) => {
     setStyle(m.style); setSelectedInterests(m.interests);
     void handleGenerate({ style: m.style, interests: m.interests, cities: [], entry: `mood:${m.id}` });

@@ -216,6 +216,21 @@ const out = [];
 // MSJ-391: every destination now has notes, so the home lists the 12 best-known ones (the first written).
 const FEATURED = Object.keys(notes).slice(0, 12);
 
+// MSJ-440: the sample trip shown under the hero (services/quickTrips.ts SAMPLE_TRIP; test/sampleItinerary.test.tsx keeps
+// the id and stops in step). One day per stop with the first four things the offline guide lists there
+// (services/guide.ts: highlights, then landmarks, then other places). No prices.
+const SAMPLE_TRIP = { id: 'marrakech-merzouga-3', cities: ["Marrakech","Aït Ben Haddou","Merzouga"] };
+const sampleDays = SAMPLE_TRIP.cities.map((n) => cities.find((c) => c.name === n)).filter(Boolean).map((c, i) => {
+  const places = c.places ?? [];
+  const things = [...new Set([...(c.highlights ?? []), ...places.filter((p) => p.category === 'Landmark').map((p) => p.name), ...places.filter((p) => p.category !== 'Landmark').map((p) => p.name)])].slice(0, 4);
+  return `<li><strong>Day ${i + 1}, ${esc(c.name)}:</strong> ${esc(things.join(', '))}</li>`;
+});
+const sampleHtml = `<h2>Sample itinerary: 3 days from Marrakech to the Merzouga dunes</h2>
+<p>${AI_ON ? 'An example of what the trip planner builds' : 'A sample route from our travel guide, not built by AI'}. No prices: they depend on your dates. The road to the desert is long, so add days for a slower pace.</p>
+<ol>${sampleDays.join('')}</ol>
+<p class="seo-cta"><a class="seo-btn" href="/planner?trip=${SAMPLE_TRIP.id}&amp;edit=1">Customize this trip</a></p>
+`;
+
 const homeFaq = [
   { q: 'Is Morocco AI Tour free to use?', a: 'Yes. Exploring destinations, planning itineraries, the maps, Sahara mode and the assistant are free. Bookings are requests to local providers, who confirm and tell you how to pay.' },
   { q: 'How does the AI trip planner work?', a: 'Choose how many days you have, your interests, budget and season, or add cities to your roadmap. The planner proposes a day-by-day itinerary with a route map, which you can save and share.' },
@@ -246,7 +261,7 @@ out.push(page({
   ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', publisher: { '@id': `${SITE}/#org` } }, faqLd(homeFaq)],
   body: `<p class="seo-cta"><a class="seo-btn" href="/planner">Plan my Morocco trip</a> <a href="/destinations">Browse all ${cities.length} destinations</a></p>
 <p>Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars: Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the ${AI_ON ? 'AI ' : ''}trip planner turn your choices into a day-by-day itinerary with a route map.</p>
-<h2>What you can do</h2>
+${sampleHtml}<h2>What you can do</h2>
 <ul>
 <li><strong>Plan a trip${AI_ON ? ' with AI' : ''}:</strong> tell the planner how many days you have, your interests, budget and season, and get a realistic itinerary that groups nearby places and avoids long detours.</li>
 <li><strong>Build your own tour:</strong> pick cities on the map and the tour builder orders them into the shortest route.</li>

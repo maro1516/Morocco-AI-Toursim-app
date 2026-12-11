@@ -132,6 +132,7 @@ step (finance approves), and nothing in the app could approve or reject it.
   `apply.sql` puts the policy back. Running `apply.sql` in production is an owner step (MSJ-368 process).
   PR #71's code is not ported.
 
+
 ## ADR-015 Hosting moves from Firebase Hosting to Vercel, Git-linked to GitHub (MSJ-451) — accepted 2026-12-08
 Supersedes the hosting half of ADR-009. Owner's decision (2026-12-08): GitHub keeps the code, PRs and reviews; Vercel builds
 and deploys every push on its own builders, so deploys no longer depend on GitHub Actions minutes (billing block of 2026-12-07).

@@ -8,28 +8,28 @@ export const HERO_IMAGES = [
     url: HERO_PHOTOS.sahara,
     titleKey: 'hero.s1.title' as const,
     subtitleKey: 'hero.s1.sub' as const,
-    title: "Sahara Gold",
+    title: "Merzouga, Sahara",
     subtitle: "Endless dunes and starlit nights"
   },
   {
     url: HERO_PHOTOS.marrakech,
     titleKey: 'hero.s2.title' as const,
     subtitleKey: 'hero.s2.sub' as const,
-    title: "Marrakech Red",
+    title: "Marrakech",
     subtitle: "The heart of Moroccan culture"
   },
   {
     url: HERO_PHOTOS.chefchaouen,
     titleKey: 'hero.s3.title' as const,
     subtitleKey: 'hero.s3.sub' as const,
-    title: "The Blue Pearl",
+    title: "Chefchaouen",
     subtitle: "Chefchaouen's tranquil azure streets"
   },
   {
     url: HERO_PHOTOS.essaouira,
     titleKey: 'hero.s4.title' as const,
     subtitleKey: 'hero.s4.sub' as const,
-    title: "Atlantic Breeze",
+    title: "Essaouira",
     subtitle: "Essaouira's historic coastal ramparts"
   }
 ];

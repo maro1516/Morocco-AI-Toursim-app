@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CULTURAL_EVENTS } from '../../constants';
+import { events } from '../../data/morocco';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
 import { ExperienceDetail, type ExperienceDetailItem } from '../molecules/ExperienceDetail';
 import { useI18n } from '../../services/i18n';
@@ -15,7 +15,7 @@ export const CulturalEvents: React.FC<{ onOpenCity?: (slug: string) => void }> =
         title="Cultural Events"
         description="Immerse yourself in the vibrant traditions of Morocco. From world-renowned music festivals to local art exhibitions."
       >
-        {CULTURAL_EVENTS.map((event) => (
+        {events().map((event) => (
           <ExperienceCard
             key={event.id}
             title={event.name}

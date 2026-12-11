@@ -54,14 +54,14 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/molecules/ExperienceGrid.tsx` | ExperienceCard UI; clickable (role=button, Enter/Space) only when given onClick, arrow shown only then (MSJ-377) | 205 |
 | `components/molecules/ExperienceDetail.tsx` | MSJ-377: detail sheet for riad/trek/event/food cards: description, highlights, trek itinerary, add city to trip, open city guide; no price/rating; tests `test/experienceDetail.test.tsx` | 125 |
 | `components/molecules/VirtualCard.tsx` | Card tile with masked number | 52 |
-| `components/organisms/CulturalEvents.tsx` | CulturalEvents UI | 29 |
-| `components/organisms/FoodExperiences.tsx` | FoodExperiences UI | 30 |
-| `components/organisms/RiadCollection.tsx` | RiadCollection UI; card opens ExperienceDetail (MSJ-377, same in SaharaTreks, CulturalEvents, FoodExperiences) | 40 |
+| `components/organisms/CulturalEvents.tsx` | CulturalEvents UI; reads `events()` from data/morocco.ts (MSJ-378) | 42 |
+| `components/organisms/FoodExperiences.tsx` | FoodExperiences UI; reads `foodExperiences()` from data/morocco.ts (MSJ-378) | 43 |
+| `components/organisms/RiadCollection.tsx` | RiadCollection UI; reads `riads()` from data/morocco.ts (MSJ-378); card opens ExperienceDetail (MSJ-377, same in SaharaTreks, CulturalEvents, FoodExperiences) | 53 |
 | `components/organisms/RoadmapVisual.tsx` | Roadmap: map + calendar of planned stops and reservation requests; EN/FR/AR (MSJ-205); popup "Explore" opens the city guide via onOpenCity (MSJ-385) | 384 |
-| `components/organisms/SaharaTreks.tsx` | SaharaTreks UI | 30 |
-| `constants.tsx` | Static content: hero images, cities, stalls, categories (seed source) | 179 |
-| `data/morocco.json` | 40 Morocco destinations / 50 places (single source of truth) | 1685 |
-| `data/morocco.ts` | Typed export of the dataset + the 12 regions | 12 |
+| `components/organisms/SaharaTreks.tsx` | SaharaTreks UI; reads `treks()` (start town = city it is stored on) from data/morocco.ts (MSJ-378) | 44 |
+| `constants.tsx` | Static content: hero images, stalls, categories, analytics sample. Riads/treks/events/food moved to data/morocco.json (MSJ-378) | 57 |
+| `data/morocco.json` | 40 Morocco destinations / 52 places + 11 `experiences` on their city (3 riads, 2 treks, 3 events, 3 food; MSJ-378) (single source of truth) | 1927 |
+| `data/morocco.ts` | Typed export of the dataset + the 12 regions; `riads()` `treks()` `events()` `foodExperiences()` read city `experiences` from the bundle (MSJ-378) | 38 |
 | `data/stalls.json` | Seed marketplace stalls | 50 |
 | `firebase.json` | Firebase Hosting config (SPA rewrite, /fr/** and /es/** to the app shell (MSJ-444), cache and security headers) | 16 |
 | `vercel.json` | Vercel hosting config, GENERATED from firebase.json by scripts/vercel-config.mjs (same rewrites, cache, security headers; non-prod hosts: preprod Supabase in CSP + noindex) (MSJ-451) | 60 |
@@ -74,7 +74,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `index.tsx` | Entry: mounts App after the first frame and once the visitor's language chunk is in (`i18nReady`, MSJ-232), registers service worker | 58 |
 | `postcss.config.js` | postcss | 3 |
 | `public/service-worker.js` | Offline shell + bounded map-tile cache; never caches data/AI | 72 |
-| `scripts/gen-morocco-seed.mjs` | Generates supabase/seed/morocco_seed.sql from data/*.json | 39 |
+| `scripts/gen-morocco-seed.mjs` | Generates supabase/seed/morocco_seed.sql from data/*.json; city `experiences` not seeded (no table fits, MSJ-378) | 39 |
 | `services/aiClient.ts` | Transport to the `ai` Edge Function, typed AiError codes; no request at all while the AI switch is off (MSJ-288 finding) | 69 |
 | `services/aiService.ts` | Every AI feature, with automatic fallback to the offline guide; `mapQuery` (MSJ-255) keeps only dataset names | 136 |
 | `services/analytics.ts` | Booking series, mix, revenue and CSV export for dashboards | 37 |
@@ -98,7 +98,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
 | `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
 | `tailwind.config.js` | tailwind | 26 |
-| `types.ts` | Shared TypeScript types for all entities (Expense carries approval stage fields) | 242 |
+| `types.ts` | Shared TypeScript types for all entities (Expense carries approval stage fields; `CityExperience` = how morocco.json stores riads/treks/events/food, MSJ-378) | 263 |
 | `vite.config.ts` | Vite build config | 30 |
 | `vitest.config.ts` | Test runner config | 12 |
 
@@ -328,7 +328,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/dead-buttons.mjs` | MSJ-386: lists every `<button>` in components/ and App.tsx with no onClick/submit/spread/disabled; `npm run lint:buttons`; also `cursor-pointer` elements without onClick (findDeadCards); run in CI by `test/deadButtons.test.ts` | 75 |
 | `scripts/click-every-button.mjs` | MSJ-386 (b): Playwright clicks every visible button on /, /destinations, a city, /planner; fails if nothing changes (URL, dialog, popup, DOM); CI step after e2e; `npm run e2e:buttons` | 95 |
 | `services/i18nFlow.ts` | Epics MSJ-409..412 strings (EN/FR/AR): header, handoff, planner tabs, catalogue, trip draft, requests, bookings, host console, trip pass; `useFlowI18n`; tests `test/flowEpic409.test.tsx` | 640 |
-| `services/catalog.ts` | MSJ-413/414: one Experiences & Riads catalogue (riads, treks, food, events from constants + activities from data/morocco.json), category/city filter, `?category=&city=` query | 105 |
+| `services/catalog.ts` | MSJ-413/414: one Experiences & Riads catalogue (riads, treks, food, events and activities, all from data/morocco.json since MSJ-378), category/city filter, `?category=&city=` query | 95 |
 | `services/guidePlans.ts` | MSJ-415: cities and days behind each travel guide, read from data/guides.json `plan` (MSJ-442), for "Load This Itinerary Into Trip Planner" (`?guide=<slug>`) | 13 |
 | `components/ExperiencesHub.tsx` | MSJ-413/414: /experiences page, category pills + city picker kept in the URL, trip-context banner with "Show All Morocco" | 120 |
 | `components/PlannerWorkspace.tsx` | MSJ-415: /planner (also /trip-planner, /tour-builder) with two tabs, Travel Advisor (ItineraryGenerator) and Day-by-Day Builder (TourBuilder); header lists the trip's cities; ?guide= / ?cities= / ?mode=builder | 125 |
@@ -341,3 +341,4 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `docs/runbooks/access-policy.md` | MSJ-366: change, check and rebuild access; last production drift check | - |
 | `data/guides.json` | The 4 travel guides (EN): /guides/<slug> pre-render + GuidePage; MSJ-446 added "How Morocco AI Tours Work"; `plan` (cities, days) feeds the planner and TouristTrip; optional `author` (MSJ-443) | 4 |
 | `hooks/useDocumentMeta.ts` | Title, description, canonical and og:title/description/url follow the screen | 16 |
+| `test/singleSource.test.ts` | MSJ-378: constants.tsx has no riads/treks/events/food; each item is on its city in data/morocco.json with the fields the tabs use; counts and order match the old lists | 64 |

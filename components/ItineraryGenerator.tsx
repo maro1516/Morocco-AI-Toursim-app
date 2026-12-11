@@ -1,7 +1,10 @@
 import { addTripCity, buildExploreUrl, readTripDraft, setTripStartDate, dayToDate } from '../services/tripDraft';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { aiKey, useI18n, type Key } from '../services/i18n';
+import { useFlowI18n } from '../services/i18nFlow';
+import { seasonOf } from '../services/mapItems';
+import { buildCatalog, cityHasListings } from '../services/catalog';
 import { AI_ENABLED } from '../services/brand';
 import { aiService } from '../services/aiService';
 import { findCity, useCities } from '../services/cityService';
@@ -44,6 +47,14 @@ interface ItineraryGeneratorProps {
   roadmap: string[];
   onNavigateToSpend?: () => void;
   onShowNotification?: (message: string, type?: any) => void;
+  /** Cities of the plan on screen, in order, so the page header can show them (empty when there is no plan). */
+  onPlanCities?: (cities: string[]) => void;
+}
+
+/** Season of the trip: from its start date when one is set, otherwise today's. */
+export function tripSeason(startDate: string, today: Date = new Date()) {
+  const d = startDate ? new Date(`${startDate}T12:00:00`) : today;
+  return seasonOf(Number.isNaN(d.getTime()) ? today : d);
 }
 
 const TRAVEL_STYLES = [
@@ -62,18 +73,26 @@ const STYLE_INTEREST: Record<string, string> = {
   history: 'Culture', art: 'Photography', coastal: 'Relaxation', culinary: 'Food',
 };
 
-export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend, onShowNotification }) => {
+export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend, onShowNotification, onPlanCities }) => {
   const { t, lang } = useI18n();
+  const { ft } = useFlowI18n();
   const [duration, setDuration] = useState(7);
   const [startDate, setStartDate] = useState<string>(() => readTripDraft().startDate ?? '');
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [budget, setBudget] = useState('moderate');
-  const [season, setSeason] = useState<'spring' | 'summer' | 'autumn' | 'winter'>('spring');
+  // The season follows the trip's start date (or today), so a December trip is planned for winter.
+  const season = tripSeason(startDate);
   const [style, setStyle] = useState<'adventure' | 'relaxation' | 'culture' | 'business' | 'history' | 'art' | 'coastal' | 'culinary'>('culture');
   const [isBusinessTrip, setIsBusinessTrip] = useState(false);
   const [businessHours, setBusinessHours] = useState(4);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ItineraryResponse | null>(null);
+  // Tell the page which cities the plan on screen visits (its header said "No cities yet" above a plan).
+  const planCityKey = (result?.itinerary ?? []).map((i) => i.location).join('|');
+  useEffect(() => {
+    onPlanCities?.(planCityKey ? [...new Set(planCityKey.split('|').filter(Boolean))] : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planCityKey]);
   const [includeRoadmap, setIncludeRoadmap] = useState(true);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -113,6 +132,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
   const { currentUser } = useAuth();
   const cities = useCities();
+  // What the Experiences page can show, so day links only point at pages that list something.
+  const catalog = useMemo(() => buildCatalog(cities), [cities]);
 
   const roadmapCities = cities.filter(c => roadmap.includes(c.id));
 
@@ -133,13 +154,13 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
     if (destToAdd && !allRoadmapNames.includes(destToAdd)) {
       setCustomDestinations(prev => [...prev, destToAdd]);
       setNewDestination('');
-      onShowNotification?.(`Added ${destToAdd} to your roadmap.`, "success");
+      onShowNotification?.(ft('planner.destAdded', { city: destToAdd }), "success");
     }
   };
 
   const removeCustomDestination = (name: string) => {
     setCustomDestinations(prev => prev.filter(d => d !== name));
-    onShowNotification?.(`Removed ${name} from your roadmap.`, "info");
+    onShowNotification?.(ft('planner.destRemoved', { city: name }), "info");
   };
 
   const toggleInterest = (name: string) => {
@@ -727,10 +748,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                   </div>
                   <div className="flex flex-col gap-2">
                     <div className="bg-black/25 px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
-                      {season}
+                      {t(`map.season.${season}` as Key)}
                     </div>
                     <div className="bg-black/25 px-4 py-2 rounded-2xl text-sm font-bold capitalize text-center">
-                      {style}
+                      {t(`planner.style.${style}` as Key)}
                     </div>
                   </div>
                 </div>
@@ -843,10 +864,16 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                             )}
                           </div>
                           
-                          <div className="flex flex-wrap gap-4 mb-2">
-                            <a href={buildExploreUrl(item.location)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">{t('planner.browseRiads', { city: item.location })}</a>
-                            <a href={buildExploreUrl(item.location, item.day)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">{t('planner.addExperiences', { n: String(item.day) })}{dayToDate(startDate, item.day) ? ` (${dayToDate(startDate, item.day)})` : ''}</a>
-                          </div>
+                          {(cityHasListings(catalog, item.location, 'riads') || cityHasListings(catalog, item.location)) && (
+                            <div className="flex flex-wrap gap-4 mb-2">
+                              {cityHasListings(catalog, item.location, 'riads') && (
+                                <a href={buildExploreUrl(item.location)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">{t('planner.browseRiads', { city: item.location })}</a>
+                              )}
+                              {cityHasListings(catalog, item.location) && (
+                                <a href={buildExploreUrl(item.location, item.day)} onClick={() => addTripCity(item.location)} className="text-xs font-bold text-cedar hover:underline">{t('planner.addExperiences', { n: String(item.day) })}{dayToDate(startDate, item.day) ? ` (${dayToDate(startDate, item.day)})` : ''}</a>
+                              )}
+                            </div>
+                          )}
                           <div className="flex flex-wrap gap-4 mb-4">
                             {item.commuteTime && (
                               <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
@@ -916,11 +943,13 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                             )}
                           </div>
 
-                          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex gap-2">
-                            <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span className="font-bold">{t('planner.proTip')}</span>
-                            <span>{item.tips}</span>
-                          </div>
+                          {item.tips?.trim() && (
+                            <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-700 flex gap-2">
+                              <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              <span className="font-bold">{t('planner.proTip')}</span>
+                              <span>{item.tips}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     );

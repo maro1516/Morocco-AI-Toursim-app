@@ -14,6 +14,20 @@ Every feature is tested and benchmarked on preprod, and reaches production only 
 
 A feature you do not approve stays in `preprod` and is never merged into `master`.
 
+## Automatic promotion (ADR-016)
+Steps 4 and 5 now start by themselves. After every merge into `preprod`, every day at 07:23 and on demand,
+the `Promote to production` workflow (`scripts/promote-prod.mjs`) lists the PRs merged into `preprod`, checks which ones
+are not on `master` yet (commits on master, or a merged master PR from the same branch or commit), and for each one
+opens a promotion PR from that feature branch into `master` (recreating the branch at the merged commit if it was
+deleted), with auto-merge on. The job summary lists what is on production and what is not.
+- Your gates stay: auto-merge waits for the required checks and your review on `master`, and `Deploy production`
+  still waits for your approval of the `production` environment. Removing those two settings makes it fully hands-off.
+- `Deploy production` applies the Supabase migrations of production in the same approved job, before the site goes
+  live: history check (`check-migrations.mjs --allow-new`), `supabase db push --dry-run`, then `supabase db push`.
+  The automatic site rollback does not undo a migration: write migrations that the previous release still works with.
+- Repo variable `AUTO_MERGE_PROMOTIONS=false` opens the PRs without auto-merge; `PROMOTION_SINCE` (ISO date) ignores
+  older PRs. Running the workflow by hand with "apply" unticked only reports.
+
 ## Rules
 - Do not open a `preprod` → `master` PR that bundles several features: it would promote everything at once.
 - Features that depend on each other: promote the dependency first.
@@ -21,6 +35,12 @@ A feature you do not approve stays in `preprod` and is never merged into `master
 - Rollback: run `Deploy production` on `release/v1.0.1`, or let the automatic rollback restore the previous Firebase release.
 
 ## One-time setup (owner, GitHub Settings)
+- **Automatic promotion:** secret `PROMOTION_TOKEN` (fine-grained token on this repo: Contents and Pull requests,
+  read and write), and **Settings > General > Allow auto-merge**. Without the token the workflow only reports, because
+  a PR opened with the default `GITHUB_TOKEN` runs no checks and its merge does not start `Deploy production`.
+- **Production migrations:** first repair the production history (docs/runbooks/migration-history.md, steps 1-3),
+  then add `SUPABASE_DB_PASSWORD_PROD` to the `production` environment and give `SUPABASE_ACCESS_TOKEN` database read
+  on the production project. Until then `Deploy production` skips the database with a warning.
 - **Settings > Environments > production > Required reviewers:** add the owner account.
 - **Settings > Branches, `master`:** require a pull request, require 1 approving review (the owner), and require the
   status check **Feature gate**. Without this, an agent session could merge into `master`; the environment approval

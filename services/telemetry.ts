@@ -1,9 +1,12 @@
 // Consent, product analytics and client error reporting.
-// - Analytics events are sent ONLY after the visitor accepts (S2-13, Law 09-08).
+// - Analytics events are sent ONLY after the visitor accepts (S2-13, Law 09-08): to our own
+//   `analytics_events` table and, when the build has a measurement id, to Google Analytics 4
+//   (services/googleAnalytics.ts, Consent Mode v2, script loaded only after "Accept").
 // - Error reports carry no personal content (message, stack, page, release) and are
 //   used to keep the service working; they are described in the privacy policy (S2-02).
 import { useSyncExternalStore } from 'react';
 import { supabase } from './supabaseClient';
+import { gaEvent, gaGrant, gaRevoke } from './googleAnalytics';
 
 export type AnalyticsEvent =
   | 'page_view' | 'sign_up' | 'sign_in' | 'chat_question' | 'itinerary_generated' | 'itinerary_saved'
@@ -23,11 +26,13 @@ const safeSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } 
 
 let consent: Consent = (safeGet(CONSENT_KEY) as Consent) ?? null;
 const listeners = new Set<() => void>();
+if (consent === 'granted') gaGrant(); // returning visitor who already accepted
 
 export const getConsent = () => consent;
 export function setConsent(value: 'granted' | 'denied') {
   consent = value;
   safeSet(CONSENT_KEY, value);
+  if (value === 'granted') gaGrant(); else gaRevoke();
   listeners.forEach((l) => l());
   if (value === 'granted') track('page_view', {}, window.location.pathname);
 }
@@ -35,6 +40,7 @@ export function setConsent(value: 'granted' | 'denied') {
 export function resetConsent() {
   consent = null;
   try { localStorage.removeItem(CONSENT_KEY); } catch { /* storage blocked */ }
+  gaRevoke(); // no collection while the choice is open again
   listeners.forEach((l) => l());
 }
 
@@ -59,6 +65,7 @@ function sessionId(): string {
 /** Records a product event if, and only if, the visitor consented. Never throws. */
 export function track(name: AnalyticsEvent, props: Record<string, string | number | boolean> = {}, path?: string) {
   if (consent !== 'granted') return;
+  gaEvent(name, props, path);
   supabase.from('analytics_events')
     .insert({ session_id: sessionId(), name, props, path: (path ?? window.location.pathname).slice(0, 200) })
     .then(({ error }) => { if (error) console.warn('analytics:', error.message); });

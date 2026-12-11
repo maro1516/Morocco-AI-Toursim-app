@@ -334,6 +334,8 @@ const es: Dict = {
   'auth.haveAccount': "¿Ya tienes una cuenta?",
   'auth.signUp': "Registrarse",
   'auth.confirm': "Enviamos un enlace de confirmación a {email}. Ábrelo y luego inicia sesión.",
+  'consent.textGa': "Usamos almacenamiento esencial para mantener tu sesión iniciada. Con tu permiso, también medimos el uso (páginas y funciones usadas) con nuestras propias estadísticas y Google Analytics, para mejorar Morocco AI Tour. Las funciones publicitarias siguen desactivadas. Sin publicidad y sin venta de datos.",
+  'consent.shortGa': "Mantenemos tu sesión iniciada. ¿Podemos también contar las visitas, con Google Analytics? Sin anuncios y sin venta de datos.",
   'consent.text': "Usamos almacenamiento esencial para mantener tu sesión iniciada. Con tu permiso, también registramos el uso anónimo (páginas y funciones usadas) para mejorar Morocco AI Tour. Sin publicidad y sin venta de datos.",
   'consent.policy': "Política de privacidad",
   'consent.accept': "Aceptar analítica",

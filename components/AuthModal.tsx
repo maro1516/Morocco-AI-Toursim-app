@@ -58,11 +58,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
     try {
       if (isLogin) {
         await signIn(email.trim(), password);
-        track('sign_in');
+        track('sign_in', { method: 'password' });
         onClose();
       } else {
         const needsConfirmation = await signUp(email.trim(), password, name.trim());
-        track('sign_up');
+        track('sign_up', { method: 'email' });
         if (needsConfirmation) {
           setInfo(t('auth.confirm', { email: email.trim() }));
           setIsLogin(true);

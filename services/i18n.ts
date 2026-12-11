@@ -212,6 +212,8 @@ const en = {
   'auth.create': 'Create Account', 'auth.or': 'Or continue with', 'auth.google': 'Sign in with Google',
   'auth.noAccount': "Don't have an account?", 'auth.haveAccount': 'Already have an account?', 'auth.signUp': 'Sign Up',
   'auth.confirm': 'We sent a confirmation link to {email}. Open it, then sign in.',
+  'consent.textGa': 'We use essential storage to keep you signed in. With your permission we also measure usage (pages and features used) with our own statistics and Google Analytics, to improve Morocco AI Tour. Ad features stay off. No advertising, no selling of data.',
+  'consent.shortGa': 'We keep you signed in. May we also count visits, with Google Analytics? No ads, no data sold.',
   'consent.text': 'We use essential storage to keep you signed in. With your permission we also record anonymous usage (pages and features used) to improve Morocco AI Tour. No advertising, no selling of data.',
   'consent.policy': 'Privacy policy', 'consent.accept': 'Accept analytics', 'consent.essential': 'Essential only',
   'consent.short': 'We keep you signed in. May we also count page visits anonymously? No ads, no data sold.',

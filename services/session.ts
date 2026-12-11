@@ -4,6 +4,32 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, unwrap, getAuthProviders } from './supabaseClient';
 import { TravellerProfile, User, UserRole } from '../types';
 import { loadMyPermissions } from './iam';
+import { track } from './telemetry';
+
+// Sign-ins that leave the site and come back (Google, email magic link) are counted when the session
+// arrives, not when the button is pressed. The method is remembered for an hour in this browser.
+export type RedirectSignInMethod = 'google' | 'magic_link';
+const PENDING_SIGNIN_KEY = 'mat_pending_signin';
+const PENDING_MAX_AGE_MS = 60 * 60 * 1000;
+
+/** Call just before sending the visitor to Google or e-mailing a sign-in link. */
+export function markPendingSignIn(method: RedirectSignInMethod) {
+  try { localStorage.setItem(PENDING_SIGNIN_KEY, JSON.stringify({ method, at: Date.now() })); } catch { /* storage blocked */ }
+}
+
+/** Returns and clears the pending redirect sign-in method, if any and still fresh. */
+export function takePendingSignIn(): RedirectSignInMethod | null {
+  try {
+    const raw = localStorage.getItem(PENDING_SIGNIN_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(PENDING_SIGNIN_KEY);
+    const { method, at } = JSON.parse(raw) as { method?: string; at?: number };
+    const fresh = typeof at === 'number' && Date.now() - at < PENDING_MAX_AGE_MS;
+    return fresh && (method === 'google' || method === 'magic_link') ? method : null;
+  } catch {
+    return null;
+  }
+}
 
 type Listener = (user: User | null) => void;
 
@@ -77,7 +103,11 @@ export function initSession() {
   if (initialised) return;
   initialised = true;
   supabase.auth.getSession().then(({ data }) => apply(data.session));
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+      const method = takePendingSignIn();
+      if (method) track('sign_in', { method });
+    }
     // Defer: Supabase forbids awaiting other calls inside this callback.
     setTimeout(() => apply(session), 0);
   });
@@ -122,6 +152,7 @@ export async function isGoogleSignInEnabled(): Promise<boolean> {
 }
 
 export async function signInWithGoogle() {
+  markPendingSignIn('google');
   unwrap(
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } }),
     'Google sign-in is not available yet',

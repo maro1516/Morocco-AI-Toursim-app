@@ -1,8 +1,9 @@
 
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { pageTitle, AI_ENABLED } from '../services/brand';
 import { useI18n, aiKey } from '../services/i18n';
 import { useCities, reloadCities } from '../services/cityService';
+import { buildCatalog, cityHasListings } from '../services/catalog';
 import { citySlug } from '../services/slug';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { aiService } from '../services/aiService';
@@ -102,6 +103,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<City[]>([]);
   const cities = useCities();
+  // MSJ-480: the riads and experiences shortcut shows only where the catalogue lists something.
+  const catalog = useMemo(() => buildCatalog(cities), [cities]);
   // MSJ-307: one list of destinations. The filters drive both the map and the cards; the map's question narrows them.
   const [placeFilters, setPlaceFilters] = useState<PlaceFilters>(NO_PLACE_FILTERS);
   const [mapList, setMapList] = useState<{ cities: City[]; asked: boolean } | null>(null);
@@ -613,7 +616,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] rounded-xl px-4 text-sm font-bold ${inTrip ? 'bg-white border border-cedar/30 text-cedar' : 'bg-gold text-white hover:bg-cedar'}`}>
                         {inTrip ? <><Check className="w-4 h-4" aria-hidden="true" /> {ft('handoff.inTrip', { city: selectedCity.name })}</> : ft('handoff.add', { city: selectedCity.name })}
                       </button>
-                      {onSeeExperiences && (
+                      {onSeeExperiences && cityHasListings(catalog, selectedCity.name) && (
                         <button type="button" onClick={() => onSeeExperiences(selectedCity)}
                           className="flex-1 inline-flex items-center justify-center min-h-[48px] rounded-xl px-4 text-sm font-bold bg-slate-900 text-white hover:bg-cedar">
                           {ft('handoff.see', { city: selectedCity.name })}

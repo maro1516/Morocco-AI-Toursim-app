@@ -292,6 +292,8 @@ const en = {
   'auth.genericError': 'Something went wrong on our side. Please try again.',
   'common.close': 'Close',
   'detail.duration': 'Duration', 'detail.level': 'Level', 'detail.date': 'When', 'detail.city': 'City', 'detail.open': 'Open details: {title}', 'detail.openCity': 'See the {city} guide', 'detail.addCity': 'Add {city} to my trip', 'detail.inTrip': '{city} is in your trip', 'detail.highlights': 'Highlights', 'detail.itinerary': 'Day by day', 'detail.noPrice': 'No price shown: the partner confirms it when you ask.', 'detail.day': 'Day {n}',
+  // MSJ-384: each itinerary stage opens its city page and lists that city's stays and restaurants.
+  'stage.cityGuide': 'city guide', 'stage.stay': 'Where to stay', 'stage.eat': 'Where to eat',
   'chat.greetAdvice': 'Salam{name}! I\'m your Morocco travel advisor. Ask me about cities, food, the desert, the best season, budgets or getting around.',
   'chat.greetSupport': 'Hello{name}! I can help with bookings, payments, your account, Sahara mode or installing the app. What do you need?',
   'chat.tabAdvice': 'Travel advice',

@@ -27,7 +27,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297) | 930 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); MSJ-384: each day's city links to its city page with its stays/restaurants (`StagePlaces`) | 930 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
 | `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
@@ -103,8 +103,9 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `vitest.config.ts` | Test runner config | 12 |
 
 Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
-| components/SavedTripModal.tsx | Saved trip view: days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |
-| components/molecules/ItineraryDays.tsx | Read-only day-by-day list of an itinerary | done |
+| components/SavedTripModal.tsx | Saved trip view: days (stage city closes the modal then opens the city page, MSJ-384), share, offline (tripPack), delete (dataService.deleteItinerary) | done |
+| components/molecules/ItineraryDays.tsx | Day-by-day list of an itinerary; MSJ-384: a stage whose city is ours links to /destinations/<slug> (optional `onOpenCity`, `cities`) and shows `StagePlaces` | done |
+| `components/molecules/StagePlaces.tsx` | MSJ-384: `cityForStage`, `stagePlaces` (≤3 Hotel/Camp stays, ≤3 restaurants from the city's `places`), `openCityPage`, `StageCity` link, `StagePlaces` "Where to stay"/"Where to eat" rows with Save to trip (tripDraft) + request (bookingRequest drawer); no price unless pricing.ts allows; nothing for an empty kind; tests `test/itineraryStages.test.tsx` | 115 |
 | components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
 | components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally; on phones waits for a scroll/tap so the mood chips stay visible (MSJ-329) | done |
 | components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |

@@ -96,8 +96,9 @@ for (const file of files) {
     social[k] = metaContent(k);
   }
   const hrefs = [...html.matchAll(/<a[^>]+href="(\/[^"#?]*)/gi)].map((m) => m[1].replace(/\/$/, '') || '/');
-  // MSJ-444: /fr/... and /es/... are the same app screens as the English route, in another language.
-  const isKnown = (h) => known.has(h) || known.has(h.replace(/^\/(fr|es)(?=\/|$)/, '') || '/');
+  // SEO-01: a /fr/... or /es/... link counts only when that page is pre-rendered; the app-only screens are served the
+  // English home HTML, so a crawler sees a duplicate of the home page (MSJ-444 had mapped them to the English route).
+  const isKnown = (h) => known.has(h);
   const broken = [...new Set(hrefs.filter((h) => !isKnown(h) && !/\.(png|jpg|svg|webmanifest|xml|txt|pdf)$/.test(h)))];
   pages.push({
     path: pathOf(file),

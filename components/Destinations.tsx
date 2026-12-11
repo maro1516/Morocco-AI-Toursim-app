@@ -1,8 +1,9 @@
 
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { pageTitle, AI_ENABLED } from '../services/brand';
 import { useI18n, aiKey } from '../services/i18n';
 import { useCities, reloadCities } from '../services/cityService';
+import { buildCatalog, cityHasListings } from '../services/catalog';
 import { citySlug } from '../services/slug';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { ShareButton } from './molecules/ShareButton';
@@ -22,6 +23,7 @@ import { senseFor } from '../services/senses';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { openAssistant } from '../services/assistant';
 import { useFlowI18n } from '../services/i18nFlow';
+import { cityCategoryLabel, placeCategoryLabel } from '../services/categoryLabels';
 import { GUIDES } from './GuidePage';
 
 import { User } from '../types';
@@ -103,6 +105,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<City[]>([]);
   const cities = useCities();
+  // MSJ-480: the riads and experiences shortcut shows only where the catalogue lists something.
+  const catalog = useMemo(() => buildCatalog(cities), [cities]);
   // MSJ-307: one list of destinations. The filters drive both the map and the cards; the map's question narrows them.
   const [placeFilters, setPlaceFilters] = useState<PlaceFilters>(NO_PLACE_FILTERS);
   const [mapList, setMapList] = useState<{ cities: City[]; asked: boolean } | null>(null);
@@ -307,7 +311,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                 <div className="absolute bottom-3 start-3 end-3 md:bottom-6 md:start-6 md:end-6 text-white">
                   <div className="flex items-center gap-1.5 mb-1">
                     <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-gold" aria-hidden="true" />
-                    <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest truncate">{city.category}</span>
+                    <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest truncate">{cityCategoryLabel(city.category, lang)}</span>
                   </div>
                   <h3 className="text-lg md:text-2xl font-bold font-serif leading-tight">{city.name}</h3>
                   {/* MSJ-246: one sensory line per destination. */}
@@ -417,7 +421,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <MoroccoClock className="!text-white/90 [&_strong]:!text-white [&_svg]:!text-white/80 mb-2" />
                   <div className="flex items-center gap-3 md:gap-4">
                     <span className="px-2 py-1 bg-white/20 backdrop-blur-md rounded-lg text-[10px] md:text-xs font-bold uppercase tracking-widest">
-                      {selectedCity.category}
+                      {cityCategoryLabel(selectedCity.category, lang)}
                     </span>
                     <span className="text-white/80 text-[10px] md:text-sm flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4" /> {selectedCity.region ?? 'Morocco'}
@@ -496,7 +500,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             animate={{ opacity: 1, y: 0 }}
                             className="flex flex-col sm:flex-row gap-4 md:gap-6 p-4 md:p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group"
                           >
-                            <div className="relative w-full sm:w-32 h-48 sm:h-32 shrink-0 rounded-2xl overflow-hidden">
+                            {/* MSJ-483: without a photo, a small icon tile instead of a full-width grey box on phones. */}
+                            <div className={`relative shrink-0 rounded-2xl overflow-hidden ${place.image ? 'w-full sm:w-32 h-48 sm:h-32' : 'w-14 h-14 sm:w-32 sm:h-32'}`} data-place-thumb={place.image ? 'photo' : 'icon'}>
                               {place.image ? (
                                 <SmartImage
                                   src={place.image}
@@ -517,7 +522,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                                   place.category === 'Restaurant' ? 'bg-amber-50 text-amber-800' :
                                   'bg-gold/10 text-gold-deep'
                                 }`}>
-                                  {place.category}
+                                  {placeCategoryLabel(place.category, lang)}
                                 </span>
                               </div>
                               <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
@@ -619,7 +624,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] rounded-xl px-4 text-sm font-bold ${inTrip ? 'bg-white border border-cedar/30 text-cedar' : 'bg-gold text-white hover:bg-cedar'}`}>
                         {inTrip ? <><Check className="w-4 h-4" aria-hidden="true" /> {ft('handoff.inTrip', { city: selectedCity.name })}</> : ft('handoff.add', { city: selectedCity.name })}
                       </button>
-                      {onSeeExperiences && (
+                      {onSeeExperiences && cityHasListings(catalog, selectedCity.name) && (
                         <button type="button" onClick={() => onSeeExperiences(selectedCity)}
                           className="flex-1 inline-flex items-center justify-center min-h-[48px] rounded-xl px-4 text-sm font-bold bg-slate-900 text-white hover:bg-cedar">
                           {ft('handoff.see', { city: selectedCity.name })}
@@ -679,10 +684,9 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         onChange={(e) => setNewPlace({ ...newPlace, category: e.target.value })}
                         className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all"
                       >
-                        <option value="Hotel">Hotel</option>
-                        <option value="Restaurant">Restaurant</option>
-                        <option value="Landmark">Landmark</option>
-                        <option value="Experience">Experience</option>
+                        {['Hotel', 'Restaurant', 'Landmark', 'Experience'].map((c) => (
+                          <option key={c} value={c}>{placeCategoryLabel(c, lang)}</option>
+                        ))}
                       </select>
                     </div>
                     <div>

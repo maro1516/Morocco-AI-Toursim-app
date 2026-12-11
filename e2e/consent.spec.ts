@@ -1,6 +1,7 @@
 // MSJ-163: no analytics before consent, none after "Essential only", analytics after "Accept".
-// Analytics here are first-party: rows in Supabase `analytics_events`. Third-party trackers are
-// listed too, so adding one later without consent gating fails this test.
+// Analytics: first-party rows in Supabase `analytics_events`, plus Google Analytics 4 when the build
+// has VITE_GA_MEASUREMENT_ID (script loaded only after Accept). Other trackers are listed too, so
+// adding one later without consent gating fails this test.
 import { test, expect, type Page, type Request } from '@playwright/test';
 
 const ANALYTICS = [
@@ -47,7 +48,6 @@ test.describe('consent gating', () => {
     const hits = await record(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Accept analytics' }).click();
-    await expect.poll(() => hits.length, { timeout: 10_000 }).toBeGreaterThan(0);
-    expect(hits[0]).toMatch(/POST .*\/rest\/v1\/analytics_events/);
+    await expect.poll(() => hits.some((h) => /POST .*\/rest\/v1\/analytics_events/.test(h)), { timeout: 10_000 }).toBe(true);
   });
 });

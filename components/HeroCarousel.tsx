@@ -3,7 +3,7 @@ import { HERO_IMAGES } from '../constants';
 import { SmartImage } from './SmartImage';
 import { aiKey, useI18n } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
-import { Download } from 'lucide-react';
+import { Download, Pause, Play } from 'lucide-react';
 import { promptInstall, useInstallState } from '../services/install';
 import { useExperiment } from '../services/experiments';
 import { useFlowI18n } from '../services/i18nFlow';
@@ -50,18 +50,27 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab, onMood
   const first = useRef(current);
   if (current !== first.current) changed.current = true;
 
+  // WCAG 2.2.2: the slideshow can be paused, it holds still while the pointer or focus is on it,
+  // and it stops once a visitor picks a photo. It never moves for people who ask for reduced motion.
+  const [reduced] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const [playing, setPlaying] = useState(!reduced);
+  const [held, setHeld] = useState(false);
+
   useEffect(() => {
-    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (!playing || held) return;
     const timer = setInterval(() => setCurrent((prev) => (prev + 1) % HERO_IMAGES.length), SLIDE_MS);
     return () => clearInterval(timer);
-  }, []);
+  }, [playing, held]);
 
   const slide = HERO_IMAGES[current];
 
   return (
     <section
       aria-roledescription="carousel"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); }}
       className="relative min-h-[60vh] sm:min-h-[70vh] md:min-h-[80vh] lg:min-h-[85vh] w-full overflow-hidden bg-gradient-to-br from-[#E9D8B4] via-[#D9A86C] to-[#C65B39] flex items-center justify-center py-24"
     >
       {HERO_IMAGES.map((img, i) => (
@@ -127,14 +136,26 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ setActiveTab, onMood
         <span className="font-semibold">{t(slide.titleKey)}</span>
         <span className="text-white/75">: {t(slide.subtitleKey)}</span>
       </p>
-      <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 sm:start-10 sm:translate-x-0 flex gap-0 sm:gap-1">
+      <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 sm:start-10 sm:translate-x-0 flex items-center gap-0 sm:gap-1">
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => setPlaying((p) => !p)}
+            aria-label={ft(playing ? 'hero.pause' : 'hero.play')}
+            title={ft(playing ? 'hero.pause' : 'hero.play')}
+            className="h-11 w-11 flex items-center justify-center rounded-full text-white hover:bg-white/15"
+            data-hero-toggle
+          >
+            {playing ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
+          </button>
+        )}
         {HERO_IMAGES.map((img, i) => (
           <button
             key={img.url}
             type="button"
             aria-label={t('hero.show', { title: t(img.titleKey) })}
             aria-current={current === i}
-            onClick={() => setCurrent(i)}
+            onClick={() => { setCurrent(i); setPlaying(false); }}
             className="h-11 min-w-[44px] flex items-center justify-center"
           >
             <span aria-hidden="true" className={`block h-1.5 rounded-full transition-all duration-500 ${current === i ? 'w-12 bg-white' : 'w-4 bg-white/60'}`} />

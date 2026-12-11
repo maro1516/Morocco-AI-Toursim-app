@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth';
 import { RichText } from './atoms/RichText';
 import { aiService } from '../services/aiService';
 import { useI18n } from '../services/i18n';
+import { cityCategoryLabel } from '../services/categoryLabels';
 const CityCardMap = lazy(() => import('./CityCardMap'));
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -19,7 +20,7 @@ interface CityCardProps {
 }
 
 export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotification }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { currentUser } = useAuth();
   const isFavorite = Boolean(currentUser?.favorites?.includes(city.id));
   const [isInteractiveMap, setIsInteractiveMap] = useState(false);
@@ -107,7 +108,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
           <div className="flex items-center gap-2 mb-2">
             {city.category && (
               <span className="text-[10px] uppercase font-bold bg-gold px-2 py-0.5 rounded shadow-sm">
-                {city.category}
+                {cityCategoryLabel(city.category, lang)}
               </span>
             )}
             {city.budget && (

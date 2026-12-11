@@ -99,7 +99,8 @@ describe('Morocco AI TravelTour - Full User Journey Integrations', () => {
     const plannerBtns = screen.getAllByRole('button', { name: /Trip Planner/i });
     expect(plannerBtns.length).toBeGreaterThan(0);
     fireEvent.click(plannerBtns[0]);
-    expect((await screen.findAllByRole('heading', { name: AI_ENABLED ? /AI Trip Planner/i : /^Trip Planner$/i }))[0]).toBeDefined();
+    // The planner is lazy-loaded: on a busy CI runner it can take over the default 1 s (Deploy preprod, 2026-12-11).
+    expect((await screen.findAllByRole('heading', { name: AI_ENABLED ? /AI Trip Planner/i : /^Trip Planner$/i }, { timeout: 5000 }))[0]).toBeDefined();
   });
 
   it('opens the Day-by-Day Builder as a tab of the trip planner (MSJ-415)', async () => {

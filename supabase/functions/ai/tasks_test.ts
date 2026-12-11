@@ -27,9 +27,33 @@ Deno.test('chat sends history and system prompt, returns text + sources', async 
 Deno.test('itinerary validates duration and parses JSON', async () => {
   Deno.env.set('GEMINI_API_KEY', 'test');
   await rejects(() => TASKS.itinerary.run({ duration: 0 }), BadRequest);
-  fakeGemini('```json\n{"title":"T","summary":"S","itinerary":[{"day":1,"location":"Fès","activities":[],"tips":"","coordinates":{"lat":34,"lng":-5}}],"culturalAdvice":[]}\n```');
+  fakeGemini('```json\n{"title":"T","summary":"S","itinerary":[{"day":1,"location":"Fès","activities":["Medina walk"],"tips":"","coordinates":{"lat":34,"lng":-5}}],"culturalAdvice":[]}\n```');
   const r = await TASKS.itinerary.run({ duration: 1, interests: ['Food'] });
   assertEquals((r.data as any).itinerary[0].location, 'Fès');
+});
+
+// Planner review (2026-12-11): the traveller profile reaches the prompt, prices never do, short plans are refused.
+Deno.test('itinerary: profile in the prompt, no hotel price, too-short plans rejected', async () => {
+  Deno.env.set('GEMINI_API_KEY', 'test');
+  const calls = fakeGemini('{"title":"T","summary":"S","itinerary":[{"day":3,"location":"Fès","activities":["Medina walk"],"tips":"","coordinates":{"lat":0,"lng":0},"hotel":{"name":"Riad","description":"d","price":"900 MAD"}}],"culturalAdvice":[]}');
+  const r = await TASKS.itinerary.run({ duration: 1, travellers: 'family', purpose: 'spiritual', budget: 'backpacker', season: 'summer', citiesContext: [{ name: 'Fès', coordinates: { lat: 34.06, lng: -4.97 } }] });
+  const prompt = calls[0].body.contents[0].parts[0].text as string;
+  for (const word of ['family with children', 'spiritual trip', 'tight budget', 'very hot']) assertEquals(prompt.includes(word), true, word);
+  assertEquals(calls[0].body.generationConfig.responseSchema.properties.itinerary.items.properties.hotel.properties.price, undefined);
+  const day = (r.data as any).itinerary[0];
+  assertEquals([day.day, day.hotel.price, day.coordinates], [1, '', { lat: 34.06, lng: -4.97 }]);
+  await rejects(() => TASKS.itinerary.run({ duration: 3 }), /short_itinerary/);
+});
+
+Deno.test('gemini call stops at the timeout instead of outliving the browser', async () => {
+  Deno.env.set('GEMINI_API_KEY', 'test');
+  Deno.env.set('GEMINI_TIMEOUT_MS', '20');
+  globalThis.fetch = ((_url: string, init: RequestInit) => new Promise((_, reject) => {
+    init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+  })) as typeof fetch;
+  const { generate } = await import('./gemini.ts?timeout');
+  await rejects(() => generate('x'), /gemini_timeout/);
+  Deno.env.delete('GEMINI_TIMEOUT_MS');
 });
 
 Deno.test('missing key reports not_configured; bad receipt input is rejected', async () => {

@@ -10,6 +10,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { useCities } from '../services/cityService';
 import { getDistance, optimizeRoute } from '../services/routeUtils';
 import { City } from '../types';
+import { useI18n } from '../services/i18n';
+import { cityCategoryLabel } from '../services/categoryLabels';
 import { MapPin, GripVertical, Trash2, Plus, Navigation, Clock, DollarSign, Sparkles, Map as MapIcon } from 'lucide-react';
 import { MapContainer, Marker, Popup, Polyline } from 'react-leaflet';
 import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from './map/MapKit';
@@ -23,6 +25,7 @@ interface SortableItemProps {
 }
 
 const SortableItem: React.FC<SortableItemProps> = ({ id, city, onRemove }) => {
+  const { lang } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
 
   const style = {
@@ -48,7 +51,7 @@ const SortableItem: React.FC<SortableItemProps> = ({ id, city, onRemove }) => {
         <h4 className="font-bold text-slate-900">{city.name}</h4>
         <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">
           <MapPin className="w-3 h-3 text-gold" />
-          {city.category}
+          {cityCategoryLabel(city.category, lang)}
         </div>
       </div>
       <button 

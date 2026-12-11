@@ -1,4 +1,4 @@
-// ADR-016: which PRs merged into preprod still have to reach production (scripts/promote-prod.mjs).
+// ADR-017: which PRs merged into preprod still have to reach production (scripts/promote-prod.mjs).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { classifyPulls } from '../scripts/promote-prod.mjs';
@@ -42,7 +42,7 @@ describe('classifyPulls', () => {
   });
 });
 
-describe('workflows (ADR-016)', () => {
+describe('workflows (ADR-017)', () => {
   it('promotes one feature at a time, never preprod -> master', () => {
     const s = readFileSync('scripts/promote-prod.mjs', 'utf8');
     expect(s).toMatch(/base: 'master'/);

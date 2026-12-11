@@ -7,6 +7,8 @@ import 'leaflet/dist/leaflet.css';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+import { useI18n } from '../../services/i18n';
+import { mapLabels } from '../../services/categoryLabels';
 
 export const markerIconDefault = L.icon({
   iconUrl: markerIcon,
@@ -32,6 +34,17 @@ const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(poi
  */
 const MapBehaviour: React.FC = () => {
   const map = useMap();
+  const { lang } = useI18n();
+  const labels = mapLabels(lang);
+  // MSJ-479: Leaflet writes its zoom buttons' titles in English; set them in the reader's language.
+  useEffect(() => {
+    if (typeof map.getContainer !== 'function') return; // test doubles
+    const el = map.getContainer();
+    for (const [sel, text] of [['.leaflet-control-zoom-in', labels.zoomIn], ['.leaflet-control-zoom-out', labels.zoomOut]] as const) {
+      el.querySelectorAll(sel).forEach((b) => { b.setAttribute('title', text); b.setAttribute('aria-label', text); });
+    }
+    el.querySelectorAll('.leaflet-touch-hint').forEach((h) => { h.textContent = labels.twoFingers; });
+  }, [map, labels.zoomIn, labels.zoomOut, labels.twoFingers]);
   useEffect(() => {
     if (typeof map.getContainer !== 'function') return undefined; // test doubles
     const el = map.getContainer();
@@ -43,7 +56,7 @@ const MapBehaviour: React.FC = () => {
     if (isTouch() && map.options.dragging !== false) {
       map.dragging.disable();
       hint = document.createElement('div');
-      hint.textContent = 'Use two fingers to move the map';
+      hint.textContent = mapLabels(lang).twoFingers;
       hint.className = 'leaflet-touch-hint';
       el.appendChild(hint);
       const onTouch = (e: TouchEvent) => {

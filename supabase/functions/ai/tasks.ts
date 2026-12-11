@@ -2,6 +2,7 @@
 // Offline fallbacks live in the client (services/guide.ts), not here.
 import { generate, parseJson, Turn } from './gemini.ts';
 import { normalizeReceipt, receiptReadingAllowed, RECEIPT_PROMPT, RECEIPT_SCHEMA, RECEIPT_TYPES } from './receipt.ts';
+import { normalizeItinerary, travellerBrief, type KnownCity } from './itinerary.ts';
 
 export class BadRequest extends Error {}
 
@@ -36,9 +37,8 @@ const ITINERARY_SCHEMA = {
           activities: { type: 'ARRAY', items: { type: 'STRING' } },
           tips: { type: 'STRING' },
           commuteTime: { type: 'STRING' },
-          commuteFees: { type: 'STRING' },
           coordinates: { type: 'OBJECT', properties: { lat: { type: 'NUMBER' }, lng: { type: 'NUMBER' } }, required: ['lat', 'lng'] },
-          hotel: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' }, price: { type: 'STRING' } } },
+          hotel: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' } } },
           bar: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' } } },
           monument: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' } } },
           event: { type: 'OBJECT', properties: { name: { type: 'STRING' }, description: { type: 'STRING' }, time: { type: 'STRING' } } },
@@ -79,21 +79,24 @@ export const TASKS: Record<string, { guestAllowed: boolean; run: Handler }> = {
     run: async (p) => {
       const duration = Number(p.duration);
       if (!Number.isInteger(duration) || duration < 1 || duration > 30) throw new BadRequest('duration must be 1-30');
-      const cities = Array.isArray(p.citiesContext) ? p.citiesContext.slice(0, 60) : [];
+      const cities = (Array.isArray(p.citiesContext) ? p.citiesContext.slice(0, 60) : []) as KnownCity[];
       const roadmap = strArr(p.roadmapCities);
-      const prompt = `Create a ${duration}-day Morocco itinerary.
-Season: ${String(p.season ?? 'any').slice(0, 30)}. Budget: ${String(p.budget ?? 'mid-range').slice(0, 30)}.
+      const prompt = `Create a ${duration}-day Morocco itinerary with exactly ${duration} days, numbered 1 to ${duration}.
 Style: ${String(p.style ?? 'culture').slice(0, 30)}. Interests: ${strArr(p.interests).join(', ') || 'general'}.
+${travellerBrief(p).join('\n')}
 ${p.isBusinessTrip ? `Business trip: only ${Math.min(Math.max(Number(p.businessHours) || 4, 1), 24)} free hours per day, keep it compact.` : ''}
-${roadmap.length ? `Must include: ${roadmap.join(', ')}.` : ''}
+${roadmap.length ? `Must include: ${roadmap.join(', ')}. If the days are too few for them, say so in the summary.` : ''}
 Known destinations with coordinates (prefer these, reuse their coordinates exactly): ${JSON.stringify(cities)}
-Rules: order stops to minimise driving; give realistic commute time and cost (MAD) from the previous stop;
-one main location per day with its lat/lng; suggest a hotel (with price in MAD), a lounge or cafe, a monument
-and a timed event or activity; 3-5 concrete activities per day; 4-6 cultural tips.
+Rules: fit everything to the travellers, budget and season above, and say in the summary who the plan is for;
+order stops to minimise driving; a road leg over about 600 km is a domestic flight; give a realistic commute time
+from the previous stop (no prices); one main location per day with its lat/lng; suggest a stay that fits the budget
+(no price), an evening spot (a cafe, tea room or lounge; no bars for families or spiritual trips), a monument and a
+timed event or activity; 3-5 concrete, real activities per day (fewer on travel days and for families), no activity
+repeated; surprise the traveller with one lesser-known place or local experience every two days; 4-6 cultural tips
+suited to these travellers. Never invent prices, opening hours or events you are unsure of.
 ${LANGUAGE_NAME[String(p.language)] ? `Write every text field in ${LANGUAGE_NAME[String(p.language)]}; keep place names in their usual spelling.` : ''}`;
       const r = await generate(prompt, { system: GUIDE, json: true, schema: ITINERARY_SCHEMA });
-      const data = parseJson<{ itinerary: unknown[] }>(r.text);
-      if (!Array.isArray(data?.itinerary) || !data.itinerary.length) throw new Error('malformed_itinerary');
+      const data = normalizeItinerary(parseJson(r.text), duration, cities);
       return { data, tokens: r.tokens };
     },
   },

@@ -4,6 +4,7 @@ import { City } from '../types';
 import { Heart, Sparkles, Map as MapIcon, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 import { dataService } from '../services/dataService';
+import { cityDisplayName } from '../services/cityNames';
 import { useAuth } from '../hooks/useAuth';
 import { RichText } from './atoms/RichText';
 import { useContentText } from '../services/contentI18n';
@@ -23,6 +24,7 @@ interface CityCardProps {
 export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotification }) => {
   const { t, lang } = useI18n();
   const { currentUser } = useAuth();
+  const { lang: nameLang } = useI18n(); // MSJ-481: shown name in the reader's language
   const isFavorite = Boolean(currentUser?.favorites?.includes(city.id));
   const [isInteractiveMap, setIsInteractiveMap] = useState(false);
   const [insights, setInsights] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
             )}
           </div>
           <h3 className="text-2xl font-bold mb-2 font-serif flex items-center justify-between">
-            {city.name}
+            {cityDisplayName(city.name, nameLang)}
           </h3>
 
           <AnimatePresence mode="wait">

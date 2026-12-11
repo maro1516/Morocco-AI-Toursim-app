@@ -44,3 +44,14 @@ export function pathFor(tab: string, opts: { city?: string; guide?: string } = {
   if (tab === 'guides') return `${prefix}/guides`;
   return prefix + ((SIMPLE as readonly string[]).includes(tab) ? `/${tab}` : '/');
 }
+
+/**
+ * SEO-06: the canonical URL of a screen. The home has its own French and Spanish pages (/fr/, /es/, pre-rendered with
+ * hreflang); every other /fr/... or /es/... screen is the English page in another language until its translation is
+ * pre-rendered (MSJ-206), so its canonical is the English URL. Keep in step with LOCAL_PAGES in scripts/prerender.mjs.
+ */
+export function canonicalPathFor(tab: string): string {
+  if (tab === 'home') return pathFor('home');
+  const path = pathFor(tab);
+  return path.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
+}

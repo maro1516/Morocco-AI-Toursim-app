@@ -8,3 +8,8 @@ major_version = 17
 [db.seed]
 enabled = true
 sql_paths = ["./seed/morocco_seed.sql"]
+
+# MSJ-108: CoinGate calls the crypto-pay webhook without a Supabase JWT. The function checks the admin JWT
+# itself for order creation, and a per-payment token + an API read-back for callbacks.
+[functions.crypto-pay]
+verify_jwt = false

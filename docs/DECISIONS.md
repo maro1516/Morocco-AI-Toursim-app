@@ -166,3 +166,18 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   googletagmanager.com / google-analytics.com hosts. Privacy policy (`data/legal.json`) lists Google Analytics.
 - **Consequences:** the GA property, data retention (14 months), key-event marking and the id are owner steps.
   Set the id for production only so preprod tests stay out of the real statistics.
+
+## ADR-018 Crypto payments: CoinGate hosted checkout, built and switched off (MSJ-108 adapter) — proposed 2026-12-11
+- **Context:** the owner asked for crypto as a payment method. Legal check (2026-12-11): for a Moroccan business, operations
+  in virtual currencies are still an exchange-control offence (Office des Changes, Nov. 2017). Draft law 42-25 on
+  crypto-assets (Nov. 2025) is not adopted (target 2027) and treats crypto as financial assets, not a means of payment.
+- **Decision:** build the adapter now, off everywhere, so it is ready when the law or a foreign entity allows it.
+  Provider: **CoinGate** (MiCA crypto-asset service provider licensed by the Bank of Lithuania, Morocco on its supported
+  list, 1% fee, settlement in EUR/USD/GBP or stablecoin). Coinbase Commerce closed on 2026-03-31 (Coinbase Business: US
+  and Singapore entities only); BitPay settles to bank accounts in a few currencies, not MAD; NOWPayments has no MiCA licence.
+- **How:** migration 056 (`payments`, `payment_events`, `record_payment_event`, `payments_by_tokens`), Edge Function
+  `crypto-pay` (admin creates the hosted page; webhook checks a per-payment token and reads the order back from the API,
+  because CoinGate callbacks are not signed). Double switch: server env `CRYPTO_PAYMENTS_ENABLED=true` and
+  `config/features.ts` `crypto_payments` (envs `[]`). ADR-005 still holds for card payments.
+- **Needs (owner):** legal advice first; then a CoinGate business account (KYB) and its API token in Supabase secrets.
+  Steps: docs/runbooks/crypto-payments.md.

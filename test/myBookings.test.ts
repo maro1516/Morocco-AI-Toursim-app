@@ -11,7 +11,7 @@ beforeEach(() => {
 
 const record = (over: any = {}): any => ({
   id: 'REQ-1', createdAt: '2027-01-01T00:00:00Z', status: 'pending', lang: 'en',
-  source: { kind: 'riad', id: 'r1', name: 'Riad A', city: 'Fes', price: 100 },
+  source: { kind: 'riad', id: 'r1', name: 'Riad A', city: 'Fes', price: 100, priceVerified: true },
   items: [{ id: 'r1', name: 'Riad A', type: 'riad', city: 'Fes' }],
   form: { ...emptyForm(), startDate: '2027-03-10', endDate: '2027-03-13', guests: 2 },
   ...over,
@@ -37,7 +37,8 @@ describe('nightsBetween and estimate', () => {
     expect(estimateOnSite(record())).toBe(300);
   });
   it('experience estimate is price x guests, null without a price', () => {
-    expect(estimateOnSite(record({ source: { kind: 'experience', price: 50 } }))).toBe(100);
+    expect(estimateOnSite(record({ source: { kind: 'experience', price: 50, priceVerified: true } }))).toBe(100);
+    expect(estimateOnSite(record({ source: { kind: 'experience', price: 50 } }))).toBeNull(); // MSJ-297: seed price
     expect(estimateOnSite(record({ source: { kind: 'trip' } }))).toBeNull();
   });
 });

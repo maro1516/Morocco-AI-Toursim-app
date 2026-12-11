@@ -18,6 +18,8 @@ export interface BookingRequestSource {
   name?: string;
   city?: string;
   price?: number;
+  /** MSJ-297: true only when a partner confirmed the price (services/pricing.ts). */
+  priceVerified?: boolean;
 }
 
 export interface BookingRequestForm {

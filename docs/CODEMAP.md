@@ -9,7 +9,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
 | `components/AuditManagement.tsx` | Audit log viewer (audit_logs only); invented audits/rates/playbooks and fake "Clear Logs" removed (MSJ-386) | 73 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
-| `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), amount 0 unless verified, no promised reply time, EN/FR/AR (MSJ-328) | 225 |
+| `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), total and policy price check only on a confirmed price (MSJ-297), no promised reply time, EN/FR/AR (MSJ-328) | 225 |
 | `components/BrowseStalls.tsx` | Bazaar: stalls from the database only (loading/empty/no-match states, no sample fallback, no invented quote or address); "Request" opens the booking request; EN/FR/AR (MSJ-205) | 215 |
 | `components/CarbonTracker.tsx` | CarbonTracker UI | 260 |
 | `components/CityCard.tsx` | City card with AI insights; highlight badges space-separated for text extraction (MSJ-438) | 224 |
@@ -27,7 +27,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205) | 930 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297) | 930 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
 | `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
@@ -139,7 +139,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/bookingLifecycle.ts` | MSJ-412: host answer (`host_respond_booking`, admin console, host link), traveller actions, Trip Pass (.ics, OSM pin, WhatsApp), cross-sells, post-trip rating; copy EN/FR/AR | 200 |
 | `components/HostReviewPage.tsx` | MSJ-421: /partner/review overlay (host link or admin list) | 170 |
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
-| `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR | 220 |
+| `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR; on-site estimate only from a partner-confirmed price (MSJ-297) | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
 | `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer, `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
 | `scripts/vercel-build.mjs` | Vercel buildCommand: branch master -> `npm run build`, other branches `build:preprod` + robots Disallow (MSJ-451) | 15 |
@@ -265,7 +265,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/YouthSection.tsx` | Youth card on home behind flag `youth` (preprod only): 4 season moods, 18+ note, notify fake door (MSJ-336) | 62 |
 | `test/youth.test.tsx` | Youth moods use real tags, seasons, flag off in production, tap calls onMood | 50 |
 | `supabase/migrations/20261205000034_youth_analytics_events.sql` | Allows 4 youth_* analytics events (MSJ-342, applied to preprod project 2026-12-05; production waits for the owner) | 8 |
-| `services/pricing.ts` | MSJ-297: `canShowPrice`/`priceText`; seed prices never shown ("Price on request") until a partner confirms one | 20 |
+| `services/pricing.ts` | MSJ-297: `canShowPrice`/`priceText`/`confirmedPrice` (the only way to read a price for display or arithmetic); seed prices never shown ("Price on request") until a partner confirms one | 20 |
 | `test/pricing.test.ts` · `test/experienceCard.test.tsx` | Failure library: no invented price, rating or review on any card (MSJ-297, MSJ-303) | 60 |
 | `components/ConsentBanner.tsx` | Consent choice; compact bar on phones so the main action stays visible (MSJ-299) | 35 |
 | `components/HeroCarousel.tsx` | Home banner: H1 value proposition + value line, slide name as caption (MSJ-298) | 110 |

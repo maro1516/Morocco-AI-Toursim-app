@@ -1,6 +1,7 @@
 import type { BookingRequestRecord, BookingStatus, RequestItem } from './bookingRequest';
 import type { Lang } from './experienceTaxonomy';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+import { confirmedPrice } from './pricing';
 
 // MSJ-420: booking request tracker (My Bookings). Reads the requests saved by MSJ-419.
 export const OPEN_MY_BOOKINGS_EVENT = 'mat_open_my_bookings';
@@ -38,8 +39,9 @@ export const nightsBetween = (start?: string, end?: string): number => {
 
 // Non-binding estimate, paid on site. Null when the host has to quote (no price on the source).
 export const estimateOnSite = (r: BookingRequestRecord): number | null => {
-  const price = r.source?.price;
-  if (typeof price !== 'number' || price <= 0) return null;
+  // MSJ-297: only a partner-confirmed price may become an estimate.
+  const price = confirmedPrice(r.source);
+  if (price === null) return null;
   if (r.source.kind === 'riad') {
     const n = nightsBetween(r.form.startDate, r.form.endDate);
     return price * Math.max(1, n);

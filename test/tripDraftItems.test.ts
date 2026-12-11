@@ -42,11 +42,18 @@ describe('trip draft items (MSJ-417)', () => {
     expect(tripNights(readTripDraft())).toBe(3);
   });
 
-  it('prices riads per night and other items once', () => {
+  it('prices riads per night and other items once (partner-confirmed prices)', () => {
+    toggleTripItem({ ...riad, priceVerified: true });
+    toggleTripItem({ ...tour, priceVerified: true });
+    setTripDates('2026-12-10', '2026-12-12');
+    expect(tripSubtotal(readTripDraft())).toBe(350 * 2 + 100);
+  });
+
+  it('MSJ-297: seed prices never add up to a subtotal', () => {
     toggleTripItem(riad);
     toggleTripItem(tour);
     setTripDates('2026-12-10', '2026-12-12');
-    expect(tripSubtotal(readTripDraft())).toBe(350 * 2 + 100);
+    expect(tripSubtotal(readTripDraft())).toBe(0);
   });
 
   it('survives corrupt stored data', () => {

@@ -14,7 +14,7 @@ import {
   buildCatalog, catalogCounts, catalogQuery, filterCatalog, parseCatalogQuery,
   CATALOG_CATEGORIES, type CatalogFilter,
 } from '../services/catalog';
-import { canShowPrice } from '../services/pricing';
+import { priceText } from '../services/pricing';
 import { slugify } from '../services/slug';
 import { useTripDraft } from '../hooks/useTripDraft';
 import { toggleTripItem } from '../services/tripDraft';
@@ -131,7 +131,7 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
                 <h2 className="font-serif text-lg font-bold text-slate-900">{item.title}</h2>
                 {item.city && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-500"><MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {item.city}</p>}
                 <p className="mt-2 text-sm text-slate-600 line-clamp-3 flex-1">{item.description}</p>
-                <p className="mt-2 text-xs font-semibold text-slate-500">{canShowPrice(item) ? `$${item.price}` : ft('exp.priceOnRequest')}</p>
+                <p className="mt-2 text-xs font-semibold text-slate-500">{priceText(item, ft('exp.priceOnRequest'))}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" aria-pressed={saved}
                     onClick={() => toggleTripItem({ id: item.id, type: kind, name: item.title, city: item.city })}

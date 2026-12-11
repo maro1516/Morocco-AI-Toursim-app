@@ -5,12 +5,23 @@
   "buildCommand": "node scripts/vercel-build.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": false,
   "git": {
     "deploymentEnabled": {
       "main": false
     }
   },
+  "redirects": [
+    {
+      "source": "/trip-planner",
+      "destination": "/planner",
+      "permanent": true
+    },
+    {
+      "source": "/tour-builder",
+      "destination": "/planner?mode=builder",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/fr/**",
@@ -38,14 +49,6 @@
     },
     {
       "source": "/experiences",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/trip-planner",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tour-builder",
       "destination": "/index.html"
     },
     {
@@ -91,6 +94,33 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/profile",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/my-bookings",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/partner/review",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     },

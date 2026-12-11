@@ -159,7 +159,7 @@ const guideAuthor = (g) => g.author?.name ? { '@type': 'Person', name: g.author.
 const tripLd = (g) => g.plan ? { '@type': 'TouristTrip', name: g.title, description: `${g.plan.days} days: ${g.plan.cities.map((x) => bySlug.get(x)?.name ?? x).join(', ')}. ${g.description}`, url: `${SITE}/guides/${g.slug}`, provider: { '@id': `${SITE}/#org` },
   itinerary: { '@type': 'ItemList', numberOfItems: g.plan.cities.length, itemListElement: g.plan.cities.map((slug, i) => { const c = bySlug.get(slug); return { '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristDestination', name: c?.name ?? slug, url: `${SITE}/destinations/${slug}` } }; }) } } : null;
 
-const COPY_IN_SCRIPT = new Set(['/', '/destinations', '/guides', '/planner', '/sahara', '/fr/', '/es/', '/credits', '/404']);
+const COPY_IN_SCRIPT = new Set(['/', '/destinations', '/guides', '/planner', '/map', '/experiences', '/sahara', '/fr/', '/es/', '/credits', '/404']);
 /** Content files each page is built from (the sitemap's lastmod comes from their last change). */
 function sourcesFor(url, extra) {
   const base = url === '/' ? ['data/morocco.json', 'data/guides.json', 'data/destination_notes.json']
@@ -509,6 +509,59 @@ out.push(page({ url: '/terms', title: `Terms of Service | ${BRAND}`, description
 <p>It does not sell tickets or take payments. When you want a riad, a guide or an activity, you send a booking request to the local provider, who confirms it and tells you how to pay. Prices shown by providers are indicative until they confirm.</p>
 ${plannerFaq.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join('')}
 <p>The planner runs in your browser: please enable JavaScript to use it. Meanwhile, browse <a href="/destinations">all ${cities.length} destinations</a> or read our <a href="/guides">travel guides</a>.</p>`,
+  }));
+}
+
+// SEO-05: the map (/map) and Experiences & Riads (/experiences) screens. Without these files a crawler got the home
+// page's head (title, description, canonical "/") at both URLs, and neither was in the sitemap. The text only states
+// what the screens do and what our data holds; no listing, price or provider is named here.
+{
+  const KIND = { Landmark: 'sights', Activity: 'experiences', Hotel: 'places to stay', Camp: 'places to stay', Restaurant: 'places to eat' };
+  const placeCount = cities.reduce((n, c) => n + (c.places?.length ?? 0), 0);
+  const kindCounts = {};
+  for (const c of cities) for (const p of c.places ?? []) if (KIND[p.category]) kindCounts[KIND[p.category]] = (kindCounts[KIND[p.category]] ?? 0) + 1;
+  const kindList = Object.entries(kindCounts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ');
+  const byRegion = regions.map((r) => `<li><strong>${esc(r)}:</strong> ${cities.filter((c) => c.region === r)
+    .map((c) => `<a href="/destinations/${citySlug(c)}">${esc(c.name)}</a>`).join(', ')}</li>`).join('');
+  const mapTrail = [['Home', '/'], ['Map', '/map']];
+  out.push(page({
+    url: '/map',
+    title: `Morocco Map: Cities, Sights and Places | ${BRAND}`,
+    description: fitDescription('A map of Morocco with every destination and place in our guide listed beside it: filter by type and region, pick a place and add its city to your trip.'),
+    ld: [crumbLd(mapTrail)],
+    body: `${crumbs(mapTrail)}<h1>Explore Morocco on the map</h1>
+<p>The map shows the ${cities.length} destinations of our guide across the ${regions.length} regions of Morocco, with ${placeCount} places inside them: ${kindList}. The same places are listed beside the map, so you can read them as a list too; on a phone the list sits under the map.</p>
+<h2>How to use the map</h2>
+<ul>
+<li><strong>Filter</strong> by type (cities, sights, experiences, places to stay, food) and by region.</li>
+<li><strong>Pick a place</strong> in the list or on the map: the pin and the list entry light up together, and the list follows the part of the map you are looking at.</li>
+<li><strong>Add a city to your trip</strong> from the place you picked, then open the trip planner to turn your cities into a day-by-day itinerary.</li>
+<li><strong>Get ideas</strong>: with a place selected, the map suggests the closest other cities; otherwise it suggests cities with mild weather in the current season, from our climate data.</li>
+</ul>
+<h2>Destinations by region</h2>
+<ul>${byRegion}</ul>
+<p>The map runs in your browser: please enable JavaScript to use it. Map data © OpenStreetMap contributors. You can also browse <a href="/destinations">all destinations</a> or open the <a href="/planner">trip planner</a>.</p>`,
+  }));
+
+  const expTrail = [['Home', '/'], ['Experiences & Riads', '/experiences']];
+  out.push(page({
+    url: '/experiences',
+    title: `Experiences & Riads in Morocco | ${BRAND}`,
+    description: fitDescription('Riads, Sahara treks, food and souk walks, activities and festivals across Morocco, filtered by city.'),
+    ld: [crumbLd(expTrail)],
+    body: `${crumbs(expTrail)}<h1>Experiences and riads in Morocco</h1>
+<p>One page for the things to do and the places to stay around your trip: riads in the medinas, treks into the Sahara, food tours, activities and cultural festivals. Choose a category, pick one or more cities, and the list shows only what matches. A link from a destination page or from the trip planner opens the page already filtered to your cities.</p>
+<h2>Categories</h2>
+<ul>
+<li><strong>Riads:</strong> traditional houses built around a courtyard, mostly inside the old medinas.</li>
+<li><strong>Sahara treks:</strong> camel treks and short desert trips, from Merzouga and Zagora, with the days of the route laid out.</li>
+<li><strong>Food:</strong> street food tours, cooking classes and rooftop meals.</li>
+<li><strong>Activities:</strong> things to do in each destination of our guide.</li>
+<li><strong>Events:</strong> festivals and cultural events across the year.</li>
+</ul>
+<h2>Save or request, no payment here</h2>
+<p>Each card can be saved to your trip, so it shows up when you plan your days. You can also send a request to the local provider, who confirms availability and tells you how to pay; this site never takes the payment. Until a provider confirms a price, the card says “Price on request”.</p>
+<p>The page runs in your browser: please enable JavaScript to use it. Meanwhile, browse <a href="/destinations">all ${cities.length} destinations</a>, read <a href="/guides/sahara-desert-trip">how to plan a Sahara desert trip</a> or open the <a href="/planner">trip planner</a>.</p>`,
   }));
 }
 

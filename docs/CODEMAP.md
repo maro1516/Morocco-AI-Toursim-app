@@ -27,7 +27,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297) | 930 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill | 1035 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
 | `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
@@ -81,19 +81,21 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/budgetUtils.ts` | Budget maths and currency conversion | 68 |
 | `services/cityService.ts` | Morocco destinations: bundled data, live Supabase copy, useCities(), findCity() | 77 |
 | `services/dataService.ts` | All database access (stalls, bookings, expenses, approvals queue and decisions, cards, itineraries, audit, users, places, applications) | 403 |
-| `services/guide.ts` | Offline Morocco guide: chat answers, itineraries, search, spend summary | 164 |
+| `services/guide.ts` | Offline Morocco guide: chat answers, itineraries (profile-aware: budget, party, purpose, season; flags long legs, dropped stops, no repeated day trips), search, spend summary | 333 |
 | `services/imageService.ts` | Image generation/editing + cache | 89 |
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
 | `services/securityService.ts` | Card number masking | 4 |
-| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); role priority includes `chauffeur` | 196 |
+| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); counts redirect sign-ins (Google, magic link) once the session arrives; role priority includes `chauffeur` | 227 |
+| `services/googleAnalytics.ts` | GA4 behind consent: Consent Mode v2, gtag loaded only after Accept, event mapping (trip_planned, booking_request_sent, login), cookie cleanup on withdrawal; off without `VITE_GA_MEASUREMENT_ID` (ADR-017) | 105 |
 | `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
-| `supabase/functions/ai/gemini.ts` | Minimal Gemini REST client | 68 |
+| `supabase/functions/ai/gemini.ts` | Minimal Gemini REST client; server-side timeout (GEMINI_TIMEOUT_MS, default 22 s) | 82 |
 | `supabase/functions/ai/index.ts` | AI Edge Function: auth, rate limit (rules in ratelimit.ts, fail closed), usage log, task router | 79 |
 | `supabase/functions/ai/ratelimit.ts` | MSJ-266: client IP from the platform-added X-Forwarded-For hop, per-user/guest/all-guests hourly limits, fail-closed decide() (tested by test/aiRateLimit.test.ts) | 34 |
-| `supabase/functions/ai/tasks.ts` | AI task prompts and validation; `map_query` (MSJ-255) keeps only names the client sent | 216 |
-| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation | 53 |
+| `supabase/functions/ai/itinerary.ts` | Traveller brief for the itinerary prompt and normalizeItinerary (exact day count, coordinates inside Morocco, no prices); tested by test/tripPlannerProfiles.test.ts | 104 |
+| `supabase/functions/ai/tasks.ts` | AI task prompts and validation; `map_query` (MSJ-255) keeps only names the client sent; itinerary prompt carries the traveller profile and its answer goes through itinerary.ts | 218 |
+| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation | 90 |
 | `supabase/migrations/20261202000023_approval_routing.sql` | MSJ-218: manager per employee, company MAD limit, claim routing trigger, approval_queue view, decide/bulk/assign RPCs | 263 |
 | `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
 | `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
@@ -141,12 +143,13 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
 | `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR; on-site estimate only from a partner-confirmed price (MSJ-297) | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
-| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer, `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
+| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer (SEO-01: links go to /fr/ or /es/ pages only when pre-rendered, LOCAL_PAGES), `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
 | `scripts/vercel-build.mjs` | Vercel buildCommand: branch master -> `npm run build`, other branches `build:preprod` + robots Disallow (MSJ-451) | 15 |
 | `scripts/vercel-config.mjs` | Writes/checks vercel.json from firebase.json (glob map, prod vs non-prod CSP by host) (MSJ-451) | 80 |
-| `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
+| `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166; SEO-03: prerender.mjs counts only for pages whose copy it holds, COPY_IN_SCRIPT); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
-| `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml` | - |
+| `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml`, and with `--allow-new` by `deploy-prod.yml` before `supabase db push` | - |
+| `scripts/promote-prod.mjs` · `.github/workflows/promote-prod.yml` | ADR-016: lists PRs merged into preprod not yet on master, opens one promotion PR per feature into master with auto-merge (secret PROMOTION_TOKEN; report only without it); tested in `test/promoteProd.test.ts` | - |
 | `scripts/preprod-catchup.sh` | MSJ-273/295: SQL to bring the PREPROD database in step with supabase/migrations (one txn per missing file, file version recorded, idempotent) | - |
 | `.github/workflows/deploy-preprod.yml` | Preprod: db push (if secrets), build:preprod, creates Hosting site moroccoaitour-pp if missing, CSP rewritten to preprod Supabase, deploy, smoke (MSJ-273) | - |
 | `.github/workflows/db-scripts.yml` · `docs/runbooks/db-scripts.md` | SQL without a laptop: preprod catch-up on every migration push to `preprod` (secret SUPABASE_DB_URL_PREPROD); production runs ONE file on demand, dry run by default, after the owner approves in the GitHub app (environment `production`) | - |
@@ -183,7 +186,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261203000024_vat_report.sql` | `vat_rules` (CGI 2026 rates and art. 106 exclusions), `expenses.supplier_ice`, view `vat_lines` (MSJ-34) | 70 |
 | `supabase/tests/shim.sql` · `run-local.sh` | Replay all migrations on local Postgres 16 and run SQL suites (`sudo -u postgres bash supabase/tests/run-local.sh <test.sql>`) | 90 |
 | `supabase/tests/vat_msj34_test.sql` | VAT rules and view: 17 checks (rates, art. 106, ICE, isolation) | 90 |
-| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210); MSJ-444: /fr/ and /es/ links resolve to their English route, slash canonicals allowed + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
+| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210); SEO-01: a /fr/ or /es/ link must point to a pre-rendered page; MSJ-444: slash canonicals allowed + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
 | `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods + 4 youth moods (YOUTH_MOODS) (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
@@ -269,7 +272,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/pricing.ts` | MSJ-297: `canShowPrice`/`priceText`/`confirmedPrice` (the only way to read a price for display or arithmetic); seed prices never shown ("Price on request") until a partner confirms one | 20 |
 | `test/pricing.test.ts` · `test/experienceCard.test.tsx` | Failure library: no invented price, rating or review on any card (MSJ-297, MSJ-303) | 60 |
 | `test/ciRegression.test.ts` | Failure library (MSJ-296): CI database job uses the runner Postgres 16 (PGDG fallback only), replays the MSJ-291 IAM tests; e2e journey 9 stays the visitor check | 30 |
-| `components/ConsentBanner.tsx` | Consent choice; compact bar on phones so the main action stays visible (MSJ-299) | 35 |
+| `components/ConsentBanner.tsx` | Consent choice; compact bar on phones so the main action stays visible (MSJ-299); names Google Analytics when GA is on (ADR-017) | 33 |
 | `components/HeroCarousel.tsx` | Home banner: H1 value proposition + value line, slide name as caption (MSJ-298) | 110 |
 | `docs/ux/2026-12-04-norman-audit.md` | Don Norman audit of the site, score 5/10, MSJ-297..303 | 110 |
 | `.claude/skills/` | Project skills: don-norman-principles-audit, ui-design-review, ui-ux-pro-max (see README there) | - |

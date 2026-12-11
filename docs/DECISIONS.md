@@ -143,3 +143,26 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
 - Env vars: none needed; the build reads the public `.env.production` / `.env.preprod` (publishable keys only, rule 5).
 - Firebase stays live and untouched until the owner validates the DNS cut-over (docs/runbooks/vercel-cutover.md);
   then deploy-prod.yml / deploy-preprod.yml lose their Firebase deploy step. Supabase, Jira and Drive do not move.
+
+## ADR-016 Automatic promotion to production; production migrations in the deploy (MSJ-368) — proposed 2026-12-11
+- **Context:** features merged into `preprod` waited for a hand-opened PR into `master`, and production migrations
+  were applied by hand, which left the production history out of step (MSJ-368).
+- **Decision:** `Promote to production` (`.github/workflows/promote-prod.yml`, `scripts/promote-prod.mjs`) opens one
+  promotion PR per feature not yet on `master`, with auto-merge on. `Deploy production` applies pending Supabase
+  migrations (`supabase db push`) in its approved job, after `check-migrations.mjs --allow-new`, before the site deploy.
+- **Kept:** one PR per feature (never `preprod` → `master`), the owner's review on `master` and approval of the
+  `production` environment. Tested in `test/promoteProd.test.ts`.
+- **Needs (owner):** `PROMOTION_TOKEN`, Allow auto-merge, production history repair, `SUPABASE_DB_PASSWORD_PROD`.
+
+## ADR-017 Google Analytics 4 next to first-party analytics, behind the existing consent (MSJ-477) — accepted 2026-12-11
+- **Context:** the owner asked for Google Analytics. First-party analytics (`analytics_events`, MSJ-163) and the consent
+  banner already exist; visitors include EU travellers, so Google tags must respect consent (Consent Mode v2).
+- **Decision:** `services/googleAnalytics.ts`, driven by `services/telemetry.ts`. The measurement id comes from
+  `VITE_GA_MEASUREMENT_ID` (public, not a secret; unset = GA off). Nothing from Google loads before "Accept analytics";
+  then consent defaults to denied for all four signals and only `analytics_storage` is granted (ads signals, Google
+  signals and ad personalisation stay off). Page views are sent on route changes (`send_page_view: false`, no query
+  string). Product events are forwarded; key events are `trip_planned`, `booking_request_sent` and `login` (with
+  `method`). Withdrawing consent denies again, sets `ga-disable-<id>` and deletes `_ga` cookies. CSP allows the
+  googletagmanager.com / google-analytics.com hosts. Privacy policy (`data/legal.json`) lists Google Analytics.
+- **Consequences:** the GA property, data retention (14 months), key-event marking and the id are owner steps.
+  Set the id for production only so preprod tests stay out of the real statistics.

@@ -97,3 +97,10 @@ export function catalogQuery(f: CatalogFilter): string {
   const s = q.toString();
   return s ? `?${s.replace(/%2C/g, ',')}` : '';
 }
+
+/** True when the catalogue lists something in `city` (of `category` when given). The planner uses it so a
+ *  day's "Browse riads" and "Add experiences" links never lead to an empty page. */
+export function cityHasListings(items: CatalogItem[], city: string, category?: CatalogCategory): boolean {
+  const slug = slugify(city);
+  return !!slug && items.some((i) => i.citySlug === slug && (!category || i.category === category));
+}

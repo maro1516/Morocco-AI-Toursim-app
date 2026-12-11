@@ -11,6 +11,8 @@
 // Usage:
 //   SUPABASE_ACCESS_TOKEN=... node scripts/check-migrations.mjs --project <ref> [--pending 033,034]
 //   node scripts/check-migrations.mjs --from-json history.json   (rows [{version, name}], e.g. from list_migrations)
+//   --allow-new   files newer than every history row count as "to push" instead of an error (Deploy production
+//                 runs this right before `supabase db push`, ADR-016). Drift and unknown rows still fail.
 // The token needs only the database_read permission: the query runs on the Management API read-only endpoint.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -27,6 +29,7 @@ const opt = (name) => {
 const project = opt('project');
 const fromJson = opt('from-json');
 // File numbers (last digits of the version) that may be missing without failing the check.
+const allowNew = args.includes('--allow-new');
 const pending = new Set((opt('pending') ?? '').split(',').map((s) => s.trim()).filter(Boolean).map(Number));
 
 if (!project && !fromJson) {
@@ -69,11 +72,14 @@ const fileNames = new Set(files.map((f) => f.name));
 const drift = [];
 const missing = [];
 const waiting = [];
+const toPush = [];
+const newest = history.reduce((m, r) => (r.version > m ? r.version : m), '');
 let ok = 0;
 for (const f of files) {
   const row = byName.get(f.name);
   if (!row) {
-    (pending.has(Number(f.version.slice(-6))) ? waiting : missing).push(f);
+    if (allowNew && f.version > newest) toPush.push(f);
+    else (pending.has(Number(f.version.slice(-6))) ? waiting : missing).push(f);
   } else if (row.version !== f.version) {
     drift.push({ ...f, dbVersion: row.version });
   } else ok++;
@@ -91,13 +97,14 @@ section('Version drift: same name, other version', drift, (r) => `${r.dbVersion}
 section('In the database with no file', unknown, (r) => `${r.version}  ${r.name}`);
 section('Not applied (unexpected)', missing, (r) => `${r.version}  ${r.name}`);
 section('Not applied (waiting for the owner)', waiting, (r) => `${r.version}  ${r.name}`);
+section('New, applied by supabase db push', toPush, (r) => `${r.version}  ${r.name}`);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   const { appendFileSync } = await import('node:fs');
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
     `### Migrations: ${target}\n\n${ok}/${files.length} in step · drift ${drift.length} · unknown ${unknown.length} · ` +
-      `missing ${missing.length} · waiting ${waiting.length}\n\n`,
+      `missing ${missing.length} · waiting ${waiting.length} · to push ${toPush.length}\n\n`,
   );
 }
 

@@ -5,6 +5,9 @@ const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 // reject the old sampling parameters (temperature, top_p, top_k), so none are sent. Override with GEMINI_MODEL.
 export const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.5-flash-lite';
 export const isConfigured = () => Boolean(Deno.env.get('GEMINI_API_KEY'));
+// The browser stops waiting after 25 s (AI_TIMEOUT_MS in services/aiClient.ts) and shows the offline guide; stop the
+// model call before that so a late answer is not paid for and never lands after the traveller has moved on.
+export const TIMEOUT_MS = Number(Deno.env.get('GEMINI_TIMEOUT_MS')) || 22_000;
 
 export interface Turn {
   role: 'user' | 'model';
@@ -46,14 +49,24 @@ export async function generate(prompt: string, opts: Options = {}): Promise<Gemi
   if (opts.system) body.systemInstruction = { parts: [{ text: opts.system }] };
   if (opts.search) body.tools = [{ google_search: {} }];
 
-  const res = await fetch(`${API}/${MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`gemini_${res.status}: ${(await res.text()).slice(0, 300)}`);
-
-  const data = await res.json();
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+  let data: Record<string, any>;
+  try {
+    const res = await fetch(`${API}/${MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      signal: abort.signal,
+    });
+    if (!res.ok) throw new Error(`gemini_${res.status}: ${(await res.text()).slice(0, 300)}`);
+    data = await res.json();
+  } catch (err) {
+    if (abort.signal.aborted) throw new Error('gemini_timeout');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
   const cand = data.candidates?.[0];
   const text = (cand?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('');
   if (!text) throw new Error('gemini_empty');

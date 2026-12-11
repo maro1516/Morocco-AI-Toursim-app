@@ -110,6 +110,8 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
             onChange={(e) => { const v = e.target.value; if (v !== 'trip') { setFilter({ ...filter, cities: v ? [v] : [] }); setContext(false); } }}>
             <option value="">{ft('exp.allCities')}</option>
             {filter.cities.length > 1 && <option value="trip">{filter.cities.map(cityName).join(', ')}</option>}
+            {/* MSJ-480: a city with nothing listed keeps its own option, so the picker shows the filter in use. */}
+            {filter.cities.length === 1 && !catalogCities.some(([s]) => s === filter.cities[0]) && <option value={filter.cities[0]}>{cityName(filter.cities[0])}</option>}
             {catalogCities.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
           </select>
         </label>

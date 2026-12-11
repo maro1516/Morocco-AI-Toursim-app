@@ -5,6 +5,7 @@ import { ReservationItem } from '../types';
 import { X, Calendar, Trash2, ClipboardList, Send, CheckCircle, Loader2, Compass } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useI18n } from '../services/i18n';
+import { placeCategoryLabel } from '../services/categoryLabels';
 import { canShowPrice, priceText } from '../services/pricing';
 import { dataService } from '../services/dataService';
 import { useAuth } from '../hooks/useAuth';
@@ -39,7 +40,7 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
   onSignIn,
   onBrowse,
 }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { currentUser } = useAuth();
   const [adult, setAdult] = useState(false);
   const [sending, setSending] = useState(false);
@@ -139,7 +140,7 @@ export const ReservationBasket: React.FC<ReservationBasketProps> = ({
                         <span className="text-xs font-semibold text-slate-700 text-end">{priceText(item, t('price.onRequest'))}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-slate-600 mb-1">
-                        <span className="uppercase tracking-wider font-bold text-cedar">{item.category}</span>
+                        <span className="uppercase tracking-wider font-bold text-cedar">{placeCategoryLabel(item.category, lang)}</span>
                         <span aria-hidden="true">•</span>
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" aria-hidden="true" /> {item.date}

@@ -490,7 +490,8 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             animate={{ opacity: 1, y: 0 }}
                             className="flex flex-col sm:flex-row gap-4 md:gap-6 p-4 md:p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-red-200 transition-all group"
                           >
-                            <div className="relative w-full sm:w-32 h-48 sm:h-32 shrink-0 rounded-2xl overflow-hidden">
+                            {/* MSJ-483: without a photo, a small icon tile instead of a full-width grey box on phones. */}
+                            <div className={`relative shrink-0 rounded-2xl overflow-hidden ${place.image ? 'w-full sm:w-32 h-48 sm:h-32' : 'w-14 h-14 sm:w-32 sm:h-32'}`} data-place-thumb={place.image ? 'photo' : 'icon'}>
                               {place.image ? (
                                 <SmartImage
                                   src={place.image}

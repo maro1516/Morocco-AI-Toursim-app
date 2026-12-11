@@ -26,6 +26,7 @@ jobs:
       url: https://moroccoaitour.com
     env:
       PROJECT: gen-lang-client-0843107815
+      SUPABASE_PROJECT: bdketbmewlhnjbdzlkhb
       SITE_URL: https://moroccoaitour.com
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +41,40 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/seo-audit.mjs
+      # Supabase schema of production (ADR-016): pending migrations are applied in this job, so after the owner
+      # approves the `production` environment, before the site goes live. Skipped with a warning until the secrets
+      # SUPABASE_ACCESS_TOKEN (database read on the prod project) and SUPABASE_DB_PASSWORD_PROD exist in the
+      # `production` environment. The history check refuses to push when the history is out of step (MSJ-368).
+      - name: Database secrets present
+        id: db
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_PROD }}
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD_PROD missing (Settings > Environments > production). Production database not migrated; deploying the site anyway."
+          fi
+      - name: Migration history in step (MSJ-368)
+        if: steps.db.outputs.ok == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/check-migrations.mjs --project "$SUPABASE_PROJECT" --allow-new
+      - if: steps.db.outputs.ok == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Apply pending migrations to production
+        if: steps.db.outputs.ok == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_PROD }}
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT" --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --password "$SUPABASE_DB_PASSWORD"
       - name: Credentials
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

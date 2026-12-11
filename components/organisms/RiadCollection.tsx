@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RIADS } from '../../constants';
+import { riads } from '../../data/morocco';
 import { parseExploreParams } from '../../services/experienceTaxonomy';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
 import { ExperienceDetail, type ExperienceDetailItem } from '../molecules/ExperienceDetail';
@@ -16,8 +16,9 @@ export const RiadCollection: React.FC<{ onOpenCity?: (slug: string) => void }> =
   const savedIds = new Set(draft.items.map(i => i.id));
   // MSJ-418: ?city= from the Trip Planner narrows the riads; every riad shows when the city has none.
   const city = typeof window !== 'undefined' ? parseExploreParams(window.location.search).city : undefined;
-  const inCity = city ? RIADS.filter(r => r.city.toLowerCase() === city.toLowerCase()) : RIADS;
-  const list = inCity.length > 0 ? inCity : RIADS;
+  const all = riads();
+  const inCity = city ? all.filter(r => r.city.toLowerCase() === city.toLowerCase()) : all;
+  const list = inCity.length > 0 ? inCity : all;
   return (
     <>
       <ExperienceGrid

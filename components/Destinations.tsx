@@ -22,6 +22,7 @@ import { senseFor } from '../services/senses';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { openAssistant } from '../services/assistant';
 import { useFlowI18n } from '../services/i18nFlow';
+import { cityCategoryLabel, placeCategoryLabel } from '../services/categoryLabels';
 import { GUIDES } from './GuidePage';
 
 import { User } from '../types';
@@ -308,7 +309,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                 <div className="absolute bottom-3 start-3 end-3 md:bottom-6 md:start-6 md:end-6 text-white">
                   <div className="flex items-center gap-1.5 mb-1">
                     <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-gold" aria-hidden="true" />
-                    <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest truncate">{city.category}</span>
+                    <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest truncate">{cityCategoryLabel(city.category, lang)}</span>
                   </div>
                   <h3 className="text-lg md:text-2xl font-bold font-serif leading-tight">{city.name}</h3>
                   {/* MSJ-246: one sensory line per destination. */}
@@ -418,7 +419,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <MoroccoClock className="!text-white/90 [&_strong]:!text-white [&_svg]:!text-white/80 mb-2" />
                   <div className="flex items-center gap-3 md:gap-4">
                     <span className="px-2 py-1 bg-white/20 backdrop-blur-md rounded-lg text-[10px] md:text-xs font-bold uppercase tracking-widest">
-                      {selectedCity.category}
+                      {cityCategoryLabel(selectedCity.category, lang)}
                     </span>
                     <span className="text-white/80 text-[10px] md:text-sm flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4" /> {selectedCity.region ?? 'Morocco'}
@@ -515,7 +516,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                                   place.category === 'Restaurant' ? 'bg-amber-50 text-amber-800' :
                                   'bg-gold/10 text-gold-deep'
                                 }`}>
-                                  {place.category}
+                                  {placeCategoryLabel(place.category, lang)}
                                 </span>
                               </div>
                               <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
@@ -677,10 +678,9 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         onChange={(e) => setNewPlace({ ...newPlace, category: e.target.value })}
                         className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:border-gold transition-all"
                       >
-                        <option value="Hotel">Hotel</option>
-                        <option value="Restaurant">Restaurant</option>
-                        <option value="Landmark">Landmark</option>
-                        <option value="Experience">Experience</option>
+                        {['Hotel', 'Restaurant', 'Landmark', 'Experience'].map((c) => (
+                          <option key={c} value={c}>{placeCategoryLabel(c, lang)}</option>
+                        ))}
                       </select>
                     </div>
                     <div>

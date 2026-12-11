@@ -365,7 +365,7 @@ const fr: Dict = {
   'clock.night': 'les médinas dorment et le ciel du désert se remplit d’étoiles.',
   'stamps.title': 'Mon passeport Maroc',
   'stamps.intro': 'Un tampon pour chaque région enregistrée et pour vos premiers voyages. Seules vos propres actions comptent.',
-  'stamps.count': '{n} tampons sur {total}', 'stamps.firstPlan': 'Premier itinéraire', 'stamps.savedTrip': 'Voyage enregistré',
+  'stamps.count': '{n} sur {total} tampons', 'stamps.firstPlan': 'Premier itinéraire', 'stamps.savedTrip': 'Voyage enregistré',
   'stamps.saharaPack': 'Pack Sahara', 'stamps.new': 'Nouveau tampon : {name} !', 'stamps.locked': 'Pas encore obtenu',
   'stamps.howTo': 'Enregistrez une destination pour obtenir le tampon de sa région.',
   // MSJ-355 Rang d'explorateur

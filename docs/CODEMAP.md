@@ -87,7 +87,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
 | `services/securityService.ts` | Card number masking | 4 |
 | `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); counts redirect sign-ins (Google, magic link) once the session arrives | 227 |
-| `services/googleAnalytics.ts` | GA4 behind consent: Consent Mode v2, gtag loaded only after Accept, event mapping (trip_planned, booking_request_sent, login), cookie cleanup on withdrawal; off without `VITE_GA_MEASUREMENT_ID` (ADR-016) | 105 |
+| `services/googleAnalytics.ts` | GA4 behind consent: Consent Mode v2, gtag loaded only after Accept, event mapping (trip_planned, booking_request_sent, login), cookie cleanup on withdrawal; off without `VITE_GA_MEASUREMENT_ID` (ADR-017) | 105 |
 | `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
 | `supabase/functions/ai/gemini.ts` | Minimal Gemini REST client | 68 |
@@ -147,7 +147,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/vercel-config.mjs` | Writes/checks vercel.json from firebase.json (glob map, prod vs non-prod CSP by host) (MSJ-451) | 80 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
-| `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml` | - |
+| `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml`, and with `--allow-new` by `deploy-prod.yml` before `supabase db push` | - |
+| `scripts/promote-prod.mjs` · `.github/workflows/promote-prod.yml` | ADR-016: lists PRs merged into preprod not yet on master, opens one promotion PR per feature into master with auto-merge (secret PROMOTION_TOKEN; report only without it); tested in `test/promoteProd.test.ts` | - |
 | `scripts/preprod-catchup.sh` | MSJ-273/295: SQL to bring the PREPROD database in step with supabase/migrations (one txn per missing file, file version recorded, idempotent) | - |
 | `.github/workflows/deploy-preprod.yml` | Preprod: db push (if secrets), build:preprod, creates Hosting site moroccoaitour-pp if missing, CSP rewritten to preprod Supabase, deploy, smoke (MSJ-273) | - |
 | `.github/workflows/db-scripts.yml` · `docs/runbooks/db-scripts.md` | SQL without a laptop: preprod catch-up on every migration push to `preprod` (secret SUPABASE_DB_URL_PREPROD); production runs ONE file on demand, dry run by default, after the owner approves in the GitHub app (environment `production`) | - |
@@ -270,7 +271,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/pricing.ts` | MSJ-297: `canShowPrice`/`priceText`/`confirmedPrice` (the only way to read a price for display or arithmetic); seed prices never shown ("Price on request") until a partner confirms one | 20 |
 | `test/pricing.test.ts` · `test/experienceCard.test.tsx` | Failure library: no invented price, rating or review on any card (MSJ-297, MSJ-303) | 60 |
 | `test/ciRegression.test.ts` | Failure library (MSJ-296): CI database job uses the runner Postgres 16 (PGDG fallback only), replays the MSJ-291 IAM tests; e2e journey 9 stays the visitor check | 30 |
-| `components/ConsentBanner.tsx` | Consent choice; compact bar on phones so the main action stays visible (MSJ-299); names Google Analytics when GA is on (ADR-016) | 33 |
+| `components/ConsentBanner.tsx` | Consent choice; compact bar on phones so the main action stays visible (MSJ-299); names Google Analytics when GA is on (ADR-017) | 33 |
 | `components/HeroCarousel.tsx` | Home banner: H1 value proposition + value line, slide name as caption (MSJ-298) | 110 |
 | `docs/ux/2026-12-04-norman-audit.md` | Don Norman audit of the site, score 5/10, MSJ-297..303 | 110 |
 | `.claude/skills/` | Project skills: don-norman-principles-audit, ui-design-review, ui-ux-pro-max (see README there) | - |

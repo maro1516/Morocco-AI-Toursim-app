@@ -3,7 +3,7 @@
 // - Nothing from Google loads before the visitor clicks "Accept analytics": the gtag script is injected
 //   only then, and every consent signal starts as "denied" (ads signals stay denied for good).
 // - Withdrawing consent ("Privacy choices" or the account page) stops collection and removes the GA cookies.
-// Called only from services/telemetry.ts, which owns the consent state. MSJ-477, ADR-016.
+// Called only from services/telemetry.ts, which owns the consent state. MSJ-477, ADR-017.
 
 type Params = Record<string, string | number | boolean>;
 

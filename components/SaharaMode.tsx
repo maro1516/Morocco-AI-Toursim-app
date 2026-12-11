@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Compass, Download, LocateFixed, Phone, ShieldAlert, Sun, Trash2, Wifi, WifiOff } from 'lucide-react';
 import { useCities } from '../services/cityService';
+import { useContentText } from '../services/contentI18n';
 import { getDistance } from '../services/routeUtils';
 import { clearTripPack, saveTripPack, useOnline, useTripPack } from '../services/tripPack';
 import { promptInstall, useInstallState } from '../services/install';
@@ -45,6 +46,7 @@ export const SaharaMode: React.FC<{ roadmap: string[] }> = ({ roadmap }) => {
   const online = useOnline();
   const pack = useTripPack();
   const cities = useCities();
+  const ct = useContentText(); // MSJ-485
   const { done, toggle } = usePacking();
   const install = useInstallState();
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
@@ -128,8 +130,8 @@ export const SaharaMode: React.FC<{ roadmap: string[] }> = ({ roadmap }) => {
             {pack.cities.map((c) => (
               <article key={c.id} className="rounded-2xl bg-slate-50 p-4">
                 <h3 className="font-bold text-slate-900">{c.name}</h3>
-                {c.description && <p className="text-sm text-slate-600 mt-1">{c.description}</p>}
-                {c.highlights.length > 0 && <p className="text-sm mt-2"><span className="font-semibold">{t('sahara.see')}</span> {c.highlights.join(' · ')}</p>}
+                {c.description && <p className="text-sm text-slate-600 mt-1">{ct(c.description)}</p>}
+                {c.highlights.length > 0 && <p className="text-sm mt-2"><span className="font-semibold">{t('sahara.see')}</span> {c.highlights.map((h) => ct(h)).join(' · ')}</p>}
                 {c.climate && (
                   <p className="text-xs text-slate-500 mt-2">
                     {t('sahara.summer')} {c.climate.summer.low}–{c.climate.summer.high}°C · {t('sahara.winter')} {c.climate.winter.low}–{c.climate.winter.high}°C

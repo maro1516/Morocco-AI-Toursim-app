@@ -21,6 +21,7 @@ import { MoroccoClock } from './MoroccoClock';
 import { senseFor } from '../services/senses';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { openAssistant } from '../services/assistant';
+import { useContentText } from '../services/contentI18n';
 import { useFlowI18n } from '../services/i18nFlow';
 import { cityCategoryLabel, placeCategoryLabel } from '../services/categoryLabels';
 import { GUIDES } from './GuidePage';
@@ -111,6 +112,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
   const [mapList, setMapList] = useState<{ cities: City[]; asked: boolean } | null>(null);
   const [showAll, setShowAll] = useState(false);
   const { ft } = useFlowI18n();
+  const ct = useContentText(); // MSJ-485: French and Spanish destination text
   // MSJ-414: one destinations hub. "Travel Guides" swaps the city cards for the guides; the city page ends with a
   // sticky handoff bar (add to trip, see riads & experiences) and confirms the add with a planner shortcut.
   const [showGuides, setShowGuides] = useState(false);
@@ -319,7 +321,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
               
               <div className="flex flex-1 flex-col p-3 md:p-8">
                 <p className="hidden md:block text-slate-600 text-sm leading-relaxed mb-6 line-clamp-3">
-                  {city.description}
+                  {ct(city.description)}
                 </p>
                 
                 <div className="hidden md:flex flex-wrap gap-2 mb-6">
@@ -460,7 +462,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                       </div>
                     ) : (
                       <p className="text-slate-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
-                        {dynamicCityDetails?.description || selectedCity.description}
+                        {ct(dynamicCityDetails?.description || selectedCity.description)}
                       </p>
                     )}
                     
@@ -510,7 +512,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                             </div>
                             <div className="flex-1">
                               <div className="flex justify-between items-start mb-2">
-                                <h5 className="font-bold text-slate-900 text-sm md:text-base">{place.name}</h5>
+                                <h5 className="font-bold text-slate-900 text-sm md:text-base">{ct(place.name)}</h5>
                                 <span className={`text-[11px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider ${
                                   place.category === 'Hotel' || place.category === 'Camp' ? 'bg-cedar/10 text-cedar' :
                                   place.category === 'Restaurant' ? 'bg-amber-50 text-amber-800' :
@@ -519,7 +521,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                                   {placeCategoryLabel(place.category, lang)}
                                 </span>
                               </div>
-                              <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{place.description}</p>
+                              <p className="text-xs md:text-sm text-slate-500 mb-4 line-clamp-2">{ct(place.description)}</p>
                               <div className="flex justify-between items-center">
                                 <span className="font-bold text-slate-900 text-sm md:text-base">{place.category === 'Landmark' ? t('dest.landmark') : priceText(place, t('price.onRequest'))}</span>
                                 <div className="flex gap-2">
@@ -555,7 +557,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                         {(dynamicCityDetails?.highlights || selectedCity.highlights).map(h => (
                           <li key={h} className="flex items-center gap-3 text-slate-600 text-xs md:text-sm">
                             <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-gold" />
-                            {h}
+                            {ct(h)}
                           </li>
                         ))}
                       </ul>

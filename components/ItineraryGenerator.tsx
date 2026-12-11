@@ -5,6 +5,7 @@ import { aiKey, useI18n, type Key } from '../services/i18n';
 import { useFlowI18n } from '../services/i18nFlow';
 import { seasonOf } from '../services/mapItems';
 import { buildCatalog, cityHasListings } from '../services/catalog';
+import { cityCategoryLabel, rainDaysLabel } from '../services/categoryLabels';
 import { AI_ENABLED } from '../services/brand';
 import { aiService } from '../services/aiService';
 import { findCity, useCities } from '../services/cityService';
@@ -653,7 +654,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                           >
                             <MapPin className="w-3 h-3 text-gold" />
                             <span className="font-medium text-slate-700">{city.name}</span>
-                            <span className="text-[10px] text-slate-400 ml-auto">{city.category}</span>
+                            <span className="text-[10px] text-slate-400 ml-auto">{cityCategoryLabel(city.category, lang)}</span>
                           </button>
                         ))}
                       </motion.div>
@@ -902,7 +903,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                                 </div>
                                 <div className="flex items-center gap-1">
                                   <CloudRain className="w-3 h-3 text-cedar" />
-                                  {seasonWeather.rain_days} days rain
+                                  {rainDaysLabel(seasonWeather.rain_days, lang)}
                                 </div>
                               </div>
                             )}

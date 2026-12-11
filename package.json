@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "lint:buttons": "node scripts/dead-buttons.mjs",
+    "e2e:buttons": "node scripts/click-every-button.mjs",
     "dev": "vite",
     "build": "node scripts/lint-content.mjs && vite build && node scripts/prerender.mjs && node scripts/build-sitemap.mjs",
     "build:preprod": "node scripts/lint-content.mjs && vite build --mode preprod && node scripts/prerender.mjs && node scripts/build-sitemap.mjs",
@@ -20,7 +21,9 @@
     "lint:content": "node scripts/lint-content.mjs",
     "photo-credits": "node scripts/photo-credits.mjs",
     "audit:seo": "node scripts/seo-audit.mjs",
-    "lighthouse:prod": "node scripts/lighthouse-prod.mjs"
+    "lighthouse:prod": "node scripts/lighthouse-prod.mjs",
+    "access:check": "node scripts/access-policy.mjs check",
+    "access:gen": "node scripts/access-policy.mjs gen"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

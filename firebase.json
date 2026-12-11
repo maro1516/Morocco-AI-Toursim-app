@@ -5,7 +5,27 @@
       "**/.*"
     ],
     "cleanUrls": true,
+    "redirects": [
+      {
+        "source": "/trip-planner",
+        "destination": "/planner",
+        "type": 301
+      },
+      {
+        "source": "/tour-builder",
+        "destination": "/planner?mode=builder",
+        "type": 301
+      }
+    ],
     "rewrites": [
+      {
+        "source": "/fr/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/es/**",
+        "destination": "/index.html"
+      },
       {
         "source": "/sahara",
         "destination": "/index.html"
@@ -27,11 +47,11 @@
         "destination": "/index.html"
       },
       {
-        "source": "/trip-planner",
+        "source": "/my-bookings",
         "destination": "/index.html"
       },
       {
-        "source": "/tour-builder",
+        "source": "/partner/review",
         "destination": "/index.html"
       }
     ],
@@ -73,11 +93,38 @@
         ]
       },
       {
+        "source": "/profile",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
+        "source": "/my-bookings",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
+        "source": "/partner/review",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+            "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
           },
           {
             "key": "Strict-Transport-Security",

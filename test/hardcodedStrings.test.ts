@@ -38,7 +38,7 @@ describe('hard-coded English in components (MSJ-205)', () => {
 describe('Arabic strings use no Latin letters (MSJ-205)', () => {
   // Names a licence or a sign-in button requires. The brand is جول in Arabic (owner choice, MSJ-335).
   const ALLOWED = /OpenStreetMap|CARTO|Google|\{[a-z]+\}/g;
-  const src = fs.readFileSync('services/i18n.ts', 'utf8');
+  const src = fs.readFileSync('services/i18n.ar.ts', 'utf8');
   const ar = src.slice(src.indexOf('const ar'));
   const block = ar.slice(0, ar.indexOf('\n};'));
   const values = [...block.matchAll(/'([a-zA-Z0-9_.]+)':\s*'((?:[^'\\]|\\.)*)'/g)];
@@ -58,7 +58,7 @@ describe('Arabic strings use no Latin letters (MSJ-205)', () => {
 describe('footer and bazaar promise only what exists (MSJ-205)', () => {
   // These claims had no feature or data behind them: payouts, tree planting, seller analytics, payments.
   const UNBACKED = /zero[- ]leakage|trees? (?:needed|are directly planted)|\$3 per tree|analytics dashboard|direct booking tools|micro-transactions|verified artisan|ancestral techniques passed down/i;
-  it.each(['components/Footer.tsx', 'components/BrowseStalls.tsx', 'services/i18n.ts'])('%s has no unbacked claim', (file) => {
+  it.each(['components/Footer.tsx', 'components/BrowseStalls.tsx', 'services/i18n.ts', 'services/i18n.fr.ts', 'services/i18n.ar.ts'])('%s has no unbacked claim', (file) => {
     expect(fs.readFileSync(file, 'utf8').match(UNBACKED)).toBeNull();
   });
 });

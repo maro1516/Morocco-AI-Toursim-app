@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Shield, Landmark, Check, Sparkles } from 'lucide-react';
 import { dataService } from '../services/dataService';
-import { openAssistant } from './TravelAssistant';
+import { openAssistant } from '../services/assistant';
 import { FeedbackDialog } from './FeedbackDialog';
 import { resetConsent, track } from '../services/telemetry';
 

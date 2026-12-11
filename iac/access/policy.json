@@ -1,0 +1,41 @@
+{
+  "$comment": "MSJ-366: access policy as code. Single source for roles, IAM permissions, the role -> permission map and which role opens which screen. Generate the SQL with `npm run access:gen`, check with `npm run access:check`. No e-mail address here: admin accounts live in private.iam_admin_allowlist (database only).",
+  "version": 1,
+  "default_role": "user",
+  "admin_roles": ["super_admin", "admin"],
+  "roles": {
+    "super_admin":     { "scope": "platform",  "privileged": true,  "description": "Platform owner. Allow-listed accounts only (guard admin_role_guard)." },
+    "admin":           { "scope": "platform",  "privileged": true,  "description": "Platform administrator. Allow-listed accounts only." },
+    "user":            { "scope": "traveller", "privileged": false, "description": "Default role given at sign-up." },
+    "employee":        { "scope": "business",  "privileged": false, "description": "Employee of a client company (membership role)." },
+    "finance_manager": { "scope": "business",  "privileged": false, "description": "Approves expenses and cards for one company." },
+    "travel_manager":  { "scope": "business",  "privileged": false, "description": "Runs travel policy and trips for one company." },
+    "trip_planner":    { "scope": "partner",   "privileged": false, "description": "Plans trips for travellers." },
+    "artisan":         { "scope": "partner",   "privileged": false, "description": "Bazaar seller." },
+    "hotel_manager":   { "scope": "partner",   "privileged": false, "description": "Riad or hotel host (membership role of a riad organisation)." },
+    "agency_manager":  { "scope": "partner",   "privileged": false, "description": "Agency or activity host (membership role)." },
+    "editor":          { "scope": "platform",  "privileged": false, "deprecated": true, "description": "Obsolete (MSJ-360 review): nothing grants it and no screen uses it." },
+    "viewer":          { "scope": "platform",  "privileged": false, "deprecated": true, "description": "Obsolete (MSJ-360 review): nothing grants it and no screen uses it." }
+  },
+  "permissions": {
+    "admin.console":      { "category": "admin",    "admin_only": true, "description": "Open the admin console (users, bookings, applications)" },
+    "admin.audit":        { "category": "admin",    "admin_only": true, "description": "Open the audit page" },
+    "iam.read":           { "category": "admin",    "admin_only": true, "description": "See the IAM configuration (permissions, roles, environments)" },
+    "iam.manage":         { "category": "admin",    "admin_only": true, "description": "Change which role holds which permission" },
+    "business_plan.read": { "category": "internal", "admin_only": true, "description": "Read the internal business plan and functional specification" },
+    "business_plan.edit": { "category": "internal", "admin_only": true, "description": "Edit the internal business plan" },
+    "view_as.use":        { "category": "internal", "admin_only": true, "description": "View the app as another role (demo profiles, sample data)" },
+    "preview.features":   { "category": "internal", "admin_only": true, "description": "Open prototype screens on sample data (eco-tourism, carbon offset)" },
+    "leads.read_all":     { "category": "support",  "admin_only": true, "description": "See every lead and contact log, including data requests and unrouted mail" },
+    "support.manage":     { "category": "support",  "admin_only": true, "description": "Add or remove commercial and guide support agents" }
+  },
+  "grants": {
+    "super_admin": ["admin.console", "admin.audit", "iam.read", "iam.manage", "business_plan.read", "business_plan.edit", "view_as.use", "preview.features", "leads.read_all", "support.manage"],
+    "admin":       ["admin.console", "admin.audit", "iam.read", "iam.manage", "business_plan.read", "business_plan.edit", "view_as.use", "preview.features", "leads.read_all", "support.manage"]
+  },
+  "screens": {
+    "$comment": "Role-gated screens (services/navigation.ts reads these lists). Permission-gated screens are in config/features.ts and must name a permission above.",
+    "business": { "roles": ["admin", "employee", "finance_manager", "travel_manager"], "tabs": ["spend", "events", "vat", "cards", "team", "policy", "wallet", "flight"] },
+    "management_console": { "roles": ["admin", "artisan", "hotel_manager", "trip_planner", "agency_manager", "travel_manager"], "tabs": ["admin"] }
+  }
+}

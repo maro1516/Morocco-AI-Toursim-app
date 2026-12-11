@@ -42,7 +42,13 @@ async function scan(page, label, context = 'document') {
   a11y.push({ page: label, violations: res });
 }
 
-const go = (page, path) => page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45_000 }).catch(() => {});
+// MSJ-435: the built page loads the app 600 ms after the window load event (or on the first tap, key or scroll), so wait
+// for the app to say it is running (html[data-app=mounted], set by index.tsx), then for the network to settle.
+const go = async (page, path) => {
+  await page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45_000 }).catch(() => {});
+  await page.waitForSelector('html[data-app="mounted"]', { state: 'attached', timeout: 20_000 }).catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+};
 const expectVisible = async (locator, what, timeout = 10_000) => {
   await locator.first().waitFor({ state: 'visible', timeout }).catch(() => { throw new Error(`not visible: ${what}`); });
 };
@@ -153,7 +159,7 @@ await journey('8 destination CTA opens the planner with that city (3 destination
 
 // MSJ-291: "View as" and the business plan are admin only. A visitor must not reach them, not even
 // with a demo role left in the tab (the old journey walked visitor → Admin demo → business plan).
-await journey('9 visitor: no "View as", no business plan, a stored demo role is ignored', phone, async (page) => {
+await journey('9 visitor: no "View as", no business plan, a stored demo role is ignored (MSJ-291, MSJ-296)', phone, async (page) => {
   await go(page, '/');
   await page.getByRole('button', { name: 'Open menu' }).click();
   await expectVisible(page.getByRole('button', { name: 'Sahara mode' }).filter({ visible: true }).first(), 'menu open');

@@ -1,0 +1,45 @@
+# Automatic promotion to production (ADR-016, docs/runbooks/promotion.md).
+# After every merge into `preprod`, daily and on demand: lists the PRs merged into preprod that are not on
+# `master` yet and opens one promotion PR per feature into `master`, with auto-merge on (merge commit).
+# The owner's gates stay: the required review on `master` and the `production` environment approval.
+# Merging into master runs `Deploy production`, which now also applies the Supabase migrations.
+# Needs secret PROMOTION_TOKEN (fine-grained token on this repo: Contents and Pull requests read/write).
+# Without it the job only reports: a PR opened with GITHUB_TOKEN runs no checks and its merge starts no deploy.
+name: Promote to production
+on:
+  push:
+    branches: [preprod]
+  schedule:
+    - cron: '23 7 * * *' # daily, 07:23 Casablanca
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Open the promotion PRs (leave unticked for a report only)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: promote-prod
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # ancestry check against origin/master
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/promote-prod.mjs
+        env:
+          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || github.token }}
+          CAN_OPEN: ${{ secrets.PROMOTION_TOKEN != '' }}
+          APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
+          # Repo variable AUTO_MERGE_PROMOTIONS=false opens the PRs without auto-merge.
+          AUTO_MERGE: ${{ vars.AUTO_MERGE_PROMOTIONS || 'true' }}
+          # Repo variable PROMOTION_SINCE (ISO date) ignores PRs merged into preprod before it.
+          SINCE: ${{ vars.PROMOTION_SINCE }}

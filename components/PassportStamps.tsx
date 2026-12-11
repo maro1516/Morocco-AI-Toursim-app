@@ -15,7 +15,7 @@ export const PassportStamps: React.FC<{ compact?: boolean; data?: ExplorerData }
   const own = useExplorerData(!props.data);
   const { stamps, citiesReady, status } = props.data ?? own;
   const compact = props.compact;
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [fresh, setFresh] = useState<string[]>([]);
 
   const label = (s: Stamp) => (s.kind === 'special' ? t(s.label as Key) : s.label);
@@ -35,7 +35,7 @@ export const PassportStamps: React.FC<{ compact?: boolean; data?: ExplorerData }
     if (got === 0) return null;
     return (
       <p className="text-sm text-slate-700">
-        <span aria-hidden="true">🛂 </span><strong>{t('stamps.title')}</strong>: {t('stamps.count', { n: String(got), total: String(stamps.length) })}
+        <span aria-hidden="true">🛂 </span><strong>{t('stamps.title')}</strong>{lang === 'fr' ? '\u00a0: ' : ': '}{t('stamps.count', { n: String(got), total: String(stamps.length) })}
       </p>
     );
   }

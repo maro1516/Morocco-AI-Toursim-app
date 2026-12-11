@@ -1,5 +1,5 @@
 // MSJ-297: one place decides whether a price may be shown.
-// Every price in the bundled data (data/morocco.json, constants.tsx, data/stalls.json) is seed
+// Every price in the bundled data (data/morocco.json, data/stalls.json) is seed
 // data that no partner confirmed. Project rule: never show invented prices. Until partner
 // listings carry a confirmed price (MSJ-259 listings), the UI shows "Price on request".
 
@@ -17,4 +17,10 @@ export function canShowPrice(item: PriceSource | null | undefined): boolean {
 /** Text for a price slot: the formatted amount when verified, otherwise the "on request" label. */
 export function priceText(item: PriceSource | null | undefined, onRequest: string, currency = '$'): string {
   return canShowPrice(item) ? `${currency}${item!.price}` : onRequest;
+}
+
+/** The confirmed amount, or null when no partner confirmed it. Use it before any arithmetic
+ *  (totals, estimates, policy checks) so an unverified number never reaches the screen. */
+export function confirmedPrice(item: PriceSource | null | undefined): number | null {
+  return canShowPrice(item) ? item!.price! : null;
 }

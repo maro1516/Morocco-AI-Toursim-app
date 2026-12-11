@@ -4,10 +4,12 @@ import { City } from '../types';
 import { Heart, Sparkles, Map as MapIcon, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 import { dataService } from '../services/dataService';
+import { cityDisplayName } from '../services/cityNames';
 import { useAuth } from '../hooks/useAuth';
 import { RichText } from './atoms/RichText';
 import { aiService } from '../services/aiService';
 import { useI18n } from '../services/i18n';
+import { cityCategoryLabel } from '../services/categoryLabels';
 const CityCardMap = lazy(() => import('./CityCardMap'));
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -19,8 +21,9 @@ interface CityCardProps {
 }
 
 export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotification }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { currentUser } = useAuth();
+  const { lang: nameLang } = useI18n(); // MSJ-481: shown name in the reader's language
   const isFavorite = Boolean(currentUser?.favorites?.includes(city.id));
   const [isInteractiveMap, setIsInteractiveMap] = useState(false);
   const [insights, setInsights] = useState<string | null>(null);
@@ -107,7 +110,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
           <div className="flex items-center gap-2 mb-2">
             {city.category && (
               <span className="text-[10px] uppercase font-bold bg-gold px-2 py-0.5 rounded shadow-sm">
-                {city.category}
+                {cityCategoryLabel(city.category, lang)}
               </span>
             )}
             {city.budget && (
@@ -117,7 +120,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
             )}
           </div>
           <h3 className="text-2xl font-bold mb-2 font-serif flex items-center justify-between">
-            {city.name}
+            {cityDisplayName(city.name, nameLang)}
           </h3>
 
           <AnimatePresence mode="wait">
@@ -146,10 +149,14 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
           </AnimatePresence>
 
           <div className="flex flex-wrap gap-2 mb-4">
-            {city.highlights.slice(0, 2).map((h) => (
-              <span key={h} className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-1 rounded">
-                {h}
-              </span>
+            {/* MSJ-438: a space between badges, so text extraction reads "Jemaa el-Fnaa Bahia Palace", not one glued word. */}
+            {city.highlights.slice(0, 2).map((h, i) => (
+              <React.Fragment key={h}>
+                {i > 0 && ' '}
+                <span className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-1 rounded">
+                  {h}
+                </span>
+              </React.Fragment>
             ))}
           </div>
 

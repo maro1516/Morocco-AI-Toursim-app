@@ -1,20 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { X, ShieldCheck, CheckCircle } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle, Link as LinkIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookingRequestForm, BookingRequestSource, OPEN_BOOKING_REQUEST_EVENT, REQUEST_COPY, LANGS, RequestErrors,
-  bookingRequestMailto, emptyForm, getStoredLang, requestItems, setStoredLang, submitBookingRequest, validateRequest, requestButtonLabel,
-} from '../services/bookingRequest';
+  BookingRequestRecord, SendChannel, bookingRequestMailto, emptyForm, getStoredLang, requestItems, setStoredLang, sendBookingRequest, validateRequest, requestButtonLabel, RequestLang } from '../services/bookingRequest';
 import { Lang } from '../services/experienceTaxonomy';
 import { readTripDraft } from '../services/tripDraft';
+import { buildMagicLink, openMyBookings } from '../services/myBookings';
 
 // Zero-payment request slide-over (MSJ-419). Only dates, guests, notes and contact details: no account, no card.
 export const BookingRequestDrawer: React.FC = () => {
   const [source, setSource] = useState<BookingRequestSource | null>(null);
-  const [lang, setLang] = useState<Lang>(getStoredLang);
+  const [lang, setLang] = useState<RequestLang>(getStoredLang);
   const [form, setForm] = useState<BookingRequestForm>(emptyForm);
   const [errors, setErrors] = useState<RequestErrors>({});
-  const [reference, setReference] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ record: BookingRequestRecord; channel: SendChannel } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const open = (e: Event) => {
@@ -23,7 +26,7 @@ export const BookingRequestDrawer: React.FC = () => {
       const draft = readTripDraft();
       setForm({ ...emptyForm(), startDate: draft.startDate ?? '', endDate: draft.endDate ?? '', guests: draft.guests });
       setErrors({});
-      setReference(null);
+      setSent(null); setFailure(null); setCopied(false); setSending(false);
       setLang(getStoredLang());
       setSource(detail);
     };
@@ -34,17 +37,32 @@ export const BookingRequestDrawer: React.FC = () => {
   const c = REQUEST_COPY[lang];
   const close = () => setSource(null);
   const set = <K extends keyof BookingRequestForm>(k: K, v: BookingRequestForm[K]) => setForm(f => ({ ...f, [k]: v }));
-  const changeLang = (l: Lang) => { setLang(l); setStoredLang(l); };
+  const changeLang = (l: RequestLang) => { setLang(l); setStoredLang(l); };
 
-  const submit = (e: React.FormEvent) => {
+  // MSJ-411: the request goes to the server first; e-mail hand-off only when the server table is not live yet.
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!source) return;
+    if (!source || sending) return;
     const found = validateRequest(form);
     setErrors(found);
+    setFailure(null);
     if (Object.keys(found).length > 0) return;
-    const record = submitBookingRequest(source, form, lang);
-    setReference(record.id);
-    window.location.href = bookingRequestMailto(record);
+    setSending(true);
+    try {
+      const result = await sendBookingRequest(source, form, lang);
+      setSent(result);
+      if (result.channel === 'email') window.location.href = bookingRequestMailto(result.record);
+    } catch (err) {
+      setFailure(c.failed.replace('{msg}', err instanceof Error ? err.message : String(err)));
+    } finally {
+      setSending(false);
+    }
+  };
+  const privateLink = sent?.record.token ? buildMagicLink(window.location.origin, sent.record.id, sent.record.token) : null;
+  const copyPrivateLink = async () => {
+    if (!privateLink) return;
+    try { await navigator.clipboard.writeText(privateLink); } catch { /* clipboard blocked: the link stays visible */ }
+    setCopied(true);
   };
 
   const items = source ? requestItems(source) : [];
@@ -79,13 +97,27 @@ export const BookingRequestDrawer: React.FC = () => {
               </div>
             </div>
 
-            {reference ? (
+            {sent ? (
               <div className="flex-1 p-6 flex flex-col items-center justify-center text-center gap-3">
                 <CheckCircle className="w-14 h-14 text-green-500" />
                 <h4 className="text-xl font-serif font-bold text-slate-900">{c.successTitle}</h4>
-                <p className="text-sm text-slate-600">{c.successBody}</p>
-                <p className="text-xs text-slate-500">{c.reference}: <span className="font-bold text-slate-900">{reference}</span></p>
-                <button type="button" onClick={close} className="mt-4 rounded-2xl bg-gold px-6 py-3 font-bold text-white">{c.close}</button>
+                <p className="text-sm text-slate-600">{sent.channel === 'server' ? c.successServer : c.successBody}</p>
+                <p className="text-xs text-slate-500">{c.reference}: <span className="font-bold text-slate-900">{sent.record.id}</span></p>
+                {privateLink && (
+                  <div className="w-full rounded-xl bg-slate-50 p-3 text-start">
+                    <p className="text-xs text-slate-600">{c.privateLink}</p>
+                    <p className="mt-1 break-all text-xs font-mono text-slate-900" data-testid="private-link">{privateLink}</p>
+                    <button type="button" onClick={copyPrivateLink} className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-gold hover:underline">
+                      <LinkIcon className="w-3.5 h-3.5" />{copied ? c.copied : c.copyLink}
+                    </button>
+                  </div>
+                )}
+                <div className="mt-4 flex gap-2">
+                  {sent.channel === 'server' && (
+                    <button type="button" onClick={() => { close(); openMyBookings(); }} className="rounded-2xl border border-gold px-5 py-3 font-bold text-gold">{c.openMyBookings}</button>
+                  )}
+                  <button type="button" onClick={close} className="rounded-2xl bg-gold px-6 py-3 font-bold text-white">{c.close}</button>
+                </div>
               </div>
             ) : (
               <form onSubmit={submit} noValidate className="flex-1 flex flex-col overflow-hidden">
@@ -128,7 +160,10 @@ export const BookingRequestDrawer: React.FC = () => {
                   <p className="flex items-start gap-2 rounded-xl bg-green-50 p-3 text-xs font-bold text-green-800">
                     <ShieldCheck className="w-4 h-4 shrink-0" />{c.reassurance}
                   </p>
-                  <button type="submit" className="w-full rounded-2xl bg-gold py-3 font-bold text-white transition-all hover:opacity-90">{c.submit}</button>
+                  {/* MSJ-443: who provides the service and where the cancellation terms come from, next to the button. */}
+                  <p className="text-xs text-slate-600" data-testid="request-fulfilment">{c.fulfilment}</p>
+                  {failure && <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs font-bold text-red-700">{failure}</p>}
+                  <button type="submit" disabled={sending} aria-busy={sending} className="w-full rounded-2xl bg-gold py-3 font-bold text-white transition-all hover:opacity-90 disabled:opacity-60">{sending ? c.sending : c.submit}</button>
                 </div>
               </form>
             )}

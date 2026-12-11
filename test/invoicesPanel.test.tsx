@@ -43,6 +43,17 @@ describe('InvoicesPanel (MSJ-223)', () => {
     expect(await screen.findByText('Invoice from Atlas Bus sent for approval.')).toBeInTheDocument();
   });
 
+  it('a colleague\'s invoice warns without its status (the database hides its details, MSJ-371)', async () => {
+    vi.spyOn(invoiceApi, 'findDuplicates').mockResolvedValue([{ id: 'i9', supplier: 'Atlas Bus', amount: 4200, currency: 'MAD', date: '2026-11-21', status: null, reason: 'same_number' }]);
+    render(<InvoicesPanel user={staff} />);
+    await screen.findAllByText(/Atlas Bus/);
+    fill();
+    fireEvent.click(screen.getByRole('button', { name: 'Send for approval' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('same invoice number');
+    expect(alert).toHaveTextContent('entered by a colleague');
+  });
+
   it('sends straight away when nothing looks the same; VAT above the amount is stopped', async () => {
     vi.spyOn(invoiceApi, 'findDuplicates').mockResolvedValue([]);
     const submit = vi.spyOn(invoiceApi, 'submit').mockResolvedValue(inv({ id: 'i3', supplier: 'Riad' }));

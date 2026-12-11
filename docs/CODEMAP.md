@@ -146,7 +146,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/vercel-config.mjs` | Writes/checks vercel.json from firebase.json (glob map, prod vs non-prod CSP by host) (MSJ-451) | 80 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
-| `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml` | - |
+| `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml`, and with `--allow-new` by `deploy-prod.yml` before `supabase db push` | - |
+| `scripts/promote-prod.mjs` · `.github/workflows/promote-prod.yml` | ADR-016: lists PRs merged into preprod not yet on master, opens one promotion PR per feature into master with auto-merge (secret PROMOTION_TOKEN; report only without it); tested in `test/promoteProd.test.ts` | - |
 | `scripts/preprod-catchup.sh` | MSJ-273/295: SQL to bring the PREPROD database in step with supabase/migrations (one txn per missing file, file version recorded, idempotent) | - |
 | `scripts/lint-content.mjs` | Content lint (duplicates incl. alias spellings, conflicts, venue photos reused, unlinked destinations in guides, gaps) → docs/content-gaps.md | 128 |
 | `scripts/content.mjs` | Shared content helpers (nameKey with place aliases MSJ-279, thingsToSee, commonsDirect) | 41 |

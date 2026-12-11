@@ -56,3 +56,5 @@ After a week of green checks: `drop table supabase_migrations.schema_migrations_
 
 Never apply a production migration through the dashboard or MCP `apply_migration`: they stamp a new version.
 Use `supabase db push` (after a green check), or run the file and insert the history row with the file's version.
+Since ADR-016 `Deploy production` does exactly that on every approved production deploy, once the history is
+repaired and `SUPABASE_DB_PASSWORD_PROD` is set; its check (`--allow-new`) stops the deploy if the history drifts.

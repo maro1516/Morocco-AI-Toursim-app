@@ -8,7 +8,7 @@
 | Build | `.env.development` | `npm run build:preprod` → `.env.preprod` | `npm run build` → `.env.production` |
 | Git branch | feature branches | `preprod` | `master` |
 | Supabase | preprod project | `moroccoaitour-preprod` (`enxrdrnxymkzmdregfly`, free) | `bdketbmewlhnjbdzlkhb` |
-| Schema | — | CI: `supabase db push` + seed on every push to `preprod` | owner applies new migrations (connector / SQL editor) before merging to `master` |
+| Schema | — | CI: `supabase db push` + seed on every push to `preprod` | `Deploy production`: history check + `supabase db push` after the owner approves the run (ADR-016) |
 | Data | test data only | test data only | real users |
 | Search engines | — | `noindex`, robots `Disallow: /` | indexed |
 | Marker | blue "Development" pill | amber "Pre-production" pill | none |
@@ -48,4 +48,6 @@ rules in `services/navigation.ts`.
 |---|---|---|
 | `preprod` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD_PREPROD` | `deploy-preprod.yml` database job |
 | `preprod`, `production` | `FIREBASE_SERVICE_ACCOUNT` (repo-level today) | Firebase deploys |
+| `production` | `SUPABASE_ACCESS_TOKEN` (database read on prod), `SUPABASE_DB_PASSWORD_PROD` | `deploy-prod.yml` database steps (ADR-016) |
+| repository | `PROMOTION_TOKEN` (Contents + Pull requests read/write) | `promote-prod.yml` opens the promotion PRs |
 `production` should require the owner's approval (Environment protection rule).

@@ -144,3 +144,14 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
 - Env vars: none needed; the build reads the public `.env.production` / `.env.preprod` (publishable keys only, rule 5).
 - Firebase stays live and untouched until the owner validates the DNS cut-over (docs/runbooks/vercel-cutover.md);
   then deploy-prod.yml / deploy-preprod.yml lose their Firebase deploy step. Supabase, Jira and Drive do not move.
+
+## ADR-016 Automatic promotion to production; production migrations in the deploy (MSJ-368) — proposed 2026-12-11
+- **Context:** features merged into `preprod` waited for a hand-opened PR into `master`, and production migrations
+  were applied by hand, which left the production history out of step (MSJ-368).
+- **Decision:** `Promote to production` (`.github/workflows/promote-prod.yml`, `scripts/promote-prod.mjs`) opens one
+  promotion PR per feature not yet on `master`, with auto-merge on. `Deploy production` applies pending Supabase
+  migrations (`supabase db push`) in its approved job, after `check-migrations.mjs --allow-new`, before the site deploy.
+- **Kept:** one PR per feature (never `preprod` → `master`), the owner's review on `master` and approval of the
+  `production` environment. Tested in `test/promoteProd.test.ts`.
+- **Needs (owner):** `PROMOTION_TOKEN`, Allow auto-merge, production history repair, `SUPABASE_DB_PASSWORD_PROD`.
+

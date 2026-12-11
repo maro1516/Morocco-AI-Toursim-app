@@ -27,6 +27,10 @@ export const FEATURES: Feature[] = [
   { id: 'carbon', label: 'Carbon offset (sample data)', envs: ALL, permission: 'preview.features' },
   { id: 'audit', label: 'Audit page', envs: ALL, permission: 'admin.audit' },
   { id: 'admin.iam', label: 'Admin console: IAM & environments', envs: ALL, permission: 'iam.read' },
+  // MSJ-332: need migration 033 (applied in preprod only). Add 'production' once the owner applies it there.
+  { id: 'contact_form', label: 'Contact form on /faq and in the help chat (submit_lead)', envs: ['development', 'preprod'], note: 'Needs migration 033' },
+  { id: 'leads', label: 'Leads inbox (admins and support agents)', envs: ['development', 'preprod'], note: 'Needs migration 033; who sees which lead is RLS' },
+  { id: 'admin.agents', label: 'Admin console: support agents', envs: ['development', 'preprod'], permission: 'support.manage', note: 'Needs migration 033' },
 ];
 
 export function featureFor(id: string): Feature | undefined {

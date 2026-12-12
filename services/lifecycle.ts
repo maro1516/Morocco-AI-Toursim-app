@@ -118,3 +118,67 @@ export async function submitForReview(orgId: string, withdraw = false): Promise<
   if (error) throw new Error(error.message);
   return data as LifecycleStatus;
 }
+
+// ---- MSJ-496: admin review queue ----
+export interface QueueOrganisation {
+  id: string;
+  kind: string;
+  name: string;
+  lifecycle_status: LifecycleStatus;
+  status_reason: string | null;
+  status_changed_at: string | null;
+  published: boolean;
+}
+export interface OrganisationCheck {
+  organisation_id: string;
+  kind: string;
+  status: 'pending' | 'passed' | 'failed';
+  expires_on: string | null;
+  note: string | null;
+  checked_at: string | null;
+}
+
+/** Moves an admin may make from this status (same rule as the database). Back to draft is the partner's own move. */
+export const adminMoves = (from: LifecycleStatus): LifecycleStatus[] =>
+  LIFECYCLE.filter((to) => to !== from && to !== 'draft' && canMove(from, to, true));
+/** Moves that hide the organisation from travellers: the admin gives a reason. */
+export const needsReason = (to: LifecycleStatus) => to === 'suspended' || to === 'offboarded';
+
+export async function loadOrganisationQueue(status: LifecycleStatus, limit = 100): Promise<QueueOrganisation[]> {
+  ensure();
+  const { data, error } = await supabase
+    .from('organisations')
+    .select('id, kind, name, lifecycle_status, status_reason, status_changed_at, published')
+    .eq('lifecycle_status', status)
+    .neq('kind', 'client_company')
+    .order('status_changed_at', { ascending: true, nullsFirst: true })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as QueueOrganisation[];
+}
+
+export async function loadChecks(orgIds: string[]): Promise<OrganisationCheck[]> {
+  ensure();
+  if (!orgIds.length) return [];
+  const { data, error } = await supabase
+    .from('organisation_checks')
+    .select('organisation_id, kind, status, expires_on, note, checked_at')
+    .in('organisation_id', orgIds);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as OrganisationCheck[];
+}
+
+export async function recordCheck(orgId: string, kind: string, status: 'passed' | 'failed', expiresOn?: string | null, note?: string | null): Promise<void> {
+  ensure();
+  const { error } = await supabase.rpc('admin_record_check', {
+    _org: orgId, _kind: kind, _status: status, _expires_on: expiresOn || null, _note: note?.trim() || null,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function setOrganisationStatus(orgId: string, status: LifecycleStatus, reason?: string | null): Promise<LifecycleStatus> {
+  ensure();
+  const { data, error } = await supabase.rpc('admin_set_organisation_status', { _org: orgId, _status: status, _reason: reason?.trim() || null });
+  if (error) throw new Error(error.message);
+  return data as LifecycleStatus;
+}

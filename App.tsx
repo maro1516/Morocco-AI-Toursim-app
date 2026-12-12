@@ -561,7 +561,7 @@ const App: React.FC = () => {
       case 'admin':
         return <AdminDashboard key="admin-content" user={currentUser} onShowNotification={showNotification} />;
       case 'partner':
-        return <PartnerSpace key="partner-content" signedIn={Boolean(currentUser)} onSignIn={() => setIsAuthModalOpen(true)} onShowNotification={showNotification} />;
+        return <PartnerSpace key="partner-content" signedIn={Boolean(currentUser)} isAdmin={currentUser?.role === 'admin'} onSignIn={() => setIsAuthModalOpen(true)} onShowNotification={showNotification} />;
       case 'audit':
         return <AuditManagement key="audit-content" />;
       default:

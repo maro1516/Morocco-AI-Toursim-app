@@ -354,3 +354,5 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/i18nPartner.ts` | MSJ-495: partner space strings, EN/FR/AR complete, ES first draft | 250 |
 | `components/PartnerSpace.tsx` | MSJ-495: partner space (tab `partner`, roles in policy.json `partner_space`, preprod only in `config/features.ts`): status, 4-step progress, next step, documents checked, published offer count, send/take back the file, recent activity | 215 |
 | `test/partnerSpace.test.tsx` | MSJ-495: lifecycle rules, strings, who opens the screen, screen states (draft, suspended, empty, error, signed out) | 140 |
+| `components/OrganisationQueue.tsx` | MSJ-496: admin review queue inside the partner space: filter by status, record each required document (checked/refused, end date), allowed status moves only, reason required to suspend or close, second press to close | 190 |
+| `test/organisationQueue.test.tsx` | MSJ-496: allowed admin moves, queue list and filter, document recording, database refusal shown, reason and confirmation before closing, admin-only | 120 |

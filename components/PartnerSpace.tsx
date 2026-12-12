@@ -8,6 +8,7 @@ import {
 import { checkKey, eventKey, kindKey, usePartnerI18n, type PartnerKey } from '../services/i18nPartner';
 import { isSupabaseConfigured } from '../services/supabaseClient';
 import { useI18n } from '../services/i18n';
+import { OrganisationQueue } from './OrganisationQueue';
 
 // MSJ-495: one screen per partner (riad, agency, experience, bazaar stall, restaurant, chauffeur) that follows the
 // tenant lifecycle of MSJ-494. Everything shown comes from the database (my_organisations(), domain_events);
@@ -166,7 +167,7 @@ const OrganisationCard: React.FC<{ org: MyOrganisation; onChanged: (msg: string)
   );
 };
 
-export const PartnerSpace: React.FC<{ signedIn: boolean; onSignIn?: () => void; onShowNotification?: (m: string, type?: 'success' | 'error' | 'info') => void }> = ({ signedIn, onSignIn, onShowNotification }) => {
+export const PartnerSpace: React.FC<{ signedIn: boolean; isAdmin?: boolean; onSignIn?: () => void; onShowNotification?: (m: string, type?: 'success' | 'error' | 'info') => void }> = ({ signedIn, isAdmin = false, onSignIn, onShowNotification }) => {
   const { pt } = usePartnerI18n();
   const { t } = useI18n();
   const [orgs, setOrgs] = useState<MyOrganisation[] | null>(null);
@@ -195,6 +196,7 @@ export const PartnerSpace: React.FC<{ signedIn: boolean; onSignIn?: () => void; 
       </div>
     );
   } else if (!orgs) body = <p className="text-slate-500">{pt('p.loading')}</p>;
+  else if (!orgs.length && isAdmin) body = null;
   else if (!orgs.length) {
     body = (
       <div className="rounded-3xl border border-slate-100 bg-white p-8 text-center">
@@ -219,6 +221,7 @@ export const PartnerSpace: React.FC<{ signedIn: boolean; onSignIn?: () => void; 
         <h2 className="mb-2 font-serif text-3xl font-bold text-slate-900 md:text-4xl">{pt('p.title')}</h2>
         <p className="text-sm text-slate-600 md:text-base">{pt('p.intro')}</p>
       </div>
+      {signedIn && isAdmin && isSupabaseConfigured && <OrganisationQueue onShowNotification={onShowNotification} />}
       {body}
     </div>
   );

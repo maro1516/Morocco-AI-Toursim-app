@@ -8,7 +8,8 @@ import { SUPPORT_EMAIL } from './support';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 
 // Zero-payment booking request (MSJ-419). No account, password or card is ever collected.
-export type BookingRequestKind = 'experience' | 'riad' | 'trip';
+// 'chauffeur': a car with driver offer (item id chauffeur-<listing id>), linked to the driver server-side.
+export type BookingRequestKind = 'experience' | 'riad' | 'trip' | 'chauffeur';
 
 export type RequestItem = { id: string; name: string; type: string; city?: string };
 
@@ -198,7 +199,7 @@ export interface RequestCopy {
   title: string; for: string; startDate: string; endDate: string; guests: string; notes: string;
   notesHint: string; fullName: string; email: string; phone: string; phoneHint: string;
   reassurance: string; fulfilment: string; submit: string; successTitle: string; successBody: string; reference: string;
-  close: string; language: string; requestSpot: string; checkAvailability: string; requestFullTrip: string;
+  close: string; language: string; requestSpot: string; checkAvailability: string; requestFullTrip: string; requestDriver: string;
   errors: Record<RequestErrorKey, string>;
   sending: string; successServer: string; privateLink: string; copyLink: string; copied: string; openMyBookings: string; failed: string;
 }
@@ -212,7 +213,7 @@ export const REQUEST_COPY: Record<RequestLang, RequestCopy> = {
     fulfilment: 'Morocco AI Tour passes your request to the host, who provides the stay or activity. The host confirms the final price and their cancellation terms before you commit.',
     submit: 'Send request', successTitle: 'Request sent', successBody: 'Your email app opened with this request: send it so our team can check with the host. They reply by email or WhatsApp. Nothing has been charged.',
     reference: 'Your reference', close: 'Close', language: 'Language',
-    requestSpot: 'Request Spot', checkAvailability: 'Check Availability', requestFullTrip: 'Request Full Trip',
+    requestSpot: 'Request Spot', checkAvailability: 'Check Availability', requestFullTrip: 'Request Full Trip', requestDriver: 'Request this driver',
     sending: 'Sending…', successServer: 'Status: Requested. The host checks availability, and the answer appears in My Bookings. Nothing has been charged.',
     privateLink: 'Your private link. Keep it to follow this request from any device:', copyLink: 'Copy link', copied: 'Link copied',
     openMyBookings: 'Open My Bookings', failed: 'Your request was not sent: {msg}. Nothing was charged. Please try again.',
@@ -226,7 +227,7 @@ export const REQUEST_COPY: Record<RequestLang, RequestCopy> = {
     fulfilment: 'Morocco AI Tour transmet votre demande \u00e0 l\u2019h\u00f4te, qui fournit le s\u00e9jour ou l\u2019activit\u00e9. L\u2019h\u00f4te confirme le prix final et ses conditions d\u2019annulation avant que vous ne vous engagiez.',
     submit: 'Envoyer la demande', successTitle: 'Demande envoy\u00e9e', successBody: 'Votre messagerie s\u2019est ouverte avec cette demande : envoyez-la pour que notre \u00e9quipe v\u00e9rifie avec l\u2019h\u00f4te. R\u00e9ponse par e-mail ou WhatsApp. Rien n\u2019a \u00e9t\u00e9 d\u00e9bit\u00e9.',
     reference: 'Votre r\u00e9f\u00e9rence', close: 'Fermer', language: 'Langue',
-    requestSpot: 'Demander une place', checkAvailability: 'V\u00e9rifier la disponibilit\u00e9', requestFullTrip: 'Demander tout le voyage',
+    requestSpot: 'Demander une place', checkAvailability: 'V\u00e9rifier la disponibilit\u00e9', requestFullTrip: 'Demander tout le voyage', requestDriver: 'Demander ce chauffeur',
     sending: 'Envoi…', successServer: 'Statut : demandée. L\u2019hôte vérifie la disponibilité, et la réponse apparaît dans Mes réservations. Rien n\u2019a été débité.',
     privateLink: 'Votre lien privé. Gardez-le pour suivre cette demande depuis n\u2019importe quel appareil :', copyLink: 'Copier le lien', copied: 'Lien copié',
     openMyBookings: 'Ouvrir Mes réservations', failed: 'Votre demande n\u2019a pas été envoyée : {msg}. Rien n\u2019a été débité. Réessayez.',
@@ -240,7 +241,7 @@ export const REQUEST_COPY: Record<RequestLang, RequestCopy> = {
     fulfilment: 'Morocco AI Tour envía tu solicitud al anfitrión, que ofrece la estancia o la actividad. El anfitrión confirma el precio final y sus condiciones de cancelación antes de que te comprometas.',
     submit: 'Enviar solicitud', successTitle: 'Solicitud enviada', successBody: 'Tu aplicación de correo se ha abierto con esta solicitud: envíala para que nuestro equipo consulte con el anfitrión. Responden por correo o WhatsApp. No se ha cobrado nada.',
     reference: 'Tu referencia', close: 'Cerrar', language: 'Idioma',
-    requestSpot: 'Solicitar plaza', checkAvailability: 'Consultar disponibilidad', requestFullTrip: 'Solicitar el viaje completo',
+    requestSpot: 'Solicitar plaza', checkAvailability: 'Consultar disponibilidad', requestFullTrip: 'Solicitar el viaje completo', requestDriver: 'Solicitar este chófer',
     sending: 'Enviando…', successServer: 'Estado: solicitada. El anfitrión comprueba la disponibilidad y la respuesta aparece en Mis reservas. No se ha cobrado nada.',
     privateLink: 'Tu enlace privado. Guárdalo para seguir esta solicitud desde cualquier dispositivo:', copyLink: 'Copiar enlace', copied: 'Enlace copiado',
     openMyBookings: 'Abrir Mis reservas', failed: 'Tu solicitud no se ha enviado: {msg}. No se ha cobrado nada. Inténtalo de nuevo.',
@@ -254,7 +255,7 @@ export const REQUEST_COPY: Record<RequestLang, RequestCopy> = {
     fulfilment: 'تنقل جول طلبك إلى المضيف الذي يقدم الإقامة أو النشاط. يؤكد المضيف السعر النهائي وشروط الإلغاء قبل أن تلتزم.',
     submit: '\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628', successTitle: '\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628', successBody: 'فُتح بريدك الإلكتروني مع هذا الطلب: أرسله ليتحقق فريقنا مع المضيف. الرد عبر البريد أو واتساب. لم يتم خصم أي مبلغ.',
     reference: '\u0645\u0631\u062c\u0639\u0643', close: '\u0625\u063a\u0644\u0627\u0642', language: '\u0627\u0644\u0644\u063a\u0629',
-    requestSpot: '\u0627\u0637\u0644\u0628 \u0645\u0643\u0627\u0646\u0627', checkAvailability: '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u062a\u0648\u0641\u0631', requestFullTrip: '\u0627\u0637\u0644\u0628 \u0627\u0644\u0631\u062d\u0644\u0629 \u0643\u0627\u0645\u0644\u0629',
+    requestSpot: '\u0627\u0637\u0644\u0628 \u0645\u0643\u0627\u0646\u0627', checkAvailability: '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u062a\u0648\u0641\u0631', requestFullTrip: '\u0627\u0637\u0644\u0628 \u0627\u0644\u0631\u062d\u0644\u0629 \u0643\u0627\u0645\u0644\u0629', requestDriver: 'اطلب هذا السائق',
     sending: 'جارٍ الإرسال…', successServer: 'الحالة: مطلوب. يتحقق المضيف من التوفر، ويظهر الرد في حجوزاتي. لم يتم خصم أي مبلغ.',
     privateLink: 'رابطك الخاص. احتفظ به لمتابعة هذا الطلب من أي جهاز:', copyLink: 'انسخ الرابط', copied: 'نُسخ الرابط',
     openMyBookings: 'افتح حجوزاتي', failed: 'لم يُرسل طلبك: {msg}. لم يُخصم أي مبلغ. حاول مرة أخرى.',
@@ -264,7 +265,7 @@ export const REQUEST_COPY: Record<RequestLang, RequestCopy> = {
 
 export const requestButtonLabel = (kind: BookingRequestKind, lang: RequestLang = getStoredLang()): string => {
   const c = REQUEST_COPY[lang];
-  return kind === 'riad' ? c.checkAvailability : kind === 'trip' ? c.requestFullTrip : c.requestSpot;
+  return kind === 'riad' ? c.checkAvailability : kind === 'trip' ? c.requestFullTrip : kind === 'chauffeur' ? c.requestDriver : c.requestSpot;
 };
 
 // The request reaches a person: the traveller's email app opens with it, addressed to our support team.

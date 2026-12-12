@@ -12,6 +12,7 @@ const ROLE_GROUP_ACCESS: Record<string, string[]> = {
   trip_planner: ['Hero Images', 'Cities', 'City Places', 'Sahara Treks', 'Cultural Events', 'Food Experiences'],
   agency_manager: ['Hero Images', 'Cities', 'City Places', 'Sahara Treks', 'Cultural Events', 'Food Experiences', 'Riads'],
   travel_manager: ['Cities', 'City Places', 'Riads', 'Sahara Treks'],
+  chauffeur: [],
   finance_manager: [],
   employee: [],
   user: []

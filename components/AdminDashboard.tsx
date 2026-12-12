@@ -19,13 +19,18 @@ import { AdminInsights } from './AdminInsights';
 import { AdminCompanies } from './AdminCompanies';
 import { AdminHiddenGem } from './AdminHiddenGem';
 import { AdminIam } from './AdminIam';
+import { AdminChauffeurs } from './AdminChauffeurs';
+import { ChauffeurConsole } from './ChauffeurConsole';
+import { useChauffeurI18n } from '../services/i18nChauffeur';
 import { featureAllowed } from '../config/features';
 import { can } from '../services/iam';
 
-type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam';
+type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'chauffeur' | 'chauffeurs';
 
 const ROLE_TAB_ACCESS: Record<string, AdminTab[]> = {
-  admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images'],
+  admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images', 'chauffeurs'],
+  // Car rental with a chauffeur: the driver manages only their own profile, offers and requests (RLS).
+  chauffeur: ['chauffeur'],
   artisan: ['bookings', 'images'],
   hotel_manager: ['bookings', 'images'],
   trip_planner: ['overview', 'images'],
@@ -47,6 +52,7 @@ export const AdminDashboard: React.FC<{
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [applications, setApplications] = useState<StallApplication[]>([]);
   const isAdmin = currentUser?.role === 'admin';
+  const { ct } = useChauffeurI18n();
 
   const load = async () => {
     const tasks: Promise<unknown>[] = [dataService.getBookings().then(setBookings)];
@@ -151,7 +157,7 @@ export const AdminDashboard: React.FC<{
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {tab === 'iam' ? 'IAM & environments' : tab}
+            {tab === 'iam' ? 'IAM & environments' : tab === 'chauffeur' ? ct('tab.chauffeur') : tab === 'chauffeurs' ? ct('tab.chauffeurs') : tab}
           </button>
         ))}
       </div>
@@ -445,6 +451,18 @@ export const AdminDashboard: React.FC<{
         {activeTab === 'iam' && (
           <motion.div key="iam" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
             <AdminIam canManage={can(currentUser, 'iam.manage')} onNotify={onShowNotification} />
+          </motion.div>
+        )}
+
+        {activeTab === 'chauffeur' && (
+          <motion.div key="chauffeur" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <ChauffeurConsole user={currentUser} onNotify={onShowNotification} />
+          </motion.div>
+        )}
+
+        {activeTab === 'chauffeurs' && isAdmin && (
+          <motion.div key="chauffeurs" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <AdminChauffeurs onNotify={onShowNotification} />
           </motion.div>
         )}
 

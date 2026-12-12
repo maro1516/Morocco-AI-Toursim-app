@@ -1,4 +1,4 @@
-import type { BookingRequestRecord, BookingStatus, RequestItem } from './bookingRequest';
+import type { BookingRequestKind, BookingRequestRecord, BookingStatus, RequestItem } from './bookingRequest';
 import type { Lang } from './experienceTaxonomy';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { confirmedPrice } from './pricing';
@@ -98,7 +98,7 @@ export const parseMyBookingsParams = (search: string, pathname = '/'): MyBooking
 
 // ---- Server status (MSJ-411) ----
 export interface ServerBookingRow {
-  ref: string; token_hash: string; status: BookingStatus; kind: 'experience' | 'riad' | 'trip'; items: RequestItem[];
+  ref: string; token_hash: string; status: BookingStatus; kind: BookingRequestKind; items: RequestItem[];
   start_date: string; end_date: string | null; guests: number; host_note: string | null;
   proposed_start: string | null; proposed_end: string | null; created_at: string; updated_at: string;
   /** MSJ-412 (migration 054); absent while only 053 is live. */

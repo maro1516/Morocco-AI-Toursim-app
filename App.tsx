@@ -53,7 +53,7 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
 };
 
-type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
+type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { RiadCollection } from './components/organisms/RiadCollection';
@@ -81,6 +81,7 @@ import { OnboardingTips } from './components/OnboardingTips';
 import { NewPasswordModal } from './components/NewPasswordModal';
 import { useOnline } from './services/tripPack';
 import { useI18n } from './services/i18n';
+import { isSupportStaff } from './services/iam';
 import { AI_ENABLED, HOME_TITLE, pageTitle, siteDescription } from './services/brand';
 import { priceText } from './services/pricing';
 // MSJ-232: overlays, drawers and modals closed on first paint load after it (smaller main bundle).
@@ -104,6 +105,7 @@ const PlannerWorkspace = lazy(() => import('./components/PlannerWorkspace').then
 const ExperiencesHub = lazy(() => import('./components/ExperiencesHub').then((m) => ({ default: m.ExperiencesHub })));
 const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const LeadsInbox = lazy(() => import('./components/LeadsInbox').then((m) => ({ default: m.LeadsInbox })));
 const AuditManagement = lazy(() => import('./components/AuditManagement').then((m) => ({ default: m.AuditManagement })));
 const BrowseStalls = lazy(() => import('./components/BrowseStalls').then((m) => ({ default: m.BrowseStalls })));
 const TravelKit = lazy(() => import('./components/TravelKit').then((m) => ({ default: m.TravelKit })));
@@ -228,7 +230,7 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     // Company tools and prototypes are role-gated here as well as in the menu (MSJ-157).
-    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions)) return <NotFound key="notfound" go={go} />;
+    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions, isSupportStaff(currentUser))) return <NotFound key="notfound" go={go} />;
     const screen = renderScreen();
     // Screens that still run on sample data say so at the top, for every role.
     return SAMPLE_DATA_TABS.has(activeTab) ? <><SampleDataNote />{screen}</> : screen;
@@ -561,6 +563,8 @@ const App: React.FC = () => {
         return <PlannerWorkspace key="planner-builder" roadmap={roadmap} onUpdateRoadmap={setRoadmap} onShowNotification={showNotification} />;
       case 'admin':
         return <AdminDashboard key="admin-content" user={currentUser} onShowNotification={showNotification} />;
+      case 'leads':
+        return <LeadsInbox key="leads-content" user={currentUser} />;
       case 'audit':
         return <AuditManagement key="audit-content" />;
       default:

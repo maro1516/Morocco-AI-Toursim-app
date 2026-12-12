@@ -13,12 +13,34 @@ export const PERMISSIONS = [
   'business_plan.edit',
   'view_as.use',
   'preview.features',
+  'leads.read_all',
+  'support.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** Whether the signed-in account holds a permission (false when signed out or not loaded). */
 export function can(user: Pick<User, 'permissions'> | null | undefined, permission: Permission): boolean {
   return Boolean(user?.permissions?.includes(permission));
+}
+
+/** MSJ-332: who may open the leads inbox: admins (leads.read_all) and active support agents. RLS decides what they see. */
+export function isSupportStaff(user: Pick<User, 'permissions' | 'supportTeam'> | null | undefined): boolean {
+  return Boolean(user && (can(user, 'leads.read_all') || user.supportTeam));
+}
+
+/**
+ * MSJ-332: the signed-in person's active support team (support_agents, migration 033; RLS: own row only),
+ * or undefined. Never throws: before migration 033 or for anyone who is not an agent it is simply undefined.
+ */
+export async function mySupportTeam(userId: string): Promise<'commercial' | 'guide' | undefined> {
+  try {
+    const { data, error } = await supabase.from('support_agents').select('team,active').eq('user_id', userId).maybeSingle();
+    if (error || !data) return undefined;
+    const row = data as { team?: string; active?: boolean };
+    return row.active && (row.team === 'commercial' || row.team === 'guide') ? row.team : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Permissions of the signed-in account. Empty on any error: nothing is opened by default. */

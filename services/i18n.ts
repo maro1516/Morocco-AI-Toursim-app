@@ -430,6 +430,7 @@ const en = {
   'planner.purpose.holiday': 'Holiday',
   'planner.purpose.family_visit': 'Visiting family',
   'planner.purpose.spiritual': 'Spiritual trip',
+  'profile.tripHint': 'Saved here, the trip planner starts with these. Tap a choice again to clear it.',
   'planner.style': 'Travel Style',
   'planner.interests': 'Interests',
   'planner.style.culture': 'Culture Heavy',

@@ -48,7 +48,7 @@ function emit() {
 }
 
 const PROFILE_COLUMNS =
-  'id,email,name,avatar_url,favorites,company_id,home_country,bio,travel_style,interests,preferred_language,budget_level,created_at';
+  'id,email,name,avatar_url,favorites,company_id,home_country,bio,travel_style,interests,preferred_language,budget_level,travel_party,trip_reason,created_at';
 
 async function loadUser(session: Session | null): Promise<User | null> {
   if (!session) return null;
@@ -79,6 +79,8 @@ async function loadUser(session: Session | null): Promise<User | null> {
       interests: p?.interests ?? [],
       preferredLanguage: p?.preferred_language ?? 'en',
       budgetLevel: p?.budget_level ?? undefined,
+      travelParty: p?.travel_party ?? undefined,
+      tripReason: p?.trip_reason ?? undefined,
       memberSince: p?.created_at ?? undefined,
     },
     role: primary,
@@ -190,6 +192,8 @@ export async function updateProfile(patch: { name: string } & Omit<TravellerProf
       interests: patch.interests.slice(0, 10),
       preferred_language: patch.preferredLanguage,
       budget_level: patch.budgetLevel ?? null,
+      travel_party: patch.travelParty ?? null,
+      trip_reason: patch.tripReason ?? null,
     }).eq('id', user.id).select('id').single(),
     'Could not save your profile',
   );

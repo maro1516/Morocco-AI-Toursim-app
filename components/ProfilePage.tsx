@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { removeAvatar, updateProfile, uploadAvatar } from '../services/session';
-import type { TravellerProfile } from '../types';
+import { TRAVEL_PARTIES, TRIP_REASONS, type TravellerProfile } from '../types';
+import { useI18n } from '../services/i18n';
 import { Avatar } from './atoms/Avatar';
 import { AccountData } from './AccountData';
 import { PassportStamps } from './PassportStamps';
@@ -29,6 +30,7 @@ const chip = (on: boolean) => `px-3 py-2 rounded-xl text-sm font-semibold border
 /** The signed-in traveller's profile: who they are and how they like to travel. */
 export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) => {
   const { currentUser } = useAuth();
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [p, setP] = useState<Omit<TravellerProfile, 'memberSince'>>({ interests: [], preferredLanguage: 'en' });
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -152,6 +154,27 @@ export const ProfilePage: React.FC<{ onSignIn: () => void }> = ({ onSignIn }) =>
               <option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option>
             </select>
           </label>
+        </div>
+
+        {/* MSJ-488: who travels and why, so the trip planner starts from them. Tap again to clear. Words shared with the planner. */}
+        <p className="text-sm text-slate-500 -mb-2">{t('profile.tripHint')}</p>
+        <div className="grid md:grid-cols-2 gap-4">
+          <fieldset>
+            <legend className="text-sm font-semibold text-slate-700 mb-2">{t('planner.travellers')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {TRAVEL_PARTIES.map((w) => (
+                <button key={w} type="button" aria-pressed={p.travelParty === w} onClick={() => set('travelParty', p.travelParty === w ? undefined : w)} className={`${chip(p.travelParty === w)} min-h-[44px]`}>{t(`planner.travellers.${w}`)}</button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="text-sm font-semibold text-slate-700 mb-2">{t('planner.purpose')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {TRIP_REASONS.map((g) => (
+                <button key={g} type="button" aria-pressed={p.tripReason === g} onClick={() => set('tripReason', p.tripReason === g ? undefined : g)} className={`${chip(p.tripReason === g)} min-h-[44px]`}>{t(`planner.purpose.${g}`)}</button>
+              ))}
+            </div>
+          </fieldset>
         </div>
 
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

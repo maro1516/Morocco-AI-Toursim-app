@@ -658,6 +658,7 @@ const es: Dict = {
   'planner.purpose.holiday': "Vacaciones",
   'planner.purpose.family_visit': "Visita a la familia",
   'planner.purpose.spiritual': "Viaje espiritual",
+  'profile.tripHint': "Guardado aquí, el planificador de viajes empieza con esto. Toca de nuevo una opción para quitarla.",
   'planner.style': "Estilo de viaje",
   'planner.interests': "Intereses",
   'planner.style.culture': "Cultura sobre todo",

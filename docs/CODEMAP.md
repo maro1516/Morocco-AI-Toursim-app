@@ -27,7 +27,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill; MSJ-384: each day's city links to its city page with its stays/restaurants (`StagePlaces`) | 1069 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill; MSJ-384: each day's city links to its city page with its stays/restaurants (`StagePlaces`); saved profile who/why (`travelParty`/`tripReason`, MSJ-488) prefill with style and budget unless the visitor already picked them here; choices from types.ts TRAVEL_PARTIES/TRIP_REASONS | 1069 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
 | `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
@@ -94,7 +94,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
 | `services/securityService.ts` | Card number masking | 4 |
-| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); counts redirect sign-ins (Google, magic link) once the session arrives; role priority includes `chauffeur`; Auth session store (sign in/up/out, Google, profile + roles + IAM permissions + active support team, MSJ-332) | 229 |
+| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions + active support team, MSJ-332); counts redirect sign-ins (Google, magic link) once the session arrives; role priority includes `chauffeur`; profile maps and saves travel_party/trip_reason as travelParty/tripReason (MSJ-488) | 233 |
 | `services/googleAnalytics.ts` | GA4 behind consent: Consent Mode v2, gtag loaded only after Accept, event mapping (trip_planned, booking_request_sent, login), cookie cleanup on withdrawal; off without `VITE_GA_MEASUREMENT_ID` (ADR-017) | 105 |
 | `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
@@ -108,7 +108,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
 | `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
 | `tailwind.config.js` | tailwind | 26 |
-| `types.ts` | Shared TypeScript types for all entities (Expense carries approval stage fields; `CityExperience` = how morocco.json stores riads/treks/events/food, MSJ-378); `UserRole` includes `chauffeur` | 263 |
+| `types.ts` | Shared TypeScript types for all entities (Expense carries approval stage fields; `CityExperience` = how morocco.json stores riads/treks/events/food, MSJ-378); `UserRole` includes `chauffeur`; `TRAVEL_PARTIES`/`TRIP_REASONS` = the planner's who/why values, also on TravellerProfile, MSJ-488) | 274 |
 | `vite.config.ts` | Vite build config | 30 |
 | `vitest.config.ts` | Test runner config | 12 |
 | `src/game/destinations.ts` | Moroccan realms, regions, discovery actions and Darija phrases (static game content) | 912 |
@@ -364,6 +364,10 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261211230000_chauffeur_role.sql` | Adds `chauffeur` to `app_role` (own migration: a new enum value cannot be used in the same transaction). Not applied to prod | 5 |
 | `supabase/migrations/20261211230001_chauffeur_rentals_reviews.sql` | Car rental with a chauffeur: partner kind `chauffeur`, listing/offer kind `car_with_driver`, role + membership sync, `chauffeur_profiles`, `external_ratings` (admin-entered, https source, date), request kind `chauffeur` linked to the driver, `partner_reviews` with admin moderation, chauffeur and admin RPCs (signed-in only). Not applied to prod; rollback in `supabase/rollback/`; tests `supabase/tests/chauffeur_rentals_test.sql` | 393 |
 | `supabase/tests/security_definer_msj371_test.sql` | Checks for 055: anon grants, default privileges, guest caps, duplicate masking (14 checks) | 85 |
+| `components/ProfilePage.tsx` | Signed-in traveller profile: name, country, bio, travel style, interests, budget, language; who travels and reason for the trip chips (planner words via services/i18n, EN/FR/ES/AR, 44px, aria-pressed, tap again to clear, MSJ-488); explorer panels | 190 |
+| `supabase/migrations/20261212000200_profile_travel_party_reason.sql` | MSJ-488: `profiles.travel_party` (solo/couple/family/friends) and `trip_reason` (holiday/family_visit/spiritual), nullable, CHECK = planner values; no new grant (own row via profiles_update RLS); idempotent; rollback `supabase/rollback/20261212000200_profile_travel_party_reason.rollback.sql`. Preprod by CI, production by the owner | 20 |
+| `supabase/tests/profile_trip_context_msj488_test.sql` | Checks for MSJ-488: columns, CHECK values, owner saves/clears, other user and anon refused (12 checks) | 70 |
+| `test/profileTripContext.test.tsx` | MSJ-488: session maps/saves travelParty/tripReason, profile chips in EN/FR/ES/AR save and clear, planner prefill (own pick wins), migration columns/checks | 190 |
 | `iac/access/policy.json` | MSJ-366: access policy as code (roles, IAM permissions, role → permission map, role-gated screens); no e-mail | - |
 | `iac/access/generated/apply.sql` · `drift.sql` | MSJ-366: GENERATED by `npm run access:gen`; idempotent rebuild / read-only diff of a database's IAM config | - |
 | `scripts/access-policy.mjs` | MSJ-366: validates policy.json against app_role, migrations, services/iam.ts, config/features.ts; generates the SQL; `npm run access:check` in CI | 230 |

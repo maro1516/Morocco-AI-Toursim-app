@@ -1,0 +1,13 @@
+{
+  "_note": "MSJ-482: tab title (without the brand) and meta description of the pre-rendered localised home pages. scripts/prerender.mjs writes them into /fr/ and /es/; the app (services/i18n.fr.ts, services/i18n.es.ts) sets the same ones after it loads. Keep each description within 160 characters (prerender fitDescription).",
+  "home": {
+    "fr": {
+      "title": "Planifiez votre voyage au Maroc",
+      "description": "Thé à la menthe, souks au crépuscule, nuits sous les étoiles du Sahara. Planifiez votre voyage au Maroc : cartes, itinéraires jour par jour et conseils locaux."
+    },
+    "es": {
+      "title": "Planifica tu viaje a Marruecos",
+      "description": "Té de menta, zocos al atardecer y noches bajo las estrellas del Sáhara. Planifica tu viaje a Marruecos con mapas, itinerarios día a día y consejos locales."
+    }
+  }
+}

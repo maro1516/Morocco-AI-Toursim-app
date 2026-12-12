@@ -2,6 +2,7 @@
 // Loaded on demand by loadLang('es'); missing keys fall back to English. Completeness: test/i18n.test.tsx.
 // Spanish copy is a first draft for native review (MSJ-444).
 import type { Dict } from './i18n';
+import PAGE_META from '../data/page-meta.json';
 
 const es: Dict = {
   'nav.home': "Explorar",
@@ -903,6 +904,38 @@ const es: Dict = {
   'guides.faq': "Preguntas frecuentes",
   'guides.index.title': "Guías de viaje a Marruecos",
   'guides.index.text': "Respuestas prácticas a las preguntas que más hacen los viajeros al planear Marruecos.",
+  // MSJ-482: títulos de pestaña y descripciones. La portada usa el título y la descripción prerenderizados de /es/ (data/page-meta.json).
+  'meta.brand': "Morocco AI Tour",
+  'meta.home.title': PAGE_META.home.es.title,
+  'meta.home.description': PAGE_META.home.es.description,
+  'meta.privacy.title': "Política de privacidad",
+  'meta.privacy.description': "Cómo Morocco AI Tour recoge, usa y protege tus datos personales, y cómo ejercer tus derechos según la ley marroquí 09-08.",
+  'meta.credits.title': "Créditos de las fotos",
+  'meta.credits.description': "El autor y la licencia de cada foto de Morocco AI Tour, de Wikimedia Commons.",
+  'meta.faq.title': "Preguntas frecuentes: reservas, pago y uso sin conexión",
+  'meta.faq.description': "Respuestas sobre solicitudes de reserva, pago, cuentas, privacidad, el modo Sáhara sin conexión, instalar la app y las respuestas de la IA en Morocco AI Tour.",
+  'meta.terms.title': "Condiciones de uso",
+  'meta.terms.description': "Las condiciones de uso de Morocco AI Tour: sugerencias de la IA, solicitudes de reserva, vendedores, cuentas y responsabilidad.",
+  'meta.terms.description.off': "Las condiciones de uso de Morocco AI Tour: itinerarios sugeridos, solicitudes de reserva, vendedores, cuentas y responsabilidad.",
+  'meta.planner.title': "Planificador de viajes con IA a Marruecos: itinerario día a día",
+  'meta.planner.title.off': "Planificador de viajes a Marruecos: itinerario día a día",
+  'meta.planner.description': "Dile al planificador cuántos días tienes, tu presupuesto y tus intereses: crea un itinerario gratuito por Marruecos, día a día, con un mapa de la ruta.",
+  'meta.builder.title': "Constructor de rutas",
+  'meta.builder.description': "Elige ciudades marroquíes en el mapa y obtén la ruta más corta entre ellas.",
+  'meta.sahara.title': "Modo Sáhara: viaja sin conexión",
+  'meta.sahara.description': "Guarda tu viaje para el desierto y la montaña: itinerario sin conexión, pueblos más cercanos por GPS, teléfonos de emergencia y lista de equipaje.",
+  'meta.experiences.title': "Experiencias y riads en Marruecos",
+  'meta.experiences.description': "Riads, rutas por el Sáhara, paseos gastronómicos y por los zocos, actividades y festivales en todo Marruecos, filtrados por ciudad.",
+  'meta.map.title': "Mapa de Marruecos: ciudades, lugares de interés y sitios",
+  'meta.map.description': "Un mapa de Marruecos con cada destino y lugar de nuestra guía al lado: filtra por tipo y región, elige un lugar y añade su ciudad a tu viaje.",
+  'meta.bazaar.title': "Gran Bazar: artesanos marroquíes",
+  'meta.bazaar.description': "Conoce a alfareros, tejedores y artesanos marroquíes, y solicita un puesto.",
+  'meta.destinations.title': "Destinos en Marruecos: {n} lugares que visitar",
+  'meta.destinations.description': "Explora {n} destinos en Marruecos por región: ciudades imperiales, el Sáhara, el Atlas, la costa atlántica y el norte.",
+  'meta.city.title': "{city}: guía de viaje, qué hacer y cuándo ir",
+  'meta.city.description': "{city}: qué hacer, lugares que visitar y la mejor época para ir, con un mapa, para preparar tu viaje a Marruecos.",
+  'meta.guides.title': "Guías de viaje a Marruecos",
+  'meta.guides.description': "Guías prácticas de Marruecos: Marrakech en 3 días, cómo organizar un viaje al Sáhara y la mejor época para visitar cada región.",
   'guides.read': "Leer la guía",
   'guides.breadcrumb': "Ruta de navegación",
   'dash.cancel.message': "Tu solicitud para {item} se cancelará. El proveedor aún no la ha confirmado, así que es gratis.",

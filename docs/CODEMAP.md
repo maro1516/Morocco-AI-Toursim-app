@@ -4,7 +4,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 
 | File | Purpose | Lines |
 | --- | --- | --- |
-| `App.tsx` | Root: routing between sections, global state, layout | 542 |
+| `App.tsx` | Root: routing between sections, global state, layout; tab title/description from TAB_META (EN) or `localTabMeta` (FR/ES/AR, MSJ-482) | 543 |
 | `components/AITooltip.tsx` | AITooltip UI; uses useMenu (MSJ-326) | 94 |
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export; Chauffeurs tab (admin) and chauffeur console tab (role `chauffeur`) | 528 |
 | `components/AuditManagement.tsx` | Audit log viewer (audit_logs only); invented audits/rates/playbooks and fake "Clear Logs" removed (MSJ-386) | 73 |
@@ -15,7 +15,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/CityCard.tsx` | City card with AI insights; highlight badges space-separated for text extraction (MSJ-438) | 224 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI; dead "Manage Event" removed (MSJ-385) | 161 |
 | `components/Dashboard.tsx` | Traveller dashboard on real Supabase data; favourite cities link to /destinations/<slug> (MSJ-386) | 578 |
-| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar` | 640 |
+| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar`; MSJ-482: title/description via `localDestinationsMeta` outside English | 642 |
 | `components/molecules/CityFilterBar.tsx` | MSJ-307: type chips + region picker with faceted counts, clear; controlled (`services/cityFilters.ts`), reused by MSJ-209 | 70 |
 | `components/molecules/TripBar.tsx` | MSJ-307: sticky "Your trip: n cities · See route" bar, hidden when the trip is empty; fires `mat:tripbar` so the assistant button folds (MSJ-309) | 38 |
 | `components/atoms/Logo.tsx` | MSJ-310: the one logo lockup (header `<Logo />`, footer `<Logo size="sm" />`) | 20 |
@@ -152,7 +152,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
 | `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR; on-site estimate only from a partner-confirmed price (MSJ-297) | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
-| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer (SEO-01: links go to /fr/ or /es/ pages only when pre-rendered, LOCAL_PAGES), `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); SEO-05: /map and /experiences pages; 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded; MSJ-484: writes dist/app-shell.html (scripts/app-shell.mjs) from the Vite template, not in pages.json | 635 |
+| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer (SEO-01: links go to /fr/ or /es/ pages only when pre-rendered, LOCAL_PAGES), `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); SEO-05: /map and /experiences pages; 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded; MSJ-484: writes dist/app-shell.html (scripts/app-shell.mjs) from the Vite template, not in pages.json; MSJ-482: /fr/ and /es/ title + description read from data/page-meta.json (HOME_META) | 635 |
 | `scripts/vercel-build.mjs` | Vercel buildCommand: branch master -> `npm run build`, other branches `build:preprod` + robots Disallow (MSJ-451) | 15 |
 | `scripts/vercel-config.mjs` | Writes/checks vercel.json from firebase.json (glob map, redirects, prod vs non-prod CSP by host) (MSJ-451) | 80 |
 | `scripts/app-shell.mjs` | MSJ-484: appShellHtml(template, brand): neutral page for app-only addresses (brand splash, no hero, no lang, noindex, no canonical, app module script loaded at once); tests `test/appShell.test.ts` | 27 |
@@ -308,8 +308,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/business/McpConnectorPanel.tsx` | MSJ-227 connector address, steps, what it can read, limits | 42 |
 | `components/business/OAuthConsent.tsx` | MSJ-227 OAuth consent page at /oauth/consent (Supabase Auth OAuth 2.1 server); rendered by index.tsx without the app shell | 73 |
 | `services/businessService.ts` | MSJ-217 data access for the company tools (policy, cards, rates/trips, spend, invoices, duty) + helpers (withErpCodes, groupByCity) | 318 |
-| `services/i18n.es.ts` | MSJ-444 Spanish dictionary (lazy chunk via LOADERS in services/i18n.ts; `/es/` path prefix sets the language); company tools (i18nBusiness) and flow strings in es fall back to English where not yet translated | 883 keys |
-| `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts) | 610 |
+| `services/i18n.es.ts` | MSJ-444 Spanish dictionary (lazy chunk via LOADERS in services/i18n.ts; `/es/` path prefix sets the language); company tools (i18nBusiness) and flow strings in es fall back to English where not yet translated; MSJ-482 `meta.*` keys (home from data/page-meta.json) | 916 keys |
+| `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts); MSJ-482 `meta.*` tab titles (fr home from data/page-meta.json) | 643 |
 | `services/i18nBusiness.ts` | MSJ-217 EN/FR/AR strings for the company tools, money() formatter, useBizI18n; completeness test test/i18nBusiness.test.ts | 989 |
 | `services/cardMatching.ts` | MSJ-220 matching rule (mirrors SQL), overdue charges, card CSV parser | 77 |
 | `services/perDiem.ts` | MSJ-221 per diem days/rate/amount, mileage amount, routeKm (self-hosted OSRM via VITE_ROUTER_URL) | 46 |
@@ -363,5 +363,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/accessPolicy.test.ts` · `supabase/tests/access_policy_msj366_test.sql` | MSJ-366: policy rules + parity (vitest); drift detected and repaired by apply.sql, idempotent (SQL 5/5) | 160 |
 | `docs/runbooks/access-policy.md` | MSJ-366: change, check and rebuild access; last production drift check | - |
 | `data/guides.json` | The 4 travel guides (EN): /guides/<slug> pre-render + GuidePage; MSJ-446 added "How Morocco AI Tours Work"; `plan` (cities, days) feeds the planner and TouristTrip; optional `author` (MSJ-443) | 4 |
-| `hooks/useDocumentMeta.ts` | Title, description, canonical and og:title/description/url follow the screen | 16 |
+| `hooks/useDocumentMeta.ts` | Title, description, canonical and og:title/description/url follow the screen (callers pass the localised strings, MSJ-482) | 16 |
+| `services/pageMeta.ts` | MSJ-482: tab title + meta description in FR/ES/AR from `meta.*` dictionary keys (`localTabMeta`, `localDestinationsMeta`, `localGuidesMeta`, `localPageTitle` with brand جول in Arabic); null in English so English keeps its own strings | 36 |
+| `data/page-meta.json` | MSJ-482: FR/ES home title + description, read by scripts/prerender.mjs and services/i18n.fr.ts / i18n.es.ts (one source, ≤160 chars) | 13 |
+| `test/localizedTitles.test.tsx` | MSJ-482: App /fr/ /es/ /ar titles, /fr/destinations/fes, guides index, Arabic no Latin letters, EN dictionary = TAB_META, prerender reads page-meta.json | 128 |
 | `test/singleSource.test.ts` | MSJ-378: constants.tsx has no riads/treks/events/food; each item is on its city in data/morocco.json with the fields the tabs use; counts and order match the old lists | 64 |

@@ -3,6 +3,7 @@ import { useI18n } from '../services/i18n';
 import { pageTitle } from '../services/brand';
 import guides from '../data/guides.json';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { localGuidesMeta, localPageTitle } from '../services/pageMeta';
 import { useContentText } from '../services/contentI18n';
 import { SmartImage } from './SmartImage';
 import { PhotoCredit } from './atoms/PhotoCredit';
@@ -30,7 +31,8 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
   const gt = useContentText('guides'); // MSJ-485: guide text in French and Spanish
   const { ft } = useFlowI18n();
   const g = GUIDES.find((x) => x.slug === slug);
-  useDocumentMeta(g?.metaTitle ?? pageTitle('Travel guides'), g?.description ?? '', g ? `/guides/${g.slug}` : '/guides');
+  // A guide's own title stays in the guide's language (its text is English only); MSJ-482: the fallback follows the reader.
+  useDocumentMeta(g?.metaTitle ?? (lang === 'en' ? pageTitle('Travel guides') : localPageTitle(t('footer.guides'), lang)), g?.description ?? '', g ? `/guides/${g.slug}` : '/guides');
   if (!g) return <GuidesIndex go={go} />;
   return (
     <article className="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-14 text-slate-700">
@@ -84,9 +86,10 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
 };
 
 export const GuidesIndex: React.FC<{ go: Go }> = ({ go }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const gt = useContentText('guides'); // MSJ-485
-  useDocumentMeta(pageTitle('Morocco Travel Guides'), 'Practical Morocco travel guides: Marrakech in 3 days, how to plan a Sahara desert trip, and the best time to visit each region.', '/guides');
+  const localMeta = localGuidesMeta(lang); // MSJ-482: null in English
+  useDocumentMeta(localMeta?.title ?? pageTitle('Morocco Travel Guides'), localMeta?.description ?? 'Practical Morocco travel guides: Marrakech in 3 days, how to plan a Sahara desert trip, and the best time to visit each region.', '/guides');
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 py-10 md:py-14">
       <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-4">{t('guides.index.title')}</h1>

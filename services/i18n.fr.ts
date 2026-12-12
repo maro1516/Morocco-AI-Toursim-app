@@ -1,6 +1,7 @@
 // MSJ-232: French strings, split out of services/i18n.ts so a visitor only downloads their own language.
 // Loaded on demand by loadLang('fr'); missing keys fall back to English. Completeness: test/i18n.test.tsx.
 import type { Dict } from './i18n';
+import PAGE_META from '../data/page-meta.json';
 
 const fr: Dict = {
   'nav.home': 'Explorer', 'nav.roadmap': 'Mon itinéraire', 'nav.planner': 'Planificateur', 'nav.builder': 'Créateur de circuit',
@@ -663,6 +664,38 @@ const fr: Dict = {
   'guides.faq': 'Questions fréquentes',
   'guides.index.title': 'Guides de voyage au Maroc',
   'guides.index.text': 'Des réponses pratiques aux questions que les voyageurs se posent le plus en préparant le Maroc.',
+  // MSJ-482: titres d'onglet et descriptions. L'accueil reprend le titre et la description pré-rendus de /fr/ (data/page-meta.json).
+  'meta.brand': 'Morocco AI Tour',
+  'meta.home.title': PAGE_META.home.fr.title,
+  'meta.home.description': PAGE_META.home.fr.description,
+  'meta.privacy.title': 'Politique de confidentialité',
+  'meta.privacy.description': 'Comment Morocco AI Tour collecte, utilise et protège vos données personnelles, et comment exercer vos droits selon la loi marocaine 09-08.',
+  'meta.credits.title': 'Crédits photo',
+  'meta.credits.description': 'L\'auteur et la licence de chaque photo de Morocco AI Tour, issues de Wikimedia Commons.',
+  'meta.faq.title': 'FAQ : réservation, paiement et hors ligne',
+  'meta.faq.description': 'Réponses sur les demandes de réservation, le paiement, les comptes, la confidentialité, le mode Sahara hors ligne, l\'installation de l\'app et l\'IA sur Morocco AI Tour.',
+  'meta.terms.title': 'Conditions d\'utilisation',
+  'meta.terms.description': 'Les conditions d\'utilisation de Morocco AI Tour : suggestions de l\'IA, demandes de réservation, vendeurs, comptes et responsabilité.',
+  'meta.terms.description.off': 'Les conditions d\'utilisation de Morocco AI Tour : itinéraires suggérés, demandes de réservation, vendeurs, comptes et responsabilité.',
+  'meta.planner.title': 'Planificateur de voyage IA au Maroc : itinéraire jour par jour',
+  'meta.planner.title.off': 'Planificateur de voyage au Maroc : itinéraire jour par jour',
+  'meta.planner.description': 'Indiquez au planificateur votre nombre de jours, votre budget et vos envies : il construit un itinéraire gratuit au Maroc, jour par jour, avec une carte du trajet.',
+  'meta.builder.title': 'Créateur de circuit',
+  'meta.builder.description': 'Choisissez des villes marocaines sur la carte et obtenez l\'itinéraire le plus court entre elles.',
+  'meta.sahara.title': 'Mode Sahara : voyager hors ligne',
+  'meta.sahara.description': 'Enregistrez votre voyage pour le désert et la montagne : itinéraire hors ligne, villes les plus proches par GPS, numéros d\'urgence et liste de bagages.',
+  'meta.experiences.title': 'Expériences et riads au Maroc',
+  'meta.experiences.description': 'Riads, treks dans le Sahara, balades gourmandes et dans les souks, activités et festivals partout au Maroc, filtrés par ville.',
+  'meta.map.title': 'Carte du Maroc : villes, sites et lieux',
+  'meta.map.description': 'Une carte du Maroc avec chaque destination et chaque lieu de notre guide listés à côté : filtrez par type et région, choisissez un lieu et ajoutez sa ville à votre voyage.',
+  'meta.bazaar.title': 'Grand Bazar : artisans marocains',
+  'meta.bazaar.description': 'Rencontrez des potiers, tisserands et artisans marocains, et proposez votre stand.',
+  'meta.destinations.title': 'Destinations au Maroc : {n} lieux à visiter',
+  'meta.destinations.description': 'Explorez {n} destinations au Maroc par région : villes impériales, Sahara, montagnes de l\'Atlas, côte atlantique et nord.',
+  'meta.city.title': '{city} : guide de voyage, que faire et quand partir',
+  'meta.city.description': '{city} : que faire, les lieux à visiter et la meilleure période pour partir, avec une carte, pour préparer votre voyage au Maroc.',
+  'meta.guides.title': 'Guides de voyage au Maroc',
+  'meta.guides.description': 'Des guides pratiques pour le Maroc : Marrakech en 3 jours, organiser un voyage dans le Sahara et la meilleure période pour chaque région.',
   'guides.read': 'Lire le guide',
   'guides.breadcrumb': 'Fil d\'Ariane',
   'dash.cancel.message': 'Votre demande pour {item} sera annulée. Le prestataire ne l\'a pas encore confirmée : c\'est gratuit.',

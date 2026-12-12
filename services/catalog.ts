@@ -1,7 +1,7 @@
 // MSJ-413/414 (epic MSJ-409; grows in MSJ-416): one "Experiences & Riads" catalogue. The riads, treks, food walks and events from
-// constants.tsx plus the bookable activities of data/morocco.json, in one list with one set of category names
+// data/morocco.json (MSJ-378) plus its bookable activities, in one list with one set of category names
 // (the same names in the top bar, the filter pills, the home links and the footer). Pure functions, no fetch.
-import { RIADS, SAHARA_TREKS, CULTURAL_EVENTS, FOOD_EXPERIENCES } from '../constants';
+import { riads, treks, events, foodExperiences } from '../data/morocco';
 import type { City } from '../types';
 import { slugify } from './slug';
 
@@ -27,26 +27,23 @@ export interface CatalogItem {
   subtitle?: string;
 }
 
-// The trek data has no city field: the start town is the city the traveller adds or opens.
-const TREK_CITY: Record<string, string> = { 'trek-01': 'Merzouga', 'trek-02': 'Zagora' };
-
 export function buildCatalog(cities: Pick<City, 'name' | 'places'>[]): CatalogItem[] {
   const withCity = (city?: string) => (city ? { city, citySlug: slugify(city) } : {});
   const items: CatalogItem[] = [
-    ...RIADS.map((r) => ({
+    ...riads().map((r) => ({
       id: r.id, category: 'riads' as const, title: r.name, ...withCity(r.city), image: r.image, description: r.description,
       tags: r.amenities, price: r.price, subtitle: r.city,
     })),
-    ...SAHARA_TREKS.map((tr) => ({
-      id: tr.id, category: 'treks' as const, title: tr.title, ...withCity(TREK_CITY[tr.id]), image: tr.image, description: tr.description,
+    ...treks().map((tr) => ({
+      id: tr.id, category: 'treks' as const, title: tr.title, ...withCity(tr.city), image: tr.image, description: tr.description,
       tags: tr.highlights, price: tr.price, itinerary: tr.itinerary, subtitle: tr.duration,
       facts: [{ label: 'duration', value: tr.duration }, { label: 'level', value: tr.difficulty }],
     })),
-    ...FOOD_EXPERIENCES.map((f) => ({
+    ...foodExperiences().map((f) => ({
       id: f.id, category: 'food' as const, title: f.title, ...withCity(f.city), image: f.image, description: f.description,
       tags: f.menuHighlights, price: f.price, subtitle: f.duration,
     })),
-    ...CULTURAL_EVENTS.map((e) => ({
+    ...events().map((e) => ({
       id: e.id, category: 'events' as const, title: e.name, ...withCity(e.city), image: e.image, description: e.description,
       tags: [e.category], subtitle: e.city,
     })),

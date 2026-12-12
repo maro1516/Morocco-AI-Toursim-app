@@ -24,6 +24,16 @@
   ],
   "rewrites": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(admin|partner|driver|business)\\.(pp\\.)?moroccoaitour\\.com$"
+        }
+      ],
+      "destination": "/app-shell.html"
+    },
+    {
       "source": "/fr/**",
       "destination": "/app-shell.html"
     },

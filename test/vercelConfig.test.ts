@@ -14,7 +14,8 @@ describe('vercel.json mirrors firebase.json', () => {
 
   it('keeps every SPA rewrite and clean URLs', () => {
     expect(vercel.cleanUrls).toBe(true);
-    expect(vercel.rewrites).toEqual(firebase.hosting.rewrites);
+    // ADR-019 step 2: Vercel adds host-bound rules for the role subdomains (Firebase has no host rules); the rest match.
+    expect((vercel.rewrites as { has?: unknown }[]).filter((r) => !r.has)).toEqual(firebase.hosting.rewrites);
   });
 
   it('production hosts get the exact Firebase security headers', () => {

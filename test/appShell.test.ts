@@ -31,7 +31,7 @@ describe('MSJ-484 app shell for addresses without their own page', () => {
   });
 
   it('MSJ-484: vercel.json carries the same shell rewrites', () => {
-    expect(vercel.rewrites).toEqual(firebase.hosting.rewrites);
+    expect((vercel.rewrites as { has?: unknown }[]).filter((r) => !r.has)).toEqual(firebase.hosting.rewrites);
     expect((vercel.rewrites as Rewrite[]).find((r) => r.source === '/fr/**')?.destination).toBe(`/${APP_SHELL_FILE}`);
   });
 

@@ -1,5 +1,6 @@
 // Address bar ⇄ screen. Only screens that deserve a shareable, indexable URL
 // get one; the rest stay at "/" (they are app tools, not pages).
+import { toAppPath } from './spaceHost';
 
 export type Route =
   | { tab: 'home' }
@@ -128,4 +129,9 @@ export function canonicalPathFor(tab: string): string {
   if (tab === 'home') return pathFor('home').replace(/^\/ar\/$/, '/');
   const path = pathFor(tab);
   return path.replace(/^\/(fr|es|ar)(?=\/|$)/, '') || '/';
+}
+
+/** The app path of the page in the browser, with a role subdomain (admin.moroccoaitour.com…) mapped onto its space. */
+export function currentAppPath(): string {
+  return typeof window === 'undefined' ? '/' : toAppPath(window.location.pathname, window.location.hostname);
 }

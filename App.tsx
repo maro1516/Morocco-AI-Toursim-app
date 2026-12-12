@@ -64,7 +64,8 @@ import { FoodExperiences } from './components/organisms/FoodExperiences';
 import { PHOTOS } from './data/photos';
 
 // Screens load on demand (route-level code splitting).
-import { parsePath, pathFor, canonicalPathFor, isSpacePath } from './services/route';
+import { parsePath, pathFor, canonicalPathFor, isSpacePath, currentAppPath } from './services/route';
+import { toBrowserUrl } from './services/spaceHost';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { PAGE_SHARE_IMAGES } from './config/social';
@@ -130,7 +131,7 @@ const App: React.FC = () => {
   const { addNotification } = useNotifications();
   // Public pages have real URLs (/destinations/<slug>, /guides/<slug>, /privacy…) that match
   // the pre-rendered HTML; app tools live at "/". Back/forward buttons work.
-  const initial = parsePath(window.location.pathname);
+  const initial = parsePath(currentAppPath());
   const [activeTab, setTab] = useState<Tab>(initial.tab as Tab);
   const [routeCity, setRouteCity] = useState<string | undefined>('city' in initial ? initial.city : undefined);
   const [routeGuide, setRouteGuide] = useState<string | undefined>('guide' in initial ? initial.guide : undefined);
@@ -138,11 +139,13 @@ const App: React.FC = () => {
   // Role spaces have their own address (/admin, /partner, /driver, /business); the console's follows the account's role.
   const roleRef = useRef<string | undefined>(undefined);
   const go = useCallback((tab: string, opts: { city?: string; guide?: string } = {}) => {
+    // ADR-019 step 2: on a role subdomain its own screens stay there; other spaces and public pages open on their host.
+    const { url, external } = toBrowserUrl(pathFor(tab, { ...opts, role: roleRef.current }), window.location.hostname);
+    if (external) { window.location.assign(url); return; }
     setTab(tab as Tab);
     setRouteCity(opts.city);
     setRouteGuide(opts.guide);
-    const path = pathFor(tab, { ...opts, role: roleRef.current });
-    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    if (window.location.pathname !== url) window.history.pushState(null, '', url);
     window.scrollTo(0, 0);
   }, []);
   const setActiveTab = useCallback((tab: Tab) => go(tab), [go]);
@@ -160,7 +163,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const onPop = () => {
-      const r = parsePath(window.location.pathname);
+      const r = parsePath(currentAppPath());
       setTab(r.tab as Tab);
       setRouteCity('city' in r ? r.city : undefined);
       setRouteGuide('guide' in r ? r.guide : undefined);
@@ -236,7 +239,7 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     // A role-space address opened signed out (a partner's bookmark, a link in a mail): ask to sign in, not "page not found".
-    if (!currentUser && activeTab !== 'notfound' && isSpacePath(window.location.pathname)) {
+    if (!currentUser && activeTab !== 'notfound' && isSpacePath(currentAppPath())) {
       if (authLoading) return null;
       return (
         <div key="space-signin" className="max-w-md mx-auto my-24 px-6 text-center">

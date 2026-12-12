@@ -1,4 +1,4 @@
-# Runbook: one configuration for GitHub, Vercel, Supabase, Firebase and Spaceship DNS (MSJ-502)
+# Runbook: one configuration for GitHub, Firebase, Supabase and Spaceship DNS (MSJ-502)
 
 State read on 2026-12-12. Secret VALUES never go in this repo, a chat, a doc or a drive: the owner pastes
 each one in the provider's own secret field listed below.

@@ -103,6 +103,10 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `types.ts` | Shared TypeScript types for all entities (Expense carries approval stage fields; `CityExperience` = how morocco.json stores riads/treks/events/food, MSJ-378) | 263 |
 | `vite.config.ts` | Vite build config | 30 |
 | `vitest.config.ts` | Test runner config | 12 |
+| `src/game/destinations.ts` | Moroccan realms, regions, discovery actions and Darija phrases (static game content) | 912 |
+| `src/game/explorerLogic.ts` | Explorer game rules: screen states, passport, expedition snapshot, landmark approach | 501 |
+| `src/game/explorerLogic.test.ts` | Unit tests for explorerLogic | 210 |
+| `src/game/weatherLogic.ts` | Time-of-day presets, climate zones, forecast points and best-moment assessment | 455 |
 
 Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
 | components/SavedTripModal.tsx | Saved trip view: days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |

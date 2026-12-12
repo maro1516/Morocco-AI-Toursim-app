@@ -81,7 +81,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/budgetUtils.ts` | Budget maths and currency conversion | 68 |
 | `services/cityService.ts` | Morocco destinations: bundled data, live Supabase copy, useCities(), findCity() | 77 |
 | `services/dataService.ts` | All database access (stalls, bookings, expenses, approvals queue and decisions, cards, itineraries, audit, users, places, applications) | 403 |
-| `services/guide.ts` | Offline Morocco guide: chat answers, itineraries (profile-aware: budget, party, purpose, season; flags long legs, dropped stops, no repeated day trips), search, spend summary | 333 |
+| `services/guide.ts` | Offline Morocco guide: chat answers, itineraries (profile-aware: budget, party, purpose, season; flags long legs, dropped stops, no repeated day trips), search, spend summary; plan text in the UI language via services/plannerText.ts (MSJ-487); one lesser-known nearby town every second leisure day (MSJ-490) | 351 |
+| `services/plannerText.ts` | MSJ-486/487: the trip planner's words in EN/FR/ES/AR (ItineraryGenerator card, budget and exchange-rate labels, offline guide sentences, slow days, advice); `pt()`; no React, used by services/guide.ts; tests `test/plannerText.test.ts` | 367 |
 | `services/imageService.ts` | Image generation/editing + cache | 89 |
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
@@ -95,7 +96,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `supabase/functions/ai/ratelimit.ts` | MSJ-266: client IP from the platform-added X-Forwarded-For hop, per-user/guest/all-guests hourly limits, fail-closed decide() (tested by test/aiRateLimit.test.ts) | 34 |
 | `supabase/functions/ai/itinerary.ts` | Traveller brief for the itinerary prompt and normalizeItinerary (exact day count, coordinates inside Morocco, no prices); tested by test/tripPlannerProfiles.test.ts | 104 |
 | `supabase/functions/ai/tasks.ts` | AI task prompts and validation; `map_query` (MSJ-255) keeps only names the client sent; itinerary prompt carries the traveller profile and its answer goes through itinerary.ts | 218 |
-| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation | 90 |
+| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation; run in CI by `.github/workflows/edge-tests.yml` (MSJ-489) | 90 |
 | `supabase/migrations/20261202000023_approval_routing.sql` | MSJ-218: manager per employee, company MAD limit, claim routing trigger, approval_queue view, decide/bulk/assign RPCs | 263 |
 | `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
 | `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
@@ -183,6 +184,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `.github/workflows/deploy-preprod.yml` | Preprod: db push (if secrets), build:preprod, creates Hosting site moroccoaitour-pp if missing, CSP rewritten to preprod Supabase, deploy, smoke (MSJ-273) | - |
 | `.github/workflows/db-scripts.yml` · `docs/runbooks/db-scripts.md` | SQL without a laptop: preprod catch-up on every migration push to `preprod` (secret SUPABASE_DB_URL_PREPROD); production runs ONE file on demand, dry run by default, after the owner approves in the GitHub app (environment `production`) | - |
 | `.github/workflows/ci.yml` | CI: lint, unit, build, e2e (runs once on GitHub) | 30 |
+| `.github/workflows/edge-tests.yml` | MSJ-489: `deno test` on supabase/functions/ai on every push and PR; Gemini faked, no secret | 20 |
 | `docs/HANDOVER.md` | Handover and deployment guide | 47 |
 | `docs/security/review-s2.md` | Security review S2-09 | 51 |
 | `docs/gates/TRL6.md` | TRL6 gate check | 14 |

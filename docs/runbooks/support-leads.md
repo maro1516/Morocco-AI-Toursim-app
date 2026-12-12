@@ -65,9 +65,20 @@ The StickyFriend board holds the original sketches; these diagrams are the maint
 
 ## Daily routine (on-duty founder)
 
-1. Admin → leads (screen: follow-up story) or SQL: `select * from public.lead_sla_breaches();`
+1. Admin console → **Leads** tab (or Account menu → **Leads inbox**; MSJ-332), or SQL: `select * from public.lead_sla_breaches();`
 2. Assign or close every lead in team `founder` (template `founder.triage` when the sender type is unclear).
 3. Check `privacy` leads: answer with `privacy.acknowledge`, verify the account holder, then act.
+
+## Screens (MSJ-332)
+
+- **Contact form**: /faq (section `#contact`) and the "Help & support" chat tab → `submit_lead`. Shows the database's
+  "Too many messages" refusal as a rate-limit message.
+- **Leads inbox**: Account menu → Leads inbox (admins and active agents; RLS decides which leads) and Admin console → Leads.
+  Claim/assign (`assign_lead`), log a contact with a template (`log_lead_contact`), Qualified/Booked/Lost (`move_lead`),
+  overdue badge from `lead_sla_breaches()`.
+- **Admin console → Support agents**: adds (upsert) or removes rows in `support_agents` (admin-only RLS).
+- Feature flags `contact_form`, `leads`, `admin.agents` (config/features.ts) are on in development and preprod only; add
+  `production` once migration 033 is applied there.
 
 ## Templates (MSJ-323)
 

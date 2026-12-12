@@ -4,6 +4,8 @@ import { SUPPORT_TOPICS, SUPPORT_EMAIL } from '../services/support';
 import { useI18n } from '../services/i18n';
 import { RichText } from './atoms/RichText';
 import { openAssistant } from '../services/assistant';
+import { ContactForm } from './ContactForm';
+import { featureOn } from '../config/features';
 
 /** Public FAQ (/faq): the same answers as the help chat, in the chosen language. */
 export const FaqPage: React.FC = () => {
@@ -24,6 +26,13 @@ export const FaqPage: React.FC = () => {
           </details>
         ))}
       </div>
+
+      {/* MSJ-332: the contact form writes a lead (submit_lead); on where migration 033 is applied. */}
+      {featureOn('contact_form') && (
+        <section id="contact" className="mt-10 rounded-3xl border border-slate-100 bg-white p-6 md:p-8">
+          <ContactForm />
+        </section>
+      )}
 
       <section className="mt-10 rounded-3xl bg-slate-900 p-6 text-white md:p-8">
         <h2 className="mb-2 text-xl font-bold">{t('faq.more')}</h2>

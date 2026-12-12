@@ -3,7 +3,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase, unwrap, getAuthProviders } from './supabaseClient';
 import { TravellerProfile, User, UserRole } from '../types';
-import { loadMyPermissions } from './iam';
+import { loadMyPermissions, mySupportTeam } from './iam';
 import { track } from './telemetry';
 
 // Sign-ins that leave the site and come back (Google, email magic link) are counted when the session
@@ -53,10 +53,11 @@ const PROFILE_COLUMNS =
 async function loadUser(session: Session | null): Promise<User | null> {
   if (!session) return null;
   const uid = session.user.id;
-  const [profile, roles, permissions] = await Promise.all([
+  const [profile, roles, permissions, supportTeam] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', uid).maybeSingle(),
     supabase.from('user_roles').select('role').eq('user_id', uid),
     loadMyPermissions(),
+    mySupportTeam(uid), // MSJ-332: undefined when not an agent or before migration 033
   ]);
   const p = profile.data;
   const owned = ((roles.data ?? []) as { role: UserRole }[]).map((r) => r.role);
@@ -84,6 +85,7 @@ async function loadUser(session: Session | null): Promise<User | null> {
     roles: sorted.length ? sorted : ['user'],
     isSuperAdmin,
     permissions,
+    ...(supportTeam ? { supportTeam } : {}),
   };
 }
 

@@ -6,7 +6,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | --- | --- | --- |
 | `App.tsx` | Root: routing between sections, global state, layout; tab title/description from TAB_META (EN) or `localTabMeta` (FR/ES/AR, MSJ-482) | 543 |
 | `components/AITooltip.tsx` | AITooltip UI; uses useMenu (MSJ-326) | 94 |
-| `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export; Chauffeurs tab (admin) and chauffeur console tab (role `chauffeur`) | 528 |
+| `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export; Chauffeurs tab (admin) and chauffeur console tab (role `chauffeur`); MSJ-332 tabs Leads (`leads.read_all`) and Support agents (feature `admin.agents`, `support.manage`) | 551 |
 | `components/AuditManagement.tsx` | Audit log viewer (audit_logs only); invented audits/rates/playbooks and fake "Clear Logs" removed (MSJ-386) | 73 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), total and policy price check only on a confirmed price (MSJ-297), no promised reply time, EN/FR/AR (MSJ-328) | 225 |
@@ -42,7 +42,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/ApprovalInbox.tsx` | MSJ-218 approvals inbox: queue, bulk approve/reject, swipe, finance rules and approvers (`swipeOutcome`) | 358 |
 | `components/TeamOnboarding.tsx` | TeamOnboarding UI | 259 |
 | `components/TourBuilder.tsx` | Custom tour builder | 255 |
-| `components/TravelAssistant.tsx` | Floating Morocco assistant (AI chat with history, sources, guide fallback); button label states the mode ("Travel guide (offline answers)" while AI is off), folds to the icon on scroll, after 6 s or when the trip bar shows (MSJ-309) | 270 |
+| `components/TravelAssistant.tsx` | Floating Morocco assistant (AI chat with history, sources, guide fallback); button label states the mode ("Travel guide (offline answers)" while AI is off), folds to the icon on scroll, after 6 s or when the trip bar shows (MSJ-309); "Help & support" tab opens the lazy ContactForm (feature `contact_form`, MSJ-332) | 290 |
 | `components/VatRecovery.tsx` | VAT report (MSJ-34): real expenses via view `vat_lines`, period filter, deductible/excluded/to-complete totals, CSV; "not switched on" state until migration 024 | 150 |
 | `components/VirtualCards.tsx` | Virtual card list (mock) | 181 |
 | `components/atoms/Badge.tsx` | Badge UI | 21 |
@@ -66,6 +66,13 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `firebase.json` | Firebase Hosting config (SPA rewrites: /fr/**, /es/**, /profile and the fallback of /sahara, /planner, /map, /experiences go to the neutral dist/app-shell.html (MSJ-484; was the English home), /my-bookings and /partner/review keep /index.html (overlays over the home), cache and security headers; SEO-07: 301 /trip-planner → /planner and /tour-builder → /planner?mode=builder, X-Robots-Tag noindex on /profile, /my-bookings, /partner/review) | 16 |
 | `vercel.json` | Vercel hosting config, GENERATED from firebase.json by scripts/vercel-config.mjs (same rewrites (MSJ-484: app-shell.html fallback), redirects, cache, security headers; non-prod hosts: preprod Supabase in CSP + noindex; no trailingSlash rule, SEO-13) (MSJ-451) | 60 |
 | `hooks/useAuth.ts` | Current user + view role; demo roles ("view as") only with IAM `view_as.use` (MSJ-291) | 45 |
+| `services/leads.ts` | MSJ-332: client for migration 033: `submitLead` (submit_lead, args in `submitArgs`), `listLeads`/`leadContacts` (RLS reads), `slaBreaches` (lead_sla_breaches), `assignLead`, `logLeadContact`, `moveLead`, `nextMoves`, templates from data/contact-templates.json (`templatesFor`, `fillTemplate`), support_agents `listAgents`/`addAgent` (upsert)/`removeAgent` (admin RLS), `leadError` → rateLimited/contactNeeded/invalid/forbidden/unavailable | 190 |
+| `services/i18nSupport.ts` | MSJ-332: EN/FR/AR/ES strings for the contact form, leads inbox and agents tab (`useSupportI18n`, `st`); completeness in test/leadsInbox.test.tsx | 470 |
+| `components/ContactForm.tsx` | MSJ-332: public contact form (sender traveller/business/data request, message, name, email or phone) → submit_lead; rate-limit, invalid and unavailable messages; used on /faq and in the help chat | 125 |
+| `components/LeadsInbox.tsx` | MSJ-332: leads inbox (screen `leads` for support agents and admins, Account menu "Leads inbox"; also the admin console Leads tab): filters by team/state, SLA due time, overdue badge from lead_sla_breaches(), detail + contact log, claim/assign (assign_lead), log a contact with a template (log_lead_contact), Qualified/Booked/Lost (move_lead) | 390 |
+| `components/AdminSupportAgents.tsx` | MSJ-332: Admin → Support agents: add (upsert) or remove commercial/guide agents in `support_agents` (admin-only RLS from migration 033) | 135 |
+| `test/contactForm.test.tsx` · `test/leadsInbox.test.tsx` | MSJ-332: submit_lead args, rate-limit message, axe; inbox empty state, overdue badge, assign/log/move RPC calls, refusals shown, agents add/remove, nav gate, i18n completeness | 330 |
+| `e2e/contact-form.spec.ts` | MSJ-332: Playwright journey (/faq and chat tab, submit_lead stubbed); skips on builds without feature `contact_form` | 60 |
 | `hooks/useReservations.ts` | Unsent requests, kept in localStorage `mat_requests_v1` (MSJ-308) | 40 |
 | `hooks/useRoadmap.test.ts` | add/remove/dedupe; two components share one trip (MSJ-307) | 55 |
 | `hooks/useRoadmap.ts` | Trip cities: one shared store (useSyncExternalStore) for every component, kept in localStorage, follows other tabs (MSJ-307 fix: card adds now reach the map route) | 55 |
@@ -87,7 +94,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
 | `services/securityService.ts` | Card number masking | 4 |
-| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); counts redirect sign-ins (Google, magic link) once the session arrives; role priority includes `chauffeur` | 227 |
+| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); counts redirect sign-ins (Google, magic link) once the session arrives; role priority includes `chauffeur`; Auth session store (sign in/up/out, Google, profile + roles + IAM permissions + active support team, MSJ-332) | 229 |
 | `services/googleAnalytics.ts` | GA4 behind consent: Consent Mode v2, gtag loaded only after Accept, event mapping (trip_planned, booking_request_sent, login), cookie cleanup on withdrawal; off without `VITE_GA_MEASUREMENT_ID` (ADR-017) | 105 |
 | `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
@@ -112,7 +119,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
 | components/SavedTripModal.tsx | Saved trip view: days (stage city closes the modal then opens the city page, MSJ-384), share, offline (tripPack), delete (dataService.deleteItinerary) | done |
 | components/molecules/ItineraryDays.tsx | Day-by-day list of an itinerary; MSJ-384: a stage whose city is ours links to /destinations/<slug> (optional `onOpenCity`, `cities`) and shows `StagePlaces` | done |
-| `components/molecules/StagePlaces.tsx` | MSJ-384: `cityForStage`, `stagePlaces` (≤3 Hotel/Camp stays, ≤3 restaurants from the city's `places`), `openCityPage`, `StageCity` link, `StagePlaces` "Where to stay"/"Where to eat" rows with Save to trip (tripDraft) + request (bookingRequest drawer); no price unless pricing.ts allows; nothing for an empty kind; tests `test/itineraryStages.test.tsx` | 115 |
+| `components/molecules/StagePlaces.tsx` | MSJ-384: `cityForStage`, `stagePlaces` (≤3 Hotel/Camp stays, ≤3 restaurants from the city's `places`), `openCityPage`, `StageCity` link, `StagePlaces` "Where to stay"/"Where to eat" rows with Save to trip (tripDraft) + request (bookingRequest drawer); no price unless pricing.ts allows; nothing for an empty kind; tests `test/itineraryStages.test.tsx` | 111 |
 | components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
 | components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally; on phones waits for a scroll/tap so the mood chips stay visible (MSJ-329) | done |
 | components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |
@@ -257,8 +264,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |
 | `test/TripFlyover.test.tsx` | MSJ-330: flyover order, done callback, cancel on unmount, reduced-motion path | 74 |
 | `config/environment.ts` | `APP_ENV` from `VITE_APP_ENV` (development / preprod / production), labels (ADR-013) | 25 |
-| `config/features.ts` | Feature matrix: screen → environments + IAM permission; `featureOn`, `featureAllowed` (MSJ-291); `crypto_payments` off everywhere (MSJ-108) | 50 |
-| `services/iam.ts` | Permission keys, `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291) | 75 |
+| `config/features.ts` | Feature matrix: screen → environments + IAM permission; `featureOn`, `featureAllowed` (MSJ-291); `crypto_payments` off everywhere (MSJ-108); MSJ-332 `contact_form`, `leads`, `admin.agents` in development + preprod only (need migration 033) | 54 |
+| `services/iam.ts` | Permission keys, `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291); Permission keys (incl. `leads.read_all`, `support.manage`), `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291); MSJ-332 `mySupportTeam()` (own support_agents row) and `isSupportStaff()` | 82 |
 | `components/AdminIam.tsx` | Admin console tab "IAM & environments": admins, feature matrix, role × permission map (MSJ-291) | 125 |
 | `components/atoms/EnvBanner.tsx` | Environment pill on non-production builds (ADR-013) | 15 |
 | `components/BusinessPlanPage.tsx` | Admin-only business plan, loaded from `internal_documents` (RLS `business_plan.read`), block renderer, Edit button with `business_plan.edit` (MSJ-292) | 110 |

@@ -34,6 +34,7 @@ import { MapContainer } from 'react-leaflet';
 import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from './map/MapKit';
 import { DrawnRoute, StopPins, stopsFrom } from './map/RouteAnimation';
 import { QuickStart } from './QuickStart';
+import { StageCity, StagePlaces, cityForStage } from './molecules/StagePlaces';
 import { DarijaCard } from './DarijaCard';
 import { PassportStamps } from './PassportStamps';
 import { drawPostcard, sharePostcard } from '../services/postcard';
@@ -881,6 +882,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                   {filteredItinerary.map((item: ItineraryItem) => {
                     const weather = getCityWeather(item.location);
                     const seasonWeather = weather ? weather[season] : null;
+                    // MSJ-384: the stage's city opens its page and offers its stays and restaurants.
+                    const stageCity = cityForStage(item.location, cities);
 
                     return (
                       <div key={item.day} className="flex gap-6">
@@ -893,7 +896,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                         <div className="pb-4 flex-1">
                           <div className="flex justify-between items-start mb-3">
                             <div className="flex items-center gap-3">
-                              <h4 className="text-lg font-bold text-slate-900">{item.location}</h4>
+                              <h4 className="text-lg font-bold text-slate-900">{stageCity ? <StageCity city={stageCity} label={item.location} /> : item.location}</h4>
                               <button 
                                 onClick={() => handleResearchLocation(item.location)}
                                 className="p-1.5 bg-slate-50 text-slate-400 hover:text-gold hover:bg-gold/10 rounded-lg transition-all"
@@ -945,6 +948,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               </li>
                             ))}
                           </ul>
+                          <StagePlaces city={stageCity} className="-mt-3 mb-6" />
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                             {item.hotel && (

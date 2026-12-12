@@ -1,5 +1,5 @@
 // MSJ-297: one place decides whether a price may be shown.
-// Every price in the bundled data (data/morocco.json, constants.tsx, data/stalls.json) is seed
+// Every price in the bundled data (data/morocco.json, data/stalls.json) is seed
 // data that no partner confirmed. Project rule: never show invented prices. Until partner
 // listings carry a confirmed price (MSJ-259 listings), the UI shows "Price on request".
 

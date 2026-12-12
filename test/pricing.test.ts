@@ -4,7 +4,8 @@ import { estimateOnSite } from '../services/myBookings';
 import { tripSubtotal } from '../services/tripDraft';
 import { checkBookingCompliance } from '../services/travelPolicyService';
 import morocco from '../data/morocco.json';
-import { FOOD_EXPERIENCES, RIADS, SAHARA_TREKS, STALLS } from '../constants';
+import { STALLS } from '../constants';
+import { foodExperiences, riads, treks } from '../data/morocco';
 
 // Failure library: every input that once showed an invented price. Add a row for each new case.
 const SEED_CASES: { name: string; item: any }[] = [
@@ -28,7 +29,7 @@ describe('pricing (MSJ-297): never show an unverified price', () => {
 
   it('no bundled seed record is marked verified', () => {
     const places = (morocco as any[]).flatMap((c: any) => c.places ?? []);
-    const all = [...places, ...FOOD_EXPERIENCES, ...RIADS, ...SAHARA_TREKS, ...STALLS.flatMap((s: any) => s.products ?? [])] as any[];
+    const all = [...places, ...foodExperiences(), ...riads(), ...treks(), ...STALLS.flatMap((s: any) => s.products ?? [])] as any[];
     expect(all.length).toBeGreaterThan(0);
     expect(all.filter((x) => canShowPrice(x))).toEqual([]);
   });

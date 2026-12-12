@@ -66,6 +66,7 @@ import { PHOTOS } from './data/photos';
 import { parsePath, pathFor, canonicalPathFor } from './services/route';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
+import { localTabMeta } from './services/pageMeta';
 import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
 import { citySlug } from './services/slug';
@@ -120,7 +121,7 @@ const BusinessPlanPage = lazy(() => import('./components/BusinessPlanPage').then
 const RoadmapVisual = lazy(() => import('./components/organisms/RoadmapVisual').then((m) => ({ default: m.RoadmapVisual })));
 
 const App: React.FC = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { addNotification } = useNotifications();
   // Public pages have real URLs (/destinations/<slug>, /guides/<slug>, /privacy…) that match
   // the pre-rendered HTML; app tools live at "/". Back/forward buttons work.
@@ -161,7 +162,8 @@ const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const meta = TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
+  // MSJ-482: French, Spanish and Arabic pages keep a title in their language (English: TAB_META).
+  const meta = localTabMeta(activeTab, lang) ?? TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
   useDocumentMeta(meta.title, meta.description, canonicalPathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab));
 
   useEffect(installErrorReporting, []);

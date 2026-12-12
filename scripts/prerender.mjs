@@ -18,7 +18,7 @@ const DIST = path.resolve('dist');
 const HERO_EN = {
   h1: 'Your trip to Morocco, from medina to dunes',
   value: 'Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars. Pick a mood and we lay out your days, with a map and local tips.',
-  start: 'Start My Morocco Trip', advisor: 'Ask the Travel Advisor', slideTitle: 'Sahara Gold', slideSub: 'Endless dunes and starlit nights',
+  start: 'Start My Morocco Trip', advisor: 'Ask the Travel Advisor', slideTitle: 'Merzouga, Sahara', slideSub: 'Endless dunes and starlit nights',
 };
 // MSJ-444: the same hero in French and Spanish (the first screen of /fr/ and /es/). Strings equal the
 // dictionaries (hero.h1.off, hero.value, hero.s1.*, flow hero.start, hero.askAdvisor): test/hydrateHomeLang.test.ts.
@@ -27,7 +27,7 @@ const HERO_FR = {
   value: 'Un thé à la menthe sur la terrasse d’un riad, les souks au crépuscule, une nuit sous les étoiles du Sahara. Choisissez une envie : nous dessinons vos journées, avec carte et conseils locaux.',
   start: 'Commencer mon voyage au Maroc',
   advisor: 'Demander au conseiller voyage',
-  slideTitle: 'L\'or du Sahara',
+  slideTitle: 'Merzouga, Sahara',
   slideSub: 'Des dunes à perte de vue et des nuits étoilées',
 };
 const HERO_ES = {
@@ -35,7 +35,7 @@ const HERO_ES = {
   value: 'Té de menta en la azotea de un riad, los zocos al atardecer, una noche bajo las estrellas del Sáhara. Elige un ambiente y te preparamos tus días, con mapa y consejos locales.',
   start: 'Empieza mi viaje a Marruecos',
   advisor: 'Pregunta al asesor de viajes',
-  slideTitle: 'Oro del Sáhara',
+  slideTitle: 'Merzouga, Sáhara',
   slideSub: 'Dunas infinitas y noches estrelladas',
 };
 // hreflang set for the home page: English at /, French at /fr/, Spanish at /es/ (reciprocal; x-default is English).

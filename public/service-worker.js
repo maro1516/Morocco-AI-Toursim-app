@@ -1,10 +1,16 @@
 // Offline support: the app shell and built assets are cached so the app opens
 // without a connection (bundled Morocco guide, maps already viewed). Data and
 // AI requests (Supabase, other origins) are never cached: they are personal.
+// VERSION is rewritten on every build (scripts/prerender.mjs), so each release gets a fresh shell cache.
 const VERSION = 'v5';
 const SHELL_CACHE = `shell-${VERSION}`;
-const TILE_CACHE = `tiles-${VERSION}`;
+// Map tiles do not change with the app: one cache kept across releases (MSJ-492), so a new
+// release does not throw away the tiles a traveller already downloaded.
+const TILE_CACHE = 'tiles-v1';
 const MAX_TILES = 600;
+// Pages saved for offline use, besides the shell ('/', '/sahara'): the most recent ones only.
+const MAX_PAGES = 40;
+const PINNED = ['/', '/sahara'];
 const TILE_HOST = /(^|\.)basemaps\.cartocdn\.com$/;
 
 self.addEventListener('install', (event) => {
@@ -18,7 +24,15 @@ self.addEventListener('install', (event) => {
     await cache.addAll(['/', '/sahara', '/manifest.webmanifest', '/icon-192.png', '/icon.svg']);
     try {
       const files = await (await fetch('/precache-manifest.json', { cache: 'no-store' })).json();
-      await cache.addAll(files);
+      // Hashed files never change: copy the ones the previous release already saved instead of
+      // downloading them again (MSJ-492). Only new or changed chunks go to the network.
+      const missing = [];
+      await Promise.all(files.map(async (file) => {
+        const saved = await caches.match(file, { ignoreVary: true });
+        if (saved) await cache.put(file, saved);
+        else missing.push(file);
+      }));
+      await cache.addAll(missing);
     } catch (e) { /* assets are still cached as they are used */ }
   })());
 });
@@ -37,10 +51,26 @@ async function unredirect(res) {
   return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers });
 }
 
-async function trimTiles() {
-  const cache = await caches.open(TILE_CACHE);
-  const keys = await cache.keys();
-  await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_TILES)).map((k) => cache.delete(k)));
+/** Deletes the oldest entries of a cache beyond `max` (keys come back oldest first). */
+async function trim(cacheName, max, keep = () => false) {
+  const cache = await caches.open(cacheName);
+  const keys = (await cache.keys()).filter((k) => !keep(k));
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
+}
+
+const trimTiles = () => trim(TILE_CACHE, MAX_TILES);
+const isPage = (req) => {
+  const { pathname } = new URL(req.url);
+  return !PINNED.includes(pathname) && !pathname.startsWith('/assets/') && !/\.[a-z0-9]+$/i.test(pathname);
+};
+const trimPages = () => trim(SHELL_CACHE, MAX_PAGES, (req) => !isPage(req));
+
+// A map pan loads dozens of tiles at once: trim once per burst, not once per tile (each trim
+// lists the whole cache), and keep the worker alive until the trim has run.
+const pending = {};
+function soon(name, job) {
+  pending[name] ??= new Promise((resolve) => setTimeout(resolve, 1000)).then(job).finally(() => { delete pending[name]; });
+  return pending[name];
 }
 
 self.addEventListener('fetch', (event) => {
@@ -55,7 +85,7 @@ self.addEventListener('fetch', (event) => {
         const hit = await cache.match(request);
         if (hit) return hit;
         const res = await fetch(request);
-        if (res.ok) cache.put(request, res.clone()).then(trimTiles);
+        if (res.ok) event.waitUntil(cache.put(request, res.clone()).then(() => soon('tiles', trimTiles)));
         return res;
       }),
     );
@@ -71,7 +101,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res.ok && !res.redirected) {
             const copy = res.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(url.pathname, copy));
+            event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.put(url.pathname, copy)).then(() => soon('pages', trimPages)));
           }
           return res;
         })

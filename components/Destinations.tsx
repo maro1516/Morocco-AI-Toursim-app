@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { pageTitle, AI_ENABLED } from '../services/brand';
 import { useI18n, aiKey } from '../services/i18n';
 import { useCities, reloadCities } from '../services/cityService';
@@ -20,6 +20,7 @@ import { Search } from 'lucide-react';
 import { SmartImage } from './SmartImage';
 import { MoroccoClock } from './MoroccoClock';
 import { senseFor } from '../services/senses';
+import { cityDisplayName } from '../services/cityNames';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { openAssistant } from '../services/assistant';
 import { useFlowI18n } from '../services/i18nFlow';
@@ -94,7 +95,10 @@ export const Destinations: React.FC<DestinationsProps> = ({
 }) => {
   const [selectedCity, setSelectedCityState] = useState<City | null>(null);
   const { t, lang } = useI18n();
-  const setSelectedCity = (city: City | null) => { setSelectedCityState(city); onCityChange?.(city); };
+  // MSJ-492: a city page opened from its link (the prerendered /destinations/<slug>) shows at once, without the
+  // opening animation, and its photo loads first: the faded-in, lazy photo was the slow LCP on phones.
+  const linkedSlug = useRef(initialCitySlug);
+  const setSelectedCity = (city: City | null) => { if (!city) linkedSlug.current = undefined; setSelectedCityState(city); onCityChange?.(city); };
   const [dynamicPlaces, setDynamicPlaces] = useState<Place[]>([]);
   const [dynamicCityDetails, setDynamicCityDetails] = useState<Partial<City> | null>(null);
   const [loadingPlaces, setLoadingPlaces] = useState(false);
@@ -313,7 +317,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                     <MapPin className="w-3.5 h-3.5 md:w-4 md:h-4 text-gold" aria-hidden="true" />
                     <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest truncate">{cityCategoryLabel(city.category, lang)}</span>
                   </div>
-                  <h3 className="text-lg md:text-2xl font-bold font-serif leading-tight">{city.name}</h3>
+                  <h3 className="text-lg md:text-2xl font-bold font-serif leading-tight">{cityDisplayName(city.name, lang)}</h3>
                   {/* MSJ-246: one sensory line per destination. */}
                   {senseFor(city.name, lang) && <p className="hidden md:block mt-1 text-sm text-white/90 max-w-xs line-clamp-2">{senseFor(city.name, lang)}</p>}
                 </div>
@@ -389,23 +393,23 @@ export const Destinations: React.FC<DestinationsProps> = ({
       {standalone && !selectedCity && <TripBar count={roadmap.length} onSeeRoute={seeRoute} />}
 
       <AnimatePresence>
-        {selectedCity && (
+        {selectedCity && (() => { const fromLink = !!linkedSlug.current && citySlug(selectedCity) === linkedSlug.current; return (
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
             <motion.div 
-              initial={{ opacity: 0 }}
+              initial={fromLink ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedCity(null)}
               className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             />
             <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={fromLink ? false : { opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative bg-white md:rounded-[40px] shadow-2xl w-full max-w-4xl h-full md:h-auto md:max-h-[90vh] overflow-hidden flex flex-col"
             >
               <div className="relative h-64 md:h-72 shrink-0">
-                <SmartImage src={selectedCity.image} className="w-full h-full object-cover" alt={selectedCity.name} />
+                <SmartImage src={selectedCity.image} eager className="w-full h-full object-cover" alt={selectedCity.name} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
                 <button 
                   onClick={() => setSelectedCity(null)}
@@ -415,7 +419,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
                   <X className="w-5 h-5 md:w-6 md:h-6" />
                 </button>
                 <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 text-white">
-                  <h3 className="text-3xl md:text-4xl font-serif font-bold mb-2">{selectedCity.name}</h3>
+                  <h3 className="text-3xl md:text-4xl font-serif font-bold mb-2">{cityDisplayName(selectedCity.name, lang)}</h3>
                   {senseFor(selectedCity.name, lang) && <p className="text-lg text-white/95 italic mb-2 max-w-2xl">{senseFor(selectedCity.name, lang)}</p>}
                   {/* MSJ-247: Morocco is one time zone, so the city's local time is Morocco time. */}
                   <MoroccoClock className="!text-white/90 [&_strong]:!text-white [&_svg]:!text-white/80 mb-2" />
@@ -636,7 +640,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
               })()}
             </motion.div>
           </div>
-        )}
+        ); })()}
       </AnimatePresence>
 
       <AnimatePresence>

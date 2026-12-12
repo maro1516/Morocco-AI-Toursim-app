@@ -23,6 +23,10 @@ const GLOBS = {
   '**/*.@(html|json|webmanifest)': '/(.*)\\.(html|json|webmanifest)',
   '/assets/**': '/assets/(.*)',
   '**': '/(.*)',
+  // SEO-07: private screens (account, booking and host-answer links) carry X-Robots-Tag noindex.
+  '/profile': '/profile',
+  '/my-bookings': '/my-bookings',
+  '/partner/review': '/partner/review',
 };
 
 export function buildVercelConfig(firebase) {
@@ -55,8 +59,11 @@ export function buildVercelConfig(firebase) {
     buildCommand: 'node scripts/vercel-build.mjs',
     outputDirectory: 'dist',
     cleanUrls: h.cleanUrls === true,
-    trailingSlash: false,
+    // SEO-13: no trailingSlash rule, as on Firebase. With `false`, Vercel would redirect /fr/ and /es/ to /fr and /es,
+    // while their canonical and hreflang say /fr/ and /es/; the slash form of other pages carries the slashless canonical.
     git: { deploymentEnabled: { main: false } },
+    // SEO-07: old addresses (Firebase type 301) are permanent redirects on Vercel too.
+    ...(h.redirects?.length ? { redirects: h.redirects.map((r) => ({ source: r.source, destination: r.destination, permanent: r.type === 301 })) } : {}),
     rewrites: h.rewrites.map((r) => ({ source: r.source, destination: r.destination })),
     headers,
   };

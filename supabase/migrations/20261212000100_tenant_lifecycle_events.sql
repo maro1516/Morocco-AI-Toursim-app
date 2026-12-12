@@ -284,7 +284,11 @@ begin
     if missing is not null then raise exception 'checks missing: %', array_to_string(missing, ', '); end if;
   end if;
   update public.organisations
-     set lifecycle_status = _status, status_reason = nullif(left(btrim(coalesce(_reason, '')), 280), ''), updated_at = now()
+     -- A reason is kept only while the organisation is hidden (suspended or offboarded): published rows are readable
+     -- by anyone, so an internal note must never sit on a live one.
+     set lifecycle_status = _status,
+         status_reason = case when _status in ('suspended', 'offboarded') then nullif(left(btrim(coalesce(_reason, '')), 280), '') end,
+         updated_at = now()
    where id = _org;
   return _status;
 end $$;

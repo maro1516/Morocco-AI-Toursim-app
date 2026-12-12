@@ -84,11 +84,17 @@ select pg_temp.check('a suspended organisation is not published',
   (select published::text from public.organisations where id = 'e4940000-0000-4000-8000-0000000000a1'), 'false');
 select pg_temp.check('an impossible transition is refused',
   pg_temp.as_user(:'admin', $q$select public.admin_set_organisation_status('e4940000-0000-4000-8000-0000000000a1', 'draft')$q$), 'ERR:%cannot go from suspended to draft%');
+select pg_temp.check('the reason stays while the organisation is hidden',
+  (select status_reason from public.organisations where id = 'e4940000-0000-4000-8000-0000000000a1'), 'licence under review');
+select pg_temp.check('admin puts it back to active',
+  pg_temp.as_user(:'admin', $q$select public.admin_set_organisation_status('e4940000-0000-4000-8000-0000000000a1', 'active', 'internal note')$q$), 'active');
+select pg_temp.check('no reason is kept on a live organisation',
+  coalesce((select status_reason from public.organisations where id = 'e4940000-0000-4000-8000-0000000000a1'), 'none'), 'none');
 
 -- 20-24. Journal
 select pg_temp.check('status changes journalled in order',
   (select string_agg(data->>'to', ',' order by id) from public.domain_events where event_type = 'organisation.status_changed' and organisation_id = 'e4940000-0000-4000-8000-0000000000a1'),
-  'submitted,verified,active,suspended');
+  'submitted,verified,active,suspended,active');
 select pg_temp.check('member reads its journal', pg_temp.as_user(:'host', $q$select (count(*) > 5)::text from public.domain_events where organisation_id = 'e4940000-0000-4000-8000-0000000000a1'$q$), 'true');
 select pg_temp.check('outsider reads nothing of it', pg_temp.as_user(:'out', $q$select count(*)::text from public.domain_events where organisation_id = 'e4940000-0000-4000-8000-0000000000a1'$q$), '0');
 select pg_temp.check('nobody can insert into the journal',

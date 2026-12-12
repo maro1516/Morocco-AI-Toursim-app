@@ -8,6 +8,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useCities } from '../services/cityService';
+import { useContentText } from '../services/contentI18n';
 import { getDistance, optimizeRoute } from '../services/routeUtils';
 import { City } from '../types';
 import { useI18n } from '../services/i18n';
@@ -67,6 +68,7 @@ const SortableItem: React.FC<SortableItemProps> = ({ id, city, onRemove }) => {
 export const TourBuilder: React.FC<{ roadmap: string[], onUpdateRoadmap: (ids: string[]) => void }> = ({ roadmap, onUpdateRoadmap }) => {
   const [selectedCities, setSelectedCities] = useState<City[]>([]);
   const cities = useCities();
+  const ct = useContentText(); // MSJ-485
 
   useEffect(() => {
     setSelectedCities(roadmap.map((id) => cities.find((c) => c.id === id)).filter((c): c is City => c !== undefined));
@@ -240,7 +242,7 @@ export const TourBuilder: React.FC<{ roadmap: string[], onUpdateRoadmap: (ids: s
                           <h4 className="font-bold text-slate-900">{city.name}</h4>
                         </div>
                         <img src={city.image} className="w-full h-24 object-cover rounded-lg mb-2" />
-                        <p className="text-[10px] text-slate-500 line-clamp-2">{city.description}</p>
+                        <p className="text-[10px] text-slate-500 line-clamp-2">{ct(city.description)}</p>
                       </div>
                     </Popup>
                   </Marker>

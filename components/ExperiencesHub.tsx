@@ -10,6 +10,7 @@ import { ExperienceDetail, type ExperienceDetailItem } from './molecules/Experie
 import { useI18n } from '../services/i18n';
 import { useFlowI18n, type FlowKey } from '../services/i18nFlow';
 import { useCities } from '../services/cityService';
+import { useContentText } from '../services/contentI18n';
 import {
   buildCatalog, catalogCounts, catalogQuery, filterCatalog, parseCatalogQuery,
   CATALOG_CATEGORIES, type CatalogFilter,
@@ -36,6 +37,7 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
   const { ft } = useFlowI18n();
   const cities = useCities();
   const catalog = useMemo(() => buildCatalog(cities), [cities]);
+  const ct = useContentText(); // MSJ-485: titles and descriptions in French and Spanish (the detail translates its own)
   const [filter, setFilter] = useState<CatalogFilter>(() => parseCatalogQuery(window.location.search));
   // The banner shows when the page was opened for the trip's cities (from the planner or a city page).
   const [context, setContext] = useState(() => filter.cities.length > 0);
@@ -130,9 +132,9 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
                 <span className="absolute top-3 start-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-800">{ft(`exp.cat.${item.category}` as FlowKey)}</span>
               </button>
               <div className="flex flex-1 flex-col p-4">
-                <h2 className="font-serif text-lg font-bold text-slate-900">{item.title}</h2>
+                <h2 className="font-serif text-lg font-bold text-slate-900">{ct(item.title)}</h2>
                 {item.city && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-500"><MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {item.city}</p>}
-                <p className="mt-2 text-sm text-slate-600 line-clamp-3 flex-1">{item.description}</p>
+                <p className="mt-2 text-sm text-slate-600 line-clamp-3 flex-1">{ct(item.description)}</p>
                 <p className="mt-2 text-xs font-semibold text-slate-500">{priceText(item, ft('exp.priceOnRequest'))}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" aria-pressed={saved}

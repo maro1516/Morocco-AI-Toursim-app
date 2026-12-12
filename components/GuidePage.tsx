@@ -3,6 +3,7 @@ import { useI18n } from '../services/i18n';
 import { pageTitle } from '../services/brand';
 import guides from '../data/guides.json';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { useContentText } from '../services/contentI18n';
 import { SmartImage } from './SmartImage';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { RichText } from './atoms/RichText';
@@ -27,6 +28,7 @@ const link = 'text-cedar font-semibold underline underline-offset-2 hover:text-g
 /** One travel guide (same text as the pre-rendered /guides/<slug> page). */
 export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
   const { t, lang } = useI18n();
+  const gt = useContentText('guides'); // MSJ-485: guide text in French and Spanish
   const { ft } = useFlowI18n();
   const g = GUIDES.find((x) => x.slug === slug);
   useDocumentMeta(g?.metaTitle ?? pageTitle('Travel guides'), g?.description ?? '', g ? `/guides/${g.slug}` : '/guides', true, { image: g?.image, type: g ? 'article' : 'website' });
@@ -37,9 +39,9 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
         <button type="button" className="inline-flex items-center min-h-[44px] hover:text-gold" onClick={() => go('home')}>{t('nav.home')}</button> ›{' '}
         <button type="button" className="inline-flex items-center min-h-[44px] hover:text-gold" onClick={() => go('guides')}>{t('footer.guides')}</button>
       </nav>
-      <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-3 leading-tight">{g.title}</h1>
+      <h1 className="text-3xl md:text-5xl font-serif font-bold text-slate-900 mb-3 leading-tight">{gt(g.title)}</h1>
       <p className="text-sm text-slate-500 mb-6">
-        {t(g.author?.name ? 'guide.bylineBy' : 'guide.byline', { name: g.author?.name ?? '', date: new Date(`${g.dateModified}T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
+        {t(g.author?.name ? 'guide.bylineBy' : 'guide.byline', { name: g.author?.name ?? '', date: new Date(`${g.dateModified}T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
       </p>
       <figure className="mb-8">
         <div className="relative rounded-3xl overflow-hidden aspect-video bg-slate-100">
@@ -47,12 +49,12 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
         </div>
         <figcaption><PhotoCredit src={g.image} className="mt-2" /></figcaption>
       </figure>
-      <p className="text-lg leading-relaxed mb-8">{g.intro}</p>
+      <p className="text-lg leading-relaxed mb-8">{gt(g.intro)}</p>
       {g.sections.map((s) => (
         <section key={s.heading} className="mb-8">
-          <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">{s.heading}</h2>
-          {s.paragraphs?.map((p) => <p key={p.slice(0, 40)} className="mb-3 leading-relaxed"><RichText text={p} /></p>)}
-          {s.list && <ul className="list-disc pl-6 space-y-2">{s.list.map((l) => <li key={l.slice(0, 40)}><RichText text={l} /></li>)}</ul>}
+          <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">{gt(s.heading)}</h2>
+          {s.paragraphs?.map((p) => <p key={p.slice(0, 40)} className="mb-3 leading-relaxed"><RichText text={gt(p)} /></p>)}
+          {s.list && <ul className="list-disc pl-6 space-y-2">{s.list.map((l) => <li key={l.slice(0, 40)}><RichText text={gt(l)} /></li>)}</ul>}
         </section>
       ))}
       {/* MSJ-415: the guide hands its itinerary to the planner (?guide=<slug>), so reading leads to planning. */}
@@ -68,8 +70,8 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
         <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">{t('guides.faq')}</h2>
         {g.faq.map((f) => (
           <details key={f.q} className="mb-3 rounded-2xl bg-white border border-slate-100 p-4">
-            <summary className="font-semibold cursor-pointer text-slate-900">{f.q}</summary>
-            <p className="mt-2">{f.a}</p>
+            <summary className="font-semibold cursor-pointer text-slate-900">{gt(f.q)}</summary>
+            <p className="mt-2">{gt(f.a)}</p>
           </details>
         ))}
       </section>
@@ -77,7 +79,7 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
       {g.author?.name && (
         <aside className="mt-10 rounded-2xl bg-slate-50 p-5" data-guide-author>
           <h2 className="text-lg font-serif font-bold text-slate-900 mb-2">{t('guide.aboutAuthor')}</h2>
-          <p className="text-sm leading-relaxed"><strong className="text-slate-900">{g.author.name}</strong>{g.author.bio ? `: ${g.author.bio}` : ''}</p>
+          <p className="text-sm leading-relaxed"><strong className="text-slate-900">{g.author.name}</strong>{g.author.bio ? `: ${gt(g.author.bio)}` : ''}</p>
         </aside>
       )}
     </article>
@@ -86,6 +88,7 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
 
 export const GuidesIndex: React.FC<{ go: Go }> = ({ go }) => {
   const { t } = useI18n();
+  const gt = useContentText('guides'); // MSJ-485
   useDocumentMeta(pageTitle('Morocco Travel Guides'), 'Practical Morocco travel guides: Marrakech in 3 days, how to plan a Sahara desert trip, and the best time to visit each region.', '/guides');
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 py-10 md:py-14">
@@ -97,8 +100,8 @@ export const GuidesIndex: React.FC<{ go: Go }> = ({ go }) => {
             className="group block bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-lg transition-shadow">
             <div className="aspect-video bg-slate-100"><SmartImage src={g.image} alt={g.title} className="w-full h-full object-cover" /></div>
             <div className="p-5">
-              <h2 className="font-serif font-bold text-lg text-slate-900 group-hover:text-cedar">{g.title}</h2>
-              <p className="text-sm text-slate-600 mt-2 line-clamp-3">{g.description}</p>
+              <h2 className="font-serif font-bold text-lg text-slate-900 group-hover:text-cedar">{gt(g.title)}</h2>
+              <p className="text-sm text-slate-600 mt-2 line-clamp-3">{gt(g.description)}</p>
               <span className={`${link} text-sm inline-block mt-3`}>{t('guides.read')}</span>
             </div>
           </a>

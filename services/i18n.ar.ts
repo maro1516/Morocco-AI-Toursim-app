@@ -287,6 +287,7 @@ const ar: Dict = {
   'auth.genericError': 'حدث خطأ من جهتنا. حاول مرة أخرى.',
   'common.close': 'إغلاق',
   'detail.duration': 'المدة', 'detail.level': 'المستوى', 'detail.date': 'متى', 'detail.city': 'المدينة', 'detail.open': 'عرض التفاصيل: {title}', 'detail.openCity': 'دليل {city}', 'detail.addCity': 'أضف {city} إلى رحلتي', 'detail.inTrip': '{city} في رحلتك', 'detail.highlights': 'أبرز النقاط', 'detail.itinerary': 'يوماً بيوم', 'detail.noPrice': 'لا يُعرض أي سعر: يؤكده الشريك عند الطلب.', 'detail.day': 'اليوم {n}',
+  'stage.cityGuide': 'دليل المدينة', 'stage.stay': 'أين تقيم', 'stage.eat': 'أين تأكل',
   'chat.greetAdvice': 'سلام{name}! أنا مستشارك للسفر في المغرب. اسألني عن المدن والأكل والصحراء وأفضل موسم والميزانية والتنقل.',
   'chat.greetSupport': 'مرحبًا{name}! يمكنني مساعدتك في الحجوزات والدفع وحسابك ووضع الصحراء وتثبيت التطبيق. بماذا أساعدك؟',
   'chat.tabAdvice': 'نصائح السفر',

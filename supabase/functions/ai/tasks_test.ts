@@ -1,4 +1,4 @@
-// deno test --allow-env supabase/functions/ai/tasks_test.ts
+// Run as CI does (MSJ-489): deno test --no-prompt --no-lock --allow-env supabase/functions/ai
 import { deepStrictEqual as assertEquals, rejects } from 'node:assert/strict';
 import { BadRequest, TASKS } from './tasks.ts';
 

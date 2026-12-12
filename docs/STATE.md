@@ -36,6 +36,6 @@
 - Supabase project: bdketbmewlhnjbdzlkhb (eu-west-1, Free plan) · org uddkpruirzlobzalbive
 - Firebase project: gen-lang-client-0843107815 · Domain: moroccoaitour.com (Spaceship DNS)
 - Jira: moroccosojourn.atlassian.net, project MSJ (map in docs/JIRA.md) · Done transition 51
-- Tests: `npx vitest run` · `npm run e2e` · `npm run crawl` · SQL `supabase/tests/run-local.sh <file>` and `booking_race.sh`
+- Tests: `npx vitest run` · `deno test --no-prompt --no-lock --allow-env supabase/functions/ai` (CI `test` job, MSJ-489) · `npm run e2e` · `npm run crawl` · SQL `supabase/tests/run-local.sh <file>` and `booking_race.sh`
   (run as the `postgres` user on a copy of supabase/ outside the home folder)
 - UX: shots in `docs/ux/shots/<key>/` · `docs/ux/2026-12-05-company-tools-norman-audit.md` · `docs/ux/2026-12-05-norman-audit.md`, `docs/ux/2026-12-05-design-review.md`, `docs/brand/tokens.md`

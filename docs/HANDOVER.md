@@ -21,6 +21,7 @@ GitHub `maro1516/morocco-ai-tour` (code, once pushed). Secrets live only in thos
 npm ci
 npm run dev            # http://localhost:5173
 npm test               # Vitest unit tests
+deno test --no-prompt --no-lock --allow-env supabase/functions/ai   # Deno tests of the ai function, no network (MSJ-489, also in CI)
 npm run lint           # TypeScript + content lint
 npm run build          # content lint → Vite build → pre-render → sitemap
 npm run e2e            # needs `npx vite preview --port 4173` running; Playwright + axe
@@ -37,7 +38,7 @@ E2E_BASE=https://moroccoaitour.com npx playwright test   # smoke + consent tests
   (MSJ-124/125); every public text about the AI follows that flag on the next build.
 
 ## Checks after any change
-1. `npm run lint && npm test && npm run build` all green.
+1. `npm run lint && npm test && npm run build` all green; touched `supabase/functions/ai`? also the `deno test` line above.
 2. `npm run e2e` against a local preview: 10 journeys pass, axe reports no serious issues.
 3. Deploy, then the Playwright smoke and consent tests against production.
 4. Database change: run `supabase/tests/rls_isolation.sql` and compare each RESULT line with its `expect` comment.

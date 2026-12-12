@@ -1,4 +1,4 @@
-# S1-12 (MSJ-29): type check, unit tests, build, and the end-to-end journeys on every push and pull request.
+# S1-12 (MSJ-29): type check, unit tests (Vitest + Deno tests of the `ai` function, MSJ-489), build, and the end-to-end journeys on every push and pull request.
 name: CI
 on:
   push:
@@ -23,6 +23,16 @@ jobs:
       # MSJ-366: access policy valid, in step with the code and migrations, generated SQL committed.
       - run: npm run access:check
       - run: npm test
+      # MSJ-489: Deno tests of the `ai` Edge Function (prompts, itinerary validation, Gemini timeout, map_query).
+      # Runs after `npm ci` because Deno type-checks `node:` imports with the @types/node in node_modules.
+      # Only --allow-env (the tests set GEMINI_* vars); no --allow-net, so a real network call fails the test
+      # (Gemini is stubbed via globalThis.fetch). No secrets. --no-lock: the tests have no remote imports, and the
+      # root deno.lock must not be rewritten during CI.
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.9
+      - name: Deno tests (supabase/functions/ai, no network, no secrets)
+        run: deno test --no-prompt --no-lock --allow-env supabase/functions/ai
       - run: npm run build
       - run: npm run audit:seo
       - run: npx playwright install --with-deps chromium

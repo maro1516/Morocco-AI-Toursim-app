@@ -95,7 +95,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `supabase/functions/ai/ratelimit.ts` | MSJ-266: client IP from the platform-added X-Forwarded-For hop, per-user/guest/all-guests hourly limits, fail-closed decide() (tested by test/aiRateLimit.test.ts) | 34 |
 | `supabase/functions/ai/itinerary.ts` | Traveller brief for the itinerary prompt and normalizeItinerary (exact day count, coordinates inside Morocco, no prices); tested by test/tripPlannerProfiles.test.ts | 104 |
 | `supabase/functions/ai/tasks.ts` | AI task prompts and validation; `map_query` (MSJ-255) keeps only names the client sent; itinerary prompt carries the traveller profile and its answer goes through itinerary.ts | 218 |
-| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation | 90 |
+| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks (prompts, itinerary validation, Gemini timeout, map_query); fetch stubbed, run in CI `test` job with `--allow-env` only, no network (MSJ-489) | 90 |
 | `supabase/migrations/20261202000023_approval_routing.sql` | MSJ-218: manager per employee, company MAD limit, claim routing trigger, approval_queue view, decide/bulk/assign RPCs | 263 |
 | `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
 | `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
@@ -104,7 +104,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `vite.config.ts` | Vite build config | 30 |
 | `vitest.config.ts` | Test runner config | 12 |
 
-Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
+Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno, in CI since MSJ-489), `supabase/tests/rls_isolation_test.sql`.
 | components/SavedTripModal.tsx | Saved trip view: days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |
 | components/molecules/ItineraryDays.tsx | Read-only day-by-day list of an itinerary | done |
 | components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
@@ -178,7 +178,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/molecules/CompanyPolicyCard.tsx` | Company travel limits editor (MSJ-16) | 106 |
 | `scripts/deploy.sh` | Build, deploy, smoke test, auto rollback | 23 |
 | `supabase/tests/rls_isolation.sql` | Rolled-back RLS/storage isolation checks | 66 |
-| `.github/workflows/ci.yml` | CI: lint, unit, build, e2e (runs once on GitHub) | 30 |
+| `.github/workflows/ci.yml` | CI: lint, unit (Vitest + Deno `ai` function tests via denoland/setup-deno, MSJ-489), build, e2e (runs once on GitHub) | 30 |
 | `docs/HANDOVER.md` | Handover and deployment guide | 47 |
 | `docs/security/review-s2.md` | Security review S2-09 | 51 |
 | `docs/gates/TRL6.md` | TRL6 gate check | 14 |

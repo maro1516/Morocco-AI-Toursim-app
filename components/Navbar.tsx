@@ -16,7 +16,7 @@ import { useI18n } from '../services/i18n';
 import { BRAND } from '../services/brand';
 import { useDemoRole } from '../services/demo';
 import { roleKey } from '../services/roles';
-import { can } from '../services/iam';
+import { can, isSupportStaff } from '../services/iam';
 import { useMenu } from '../hooks/useMenu';
 import { Logo } from './atoms/Logo';
 
@@ -73,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   const [pendingRole, setPendingRole] = React.useState<User['role']>(activeRole);
 
   const visibleItems = PRIMARY_NAV;
-  const moreGroups = useMemo(() => secondaryNav(activeRole, !!currentUser, currentUser?.role, currentUser?.permissions ?? []), [activeRole, currentUser]);
+  const moreGroups = useMemo(() => secondaryNav(activeRole, !!currentUser, currentUser?.role, currentUser?.permissions ?? [], isSupportStaff(currentUser)), [activeRole, currentUser]);
 
   const handleValidateRole = () => {
     setActiveRole(pendingRole);

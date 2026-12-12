@@ -20,7 +20,7 @@ not about travel or Morocco, answer briefly and steer back to trip planning. Nev
 or prices you are unsure of; say they should be checked locally.`;
 
 /** Languages the app offers besides English; anything else gets English. */
-const LANGUAGE_NAME: Record<string, string> = { fr: 'French', ar: 'Arabic' };
+const LANGUAGE_NAME: Record<string, string> = { fr: 'French', es: 'Spanish', ar: 'Arabic' };
 
 const ITINERARY_SCHEMA = {
   type: 'OBJECT',

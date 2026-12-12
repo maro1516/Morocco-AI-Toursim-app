@@ -4,9 +4,9 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 
 | File | Purpose | Lines |
 | --- | --- | --- |
-| `App.tsx` | Root: routing between sections, global state, layout | 542 |
+| `App.tsx` | Root: routing between sections, global state, layout; tab title/description from TAB_META (EN) or `localTabMeta` (FR/ES/AR, MSJ-482) | 543 |
 | `components/AITooltip.tsx` | AITooltip UI; uses useMenu (MSJ-326) | 94 |
-| `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export | 479 |
+| `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export; MSJ-332 tabs Leads (`leads.read_all`) and Support agents (feature `admin.agents`, `support.manage`) | 551 |
 | `components/AuditManagement.tsx` | Audit log viewer (audit_logs only); invented audits/rates/playbooks and fake "Clear Logs" removed (MSJ-386) | 73 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), total and policy price check only on a confirmed price (MSJ-297), no promised reply time, EN/FR/AR (MSJ-328) | 225 |
@@ -15,7 +15,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/CityCard.tsx` | City card with AI insights; highlight badges space-separated for text extraction (MSJ-438) | 224 |
 | `components/CorporateEventHub.tsx` | CorporateEventHub UI; dead "Manage Event" removed (MSJ-385) | 161 |
 | `components/Dashboard.tsx` | Traveller dashboard on real Supabase data; favourite cities link to /destinations/<slug> (MSJ-386) | 578 |
-| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar` | 640 |
+| `components/Destinations.tsx` | Destination explorer: search, places, Plan a trip / Ask the advisor CTAs, lazy destination map; lazy `ExploreMap` above the grid (MSJ-249); MSJ-307: one city list (cards) driven by `CityFilterBar` + the map's answer, 12 cards then "Show all", sticky `TripBar`; MSJ-482: title/description via `localDestinationsMeta` outside English | 642 |
 | `components/molecules/CityFilterBar.tsx` | MSJ-307: type chips + region picker with faceted counts, clear; controlled (`services/cityFilters.ts`), reused by MSJ-209 | 70 |
 | `components/molecules/TripBar.tsx` | MSJ-307: sticky "Your trip: n cities · See route" bar, hidden when the trip is empty; fires `mat:tripbar` so the assistant button folds (MSJ-309) | 38 |
 | `components/atoms/Logo.tsx` | MSJ-310: the one logo lockup (header `<Logo />`, footer `<Logo size="sm" />`) | 20 |
@@ -27,7 +27,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill | 1035 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill; MSJ-384: each day's city links to its city page with its stays/restaurants (`StagePlaces`) | 1069 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
 | `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
@@ -42,7 +42,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/ApprovalInbox.tsx` | MSJ-218 approvals inbox: queue, bulk approve/reject, swipe, finance rules and approvers (`swipeOutcome`) | 358 |
 | `components/TeamOnboarding.tsx` | TeamOnboarding UI | 259 |
 | `components/TourBuilder.tsx` | Custom tour builder | 255 |
-| `components/TravelAssistant.tsx` | Floating Morocco assistant (AI chat with history, sources, guide fallback); button label states the mode ("Travel guide (offline answers)" while AI is off), folds to the icon on scroll, after 6 s or when the trip bar shows (MSJ-309) | 270 |
+| `components/TravelAssistant.tsx` | Floating Morocco assistant (AI chat with history, sources, guide fallback); button label states the mode ("Travel guide (offline answers)" while AI is off), folds to the icon on scroll, after 6 s or when the trip bar shows (MSJ-309); "Help & support" tab opens the lazy ContactForm (feature `contact_form`, MSJ-332) | 290 |
 | `components/VatRecovery.tsx` | VAT report (MSJ-34): real expenses via view `vat_lines`, period filter, deductible/excluded/to-complete totals, CSV; "not switched on" state until migration 024 | 150 |
 | `components/VirtualCards.tsx` | Virtual card list (mock) | 181 |
 | `components/atoms/Badge.tsx` | Badge UI | 21 |
@@ -63,9 +63,16 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `data/morocco.json` | 40 Morocco destinations / 52 places + 11 `experiences` on their city (3 riads, 2 treks, 3 events, 3 food; MSJ-378) (single source of truth) | 1927 |
 | `data/morocco.ts` | Typed export of the dataset + the 12 regions; `riads()` `treks()` `events()` `foodExperiences()` read city `experiences` from the bundle (MSJ-378) | 38 |
 | `data/stalls.json` | Seed marketplace stalls | 50 |
-| `firebase.json` | Firebase Hosting config (SPA rewrite, /fr/** and /es/** to the app shell (MSJ-444), cache and security headers; SEO-07: 301 /trip-planner → /planner and /tour-builder → /planner?mode=builder, X-Robots-Tag noindex on /profile, /my-bookings, /partner/review) | 16 |
-| `vercel.json` | Vercel hosting config, GENERATED from firebase.json by scripts/vercel-config.mjs (same rewrites, redirects, cache, security headers; non-prod hosts: preprod Supabase in CSP + noindex; no trailingSlash rule, SEO-13) (MSJ-451) | 60 |
+| `firebase.json` | Firebase Hosting config (SPA rewrites: /fr/**, /es/**, /profile and the fallback of /sahara, /planner, /map, /experiences go to the neutral dist/app-shell.html (MSJ-484; was the English home), /my-bookings and /partner/review keep /index.html (overlays over the home), cache and security headers; SEO-07: 301 /trip-planner → /planner and /tour-builder → /planner?mode=builder, X-Robots-Tag noindex on /profile, /my-bookings, /partner/review) | 16 |
+| `vercel.json` | Vercel hosting config, GENERATED from firebase.json by scripts/vercel-config.mjs (same rewrites (MSJ-484: app-shell.html fallback), redirects, cache, security headers; non-prod hosts: preprod Supabase in CSP + noindex; no trailingSlash rule, SEO-13) (MSJ-451) | 60 |
 | `hooks/useAuth.ts` | Current user + view role; demo roles ("view as") only with IAM `view_as.use` (MSJ-291) | 45 |
+| `services/leads.ts` | MSJ-332: client for migration 033: `submitLead` (submit_lead, args in `submitArgs`), `listLeads`/`leadContacts` (RLS reads), `slaBreaches` (lead_sla_breaches), `assignLead`, `logLeadContact`, `moveLead`, `nextMoves`, templates from data/contact-templates.json (`templatesFor`, `fillTemplate`), support_agents `listAgents`/`addAgent` (upsert)/`removeAgent` (admin RLS), `leadError` → rateLimited/contactNeeded/invalid/forbidden/unavailable | 190 |
+| `services/i18nSupport.ts` | MSJ-332: EN/FR/AR/ES strings for the contact form, leads inbox and agents tab (`useSupportI18n`, `st`); completeness in test/leadsInbox.test.tsx | 470 |
+| `components/ContactForm.tsx` | MSJ-332: public contact form (sender traveller/business/data request, message, name, email or phone) → submit_lead; rate-limit, invalid and unavailable messages; used on /faq and in the help chat | 125 |
+| `components/LeadsInbox.tsx` | MSJ-332: leads inbox (screen `leads` for support agents and admins, Account menu "Leads inbox"; also the admin console Leads tab): filters by team/state, SLA due time, overdue badge from lead_sla_breaches(), detail + contact log, claim/assign (assign_lead), log a contact with a template (log_lead_contact), Qualified/Booked/Lost (move_lead) | 390 |
+| `components/AdminSupportAgents.tsx` | MSJ-332: Admin → Support agents: add (upsert) or remove commercial/guide agents in `support_agents` (admin-only RLS from migration 033) | 135 |
+| `test/contactForm.test.tsx` · `test/leadsInbox.test.tsx` | MSJ-332: submit_lead args, rate-limit message, axe; inbox empty state, overdue badge, assign/log/move RPC calls, refusals shown, agents add/remove, nav gate, i18n completeness | 330 |
+| `e2e/contact-form.spec.ts` | MSJ-332: Playwright journey (/faq and chat tab, submit_lead stubbed); skips on builds without feature `contact_form` | 60 |
 | `hooks/useReservations.ts` | Unsent requests, kept in localStorage `mat_requests_v1` (MSJ-308) | 40 |
 | `hooks/useRoadmap.test.ts` | add/remove/dedupe; two components share one trip (MSJ-307) | 55 |
 | `hooks/useRoadmap.ts` | Trip cities: one shared store (useSyncExternalStore) for every component, kept in localStorage, follows other tabs (MSJ-307 fix: card adds now reach the map route) | 55 |
@@ -81,12 +88,13 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `services/budgetUtils.ts` | Budget maths and currency conversion | 68 |
 | `services/cityService.ts` | Morocco destinations: bundled data, live Supabase copy, useCities(), findCity() | 77 |
 | `services/dataService.ts` | All database access (stalls, bookings, expenses, approvals queue and decisions, cards, itineraries, audit, users, places, applications) | 403 |
-| `services/guide.ts` | Offline Morocco guide: chat answers, itineraries (profile-aware: budget, party, purpose, season; flags long legs, dropped stops, no repeated day trips), search, spend summary | 333 |
+| `services/guide.ts` | Offline Morocco guide: chat answers, itineraries (profile-aware: budget, party, purpose, season; flags long legs, dropped stops, no repeated day trips), search, spend summary; plan text in the UI language via services/plannerText.ts (MSJ-487); one lesser-known nearby town every second leisure day (MSJ-490) | 351 |
+| `services/plannerText.ts` | MSJ-486/487: the trip planner's words in EN/FR/ES/AR (ItineraryGenerator card, budget and exchange-rate labels, offline guide sentences, slow days, advice); `pt()`; no React, used by services/guide.ts; tests `test/plannerText.test.ts` | 367 |
 | `services/imageService.ts` | Image generation/editing + cache | 89 |
 | `services/itineraryUtils.ts` | Itinerary filtering and plain-text export | 29 |
 | `services/routeUtils.ts` | Distances, route insights, deterministic route optimiser | 109 |
 | `services/securityService.ts` | Card number masking | 4 |
-| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); counts redirect sign-ins (Google, magic link) once the session arrives | 227 |
+| `services/session.ts` | Auth session store (sign in/up/out, Google, profile + roles + IAM permissions); counts redirect sign-ins (Google, magic link) once the session arrives; Auth session store (sign in/up/out, Google, profile + roles + IAM permissions + active support team, MSJ-332) | 229 |
 | `services/googleAnalytics.ts` | GA4 behind consent: Consent Mode v2, gtag loaded only after Accept, event mapping (trip_planned, booking_request_sent, login), cookie cleanup on withdrawal; off without `VITE_GA_MEASUREMENT_ID` (ADR-017) | 105 |
 | `services/supabaseClient.ts` | Single Supabase client + unwrap() error helper | 18 |
 | `services/travelPolicyService.ts` | Booking compliance check | 29 |
@@ -95,7 +103,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `supabase/functions/ai/ratelimit.ts` | MSJ-266: client IP from the platform-added X-Forwarded-For hop, per-user/guest/all-guests hourly limits, fail-closed decide() (tested by test/aiRateLimit.test.ts) | 34 |
 | `supabase/functions/ai/itinerary.ts` | Traveller brief for the itinerary prompt and normalizeItinerary (exact day count, coordinates inside Morocco, no prices); tested by test/tripPlannerProfiles.test.ts | 104 |
 | `supabase/functions/ai/tasks.ts` | AI task prompts and validation; `map_query` (MSJ-255) keeps only names the client sent; itinerary prompt carries the traveller profile and its answer goes through itinerary.ts | 218 |
-| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation | 90 |
+| `supabase/functions/ai/tasks_test.ts` | Deno tests for tasks, incl. map_query validation; run in CI by `.github/workflows/edge-tests.yml` (MSJ-489) | 90 |
 | `supabase/migrations/20261202000023_approval_routing.sql` | MSJ-218: manager per employee, company MAD limit, claim routing trigger, approval_queue view, decide/bulk/assign RPCs | 263 |
 | `supabase/tests/approvals_msj218_test.sql` | MSJ-218 SQL checks (34), rolled back; run in psql or the SQL editor | 198 |
 | `test/approvalInbox.test.tsx` | MSJ-218 component, swipe and axe tests | 151 |
@@ -109,8 +117,9 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `src/game/weatherLogic.ts` | Time-of-day presets, climate zones, forecast points and best-moment assessment | 455 |
 
 Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
-| components/SavedTripModal.tsx | Saved trip view: days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |
-| components/molecules/ItineraryDays.tsx | Read-only day-by-day list of an itinerary | done |
+| components/SavedTripModal.tsx | Saved trip view: days (stage city closes the modal then opens the city page, MSJ-384), share, offline (tripPack), delete (dataService.deleteItinerary) | done |
+| components/molecules/ItineraryDays.tsx | Day-by-day list of an itinerary; MSJ-384: a stage whose city is ours links to /destinations/<slug> (optional `onOpenCity`, `cities`) and shows `StagePlaces` | done |
+| `components/molecules/StagePlaces.tsx` | MSJ-384: `cityForStage`, `stagePlaces` (≤3 Hotel/Camp stays, ≤3 restaurants from the city's `places`), `openCityPage`, `StageCity` link, `StagePlaces` "Where to stay"/"Where to eat" rows with Save to trip (tripDraft) + request (bookingRequest drawer); no price unless pricing.ts allows; nothing for an empty kind; tests `test/itineraryStages.test.tsx` | 111 |
 | components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
 | components/OnboardingTips.tsx | First-visit 3-step tips, after consent, remembered locally; on phones waits for a scroll/tap so the mood chips stay visible (MSJ-329) | done |
 | components/atoms/LanguageSwitcher.tsx | EN/FR/ع switch (services/i18n) | done |
@@ -147,9 +156,11 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
 | `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR; on-site estimate only from a partner-confirmed price (MSJ-297) | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
-| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer (SEO-01: links go to /fr/ or /es/ pages only when pre-rendered, LOCAL_PAGES), `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); SEO-05: /map and /experiences pages; 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded | 470 |
+| `scripts/prerender.mjs` | Static HTML for every public page; MSJ-444: /fr/ and /es/ home (HERO_FR/HERO_ES, localised nav and footer (SEO-01: links go to /fr/ or /es/ pages only when pre-rendered, LOCAL_PAGES), `<html lang>`, reciprocal hreflang via homeAlternates); TouristTrip per guide, TravelAgency only with a confirmed address, guide author if set (MSJ-442/443); SEO-05: /map and /experiences pages; 404, sahara, credits, planner; honest best-time/nearby/experiences wording, guide links, Privacy choices footer link (MSJ-274/280/284/285/287); MSJ-232: app JS added by `assets/boot-*.js` after the first frame, hero serif font preloaded; MSJ-484: writes dist/app-shell.html (scripts/app-shell.mjs) from the Vite template, not in pages.json; MSJ-482: /fr/ and /es/ title + description read from data/page-meta.json (HOME_META) | 635 |
 | `scripts/vercel-build.mjs` | Vercel buildCommand: branch master -> `npm run build`, other branches `build:preprod` + robots Disallow (MSJ-451) | 15 |
 | `scripts/vercel-config.mjs` | Writes/checks vercel.json from firebase.json (glob map, redirects, prod vs non-prod CSP by host) (MSJ-451) | 80 |
+| `scripts/app-shell.mjs` | MSJ-484: appShellHtml(template, brand): neutral page for app-only addresses (brand splash, no hero, no lang, noindex, no canonical, app module script loaded at once); tests `test/appShell.test.ts` | 27 |
+| `test/appShell.test.ts` | MSJ-484: shell rewrites in firebase.json and vercel.json, generator output, built dist/app-shell.html (skipped without dist/) | 66 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166; SEO-03: prerender.mjs counts only for pages whose copy it holds, COPY_IN_SCRIPT); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
 | `scripts/check-migrations.mjs` | MSJ-368: read-only compare of a database's migration history (Management API) with supabase/migrations by name and version; run by `.github/workflows/migrations-drift.yml`, and with `--allow-new` by `deploy-prod.yml` before `supabase db push` | - |
@@ -183,6 +194,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `.github/workflows/deploy-preprod.yml` | Preprod: db push (if secrets), build:preprod, creates Hosting site moroccoaitour-pp if missing, CSP rewritten to preprod Supabase, deploy, smoke (MSJ-273) | - |
 | `.github/workflows/db-scripts.yml` · `docs/runbooks/db-scripts.md` | SQL without a laptop: preprod catch-up on every migration push to `preprod` (secret SUPABASE_DB_URL_PREPROD); production runs ONE file on demand, dry run by default, after the owner approves in the GitHub app (environment `production`) | - |
 | `.github/workflows/ci.yml` | CI: lint, unit, build, e2e (runs once on GitHub) | 30 |
+| `.github/workflows/edge-tests.yml` | MSJ-489: `deno test` on supabase/functions/ai on every push and PR; Gemini faked, no secret | 20 |
 | `docs/HANDOVER.md` | Handover and deployment guide | 47 |
 | `docs/security/review-s2.md` | Security review S2-09 | 51 |
 | `docs/gates/TRL6.md` | TRL6 gate check | 14 |
@@ -190,7 +202,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261203000024_vat_report.sql` | `vat_rules` (CGI 2026 rates and art. 106 exclusions), `expenses.supplier_ice`, view `vat_lines` (MSJ-34) | 70 |
 | `supabase/tests/shim.sql` · `run-local.sh` | Replay all migrations on local Postgres 16 and run SQL suites (`sudo -u postgres bash supabase/tests/run-local.sh <test.sql>`) | 90 |
 | `supabase/tests/vat_msj34_test.sql` | VAT rules and view: 17 checks (rates, art. 106, ICE, isolation) | 90 |
-| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210); SEO-01: a /fr/ or /es/ link must point to a pre-rendered page; MSJ-444: slash canonicals allowed + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI | 162 |
+| `scripts/seo-audit.mjs` | Static SEO crawl of dist/ (MSJ-210); SEO-01: a /fr/ or /es/ link must point to a pre-rendered page; MSJ-444: slash canonicals allowed + content guards: no price/offer/rating/review in JSON-LD (MSJ-442), stale template, best-time promise, Imperial City, theme keys, Special:FilePath (MSJ-274/275/278/281/283); runs in CI; MSJ-484: skips dist/app-shell.html | 171 |
 | `scripts/lighthouse-prod.mjs` | Lighthouse mobile on 10 production pages (MSJ-210); run by `.github/workflows/qualify.yml` | 70 |
 | `scripts/load/k6-trl8.js` | k6 load test, 50 users, Spark-quota safe (MSJ-66); run by `.github/workflows/qualify.yml` | 100 |
 | `services/quickTrips.ts` | Decide fast (MSJ-237): 3 ready-made trips, 5 moods + 4 youth moods (YOUTH_MOODS) (real cities and tags), Surprise picker (no repeat of last 5), teaser, best season from climate data | 110 |
@@ -249,8 +261,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |
 | `test/TripFlyover.test.tsx` | MSJ-330: flyover order, done callback, cancel on unmount, reduced-motion path | 74 |
 | `config/environment.ts` | `APP_ENV` from `VITE_APP_ENV` (development / preprod / production), labels (ADR-013) | 25 |
-| `config/features.ts` | Feature matrix: screen → environments + IAM permission; `featureOn`, `featureAllowed` (MSJ-291) | 50 |
-| `services/iam.ts` | Permission keys, `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291) | 75 |
+| `config/features.ts` | Feature matrix: screen → environments + IAM permission; `featureOn`, `featureAllowed` (MSJ-291); MSJ-332 `contact_form`, `leads`, `admin.agents` in development + preprod only (need migration 033) | 54 |
+| `services/iam.ts` | Permission keys, `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291); Permission keys (incl. `leads.read_all`, `support.manage`), `can()`, `loadMyPermissions()` (RPC my_permissions), IAM config read/write (MSJ-291); MSJ-332 `mySupportTeam()` (own support_agents row) and `isSupportStaff()` | 82 |
 | `components/AdminIam.tsx` | Admin console tab "IAM & environments": admins, feature matrix, role × permission map (MSJ-291) | 125 |
 | `components/atoms/EnvBanner.tsx` | Environment pill on non-production builds (ADR-013) | 15 |
 | `components/BusinessPlanPage.tsx` | Admin-only business plan, loaded from `internal_documents` (RLS `business_plan.read`), block renderer, Edit button with `business_plan.edit` (MSJ-292) | 110 |
@@ -300,8 +312,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/business/McpConnectorPanel.tsx` | MSJ-227 connector address, steps, what it can read, limits | 42 |
 | `components/business/OAuthConsent.tsx` | MSJ-227 OAuth consent page at /oauth/consent (Supabase Auth OAuth 2.1 server); rendered by index.tsx without the app shell | 73 |
 | `services/businessService.ts` | MSJ-217 data access for the company tools (policy, cards, rates/trips, spend, invoices, duty) + helpers (withErpCodes, groupByCity) | 318 |
-| `services/i18n.es.ts` | MSJ-444 Spanish dictionary (lazy chunk via LOADERS in services/i18n.ts; `/es/` path prefix sets the language); company tools (i18nBusiness) and flow strings in es fall back to English where not yet translated | 883 keys |
-| `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts) | 610 |
+| `services/i18n.es.ts` | MSJ-444 Spanish dictionary (lazy chunk via LOADERS in services/i18n.ts; `/es/` path prefix sets the language); company tools (i18nBusiness) and flow strings in es fall back to English where not yet translated; MSJ-482 `meta.*` keys (home from data/page-meta.json) | 916 keys |
+| `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts); MSJ-482 `meta.*` tab titles (fr home from data/page-meta.json) | 643 |
 | `services/i18nBusiness.ts` | MSJ-217 EN/FR/AR strings for the company tools, money() formatter, useBizI18n; completeness test test/i18nBusiness.test.ts | 989 |
 | `services/cardMatching.ts` | MSJ-220 matching rule (mirrors SQL), overdue charges, card CSV parser | 77 |
 | `services/perDiem.ts` | MSJ-221 per diem days/rate/amount, mileage amount, routeKm (self-hosted OSRM via VITE_ROUTER_URL) | 46 |
@@ -347,5 +359,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/accessPolicy.test.ts` · `supabase/tests/access_policy_msj366_test.sql` | MSJ-366: policy rules + parity (vitest); drift detected and repaired by apply.sql, idempotent (SQL 5/5) | 160 |
 | `docs/runbooks/access-policy.md` | MSJ-366: change, check and rebuild access; last production drift check | - |
 | `data/guides.json` | The 4 travel guides (EN): /guides/<slug> pre-render + GuidePage; MSJ-446 added "How Morocco AI Tours Work"; `plan` (cities, days) feeds the planner and TouristTrip; optional `author` (MSJ-443) | 4 |
-| `hooks/useDocumentMeta.ts` | Title, description, canonical and og:title/description/url follow the screen | 16 |
+| `hooks/useDocumentMeta.ts` | Title, description, canonical and og:title/description/url follow the screen (callers pass the localised strings, MSJ-482) | 16 |
+| `services/pageMeta.ts` | MSJ-482: tab title + meta description in FR/ES/AR from `meta.*` dictionary keys (`localTabMeta`, `localDestinationsMeta`, `localGuidesMeta`, `localPageTitle` with brand جول in Arabic); null in English so English keeps its own strings | 36 |
+| `data/page-meta.json` | MSJ-482: FR/ES home title + description, read by scripts/prerender.mjs and services/i18n.fr.ts / i18n.es.ts (one source, ≤160 chars) | 13 |
+| `test/localizedTitles.test.tsx` | MSJ-482: App /fr/ /es/ /ar titles, /fr/destinations/fes, guides index, Arabic no Latin letters, EN dictionary = TAB_META, prerender reads page-meta.json | 128 |
 | `test/singleSource.test.ts` | MSJ-378: constants.tsx has no riads/treks/events/food; each item is on its city in data/morocco.json with the fields the tabs use; counts and order match the old lists | 64 |

@@ -111,12 +111,12 @@ export interface AuditLog {
   companyId?: string;
 }
 
-export type UserRole = 'super_admin' | 'admin' | 'user' | 'artisan' | 'hotel_manager' | 'employee' | 'finance_manager' | 'travel_manager' | 'trip_planner' | 'agency_manager' | 'editor' | 'viewer';
+export type UserRole = 'super_admin' | 'admin' | 'user' | 'artisan' | 'hotel_manager' | 'employee' | 'finance_manager' | 'travel_manager' | 'trip_planner' | 'agency_manager' | 'chauffeur' | 'editor' | 'viewer';
 
 /** Roles an admin can assign or view as. 'super_admin' is held only by the platform owner(s). */
 export const USER_ROLES: UserRole[] = [
   'admin', 'user', 'artisan', 'hotel_manager', 'employee', 'finance_manager', 
-  'travel_manager', 'trip_planner', 'agency_manager', 'editor', 'viewer'
+  'travel_manager', 'trip_planner', 'agency_manager', 'chauffeur', 'editor', 'viewer'
 ];
 
 export interface User {

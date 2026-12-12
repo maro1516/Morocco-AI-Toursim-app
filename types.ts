@@ -111,12 +111,12 @@ export interface AuditLog {
   companyId?: string;
 }
 
-export type UserRole = 'super_admin' | 'admin' | 'user' | 'artisan' | 'hotel_manager' | 'employee' | 'finance_manager' | 'travel_manager' | 'trip_planner' | 'agency_manager' | 'editor' | 'viewer';
+export type UserRole = 'super_admin' | 'admin' | 'user' | 'artisan' | 'hotel_manager' | 'employee' | 'finance_manager' | 'travel_manager' | 'trip_planner' | 'agency_manager' | 'chauffeur' | 'editor' | 'viewer';
 
 /** Roles an admin can assign or view as. 'super_admin' is held only by the platform owner(s). */
 export const USER_ROLES: UserRole[] = [
   'admin', 'user', 'artisan', 'hotel_manager', 'employee', 'finance_manager', 
-  'travel_manager', 'trip_planner', 'agency_manager', 'editor', 'viewer'
+  'travel_manager', 'trip_planner', 'agency_manager', 'chauffeur', 'editor', 'viewer'
 ];
 
 export interface User {
@@ -128,6 +128,8 @@ export interface User {
   /** IAM permission keys from the database (public.my_permissions()); empty when signed out. */
   permissions?: string[];
   isSuperAdmin?: boolean; // may grant or remove admin (enforced in the database)
+  /** MSJ-332: active support assignment (support_agents, migration 033); not an app role. */
+  supportTeam?: 'commercial' | 'guide';
   avatar?: string;
   favorites?: string[]; // Array of product/stall/city IDs
   companyId?: string;

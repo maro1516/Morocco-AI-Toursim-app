@@ -5,7 +5,7 @@
 //   After the last day       → rating card (RPC rate_booking)
 // Every transition is checked by the database (migration 054); the browser only shows the result.
 import { supabase, isSupabaseConfigured } from './supabaseClient';
-import type { BookingRequestRecord, BookingStatus, RequestItem } from './bookingRequest';
+import type { BookingRequestKind, BookingRequestRecord, BookingStatus, RequestItem } from './bookingRequest';
 import type { Lang } from './experienceTaxonomy';
 import { buildCatalog, type CatalogItem } from './catalog';
 import { slugify } from './slug';
@@ -95,7 +95,7 @@ export const crossSells = (r: BookingRequestRecord, catalog: CatalogItem[] = bui
 
 // ---- Host (MSJ-421) ----
 export interface HostView {
-  ref: string; status: BookingStatus; kind: 'experience' | 'riad' | 'trip'; items: RequestItem[]; start_date: string; end_date: string | null;
+  ref: string; status: BookingStatus; kind: BookingRequestKind; items: RequestItem[]; start_date: string; end_date: string | null;
   guests: number; notes: string | null; first_name: string; lang: Lang; host_note: string | null; meeting_point: string | null;
   proposed_start: string | null; proposed_end: string | null; created_at: string;
 }
@@ -190,7 +190,7 @@ export const LIFECYCLE_COPY: Record<Lang, LifecycleCopy> = {
     working: 'جارٍ الحفظ…', failed: 'لم يُحفظ: {msg}. حاول مرة أخرى.',
     passTitle: 'بطاقة الرحلة الرقمية', confirmedBadge: 'مؤكد', meetingPoint: 'نقطة اللقاء',
     payOnSite: 'اعرض هذه البطاقة عند الوصول. تدفع في المكان، ولم يُخصم أي مبلغ عبر الإنترنت.', map: 'الموقع على الخريطة (أوبن ستريت ماب)',
-    whatsapp: 'راسل المضيف عبر واتساب', calendar: 'أضف إلى التقويم (ics.)', whatsappMessage: 'مرحبا، أكتب بخصوص حجزي {ref} لـ {item}.',
+    whatsapp: 'راسل المضيف عبر واتساب', calendar: 'أضف إلى تقويمك', whatsappMessage: 'مرحبا، أكتب بخصوص حجزي {ref} لـ {item}.',
     alsoInCity: 'أيضا في {city}', see: 'عرض',
     rateTitle: 'شارك تجربتك', rateBody: 'كيف كانت رحلتك؟ تقييمك يساعد المضيف والمسافرين الآخرين.', rateComment: 'بضع كلمات (اختياري)',
     rateSend: 'أرسل تقييمي', rateThanks: 'شكرا على تقييمك.', stars: '{n} من 5',

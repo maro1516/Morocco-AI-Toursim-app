@@ -2,7 +2,7 @@
 // Travellers see travel features only; company tools appear for company roles.
 import {
   MapPinned, BedDouble, Plane, ShoppingBag, CalendarDays, Sun, Leaf, Wallet, Briefcase,
-  Calculator, CreditCard, Users, Wind, FileText, PieChart, ShieldAlert, ClipboardCheck, UserRound, Eye, BookOpen, Syringe, Store,
+  Calculator, CreditCard, Users, Wind, FileText, PieChart, ShieldAlert, ClipboardCheck, UserRound, Eye, BookOpen, Syringe, Store, Inbox,
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from '../types';
@@ -67,8 +67,9 @@ export const BUSINESS_TABS: readonly string[] = BUSINESS.map((i) => i.id);
 /**
  * Secondary navigation ("More" on desktop, the phone menu after the primary items).
  * `role` is the role on screen (may be a demo profile); `realRole` and `permissions` belong to the account.
+ * `supportStaff` (MSJ-332): the real account is an admin or an active support agent (services/leads.ts isSupportStaff).
  */
-export function secondaryNav(role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role, permissions: readonly string[] = []): NavGroup[] {
+export function secondaryNav(role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role, permissions: readonly string[] = [], supportStaff = false): NavGroup[] {
   const allowed = (items: NavItem[]) => items.filter((i) => featureAllowed(i.id, permissions));
   const groups: NavGroup[] = [{ title: 'Travel', titleKey: 'nav.groupTravel', items: TRAVEL_MORE.filter((i) => featureOn(i.id)) }];
   if (role && BUSINESS_ROLES.includes(role)) groups.push({ title: 'Business travel', titleKey: 'nav.groupBusiness', items: BUSINESS });
@@ -85,6 +86,7 @@ export function secondaryNav(role: UserRole | undefined, signedIn: boolean, real
     if (realRole && MANAGEMENT_ROLES.includes(realRole)) account.push({ id: 'admin', label: realRole === 'admin' ? 'Admin' : 'Management', key: realRole === 'admin' ? 'nav.admin' : 'nav.management', icon: ShieldAlert });
     if (featureOn('partner') && realRole && PARTNER_ROLES.includes(realRole)) account.push({ id: 'partner', label: 'Partner space', key: 'nav.partner', icon: Store });
     if (featureAllowed('audit', permissions)) account.push({ id: 'audit', label: 'Audit', key: 'nav.audit', icon: ClipboardCheck });
+    if (supportStaff && featureOn('leads')) account.push({ id: 'leads', label: 'Leads inbox', key: 'nav.leads', icon: Inbox });
     groups.push({ title: 'Account', titleKey: 'nav.groupAccount', items: account });
   }
   return groups;
@@ -94,8 +96,10 @@ export function secondaryNav(role: UserRole | undefined, signedIn: boolean, real
  * Whether a screen may be drawn for this role. The menu hides gated screens, and the app
  * also refuses to render them (NotFound), so they cannot be reached another way.
  */
-export function canOpen(tab: string, role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role, permissions: readonly string[] = []): boolean {
+export function canOpen(tab: string, role: UserRole | undefined, signedIn: boolean, realRole: UserRole | undefined = role, permissions: readonly string[] = [], supportStaff = false): boolean {
   if (!featureOn(tab)) return false;
+  // MSJ-332: RLS decides which leads each person sees; the screen is drawn only for staff.
+  if (tab === 'leads') return signedIn && supportStaff;
   if (BUSINESS.some((i) => i.id === tab)) return Boolean(role && BUSINESS_ROLES.includes(role));
   if (PREVIEW.some((i) => i.id === tab) || COMPANY.some((i) => i.id === tab) || tab === 'audit') {
     return signedIn && featureAllowed(tab, permissions);

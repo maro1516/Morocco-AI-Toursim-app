@@ -53,6 +53,8 @@ if (!existsSync(DIST)) {
 }
 
 const files = walk(DIST).filter((f) => !f.endsWith('404.html') && !f.includes('/assets/'));
+// MSJ-484: dist/app-shell.html is the neutral noindex page for app-only addresses, not a page to audit.
+files.splice(0, files.length, ...files.filter((f) => !f.endsWith('app-shell.html')));
 const known = new Set(files.map(pathOf));
 const pages = [];
 for (const file of files) {
@@ -150,7 +152,8 @@ for (const file of files) {
   if (!/<meta[^>]+name="apple-mobile-web-app-title"[^>]+content="Morocco AI Tour"/i.test(html)) add('error', path, 'apple-mobile-web-app-title is not "Morocco AI Tour" (stale template) [MSJ-275]');
   if (!/<footer[\s\S]*href="\/credits"[\s\S]*<\/footer>/i.test(html)) add('error', path, 'footer has no Photo credits link (stale template) [MSJ-275]');
   if (/listed by UNESCO or contains/i.test(html)) add('error', path, 'vague UNESCO answer; name the inscribed site and year [MSJ-235]');
-  if (!AI_ON && /\bAI planner\b|AI suggestions may|AI travel assistant/i.test(html.replace(/<script[\s\S]*?<\/script>/gi, '')))
+  if (/Sahara Gold|Marrakech Red|Atlantic Breeze/.test(html)) add('error', path, 'hero caption reads like a theme name; caption the photo with its place [MSJ-439]');
+  if (!AI_ON && /\bAI planner\b|AI suggestions may|AI travel assistant|plan a trip with AI/i.test(html.replace(/<script[\s\S]*?<\/script>/gi, '')))
     add('error', path, 'presents AI as live while data/site.json aiEnabled is false [MSJ-236]');
 }
 

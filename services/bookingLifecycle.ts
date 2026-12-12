@@ -190,7 +190,7 @@ export const LIFECYCLE_COPY: Record<Lang, LifecycleCopy> = {
     working: 'جارٍ الحفظ…', failed: 'لم يُحفظ: {msg}. حاول مرة أخرى.',
     passTitle: 'بطاقة الرحلة الرقمية', confirmedBadge: 'مؤكد', meetingPoint: 'نقطة اللقاء',
     payOnSite: 'اعرض هذه البطاقة عند الوصول. تدفع في المكان، ولم يُخصم أي مبلغ عبر الإنترنت.', map: 'الموقع على الخريطة (أوبن ستريت ماب)',
-    whatsapp: 'راسل المضيف عبر واتساب', calendar: 'أضف إلى التقويم (ics.)', whatsappMessage: 'مرحبا، أكتب بخصوص حجزي {ref} لـ {item}.',
+    whatsapp: 'راسل المضيف عبر واتساب', calendar: 'أضف إلى تقويمك', whatsappMessage: 'مرحبا، أكتب بخصوص حجزي {ref} لـ {item}.',
     alsoInCity: 'أيضا في {city}', see: 'عرض',
     rateTitle: 'شارك تجربتك', rateBody: 'كيف كانت رحلتك؟ تقييمك يساعد المضيف والمسافرين الآخرين.', rateComment: 'بضع كلمات (اختياري)',
     rateSend: 'أرسل تقييمي', rateThanks: 'شكرا على تقييمك.', stars: '{n} من 5',

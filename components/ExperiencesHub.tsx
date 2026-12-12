@@ -3,6 +3,7 @@
 // (/experiences?category=riads&city=marrakech) so links land pre-filtered; arriving for a city shows a
 // dismissible banner with a "Show All Morocco" reset. Each card can be saved to the trip draft (MSJ-417) or
 // requested without payment (MSJ-419); ?day= from the Trip Planner shows which day is being planned (MSJ-418).
+// Car with driver offers (published chauffeurs, loaded from the database) are one more category.
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapPin, X, Info } from 'lucide-react';
 import { SmartImage } from './SmartImage';
@@ -10,6 +11,7 @@ import { ExperienceDetail, type ExperienceDetailItem } from './molecules/Experie
 import { useI18n } from '../services/i18n';
 import { useFlowI18n, type FlowKey } from '../services/i18nFlow';
 import { useCities } from '../services/cityService';
+import { useContentText } from '../services/contentI18n';
 import {
   buildCatalog, catalogCounts, catalogQuery, filterCatalog, parseCatalogQuery,
   CATALOG_CATEGORIES, type CatalogFilter,
@@ -21,6 +23,9 @@ import { toggleTripItem } from '../services/tripDraft';
 import { openBookingRequest, requestButtonLabel } from '../services/bookingRequest';
 import { parseExploreParams } from '../services/experienceTaxonomy';
 import { TripContextBanner } from './TripContextBanner';
+import { ChauffeurCardFacts } from './molecules/ChauffeurCardFacts';
+import { toChauffeurItems, useChauffeurRows, type ChauffeurCardInfo } from '../services/chauffeurs';
+import { useChauffeurI18n } from '../services/i18nChauffeur';
 
 const pill = (on: boolean) =>
   `inline-flex items-center gap-1.5 min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep ${
@@ -35,7 +40,14 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
   const { t } = useI18n();
   const { ft } = useFlowI18n();
   const cities = useCities();
-  const catalog = useMemo(() => buildCatalog(cities), [cities]);
+  const { ct: cht } = useChauffeurI18n();
+  const chauffeurRows = useChauffeurRows();
+  const defaultChauffeurText = cht('card.defaultDesc');
+  const catalog = useMemo(
+    () => [...buildCatalog(cities), ...toChauffeurItems(chauffeurRows, cities, defaultChauffeurText)],
+    [cities, chauffeurRows, defaultChauffeurText],
+  );
+  const ct = useContentText(); // MSJ-485: titles and descriptions in French and Spanish (the detail translates its own)
   const [filter, setFilter] = useState<CatalogFilter>(() => parseCatalogQuery(window.location.search));
   // The banner shows when the page was opened for the trip's cities (from the planner or a city page).
   const [context, setContext] = useState(() => filter.cities.length > 0);
@@ -117,7 +129,8 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
       {planDay && <TripContextBanner day={planDay} city={filter.cities[0] ? cityName(filter.cities[0]) : undefined} />}
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-catalog>
         {shown.map((item) => {
-          const kind = item.category === 'riads' ? 'riad' : 'experience';
+          const kind = item.category === 'riads' ? 'riad' : item.category === 'chauffeurs' ? 'chauffeur' : 'experience';
+          const chauffeur = (item as { chauffeur?: ChauffeurCardInfo }).chauffeur;
           const saved = savedIds.has(item.id);
           return (
             <li key={item.id} className="flex flex-col rounded-2xl bg-white border border-slate-100 shadow-sm overflow-hidden" data-catalog-item={item.category}>
@@ -130,13 +143,15 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
                 <span className="absolute top-3 start-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-800">{ft(`exp.cat.${item.category}` as FlowKey)}</span>
               </button>
               <div className="flex flex-1 flex-col p-4">
-                <h2 className="font-serif text-lg font-bold text-slate-900">{item.title}</h2>
+                <h2 className="font-serif text-lg font-bold text-slate-900">{ct(item.title)}</h2>
                 {item.city && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-500"><MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {item.city}</p>}
-                <p className="mt-2 text-sm text-slate-600 line-clamp-3 flex-1">{item.description}</p>
-                <p className="mt-2 text-xs font-semibold text-slate-500">{priceText(item, ft('exp.priceOnRequest'))}</p>
+                <p className="mt-2 text-sm text-slate-600 line-clamp-3 flex-1">{ct(item.description)}</p>
+                {chauffeur
+                  ? <ChauffeurCardFacts info={chauffeur} />
+                  : <p className="mt-2 text-xs font-semibold text-slate-500">{priceText(item, ft('exp.priceOnRequest'))}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" aria-pressed={saved}
-                    onClick={() => toggleTripItem({ id: item.id, type: kind, name: item.title, city: item.city })}
+                    onClick={() => toggleTripItem({ id: item.id, type: kind === 'riad' ? 'riad' : 'experience', name: item.title, city: item.city })}
                     className={`min-h-[44px] rounded-full border px-4 text-xs font-bold transition-colors ${saved ? 'border-gold-deep bg-gold-deep text-white' : 'border-gold-deep/50 text-cedar hover:border-gold-deep'}`}>
                     {saved ? t('trip.saved') : t('trip.save')}
                   </button>

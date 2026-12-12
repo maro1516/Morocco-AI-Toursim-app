@@ -14,6 +14,7 @@
     "artisan":         { "scope": "partner",   "privileged": false, "description": "Bazaar seller." },
     "hotel_manager":   { "scope": "partner",   "privileged": false, "description": "Riad or hotel host (membership role of a riad organisation)." },
     "agency_manager":  { "scope": "partner",   "privileged": false, "description": "Agency or activity host (membership role)." },
+    "chauffeur":       { "scope": "partner",   "privileged": false, "description": "Driver offering car rental with chauffeur (membership role of a chauffeur organisation, given when an admin links the account). Manages only its own profile and offers, sees and answers only its own requests (RLS)." },
     "editor":          { "scope": "platform",  "privileged": false, "deprecated": true, "description": "Obsolete (MSJ-360 review): nothing grants it and no screen uses it." },
     "viewer":          { "scope": "platform",  "privileged": false, "deprecated": true, "description": "Obsolete (MSJ-360 review): nothing grants it and no screen uses it." }
   },
@@ -37,6 +38,6 @@
     "$comment": "Role-gated screens (services/navigation.ts reads these lists). Permission-gated screens are in config/features.ts and must name a permission above.",
     "partner_space": { "roles": ["admin", "artisan", "hotel_manager", "trip_planner", "agency_manager"], "tabs": ["partner"] },
     "business": { "roles": ["admin", "employee", "finance_manager", "travel_manager"], "tabs": ["spend", "events", "vat", "cards", "team", "policy", "wallet", "flight"] },
-    "management_console": { "roles": ["admin", "artisan", "hotel_manager", "trip_planner", "agency_manager", "travel_manager"], "tabs": ["admin"] }
+    "management_console": { "roles": ["admin", "artisan", "hotel_manager", "trip_planner", "agency_manager", "travel_manager", "chauffeur"], "tabs": ["admin"] }
   }
 }

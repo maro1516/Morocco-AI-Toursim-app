@@ -5,6 +5,7 @@ import L from 'leaflet';
 import { MapContainer, Marker, Popup, CircleMarker, Tooltip } from 'react-leaflet';
 import { BaseTiles, FitToPoints } from '../map/MapKit';
 import { useI18n } from '../../services/i18n';
+import { useContentText } from '../../services/contentI18n';
 import type { City } from '../../types';
 
 const destinationIcon = L.divIcon({
@@ -26,6 +27,7 @@ export const NEAR_KM = 250;
 
 const DestinationMap: React.FC<DestinationMapProps> = ({ city, nearby: all, onOpen }) => {
   const { t } = useI18n();
+  const ct = useContentText(); // MSJ-485
   const isNear = (all[0]?.km ?? Infinity) <= NEAR_KM;
   const nearby = isNear ? all.filter((n) => n.km <= NEAR_KM) : all.slice(0, 3);
   if (!city.coordinates) return null;
@@ -48,7 +50,7 @@ const DestinationMap: React.FC<DestinationMapProps> = ({ city, nearby: all, onOp
           </Marker>
           {landmarks.map((p) => (
             <Marker key={p.id} position={[p.coordinates!.lat, p.coordinates!.lng]} title={p.name} alt={p.name}>
-              <Popup><strong>{p.name}</strong><br />{p.description}</Popup>
+              <Popup><strong>{ct(p.name)}</strong><br />{ct(p.description)}</Popup>
             </Marker>
           ))}
           {nearby.map(({ place, km }) => (

@@ -20,31 +20,31 @@
     "rewrites": [
       {
         "source": "/fr/**",
-        "destination": "/index.html"
+        "destination": "/app-shell.html"
       },
       {
         "source": "/es/**",
-        "destination": "/index.html"
+        "destination": "/app-shell.html"
       },
       {
         "source": "/sahara",
-        "destination": "/index.html"
+        "destination": "/app-shell.html"
       },
       {
         "source": "/profile",
-        "destination": "/index.html"
+        "destination": "/app-shell.html"
       },
       {
         "source": "/planner",
-        "destination": "/index.html"
+        "destination": "/app-shell.html"
       },
       {
         "source": "/map",
-        "destination": "/index.html"
+        "destination": "/app-shell.html"
       },
       {
         "source": "/experiences",
-        "destination": "/index.html"
+        "destination": "/app-shell.html"
       },
       {
         "source": "/my-bookings",

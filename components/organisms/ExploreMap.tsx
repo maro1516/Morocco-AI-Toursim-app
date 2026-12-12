@@ -11,6 +11,7 @@ import { TripFlyover } from '../map/TripFlyover';
 import { useI18n, aiKey, type Key } from '../../services/i18n';
 import { AI_ENABLED } from '../../services/brand';
 import { useCities } from '../../services/cityService';
+import { useContentText } from '../../services/contentI18n';
 import { useRoadmap } from '../../hooks/useRoadmap';
 import { aiService } from '../../services/aiService';
 import { filterCities, parseMapQuery, regionsOf, EMPTY_ANSWER, type MapAnswer, type MapFilters } from '../../services/mapQuery';
@@ -49,6 +50,7 @@ const cityIcon = (active: boolean) => L.divIcon({
 const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = false, onListChange }) => {
   const { t } = useI18n();
   const cities = useCities();
+  const ct = useContentText(); // MSJ-485
   const { roadmap, addToRoadmap, isInRoadmap } = useRoadmap();
   const regions = useMemo(() => regionsOf(cities), [cities]);
 
@@ -249,9 +251,9 @@ const ExploreMap: React.FC<ExploreMapProps> = ({ placeFilters, hideCityList = fa
               {t('map.close')}
             </button>
           </div>
-          {selected.description && <p className="mt-3 text-sm text-slate-700">{teaser(selected) || selected.description}</p>}
+          {selected.description && <p className="mt-3 text-sm text-slate-700">{teaser({ ...selected, description: ct(selected.description) }) || ct(selected.description)}</p>}
           {selected.highlights.length > 0 && (
-            <p className="mt-2 text-xs text-slate-600">{selected.highlights.slice(0, 4).join(' · ')}</p>
+            <p className="mt-2 text-xs text-slate-600">{selected.highlights.slice(0, 4).map((h) => ct(h)).join(' · ')}</p>
           )}
           <button
             type="button"

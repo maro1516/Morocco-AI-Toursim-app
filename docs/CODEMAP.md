@@ -235,6 +235,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/uxDefinitionOfDone.test.ts` | MSJ-306: PR template, frontend agent and CONTRIBUTING keep the UX definition of done | 30 |
 | `test/fixtures/hardcoded-strings-baseline.json` | MSJ-205: per-file count of hard-coded strings (ratchet baseline) | 50 |
 | `test/hardcodedStrings.test.ts` | MSJ-205 ratchet: translated files stay at zero, no file gains hard-coded strings; Arabic strings have no Latin letters (allow-list: brand, OSM/CARTO, Google) | 55 |
+| `test/arabicNoLatin.test.ts` | MSJ-205: every Arabic dictionary (i18n.ar, i18nFlow/i18nBusiness ar, booking lifecycle/request/my-bookings ar) has no Latin letters outside the allow-list (placeholders, URLs, emails, MAD/EUR/USD/GBP, OpenStreetMap/CARTO) and uses Arabic punctuation | 75 |
 | `test/bookingLifecycleMsj412.test.ts` | MSJ-412: traveller actions, .ics, map/WhatsApp links, cross-sells, rating window, host validation, 054 merge | 120 |
 | `test/guestBookingMsj411.test.ts` | MSJ-411: server submit, e-mail fallback, errors shown, private link, status merge, link from another device | 110 |
 | `test/bookingRequestModal.test.tsx` | MSJ-328: brand colours, no "$"/total/promised reply time, amount 0 for an unverified price | 45 |

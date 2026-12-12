@@ -236,6 +236,21 @@ const out = [];
 // MSJ-391: every destination now has notes, so the home lists the 12 best-known ones (the first written).
 const FEATURED = Object.keys(notes).slice(0, 12);
 
+// MSJ-440: the sample trip shown under the hero (services/quickTrips.ts SAMPLE_TRIP; test/sampleItinerary.test.tsx keeps
+// the id and stops in step). One day per stop with the first four things the offline guide lists there
+// (services/guide.ts: highlights, then landmarks, then other places). No prices.
+const SAMPLE_TRIP = { id: 'marrakech-merzouga-3', cities: ["Marrakech","Aït Ben Haddou","Merzouga"] };
+const sampleDays = SAMPLE_TRIP.cities.map((n) => cities.find((c) => c.name === n)).filter(Boolean).map((c, i) => {
+  const places = c.places ?? [];
+  const things = [...new Set([...(c.highlights ?? []), ...places.filter((p) => p.category === 'Landmark').map((p) => p.name), ...places.filter((p) => p.category !== 'Landmark').map((p) => p.name)])].slice(0, 4);
+  return `<li><strong>Day ${i + 1}, ${esc(c.name)}:</strong> ${esc(things.join(', '))}</li>`;
+});
+const sampleHtml = `<h2>Sample itinerary: 3 days from Marrakech to the Merzouga dunes</h2>
+<p>${AI_ON ? 'An example of what the trip planner builds' : 'A sample route from our travel guide, not built by AI'}. No prices: they depend on your dates. The road to the desert is long, so add days for a slower pace.</p>
+<ol>${sampleDays.join('')}</ol>
+<p class="seo-cta"><a class="seo-btn" href="/planner?trip=${SAMPLE_TRIP.id}&amp;edit=1">Customize this trip</a></p>
+`;
+
 const homeFaq = [
   { q: 'Is Morocco AI Tour free to use?', a: 'Yes. Exploring destinations, planning itineraries, the maps, Sahara mode and the assistant are free. Bookings are requests to local providers, who confirm and tell you how to pay.' },
   { q: 'How does the AI trip planner work?', a: 'Choose how many days you have, your interests, budget and season, or add cities to your roadmap. The planner proposes a day-by-day itinerary with a route map, which you can save and share.' },
@@ -266,7 +281,7 @@ out.push(page({
   ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', publisher: { '@id': `${SITE}/#org` } }, faqLd(homeFaq)],
   body: `<p class="seo-cta"><a class="seo-btn" href="/planner">Plan my Morocco trip</a> <a href="/destinations">Browse all ${cities.length} destinations</a></p>
 <p>Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars: Morocco AI Tour helps you plan a trip to Morocco from the first idea to the last day on the road. Explore ${cities.length} destinations across all 12 regions, from the medinas of Marrakech and Fès to the blue streets of Chefchaouen, the Atlantic beaches of Essaouira and Agadir, the High Atlas villages and the dunes of the Sahara. Then let the ${AI_ON ? 'AI ' : ''}trip planner turn your choices into a day-by-day itinerary with a route map.</p>
-<h2>What you can do</h2>
+${sampleHtml}<h2>What you can do</h2>
 <ul>
 <li><strong>Plan a trip${AI_ON ? ' with AI' : ''}:</strong> tell the planner how many days you have, your interests, budget and season, and get a realistic itinerary that groups nearby places and avoids long detours.</li>
 <li><strong>Build your own tour:</strong> pick cities on the map and the tour builder orders them into the shortest route.</li>
@@ -398,14 +413,17 @@ ${g.author?.name ? `<aside class="seo-author"><h2>About the author</h2><p><stron
 // ---------- MSJ-444: the home page in French and Spanish (/fr/, /es/) ----------
 // The first screen (hero) is pre-rendered from HERO_FR / HERO_ES, and the intro is short. The app then shows the full
 // translated home once it hydrates. Other pages stay in English until they are translated (follow-up).
+// MSJ-482: the /fr/ and /es/ tab title and description come from data/page-meta.json, which the app's dictionaries
+// read too, so the title does not switch once the app loads.
+const HOME_META = read('data/page-meta.json').home;
 const LOCAL_HOME = [
   {
-    prefix: '/fr', lang: 'fr', hero: HERO_FR, home: 'Planifiez votre voyage au Maroc | Morocco AI Tour', desc: 'Thé à la menthe, souks au crépuscule et nuits sous les étoiles du Sahara. Planifiez votre voyage au Maroc avec cartes, itinéraires jour par jour et conseils locaux.', intro: 'Morocco AI Tour vous aide à planifier un voyage au Maroc, de la première idée au dernier jour sur la route : les lieux à voir, un plan jour par jour et une carte. Explorez {n} destinations dans les 12 régions du pays, de Marrakech et Fès aux rues bleues de Chefchaouen, des plages d’Essaouira aux dunes de Merzouga.', cta: 'Planifier mon voyage', seeAll: 'Voir les {n} destinations', featuredTitle: 'Destinations à découvrir', features: 'Le planificateur propose un itinéraire jour par jour, avec une carte que vous pouvez enregistrer et partager. Le mode Sahara prépare un pack hors ligne pour le désert, avec vos destinations, votre itinéraire, les numéros d’urgence et une liste de choses à emporter. Les guides de voyage expliquent comment organiser un séjour, du meilleur moment pour partir à la première journée. Les demandes de réservation sont envoyées à des prestataires locaux, qui confirment le séjour et indiquent comment payer.',
+    prefix: '/fr', lang: 'fr', hero: HERO_FR, home: `${HOME_META.fr.title} | ${BRAND}`, desc: HOME_META.fr.description, intro: 'Morocco AI Tour vous aide à planifier un voyage au Maroc, de la première idée au dernier jour sur la route : les lieux à voir, un plan jour par jour et une carte. Explorez {n} destinations dans les 12 régions du pays, de Marrakech et Fès aux rues bleues de Chefchaouen, des plages d’Essaouira aux dunes de Merzouga.', cta: 'Planifier mon voyage', seeAll: 'Voir les {n} destinations', featuredTitle: 'Destinations à découvrir', features: 'Le planificateur propose un itinéraire jour par jour, avec une carte que vous pouvez enregistrer et partager. Le mode Sahara prépare un pack hors ligne pour le désert, avec vos destinations, votre itinéraire, les numéros d’urgence et une liste de choses à emporter. Les guides de voyage expliquent comment organiser un séjour, du meilleur moment pour partir à la première journée. Les demandes de réservation sont envoyées à des prestataires locaux, qui confirment le séjour et indiquent comment payer.',
     nav: {'destinations': 'Destinations', 'guides': 'Guides de voyage', 'sahara': 'Mode Sahara', 'label': 'Principal'},
     foot: {'destinations': 'Toutes les destinations', 'guides': 'Guides de voyage', 'credits': 'Crédits photo', 'contact': 'Contact', 'privacyRequests': 'Demandes de confidentialité', 'faq': 'FAQ', 'privacy': 'Politique de confidentialité', 'terms': 'Conditions d’utilisation', 'choices': 'Choix de confidentialité', 'photos': 'Photos des destinations : contributeurs de Wikimedia Commons. Cartes © contributeurs OpenStreetMap.'},
   },
   {
-    prefix: '/es', lang: 'es', hero: HERO_ES, home: 'Planifica tu viaje a Marruecos | Morocco AI Tour', desc: 'Té de menta, zocos al atardecer y noches bajo las estrellas del Sáhara. Planifica tu viaje a Marruecos con mapas, itinerarios día a día y consejos locales.', intro: 'Morocco AI Tour te ayuda a planificar un viaje a Marruecos, desde la primera idea hasta el último día en la carretera: lugares que ver, un plan día a día y un mapa. Explora {n} destinos en las 12 regiones del país, de Marrakech y Fez a las calles azules de Chefchaouen, de las playas de Esaouira a las dunas de Merzouga.', cta: 'Planificar mi viaje', seeAll: 'Ver los {n} destinos', featuredTitle: 'Destinos para descubrir', features: 'El planificador propone un itinerario día a día, con un mapa que puedes guardar y compartir. El modo Sáhara prepara un paquete sin conexión para el desierto, con tus destinos, tu itinerario, los teléfonos de emergencia y una lista de equipaje. Las guías de viaje explican cómo organizar una estancia, desde la mejor época para viajar hasta el primer día. Las solicitudes de reserva se envían a proveedores locales, que confirman la estancia e indican cómo pagar.',
+    prefix: '/es', lang: 'es', hero: HERO_ES, home: `${HOME_META.es.title} | ${BRAND}`, desc: HOME_META.es.description, intro: 'Morocco AI Tour te ayuda a planificar un viaje a Marruecos, desde la primera idea hasta el último día en la carretera: lugares que ver, un plan día a día y un mapa. Explora {n} destinos en las 12 regiones del país, de Marrakech y Fez a las calles azules de Chefchaouen, de las playas de Esaouira a las dunas de Merzouga.', cta: 'Planificar mi viaje', seeAll: 'Ver los {n} destinos', featuredTitle: 'Destinos para descubrir', features: 'El planificador propone un itinerario día a día, con un mapa que puedes guardar y compartir. El modo Sáhara prepara un paquete sin conexión para el desierto, con tus destinos, tu itinerario, los teléfonos de emergencia y una lista de equipaje. Las guías de viaje explican cómo organizar una estancia, desde la mejor época para viajar hasta el primer día. Las solicitudes de reserva se envían a proveedores locales, que confirman la estancia e indican cómo pagar.',
     nav: {'destinations': 'Destinos', 'guides': 'Guías de viaje', 'sahara': 'Modo Sáhara', 'label': 'Principal'},
     foot: {'destinations': 'Todos los destinos', 'guides': 'Guías de viaje', 'credits': 'Créditos de las fotos', 'contact': 'Contacto', 'privacyRequests': 'Solicitudes de privacidad', 'faq': 'Preguntas frecuentes', 'privacy': 'Política de privacidad', 'terms': 'Condiciones de uso', 'choices': 'Opciones de privacidad', 'photos': 'Fotos de los destinos: colaboradores de Wikimedia Commons. Mapas © colaboradores de OpenStreetMap.'},
   },
@@ -438,7 +456,7 @@ for (const L of LOCAL_HOME) {
 <p aria-live="off" class="absolute bottom-[4.25rem] sm:bottom-24 inset-x-4 sm:inset-x-auto sm:start-10 text-center sm:text-start text-sm text-white/90 drop-shadow"><span class="font-semibold">${esc(H.slideTitle)}</span><span class="text-white/75">: ${esc(H.slideSub)}</span></p>
 </section>`;
   out.push(page({
-    url: `${L.prefix}/`, file: `${L.prefix.slice(1)}/index.html`, lang: L.lang, sources: ['services/i18n.ts', 'services/i18n.fr.ts', 'services/i18n.es.ts'],
+    url: `${L.prefix}/`, file: `${L.prefix.slice(1)}/index.html`, lang: L.lang, sources: ['services/i18n.ts', 'services/i18n.fr.ts', 'services/i18n.es.ts', 'data/page-meta.json'],
     alternates: homeAlternates, chrome, hero: heroHtml,
     title: L.home, description: fitDescription(L.desc),
     ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', inLanguage: L.lang, publisher: { '@id': `${SITE}/#org` } }],

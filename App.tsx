@@ -10,6 +10,7 @@ import { CityCard } from './components/CityCard';
 import { HeroCarousel } from './components/HeroCarousel';
 import { TravelAssistant } from './components/TravelAssistant';
 import { QuickStart } from './components/QuickStart';
+import { SampleItineraryPreview, sampleTripQuery } from './components/SampleItineraryPreview';
 import { TrustStrip } from './components/TrustStrip';
 import { YouthSection } from './components/YouthSection';
 import { featureOn } from './config/features';
@@ -53,7 +54,7 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
 };
 
-type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
+type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { RiadCollection } from './components/organisms/RiadCollection';
@@ -67,6 +68,7 @@ import { parsePath, pathFor, canonicalPathFor } from './services/route';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { PAGE_SHARE_IMAGES } from './config/social';
+import { localTabMeta } from './services/pageMeta';
 import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
 import { citySlug } from './services/slug';
@@ -81,6 +83,7 @@ import { OnboardingTips } from './components/OnboardingTips';
 import { NewPasswordModal } from './components/NewPasswordModal';
 import { useOnline } from './services/tripPack';
 import { useI18n } from './services/i18n';
+import { isSupportStaff } from './services/iam';
 import { AI_ENABLED, HOME_TITLE, pageTitle, siteDescription } from './services/brand';
 import { priceText } from './services/pricing';
 // MSJ-232: overlays, drawers and modals closed on first paint load after it (smaller main bundle).
@@ -104,6 +107,7 @@ const PlannerWorkspace = lazy(() => import('./components/PlannerWorkspace').then
 const ExperiencesHub = lazy(() => import('./components/ExperiencesHub').then((m) => ({ default: m.ExperiencesHub })));
 const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const LeadsInbox = lazy(() => import('./components/LeadsInbox').then((m) => ({ default: m.LeadsInbox })));
 const AuditManagement = lazy(() => import('./components/AuditManagement').then((m) => ({ default: m.AuditManagement })));
 const BrowseStalls = lazy(() => import('./components/BrowseStalls').then((m) => ({ default: m.BrowseStalls })));
 const TravelKit = lazy(() => import('./components/TravelKit').then((m) => ({ default: m.TravelKit })));
@@ -121,7 +125,7 @@ const BusinessPlanPage = lazy(() => import('./components/BusinessPlanPage').then
 const RoadmapVisual = lazy(() => import('./components/organisms/RoadmapVisual').then((m) => ({ default: m.RoadmapVisual })));
 
 const App: React.FC = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { addNotification } = useNotifications();
   // Public pages have real URLs (/destinations/<slug>, /guides/<slug>, /privacy…) that match
   // the pre-rendered HTML; app tools live at "/". Back/forward buttons work.
@@ -162,7 +166,8 @@ const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const meta = TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
+  // MSJ-482: French, Spanish and Arabic pages keep a title in their language (English: TAB_META).
+  const meta = localTabMeta(activeTab, lang) ?? TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
   useDocumentMeta(meta.title, meta.description, canonicalPathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab), { image: PAGE_SHARE_IMAGES[`/${activeTab}`] });
 
   useEffect(installErrorReporting, []);
@@ -227,7 +232,7 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     // Company tools and prototypes are role-gated here as well as in the menu (MSJ-157).
-    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions)) return <NotFound key="notfound" go={go} />;
+    if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions, isSupportStaff(currentUser))) return <NotFound key="notfound" go={go} />;
     const screen = renderScreen();
     // Screens that still run on sample data say so at the top, for every role.
     return SAMPLE_DATA_TABS.has(activeTab) ? <><SampleDataNote />{screen}</> : screen;
@@ -262,6 +267,8 @@ const App: React.FC = () => {
             <HeroCarousel setActiveTab={setActiveTab} onMood={(m) => openPlanner(`mood=${m.id}`)} />
             {/* MSJ-238/239/241: decide fast. One tap from home to a built trip. */}
             <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12 grid gap-4">
+              {/* MSJ-440: what the planner gives, before any tap; "Customize this trip" pre-fills the planner. */}
+              <SampleItineraryPreview onCustomize={(trip) => openPlanner(sampleTripQuery(trip))} />
               <QuickStart
                 onMood={(m) => openPlanner(`mood=${m.id}`)}
                 onTrip={(trip) => openPlanner(`trip=${trip.id}`)}
@@ -560,6 +567,8 @@ const App: React.FC = () => {
         return <PlannerWorkspace key="planner-builder" roadmap={roadmap} onUpdateRoadmap={setRoadmap} onShowNotification={showNotification} />;
       case 'admin':
         return <AdminDashboard key="admin-content" user={currentUser} onShowNotification={showNotification} />;
+      case 'leads':
+        return <LeadsInbox key="leads-content" user={currentUser} />;
       case 'audit':
         return <AuditManagement key="audit-content" />;
       default:

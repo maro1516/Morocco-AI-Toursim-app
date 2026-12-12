@@ -66,7 +66,18 @@ export const YOUTH_MOODS: Mood[] = [
 
 export const DEFAULT_DAYS = 7;
 
-export const readyTrip = (id: string | null | undefined) => READY_TRIPS.find((t) => t.id === id);
+/**
+ * MSJ-440: the sample trip previewed under the home hero (components/SampleItineraryPreview.tsx).
+ * Kept out of READY_TRIPS so the quick start still offers three choices; readyTrip() finds it, so
+ * "Customize this trip" opens /planner?trip=<id> and the planner pre-fills and builds it like a ready trip.
+ * scripts/prerender.mjs repeats the id and cities for the static home (test/sampleItinerary.test.tsx keeps them in step).
+ */
+export const SAMPLE_TRIP: ReadyTrip = {
+  id: 'marrakech-merzouga-3', days: 3, cities: ['Marrakech', 'Aït Ben Haddou', 'Merzouga'], style: 'adventure',
+  interests: ['Adventure', 'History', 'Culture'], titleKey: 'sample.title', pitchKey: 'sample.pitch', cover: 'Merzouga',
+};
+
+export const readyTrip = (id: string | null | undefined) => [...READY_TRIPS, SAMPLE_TRIP].find((t) => t.id === id);
 export const mood = (id: string | null | undefined) => [...MOODS, ...YOUTH_MOODS].find((m) => m.id === id);
 
 // ---------- Surprise me ----------

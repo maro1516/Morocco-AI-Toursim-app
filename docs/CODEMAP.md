@@ -27,7 +27,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/GlobalSearch.tsx` | AI-assisted global search; uses useMenu (MSJ-326) | 125 |
 | `components/HeroCarousel.tsx` | HeroCarousel UI | 96 |
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
-| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill | 1035 |
+| `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail", animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill; day-card labels (commute, stay, visit, evening, event) from `planner.card.*` in EN/FR/AR/ES, test test/plannerI18n.test.tsx (MSJ-486) | 1065 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
 | `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326) | 362 |
 | `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
@@ -295,8 +295,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `components/business/McpConnectorPanel.tsx` | MSJ-227 connector address, steps, what it can read, limits | 42 |
 | `components/business/OAuthConsent.tsx` | MSJ-227 OAuth consent page at /oauth/consent (Supabase Auth OAuth 2.1 server); rendered by index.tsx without the app shell | 73 |
 | `services/businessService.ts` | MSJ-217 data access for the company tools (policy, cards, rates/trips, spend, invoices, duty) + helpers (withErpCodes, groupByCity) | 318 |
-| `services/i18n.es.ts` | MSJ-444 Spanish dictionary (lazy chunk via LOADERS in services/i18n.ts; `/es/` path prefix sets the language); company tools (i18nBusiness) and flow strings in es fall back to English where not yet translated | 883 keys |
-| `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts) | 610 |
+| `services/i18n.es.ts` | MSJ-444 Spanish dictionary (lazy chunk via LOADERS in services/i18n.ts; `/es/` path prefix sets the language); company tools (i18nBusiness) and flow strings in es fall back to English where not yet translated | 888 keys |
+| `services/i18n.fr.ts` · `services/i18n.ar.ts` | MSJ-232 French and Arabic dictionaries, lazy chunks loaded by `loadLang()` in services/i18n.ts (tests preload them in test/setup.ts) | 667 |
 | `services/i18nBusiness.ts` | MSJ-217 EN/FR/AR strings for the company tools, money() formatter, useBizI18n; completeness test test/i18nBusiness.test.ts | 989 |
 | `services/cardMatching.ts` | MSJ-220 matching rule (mirrors SQL), overdue charges, card CSV parser | 77 |
 | `services/perDiem.ts` | MSJ-221 per diem days/rate/amount, mileage amount, routeKm (self-hosted OSRM via VITE_ROUTER_URL) | 46 |

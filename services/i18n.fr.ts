@@ -91,6 +91,8 @@ const fr: Dict = {
   'planner.searchPh': 'Rechercher dans l’itinéraire (ex. mosquée, Marrakech)…',
   'planner.research': 'Se renseigner sur ce lieu',
   'planner.insights': 'Repères culturels', 'planner.proTip': 'Conseil local :',
+  'planner.card.commute': 'Trajet : {time}', 'planner.card.stay': 'Hébergement', 'planner.card.visit': 'À visiter',
+  'planner.card.evening': 'En soirée', 'planner.card.event': 'Événement',
   'planner.routeTitle': 'Estimation du trajet',
   'planner.routeDistance': 'Distance à vol d’oiseau',
   'planner.routeTime': 'Durée de route estimée',

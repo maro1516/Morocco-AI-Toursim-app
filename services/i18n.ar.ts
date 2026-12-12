@@ -91,6 +91,8 @@ const ar: Dict = {
   'planner.searchPh': 'ابحث في البرنامج (مثل مسجد، مراكش)…',
   'planner.research': 'اعرف المزيد عن هذا المكان',
   'planner.insights': 'لمحات ثقافية', 'planner.proTip': 'نصيحة محلية:',
+  'planner.card.commute': 'التنقل: {time}', 'planner.card.stay': 'الإقامة', 'planner.card.visit': 'للزيارة',
+  'planner.card.evening': 'في المساء', 'planner.card.event': 'فعالية',
   'planner.routeTitle': 'تقدير المسار',
   'planner.routeDistance': 'المسافة بخط مستقيم',
   'planner.routeTime': 'مدة القيادة التقديرية',

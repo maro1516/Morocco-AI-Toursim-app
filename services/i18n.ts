@@ -96,6 +96,9 @@ const en = {
   'planner.searchPh': 'Search within the itinerary (e.g. mosque, Marrakech)…',
   'planner.research': 'Research this location',
   'planner.insights': 'Cultural insights', 'planner.proTip': 'Local tip:',
+  // MSJ-486: day-card labels in the planner.
+  'planner.card.commute': 'Commute: {time}', 'planner.card.stay': 'Stay', 'planner.card.visit': 'Visit',
+  'planner.card.evening': 'Evening', 'planner.card.event': 'Event',
   'planner.routeTitle': 'Route estimate',
   'planner.routeDistance': 'Straight-line distance',
   'planner.routeTime': 'Estimated driving time',

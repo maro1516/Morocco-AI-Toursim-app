@@ -7,7 +7,7 @@ each one in the provider's own secret field listed below.
 | | Pre-production | Production |
 |---|---|---|
 | Git branch | `preprod` | `master` (promotion PRs) |
-| Domain | pp.moroccoaitour.com (+ admin./partner./driver./business.pp. when added) | moroccoaitour.com, www (+ admin./partner./driver./business. when added) |
+| Domain | pp.moroccoaitour.com | moroccoaitour.com, www |
 | Hosting | Firebase site `moroccoaitour-pp`, deployed by `Deploy preprod` | Firebase default site, deployed by `Deploy production` |
 | Supabase | `enxrdrnxymkzmdregfly` | `bdketbmewlhnjbdzlkhb` |
 | Schema | `Deploy preprod` → `supabase db push` | `Deploy production` after approval |
@@ -20,13 +20,13 @@ vercel-cutover.md stays as the plan if that choice changes.
 
 ## 1. Firebase Hosting
 Nothing to change for moroccoaitour.com, www and pp.: they already point to Firebase.
-Role subdomains (role-subdomains.md, "If the site stays on Firebase"): Firebase console → Hosting → site → Add custom
-domain, one per name (production site for admin./partner./driver./business., site `moroccoaitour-pp` for the
-`.pp.` ones). Firebase then shows the exact records to add at Spaceship (usually a TXT for ownership, then an A record).
+Role spaces are paths on the same domain (owner's choice 2026-12-12, option B), not subdomains, so they need
+no extra custom domain and no DNS record.
 
 ## 2. Spaceship DNS
-Only new records for the role subdomains, exactly as Firebase shows them, after the owner has seen the list.
-Never touch the apex, www, pp, MX or the nameservers.
+Nothing to add: the zone already has apex A + TXT (Firebase), www and pp CNAME to Firebase, and the Spaceship
+mail forwarding records (MX, SPF). Any change is shown to the owner first; never touch the apex, www, pp, MX or
+the nameservers without the owner's go.
 
 ## 3. Supabase Auth → URL configuration (owner, each project)
 - Preprod: Site URL `https://pp.moroccoaitour.com`; redirect URLs `https://pp.moroccoaitour.com/**`,

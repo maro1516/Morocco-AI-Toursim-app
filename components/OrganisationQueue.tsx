@@ -6,6 +6,7 @@ import {
   type LifecycleStatus, type OrganisationCheck, type QueueOrganisation,
 } from '../services/lifecycle';
 import { checkKey, kindKey, usePartnerI18n, type PartnerKey } from '../services/i18nPartner';
+import { BillingEditor } from './BillingTerms';
 
 // MSJ-496: the admin's review queue. Each document check and each status move goes through an RPC that the
 // database checks again (admins only, allowed moves only, verification only with every required check in date).
@@ -117,6 +118,7 @@ const QueueRow: React.FC<{ org: QueueOrganisation; checks: OrganisationCheck[]; 
             ))}
           </div>
           {error && <p role="alert" className="mt-2 text-sm text-rose-700">{error}</p>}
+          <BillingEditor orgId={org.id} orgName={org.name} kind={org.kind} onDone={onChanged} />
         </div>
       )}
     </li>

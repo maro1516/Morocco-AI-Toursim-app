@@ -9,6 +9,7 @@ import { checkKey, eventKey, kindKey, usePartnerI18n, type PartnerKey } from '..
 import { isSupabaseConfigured } from '../services/supabaseClient';
 import { useI18n } from '../services/i18n';
 import { OrganisationQueue } from './OrganisationQueue';
+import { BillingSummary } from './BillingTerms';
 
 // MSJ-495: one screen per partner (riad, agency, experience, bazaar stall, restaurant, chauffeur) that follows the
 // tenant lifecycle of MSJ-494. Everything shown comes from the database (my_organisations(), domain_events);
@@ -151,6 +152,8 @@ const OrganisationCard: React.FC<{ org: MyOrganisation; onChanged: (msg: string)
       </section>
 
       <p className="mt-5 text-sm text-slate-700">{pt('p.offers', { n: org.offers_published })}</p>
+
+      {org.kind !== 'client_company' && <BillingSummary orgId={org.id} />}
 
       <div className="mt-4">
         <button type="button" aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}

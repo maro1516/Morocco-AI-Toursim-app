@@ -27,6 +27,10 @@
         "destination": "/app-shell.html"
       },
       {
+        "source": "/ar/**",
+        "destination": "/app-shell.html"
+      },
+      {
         "source": "/sahara",
         "destination": "/app-shell.html"
       },
@@ -53,6 +57,34 @@
       {
         "source": "/partner/review",
         "destination": "/index.html"
+      },
+      {
+        "source": "/admin",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/admin/**",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/driver",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/business",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/business/**",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/partner",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/partner/manage",
+        "destination": "/app-shell.html"
       }
     ],
     "headers": [

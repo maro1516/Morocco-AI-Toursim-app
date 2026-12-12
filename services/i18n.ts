@@ -1,6 +1,7 @@
 // Lightweight i18n for the core journeys (S2-14): English, French, Spanish (MSJ-444), Arabic (RTL).
 // Strings are keyed by English source text's intent; missing keys fall back to English.
 import { useSyncExternalStore } from 'react';
+import { isSpacePath } from './route';
 
 export type Lang = 'en' | 'fr' | 'es' | 'ar';
 export const LANGS: { code: Lang; label: string }[] = [
@@ -754,7 +755,7 @@ function initial(): Lang {
     if (saved && LANG_CODES.includes(saved)) return saved;
   } catch { /* storage blocked */ }
   const prefix = typeof window !== 'undefined' ? window.location.pathname.split('/')[1] : '';
-  if (prefix === 'fr' || prefix === 'es') return prefix;
+  if (prefix === 'fr' || prefix === 'es' || prefix === 'ar') return prefix;
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').slice(0, 2);
   return nav === 'fr' || nav === 'ar' ? nav : 'en';
 }
@@ -793,10 +794,11 @@ export const getLang = () => lang;
 export function setLang(next: Lang) {
   lang = next;
   try { localStorage.setItem(KEY, next); } catch { /* storage blocked */ }
-  // MSJ-444: the address shows the language of the page (/fr/..., /es/...), so a link copied from it keeps that language.
-  if (typeof window !== 'undefined') {
-    const rest = window.location.pathname.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
-    const prefix = next === 'fr' || next === 'es' ? `/${next}` : '';
+  // MSJ-444: the address shows the language of the page (/fr/..., /es/..., /ar/...), so a link copied from it keeps that
+  // language. Role spaces (/admin, /partner, /driver, /business) are private and keep one address in every language.
+  if (typeof window !== 'undefined' && !isSpacePath(window.location.pathname)) {
+    const rest = window.location.pathname.replace(/^\/(fr|es|ar)(?=\/|$)/, '') || '/';
+    const prefix = next === 'fr' || next === 'es' || next === 'ar' ? `/${next}` : '';
     const target = `${prefix}${rest}${window.location.search}${window.location.hash}`;
     if (target !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
       window.history.replaceState(window.history.state, '', target);

@@ -6,6 +6,7 @@ import { Star, MapPin, Clock, Calendar, ArrowRight } from 'lucide-react';
 import { canShowPrice, priceText } from '../../services/pricing';
 import { BookingRequestKind, requestButtonLabel } from '../../services/bookingRequest';
 import { useI18n } from '../../services/i18n';
+import { useContentText } from '../../services/contentI18n';
 
 interface ExperienceCardProps {
   title: string;
@@ -60,6 +61,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
   // MSJ-303: never invent reviews or ratings. Third-party scores render only when real ones are passed in;
   // the bundled seed rating is not a review, so it is not shown either.
   const { t } = useI18n();
+  const ct = useContentText(); // MSJ-485
   const finalReviews = reviews ?? {};
   void rating;
 
@@ -110,10 +112,10 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
             {subtitle && (
               <div className="flex items-center gap-2 mb-1">
                 <MapPin className="w-3.5 h-3.5 text-gold" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">{subtitle}</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">{ct(subtitle)}</span>
               </div>
             )}
-            <h3 className="text-2xl font-bold font-serif">{title}</h3>
+            <h3 className="text-2xl font-bold font-serif">{ct(title)}</h3>
           </div>
         </div>
       </div>
@@ -181,14 +183,14 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({
         )}
 
         <p className="text-slate-600 text-sm leading-relaxed mb-4 md:mb-6 line-clamp-2">
-          {description}
+          {ct(description)}
         </p>
 
         {tags && (
           <div className="flex flex-wrap gap-2 mb-4 md:mb-6 mt-auto">
             {tags.map(tag => (
               <span key={tag} className="text-[9px] md:text-[10px] font-bold text-slate-600 uppercase tracking-wider bg-slate-50 px-2 py-1 rounded-lg">
-                {tag}
+                {ct(tag)}
               </span>
             ))}
           </div>

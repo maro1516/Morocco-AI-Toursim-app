@@ -7,6 +7,7 @@ import { dataService } from '../services/dataService';
 import { cityDisplayName } from '../services/cityNames';
 import { useAuth } from '../hooks/useAuth';
 import { RichText } from './atoms/RichText';
+import { useContentText } from '../services/contentI18n';
 import { aiService } from '../services/aiService';
 import { useI18n } from '../services/i18n';
 import { cityCategoryLabel } from '../services/categoryLabels';
@@ -28,6 +29,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
   const [isInteractiveMap, setIsInteractiveMap] = useState(false);
   const [insights, setInsights] = useState<string | null>(null);
   const [isLoadingInsights, setIsLoadingInsights] = useState(false);
+  const ct = useContentText(); // MSJ-485
 
   const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -143,7 +145,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
                 exit={{ opacity: 0 }}
                 className="text-sm opacity-90 line-clamp-2 mb-3 leading-relaxed"
               >
-                {city.description}
+                {ct(city.description)}
               </motion.p>
             )}
           </AnimatePresence>
@@ -154,7 +156,7 @@ export const CityCard: React.FC<CityCardProps> = ({ city, onClick, onShowNotific
               <React.Fragment key={h}>
                 {i > 0 && ' '}
                 <span className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur-md px-2 py-1 rounded">
-                  {h}
+                  {ct(h)}
                 </span>
               </React.Fragment>
             ))}

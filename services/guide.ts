@@ -5,6 +5,8 @@ import { City, Expense, ItineraryItem, ItineraryResponse, Place } from '../types
 import { findCity, getCities } from './cityService';
 import { cityNameVariants } from './cityNames';
 import { getDistance, optimizeRoute } from './routeUtils';
+import type { Lang } from './i18n';
+import { pt, type PlannerKey } from './plannerText';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -93,8 +95,8 @@ export type TripPurpose = 'holiday' | 'family_visit' | 'spiritual';
 export interface ItineraryParams {
   duration: number; interests: string[]; budget: string; season: string;
   roadmapCities: string[]; style: string; isBusinessTrip: boolean; businessHours: number;
-  /** UI language; the AI writes the plan in it (the offline guide stays in English). */
-  language?: 'en' | 'fr' | 'ar';
+  /** UI language: the AI and the offline guide write the plan in it (place names and descriptions stay as in the data). */
+  language?: Lang;
   travellers?: Travellers;
   purpose?: TripPurpose;
 }
@@ -118,7 +120,6 @@ const hot = (c: City, season: string) =>
 const snowy = (c: City, season: string) => season === 'winter' && SNOW_WINTER.has(c.name);
 const km = (a: City, b: City) => getDistance(a.coordinates!.lat, a.coordinates!.lng, b.coordinates!.lat, b.coordinates!.lng);
 const roadKm = (a: City, b: City) => Math.round((km(a, b) * ROAD_FACTOR) / 10) * 10;
-const article = (w: string) => (/^[aeiou]/i.test(w) ? 'An' : 'A');
 
 /** Things that do not suit the traveller or the season (a summit in winter, nightlife with children…). */
 function unsuitable(text: string, p: ItineraryParams): boolean {
@@ -128,19 +129,15 @@ function unsuitable(text: string, p: ItineraryParams): boolean {
   return false;
 }
 
-// Slower days for a long stay once a city and its day trips are covered; never the same twice in a row.
-const SLOW_DAYS: Record<string, string[]> = {
-  adventure: ['Sunrise walk in the hills with a local guide', 'Bike or quad ride on the outskirts (book with a licensed operator)', 'Rest day: hammam and a long lunch'],
-  relaxation: ['Slow morning, hammam and a rooftop lunch', 'Garden or beach afternoon at your own pace', 'Cooking class with a local family'],
-  coastal: ['Beach morning and fresh fish at the port', 'Surf or bodyboard lesson for beginners', 'Sunset walk on the corniche'],
-  culinary: ['Market visit and cooking class', 'Street-food walk where locals queue', 'Mint tea and pastry tasting in the medina'],
-  family: ['Easy morning: park, gardens or the beach', 'Cooking class for all ages', 'Afternoon rest and an evening stroll'],
-  family_visit: ['Time with family: no plans', 'Family lunch, then the souk for gifts', 'Free day with relatives'],
-  spiritual: ['Friday prayer and a quiet afternoon', 'Visit to a local zaouia (open to Muslims)', 'Rest and reading in a riad courtyard'],
-  default: ['Artisan workshop visit (pottery, leather or weaving)', 'Hammam and a slow morning in the medina', 'Cooking class with a local family'],
-};
+// Slower days for a long stay once a city and its day trips are covered (three per kind, used in turn; text in
+// services/plannerText.ts under slow.<kind>.<n>).
+const SLOW_KINDS = new Set(['adventure', 'relaxation', 'coastal', 'culinary', 'family', 'family_visit', 'spiritual']);
+// A small town off the main circuits: not a UNESCO site and at most one documented place in the guide.
+const lesserKnown = (c: City) => !c.unesco && (c.places?.length ?? 0) <= 1 && c.highlights.length > 0;
 
 export function guideItinerary(p: ItineraryParams): ItineraryResponse {
+  const lang: Lang = p.language ?? 'en';
+  const tx = (key: PlannerKey, vars?: Record<string, string | number>) => pt(key, vars, lang);
   const family = p.travellers === 'family';
   const pool = getCities().filter((c) => c.coordinates);
   const chosen = p.roadmapCities.map((n) => findCity(n)).filter((c): c is City => Boolean(c));
@@ -199,8 +196,12 @@ export function guideItinerary(p: ItineraryParams): ItineraryResponse {
   // 3 with children.
   const perDay = p.isBusinessTrip ? Math.min(4, Math.max(1, Math.round((p.businessHours || 4) / 2))) : family ? 3 : 4;
   const tripKm = p.isBusinessTrip ? 60 : family ? 90 : 150;
-  const slow = SLOW_DAYS[p.purpose === 'family_visit' ? 'family_visit' : p.purpose === 'spiritual' ? 'spiritual' : family ? 'family' : p.style] ?? SLOW_DAYS.default;
+  const slowKind = p.purpose === 'family_visit' ? 'family_visit' : p.purpose === 'spiritual' ? 'spiritual' : family ? 'family' : p.style;
+  const slow = [0, 1, 2].map((n) => tx(`slow.${SLOW_KINDS.has(slowKind) ? slowKind : 'default'}.${n}` as PlannerKey));
   let slowUsed = 0;
+  // MSJ-490: towns used as a day trip or a lesser-known stop, so none comes back twice in one plan.
+  const used = new Set<string>();
+  const gemKm = family ? 70 : 80; // straight-line km: about an hour by road, so it fits beside the day's other sights
 
   const days: ItineraryItem[] = [];
   let totalRoad = 0;
@@ -222,7 +223,7 @@ export function guideItinerary(p: ItineraryParams): ItineraryResponse {
     const eat = p.purpose === 'spiritual' ? undefined : places.find((pl) => pl.category === 'Restaurant' && !unsuitable(pl.name, p) && (p.budget !== 'backpacker' || !priced(pl)));
     // Closest destinations not already on the route, for extra days once the city is covered; each one at most once.
     const trips = pool
-      .filter((c) => !route.includes(c))
+      .filter((c) => !route.includes(c) && !used.has(c.name))
       .map((c) => ({ c, km: km(city, c) }))
       .filter((t) => t.km <= tripKm && !(hot(t.c, p.season) || snowy(t.c, p.season)))
       .sort((x, y) => x.km - y.km);
@@ -234,35 +235,53 @@ export function guideItinerary(p: ItineraryParams): ItineraryResponse {
     for (let k = 0; k < nights[i]; k++) {
       const travelDay = k === 0 && Boolean(prev);
       // A long transfer leaves room for less: one thing less, two after more than 250 km, one only after a flight.
-      const room = travelDay ? (leg > FLIGHT_KM ? 1 : Math.max(1, perDay - (leg > 250 ? 2 : 1))) : perDay;
+      let room = travelDay ? (leg > FLIGHT_KM ? 1 : Math.max(1, perDay - (leg > 250 ? 2 : 1))) : perDay;
+      // MSJ-490: every second day of a leisure trip, one stop off the main circuits: a small nearby town from the
+      // guide (never invented), in place of one of the day's best-known sights. Not on a flight day.
+      const gemCity = !p.isBusinessTrip && (days.length + 1) % 2 === 0 && !(travelDay && leg > FLIGHT_KM)
+        ? pool
+          .filter((c) => !route.includes(c) && !used.has(c.name) && lesserKnown(c) && !(hot(c, p.season) || snowy(c, p.season)))
+          .map((c) => ({ c, km: km(city, c) }))
+          .filter((g) => g.km <= gemKm)
+          .sort((x, y) => x.km - y.km)[0]
+        : undefined;
+      if (gemCity && room > 1) room--;
       let activities: string[];
       let tips = k === 0 ? city.description ?? '' : '';
-      let commuteTime = 'Within the city';
+      let commuteTime = tx('g.withinCity');
       const slice = things.slice(cursor, cursor + room);
       cursor += slice.length;
+      let tripDay = false;
+      while (trips.length && used.has(trips[0].c.name)) trips.shift();
       if (slice.length) {
         activities = slice;
       } else if (trips.length) {
         const trip = trips.shift()!;
-        activities = [`Day trip to ${trip.c.name} (${Math.round(trip.km)} km)`, ...trip.c.highlights.slice(0, Math.max(0, room - 1))];
+        used.add(trip.c.name);
+        tripDay = true;
+        activities = [tx('g.dayTrip', { name: trip.c.name, km: Math.round(trip.km) }), ...trip.c.highlights.slice(0, Math.max(0, room - 1))];
         tips = trip.c.description ?? '';
-        commuteTime = 'Day trip by grand taxi or with a driver';
+        commuteTime = tx('g.dayTripBy');
       } else {
         activities = [slow[slowUsed % slow.length]];
         slowUsed++;
       }
+      if (gemCity && !tripDay && !used.has(gemCity.c.name)) {
+        used.add(gemCity.c.name);
+        activities = [...activities, tx('g.gem', { name: gemCity.c.name, km: Math.round(gemCity.km), highlight: gemCity.c.highlights[0] })];
+      }
       if (travelDay && prev) {
         commuteTime = leg > FLIGHT_KM
-          ? `Long transfer from ${prev.name} (about ${leg} km by road): a domestic flight is usually quicker`
+          ? tx('g.flight', { from: prev.name, km: leg })
           : RAIL.has(prev.name) && RAIL.has(city.name)
-            ? `From ${prev.name} by ONCF train (about ${leg} km)`
-            : `From ${prev.name}, about ${leg} km by road: CTM or Supratours bus, grand taxi or a driver`;
+            ? tx('g.train', { from: prev.name, km: leg })
+            : tx('g.road', { from: prev.name, km: leg });
       }
       // Season and profile notes on the first day in a place.
       if (k === 0) {
-        if (hot(city, p.season)) tips = `${tips} Very hot in summer: visit early morning and late afternoon, rest at midday.`.trim();
-        if (snowy(city, p.season)) tips = `${tips} Snow and frost in winter: summits need crampons and a licensed mountain guide.`.trim();
-        if (p.season === 'winter' && MED_BEACH.has(city.name)) tips = `${tips} The Mediterranean is cold in winter: walks and seafood rather than swimming.`.trim();
+        if (hot(city, p.season)) tips = `${tips} ${tx('g.hot')}`.trim();
+        if (snowy(city, p.season)) tips = `${tips} ${tx('g.snow')}`.trim();
+        if (p.season === 'winter' && MED_BEACH.has(city.name)) tips = `${tips} ${tx('g.medCold')}`.trim();
       }
       const monument = landmarks[k] ?? (k === 0 ? landmarks[0] : undefined);
       days.push({
@@ -279,37 +298,36 @@ export function guideItinerary(p: ItineraryParams): ItineraryResponse {
     }
   });
 
-  const who = p.travellers === 'family' ? ' for a family' : p.travellers === 'solo' ? ' for a solo traveller' : p.travellers === 'couple' ? ' for two' : p.travellers === 'friends' ? ' for friends' : '';
-  const why = p.purpose === 'family_visit' ? ', with free days for family visits' : p.purpose === 'spiritual' ? ', with places of devotion and pilgrimage' : '';
+  const who = p.travellers && p.travellers in WHO ? tx(WHO[p.travellers]) : '';
+  const why = p.purpose === 'family_visit' ? tx('g.why.family_visit') : p.purpose === 'spiritual' ? tx('g.why.spiritual') : '';
   const warnings: string[] = [];
-  if (leftOut.length) warnings.push(`${p.duration} day${p.duration > 1 ? 's are' : ' is'} not enough for every stop: ${leftOut.join(', ')} left out. Add days to include ${leftOut.length > 1 ? 'them' : 'it'}.`);
-  if (longestLeg > FLIGHT_KM) warnings.push(`One leg is about ${longestLeg} km by road: book a domestic flight or add a day.`);
-  else if (route.length > 1 && totalRoad / p.duration > 250) warnings.push(`About ${totalRoad} km by road in ${p.duration} days: a lot of driving; consider fewer stops.`);
+  if (leftOut.length) warnings.push(tx(leftOut.length > 1 ? 'w.leftOut.many' : 'w.leftOut.one', { days: p.duration, names: leftOut.join(', ') }));
+  if (longestLeg > FLIGHT_KM) warnings.push(tx('w.longLeg', { km: longestLeg }));
+  else if (route.length > 1 && totalRoad / p.duration > 250) warnings.push(tx('w.driving', { km: totalRoad, days: p.duration }));
 
-  const advice = [
-    'Dress modestly in medinas and religious sites; cover shoulders and knees.',
-    'Greet with "Salam alaikum"; use your right hand to eat and to pass things.',
-    'Ask before photographing people, and agree taxi fares before you set off.',
-    'Most mosques are closed to non-Muslims; the Hassan II Mosque in Casablanca offers tours.',
-  ];
-  if (family) advice.push('With children: keep road legs short, plan a midday rest, and ask riads about family rooms and stairs.');
-  if (p.travellers === 'solo') advice.push('Travelling solo: share your route with someone at home and use licensed guides in big medinas.');
-  if (p.purpose === 'family_visit') advice.push('Summer and holidays are the busiest times at ports, borders and airports: book ferries and flights early.');
-  if (p.purpose === 'spiritual') advice.push('Check prayer times each day; Friday midday prayer is the busiest moment at mosques and shrines.');
-  if (p.budget === 'backpacker') advice.push('On a tight budget: medina riads and hostels, set menus at local cafés, and CTM buses between cities.');
-  if (p.season === 'summer') advice.push('In summer, carry water and plan inland visits early in the day.');
-  if (p.season === 'winter') advice.push('In winter, pack warm layers: nights are cold in the mountains and the desert.');
+  const advice: PlannerKey[] = ['a.dress', 'a.greet', 'a.photo', 'a.mosque'];
+  if (family) advice.push('a.family');
+  if (p.travellers === 'solo') advice.push('a.solo');
+  if (p.purpose === 'family_visit') advice.push('a.familyVisit');
+  if (p.purpose === 'spiritual') advice.push('a.spiritual');
+  if (p.budget === 'backpacker') advice.push('a.backpacker');
+  if (p.season === 'summer') advice.push('a.summer');
+  if (p.season === 'winter') advice.push('a.winter');
 
+  const routeKey = (ROUTE_STYLES.has(p.style) ? `g.route.${p.style}` : 'g.route.culture') as PlannerKey;
   return {
-    title: `${p.duration} days in Morocco: ${route.map((c) => c.name).join(', ')}`,
+    title: tx('g.title', { n: p.duration, route: route.map((c) => c.name).join(', ') }),
     summary: [
-      `${article(p.style)} ${p.style} route${who} through ${route.length} destination${route.length > 1 ? 's' : ''}${why}, ordered to keep driving short. Built from our Morocco guide.`,
+      tx(route.length > 1 ? 'g.summary.many' : 'g.summary.one', { route: tx(routeKey), who, why, n: route.length }),
       ...warnings,
     ].join(' '),
     itinerary: days,
-    culturalAdvice: advice,
+    culturalAdvice: advice.map((k) => tx(k)),
   };
 }
+
+const WHO: Record<Travellers, PlannerKey> = { family: 'g.who.family', solo: 'g.who.solo', couple: 'g.who.couple', friends: 'g.who.friends' };
+const ROUTE_STYLES = new Set(['adventure', 'relaxation', 'culture', 'business', 'history', 'art', 'coastal', 'culinary']);
 
 export interface SpendingAnalysis {
   summary: string;

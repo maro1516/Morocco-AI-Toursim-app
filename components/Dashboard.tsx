@@ -1,6 +1,7 @@
 
 import { citySlug } from '../services/slug';
-import { useI18n } from '../services/i18n';
+import { useI18n, aiKey } from '../services/i18n';
+import { AI_ENABLED } from '../services/brand';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCities } from '../services/cityService';
@@ -208,7 +209,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                       <div className="p-2 bg-gold/20 rounded-lg">
                         <Zap className="w-5 h-5 text-gold" />
                       </div>
-                      <span className="text-xs font-bold uppercase tracking-widest text-gold">{t('dash.insights.label')}</span>
+                      <span className="text-xs font-bold uppercase tracking-widest text-gold">{t(aiKey('dash.insights.label', AI_ENABLED))}</span>
                     </div>
                     <h3 className="text-3xl font-serif font-bold mb-4">{t('dash.insights.title')}</h3>
                     <div className="space-y-4 mb-8">
@@ -495,7 +496,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user: propUser, onSignIn, 
                   <Globe className="w-10 h-10" />
                 </div>
                 <h4 className="text-xl font-bold text-slate-900 mb-2">{t('dash.roadmaps.empty')}</h4>
-                <p className="text-slate-500 mb-8">{t('dash.roadmaps.emptyText')}</p>
+                <p className="text-slate-500 mb-8">{t(aiKey('dash.roadmaps.emptyText', AI_ENABLED))}</p>
                 <button 
                   onClick={() => onNavigate?.('planner')}
                   className="px-8 py-3 bg-gold text-white rounded-2xl font-bold shadow-lg shadow-gold/20"

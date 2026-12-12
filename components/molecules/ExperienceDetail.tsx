@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { MapPin, Plus, Check, X, ArrowRight } from 'lucide-react';
 import { SmartImage } from '../SmartImage';
 import { useI18n } from '../../services/i18n';
+import { useContentText } from '../../services/contentI18n';
 import { findCity, useCities } from '../../services/cityService';
 import { citySlug } from '../../services/slug';
 import { useRoadmap } from '../../hooks/useRoadmap';
@@ -28,6 +29,7 @@ interface Props {
 
 export const ExperienceDetail: React.FC<Props> = ({ item, onClose, onOpenCity }) => {
   const { t } = useI18n();
+  const ct = useContentText(); // MSJ-485: French and Spanish catalogue text
   useCities();
   const { isInRoadmap, addToRoadmap } = useRoadmap();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -56,20 +58,20 @@ export const ExperienceDetail: React.FC<Props> = ({ item, onClose, onOpenCity })
             <X className="h-5 w-5" />
           </button>
           <div className="absolute bottom-5 start-6 end-6 text-white">
-            {item.subtitle && <p className="text-[11px] font-bold uppercase tracking-widest text-white/80">{item.subtitle}</p>}
-            <h2 id="experience-detail-title" className="text-2xl sm:text-3xl font-serif font-bold">{item.title}</h2>
+            {item.subtitle && <p className="text-[11px] font-bold uppercase tracking-widest text-white/80">{ct(item.subtitle)}</p>}
+            <h2 id="experience-detail-title" className="text-2xl sm:text-3xl font-serif font-bold">{ct(item.title)}</h2>
           </div>
         </div>
 
         <div className="space-y-6 p-6">
-          <p className="text-slate-700 leading-relaxed">{item.description}</p>
+          <p className="text-slate-700 leading-relaxed">{ct(item.description)}</p>
 
           {item.facts && item.facts.length > 0 && (
             <dl className="grid grid-cols-2 gap-3">
               {item.facts.map((f) => (
                 <div key={f.label} className="rounded-2xl bg-slate-50 p-3">
                   <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{f.label}</dt>
-                  <dd className="text-sm font-semibold text-slate-900">{f.value}</dd>
+                  <dd className="text-sm font-semibold text-slate-900">{ct(f.value)}</dd>
                 </div>
               ))}
             </dl>
@@ -79,7 +81,7 @@ export const ExperienceDetail: React.FC<Props> = ({ item, onClose, onOpenCity })
             <section>
               <h3 className="mb-2 text-sm font-bold text-slate-900">{t('detail.highlights')}</h3>
               <ul className="flex flex-wrap gap-2">
-                {item.tags.map((tag) => <li key={tag} className="rounded-lg bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700">{tag}</li>)}
+                {item.tags.map((tag) => <li key={tag} className="rounded-lg bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700">{ct(tag)}</li>)}
               </ul>
             </section>
           )}
@@ -91,8 +93,8 @@ export const ExperienceDetail: React.FC<Props> = ({ item, onClose, onOpenCity })
                 {item.itinerary.map((d) => (
                   <li key={d.day} className="rounded-2xl border border-slate-100 p-3">
                     <p className="text-xs font-bold text-gold-deep">{t('detail.day', { n: String(d.day) })}</p>
-                    <p className="font-semibold text-slate-900">{d.title}</p>
-                    <p className="text-sm text-slate-600">{d.description}</p>
+                    <p className="font-semibold text-slate-900">{ct(d.title)}</p>
+                    <p className="text-sm text-slate-600">{ct(d.description)}</p>
                   </li>
                 ))}
               </ol>

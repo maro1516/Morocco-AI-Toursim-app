@@ -9,6 +9,7 @@ import { BaseTiles, FitToPoints } from './map/MapKit';
 import { useI18n, aiKey, type Key } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import { useCities } from '../services/cityService';
+import { useContentText } from '../services/contentI18n';
 import { useRoadmap } from '../hooks/useRoadmap';
 import { citySlug } from '../services/slug';
 import { track } from '../services/telemetry';
@@ -59,6 +60,7 @@ const FlyTo: React.FC<{ target: MapItem | null; nonce: number }> = ({ target, no
 export const ExploreMapPage: React.FC<{ go?: (tab: string, opts?: { city?: string }) => void }> = ({ go }) => {
   const { t } = useI18n();
   const cities = useCities();
+  const ct = useContentText(); // MSJ-485
   const { addToRoadmap, isInRoadmap } = useRoadmap();
   const items = useMemo(() => mapItems(cities), [cities]);
   const regions = useMemo(() => [...new Set(items.map((i) => i.region).filter(Boolean) as string[])].sort(), [items]);
@@ -191,7 +193,7 @@ export const ExploreMapPage: React.FC<{ go?: (tab: string, opts?: { city?: strin
               {t('map.close')}
             </button>
           </div>
-          {selected.description && <p className="mt-3 text-sm text-slate-700">{selected.description}</p>}
+          {selected.description && <p className="mt-3 text-sm text-slate-700">{ct(selected.description)}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" disabled={isInRoadmap(selected.cityId)} onClick={() => addToRoadmap(selected.cityId)} className="btn-primary disabled:opacity-70">
               {isInRoadmap(selected.cityId) ? t('map.inTrip') : selected.kind === 'city' ? t('map.addToTrip') : t('mapPage.addCity', { city: selected.cityName })}

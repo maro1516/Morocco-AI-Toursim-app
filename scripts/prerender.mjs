@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { commonsDirect, thingsToSee } from './content.mjs';
 import { listCommonsFiles } from './photo-files.mjs';
+import { APP_SHELL_FILE, appShellHtml } from './app-shell.mjs';
 
 const SITE = 'https://moroccoaitour.com';
 // MSJ-246: one sensory line per destination (data/senses.json).
@@ -18,7 +19,7 @@ const DIST = path.resolve('dist');
 const HERO_EN = {
   h1: 'Your trip to Morocco, from medina to dunes',
   value: 'Mint tea on a riad rooftop, the souks at dusk, a night under Sahara stars. Pick a mood and we lay out your days, with a map and local tips.',
-  start: 'Start My Morocco Trip', advisor: 'Ask the Travel Advisor', slideTitle: 'Sahara Gold', slideSub: 'Endless dunes and starlit nights',
+  start: 'Start My Morocco Trip', advisor: 'Ask the Travel Advisor', slideTitle: 'Merzouga, Sahara', slideSub: 'Endless dunes and starlit nights',
 };
 // MSJ-444: the same hero in French and Spanish (the first screen of /fr/ and /es/). Strings equal the
 // dictionaries (hero.h1.off, hero.value, hero.s1.*, flow hero.start, hero.askAdvisor): test/hydrateHomeLang.test.ts.
@@ -27,7 +28,7 @@ const HERO_FR = {
   value: 'Un thé à la menthe sur la terrasse d’un riad, les souks au crépuscule, une nuit sous les étoiles du Sahara. Choisissez une envie : nous dessinons vos journées, avec carte et conseils locaux.',
   start: 'Commencer mon voyage au Maroc',
   advisor: 'Demander au conseiller voyage',
-  slideTitle: 'L\'or du Sahara',
+  slideTitle: 'Merzouga, Sahara',
   slideSub: 'Des dunes à perte de vue et des nuits étoilées',
 };
 const HERO_ES = {
@@ -35,7 +36,7 @@ const HERO_ES = {
   value: 'Té de menta en la azotea de un riad, los zocos al atardecer, una noche bajo las estrellas del Sáhara. Elige un ambiente y te preparamos tus días, con mapa y consejos locales.',
   start: 'Empieza mi viaje a Marruecos',
   advisor: 'Pregunta al asesor de viajes',
-  slideTitle: 'Oro del Sáhara',
+  slideTitle: 'Merzouga, Sáhara',
   slideSub: 'Dunas infinitas y noches estrelladas',
 };
 // hreflang set for the home page: English at /, French at /fr/, Spanish at /es/ (reciprocal; x-default is English).
@@ -87,6 +88,8 @@ const preloadHeroFont = (html) => {
   const font = fs.readdirSync(path.join(DIST, 'assets')).find((f) => /^playfair-display-latin-wght-normal-.*\.woff2$/.test(f));
   return !font || html.includes(`rel="preload" as="font"`) ? html : html.replace('<!--seo:head-->', `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${font}">\n    <!--seo:head-->`);
 };
+// MSJ-484: the Vite template as built (app module script, no boot delay), kept for dist/app-shell.html.
+const viteTemplate = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const template = preloadHeroFont(deferAppJs(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')));
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -382,14 +385,17 @@ ${g.author?.name ? `<aside class="seo-author"><h2>About the author</h2><p><stron
 // ---------- MSJ-444: the home page in French and Spanish (/fr/, /es/) ----------
 // The first screen (hero) is pre-rendered from HERO_FR / HERO_ES, and the intro is short. The app then shows the full
 // translated home once it hydrates. Other pages stay in English until they are translated (follow-up).
+// MSJ-482: the /fr/ and /es/ tab title and description come from data/page-meta.json, which the app's dictionaries
+// read too, so the title does not switch once the app loads.
+const HOME_META = read('data/page-meta.json').home;
 const LOCAL_HOME = [
   {
-    prefix: '/fr', lang: 'fr', hero: HERO_FR, home: 'Planifiez votre voyage au Maroc | Morocco AI Tour', desc: 'Thé à la menthe, souks au crépuscule et nuits sous les étoiles du Sahara. Planifiez votre voyage au Maroc avec cartes, itinéraires jour par jour et conseils locaux.', intro: 'Morocco AI Tour vous aide à planifier un voyage au Maroc, de la première idée au dernier jour sur la route : les lieux à voir, un plan jour par jour et une carte. Explorez {n} destinations dans les 12 régions du pays, de Marrakech et Fès aux rues bleues de Chefchaouen, des plages d’Essaouira aux dunes de Merzouga.', cta: 'Planifier mon voyage', seeAll: 'Voir les {n} destinations', featuredTitle: 'Destinations à découvrir', features: 'Le planificateur propose un itinéraire jour par jour, avec une carte que vous pouvez enregistrer et partager. Le mode Sahara prépare un pack hors ligne pour le désert, avec vos destinations, votre itinéraire, les numéros d’urgence et une liste de choses à emporter. Les guides de voyage expliquent comment organiser un séjour, du meilleur moment pour partir à la première journée. Les demandes de réservation sont envoyées à des prestataires locaux, qui confirment le séjour et indiquent comment payer.',
+    prefix: '/fr', lang: 'fr', hero: HERO_FR, home: `${HOME_META.fr.title} | ${BRAND}`, desc: HOME_META.fr.description, intro: 'Morocco AI Tour vous aide à planifier un voyage au Maroc, de la première idée au dernier jour sur la route : les lieux à voir, un plan jour par jour et une carte. Explorez {n} destinations dans les 12 régions du pays, de Marrakech et Fès aux rues bleues de Chefchaouen, des plages d’Essaouira aux dunes de Merzouga.', cta: 'Planifier mon voyage', seeAll: 'Voir les {n} destinations', featuredTitle: 'Destinations à découvrir', features: 'Le planificateur propose un itinéraire jour par jour, avec une carte que vous pouvez enregistrer et partager. Le mode Sahara prépare un pack hors ligne pour le désert, avec vos destinations, votre itinéraire, les numéros d’urgence et une liste de choses à emporter. Les guides de voyage expliquent comment organiser un séjour, du meilleur moment pour partir à la première journée. Les demandes de réservation sont envoyées à des prestataires locaux, qui confirment le séjour et indiquent comment payer.',
     nav: {'destinations': 'Destinations', 'guides': 'Guides de voyage', 'sahara': 'Mode Sahara', 'label': 'Principal'},
     foot: {'destinations': 'Toutes les destinations', 'guides': 'Guides de voyage', 'credits': 'Crédits photo', 'contact': 'Contact', 'privacyRequests': 'Demandes de confidentialité', 'faq': 'FAQ', 'privacy': 'Politique de confidentialité', 'terms': 'Conditions d’utilisation', 'choices': 'Choix de confidentialité', 'photos': 'Photos des destinations : contributeurs de Wikimedia Commons. Cartes © contributeurs OpenStreetMap.'},
   },
   {
-    prefix: '/es', lang: 'es', hero: HERO_ES, home: 'Planifica tu viaje a Marruecos | Morocco AI Tour', desc: 'Té de menta, zocos al atardecer y noches bajo las estrellas del Sáhara. Planifica tu viaje a Marruecos con mapas, itinerarios día a día y consejos locales.', intro: 'Morocco AI Tour te ayuda a planificar un viaje a Marruecos, desde la primera idea hasta el último día en la carretera: lugares que ver, un plan día a día y un mapa. Explora {n} destinos en las 12 regiones del país, de Marrakech y Fez a las calles azules de Chefchaouen, de las playas de Esaouira a las dunas de Merzouga.', cta: 'Planificar mi viaje', seeAll: 'Ver los {n} destinos', featuredTitle: 'Destinos para descubrir', features: 'El planificador propone un itinerario día a día, con un mapa que puedes guardar y compartir. El modo Sáhara prepara un paquete sin conexión para el desierto, con tus destinos, tu itinerario, los teléfonos de emergencia y una lista de equipaje. Las guías de viaje explican cómo organizar una estancia, desde la mejor época para viajar hasta el primer día. Las solicitudes de reserva se envían a proveedores locales, que confirman la estancia e indican cómo pagar.',
+    prefix: '/es', lang: 'es', hero: HERO_ES, home: `${HOME_META.es.title} | ${BRAND}`, desc: HOME_META.es.description, intro: 'Morocco AI Tour te ayuda a planificar un viaje a Marruecos, desde la primera idea hasta el último día en la carretera: lugares que ver, un plan día a día y un mapa. Explora {n} destinos en las 12 regiones del país, de Marrakech y Fez a las calles azules de Chefchaouen, de las playas de Esaouira a las dunas de Merzouga.', cta: 'Planificar mi viaje', seeAll: 'Ver los {n} destinos', featuredTitle: 'Destinos para descubrir', features: 'El planificador propone un itinerario día a día, con un mapa que puedes guardar y compartir. El modo Sáhara prepara un paquete sin conexión para el desierto, con tus destinos, tu itinerario, los teléfonos de emergencia y una lista de equipaje. Las guías de viaje explican cómo organizar una estancia, desde la mejor época para viajar hasta el primer día. Las solicitudes de reserva se envían a proveedores locales, que confirman la estancia e indican cómo pagar.',
     nav: {'destinations': 'Destinos', 'guides': 'Guías de viaje', 'sahara': 'Modo Sáhara', 'label': 'Principal'},
     foot: {'destinations': 'Todos los destinos', 'guides': 'Guías de viaje', 'credits': 'Créditos de las fotos', 'contact': 'Contacto', 'privacyRequests': 'Solicitudes de privacidad', 'faq': 'Preguntas frecuentes', 'privacy': 'Política de privacidad', 'terms': 'Condiciones de uso', 'choices': 'Opciones de privacidad', 'photos': 'Fotos de los destinos: colaboradores de Wikimedia Commons. Mapas © colaboradores de OpenStreetMap.'},
   },
@@ -422,7 +428,7 @@ for (const L of LOCAL_HOME) {
 <p aria-live="off" class="absolute bottom-[4.25rem] sm:bottom-24 inset-x-4 sm:inset-x-auto sm:start-10 text-center sm:text-start text-sm text-white/90 drop-shadow"><span class="font-semibold">${esc(H.slideTitle)}</span><span class="text-white/75">: ${esc(H.slideSub)}</span></p>
 </section>`;
   out.push(page({
-    url: `${L.prefix}/`, file: `${L.prefix.slice(1)}/index.html`, lang: L.lang, sources: ['services/i18n.ts', 'services/i18n.fr.ts', 'services/i18n.es.ts'],
+    url: `${L.prefix}/`, file: `${L.prefix.slice(1)}/index.html`, lang: L.lang, sources: ['services/i18n.ts', 'services/i18n.fr.ts', 'services/i18n.es.ts', 'data/page-meta.json'],
     alternates: homeAlternates, chrome, hero: heroHtml,
     title: L.home, description: fitDescription(L.desc),
     ld: [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Morocco AI Tour', inLanguage: L.lang, publisher: { '@id': `${SITE}/#org` } }],
@@ -598,6 +604,9 @@ out.push(page({
   body: `<h1>Page not found</h1><p>This link is broken or the page has moved. Here are the best places to continue:</p>
 <ul><li><a href="/destinations">All 40 destinations</a></li><li><a href="/guides">Travel guides</a></li><li><a href="/">Plan my trip</a></li></ul>`,
 }));
+
+// MSJ-484: neutral page for app-only addresses (firebase.json rewrites); not a page, so not in pages.json.
+fs.writeFileSync(path.join(DIST, APP_SHELL_FILE), appShellHtml(viteTemplate, BRAND));
 
 // Page list for scripts/build-sitemap.mjs (runs next in `npm run build`).
 // MSJ-181: the installed-app description follows the same AI flag.

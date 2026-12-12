@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, Sparkles, User as UserIcon, Bot, LifeBuoy, Compass } from 'lucide-react';
+import { X, Send, Sparkles, User as UserIcon, Bot, LifeBuoy, Compass, Mail, ArrowLeft } from 'lucide-react';
 import { supportAnswer, SUPPORT_EMAIL } from '../services/support';
 import { aiService, ChatTurn, Source } from '../services/aiService';
 import { useAuth } from '../hooks/useAuth';
@@ -9,6 +9,9 @@ import { AiQuotaLine } from './atoms/AiQuotaLine';
 import { track } from '../services/telemetry';
 import { t as translate, useI18n, getLang, aiKey, type Lang } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
+import { featureOn } from '../config/features';
+// MSJ-332: loaded on first use, so the contact form and its strings stay out of the first bundle.
+const ContactForm = React.lazy(() => import('./ContactForm').then((m) => ({ default: m.ContactForm })));
 
 interface Message {
   id: string;
@@ -41,6 +44,9 @@ export const TravelAssistant: React.FC = () => {
     setThreads((th) => ({ ...th, [mode]: update(th[mode]) }));
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  // MSJ-332: the "Help & support" tab can switch to the contact form (submit_lead).
+  const [contactOpen, setContactOpen] = useState(false);
+  const showContact = mode === 'support' && contactOpen && featureOn('contact_form');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Untouched conversations follow the user's name and language.
@@ -185,6 +191,15 @@ export const TravelAssistant: React.FC = () => {
               ))}
             </div>
 
+            {showContact ? (
+              <div className="flex-1 overflow-y-auto p-4 bg-slate-50">
+                <button type="button" onClick={() => setContactOpen(false)}
+                  className="mb-3 flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900">
+                  <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" /> {t('chat.backToChat')}
+                </button>
+                <React.Suspense fallback={null}><ContactForm compact /></React.Suspense>
+              </div>
+            ) : (<>
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
               {messages.map((msg) => (
@@ -233,6 +248,12 @@ export const TravelAssistant: React.FC = () => {
 
             {/* Input */}
             <div className="p-4 bg-white border-t border-slate-100">
+              {mode === 'support' && featureOn('contact_form') && (
+                <button type="button" onClick={() => setContactOpen(true)}
+                  className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" /> {t('chat.writeTeam')}
+                </button>
+              )}
               {messages.length <= 1 && (
                 <div className="flex flex-wrap gap-2 mb-3">
                   {t(mode === 'support' ? 'chat.sugSupport' : 'chat.sugAdvice').split('|').map((q) => (
@@ -267,6 +288,7 @@ export const TravelAssistant: React.FC = () => {
               <p className="mt-2 text-[11px] text-slate-500">{t('chat.privacyNote')}</p>
               {mode === 'advice' && <AiQuotaLine signedIn={!!currentUser} />}
             </div>
+            </>)}
           </motion.div>
         )}
       </AnimatePresence>

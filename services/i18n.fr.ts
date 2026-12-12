@@ -287,6 +287,7 @@ const fr: Dict = {
   'auth.genericError': 'Un souci de notre côté. Veuillez réessayer.',
   'common.close': 'Fermer',
   'detail.duration': 'Durée', 'detail.level': 'Niveau', 'detail.date': 'Quand', 'detail.city': 'Ville', 'detail.open': 'Voir le détail : {title}', 'detail.openCity': 'Voir le guide de {city}', 'detail.addCity': 'Ajouter {city} à mon voyage', 'detail.inTrip': '{city} est dans votre voyage', 'detail.highlights': 'Points forts', 'detail.itinerary': 'Jour par jour', 'detail.noPrice': 'Aucun prix affiché : le partenaire le confirme sur demande.', 'detail.day': 'Jour {n}',
+  'stage.cityGuide': 'guide de la ville', 'stage.stay': 'Où dormir', 'stage.eat': 'Où manger',
   'chat.greetAdvice': 'Salam{name} ! Je suis votre conseiller voyage au Maroc. Posez-moi vos questions sur les villes, la cuisine, le désert, la meilleure saison, le budget ou les transports.',
   'chat.greetSupport': 'Bonjour{name} ! Je peux vous aider pour les réservations, les paiements, votre compte, le mode Sahara ou l\'installation de l\'application. De quoi avez-vous besoin ?',
   'chat.tabAdvice': 'Conseils voyage',

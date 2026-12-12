@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, Share2, Trash2, Download, Calendar } from 'lucide-react';
 import type { City, SavedItinerary } from '../types';
 import { ItineraryDays } from './molecules/ItineraryDays';
+import { openCityPage } from './molecules/StagePlaces';
 import { ConfirmModal } from './atoms/ConfirmModal';
 import { itineraryToText } from '../services/itineraryUtils';
 import { rememberItinerary, saveTripPack } from '../services/tripPack';
@@ -102,7 +103,8 @@ export const SavedTripModal: React.FC<SavedTripModalProps> = ({ trip, cities, on
         </header>
 
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-          <ItineraryDays days={trip.itinerary} />
+          {/* MSJ-384: a stage's city opens its page; the modal closes first so the page is not hidden behind it. */}
+          <ItineraryDays days={trip.itinerary} cities={cities} onOpenCity={(slug) => { onClose(); openCityPage(slug); }} />
           {trip.culturalAdvice.length > 0 && (
             <section className="mt-6 rounded-2xl bg-white p-5">
               <h3 className="mb-2 font-bold text-slate-900">Good to know</h3>

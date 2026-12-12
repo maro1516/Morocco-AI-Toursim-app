@@ -2,10 +2,12 @@
 // Usage: npm run build && node scripts/seo-audit.mjs [--json]
 // Checks every HTML page: indexability, title/description length, canonical, H1 count,
 // body word count (indexable pages must have >= 150), JSON-LD validity and types,
-// images without alt, hreflang, and internal links that point to pages not in the build.
+// images without alt, hreflang, internal links that point to pages not in the build, and the social cards
+// (MSJ-203: Open Graph + Twitter on every page, and on each of the main page types).
 // Exit code 1 when an error-level finding exists, so CI can enforce it.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { SOCIAL_KEYS, socialProblems, PAGE_TYPES } from './social-card.mjs';
 
 const DIST = 'dist';
 const ORIGIN = 'https://moroccoaitour.com';
@@ -87,6 +89,14 @@ for (const file of files) {
       ldInvalid += 1;
     }
   }
+  // MSJ-203: social card tags (each must appear once: a second copy from the template would confuse crawlers).
+  const social = {};
+  const socialDup = [];
+  for (const k of SOCIAL_KEYS) {
+    const n = metas.filter((m) => (attr(m, 'name') || attr(m, 'property')) === k).length;
+    if (n > 1) socialDup.push(k);
+    social[k] = metaContent(k);
+  }
   const hrefs = [...html.matchAll(/<a[^>]+href="(\/[^"#?]*)/gi)].map((m) => m[1].replace(/\/$/, '') || '/');
   // SEO-01: a /fr/... or /es/... link counts only when that page is pre-rendered; the app-only screens are served the
   // English home HTML, so a crawler sees a duplicate of the home page (MSJ-444 had mapped them to the English route).
@@ -107,6 +117,8 @@ for (const file of files) {
     ldUnverified,
     hreflang,
     broken,
+    social,
+    socialDup,
   });
 }
 
@@ -130,6 +142,13 @@ for (const p of pages) {
   if (p.ldInvalid) add('error', p.path, `${p.ldInvalid} invalid JSON-LD block(s)`);
   if (p.noAlt) add('error', p.path, `${p.noAlt} image(s) without alt`);
   for (const b of p.broken) add('error', p.path, `internal link to missing page ${b}`);
+}
+// MSJ-203: a valid social card on every page (Open Graph + Twitter large image); rules in scripts/social-card.mjs.
+for (const p of pages) for (const m of socialProblems(p)) add('error', p.path, `social card: ${m} [MSJ-203]`);
+// The page types people share most must each exist with a card (acceptance of MSJ-203).
+for (const [name, match] of PAGE_TYPES) {
+  const ofType = pages.filter((p) => match(p.path));
+  if (!ofType.length) add('error', name, `no pre-rendered ${name} page to carry a social card [MSJ-203]`);
 }
 for (const [t, ps] of titles) if (ps.length > 1) add('error', ps.join(', '), `duplicate title "${t}"`);
 
@@ -166,6 +185,8 @@ if (process.argv.includes('--json')) {
   const types = new Set(pages.flatMap((p) => p.ldTypes));
   console.log(`structured data types: ${[...types].sort().join(', ')}`);
   console.log(`hreflang on ${pages.filter((p) => p.hreflang.length).length} pages`);
+  console.log(`social cards valid on ${pages.filter((p) => !socialProblems(p).length).length}/${pages.length} pages`);
+  console.log(`social cards by page type: ${PAGE_TYPES.map(([name, match]) => { const ps = pages.filter((p) => match(p.path)); return `${name} ${ps.filter((p) => !socialProblems(p).length).length}/${ps.length}`; }).join(' · ')}`);
   for (const f of findings) console.log(`${f.level.toUpperCase().padEnd(5)} ${f.path} — ${f.msg}`);
   console.log(`${findings.filter((f) => f.level === 'error').length} errors, ${findings.filter((f) => f.level === 'warn').length} warnings`);
 }

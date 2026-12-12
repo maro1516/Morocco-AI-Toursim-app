@@ -137,11 +137,16 @@ function nearest(c, n = 5) {
 }
 
 // ---------- layout ----------
+// MSJ-203: social cards and official accounts (data/social.json; accounts stay empty until the owner gives them).
+const SOCIAL = JSON.parse(fs.readFileSync(new URL('../data/social.json', import.meta.url), 'utf8'));
+const ACCOUNTS = (SOCIAL.accounts ?? []).filter((a) => a?.network && /^https:\/\/\S+$/.test(a.url ?? ''));
+// "Follow us" row in the static footer, only once the official accounts are listed.
+const followHtml = () => ACCOUNTS.length ? `<p>Follow us: ${ACCOUNTS.map((a) => `<a href="${esc(a.url)}" rel="noopener me">${esc(a.network)}</a>`).join(' · ')}</p>` : '';
 const nav = `<nav class="seo-nav" aria-label="Main"><a href="/" class="seo-brand">Morocco AI Tour</a>
 <a href="/destinations">Destinations</a><a href="/guides">Travel guides</a><a href="/sahara">Sahara mode</a></nav>`;
 const footer = `<footer class="seo-footer"><p><a href="/destinations">All destinations</a> · <a href="/guides">Travel guides</a> ·
 ${guides.map((g) => `<a href="/guides/${g.slug}">${esc(g.title)}</a>`).join(' · ')}</p>
-<p><a href="/credits">Photo credits</a> · <a href="mailto:support@moroccoaitour.com">Contact</a> · <a href="mailto:privacy@moroccoaitour.com">Privacy requests</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/#privacy-choices">Privacy choices</a> · Destination photos: Wikimedia Commons contributors · Maps © OpenStreetMap contributors</p></footer>`;
+<p><a href="/credits">Photo credits</a> · <a href="mailto:support@moroccoaitour.com">Contact</a> · <a href="mailto:privacy@moroccoaitour.com">Privacy requests</a> · <a href="/faq">FAQ</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/#privacy-choices">Privacy choices</a> · Destination photos: Wikimedia Commons contributors · Maps © OpenStreetMap contributors</p>${followHtml()}</footer>`;
 const crumbs = (items) => `<nav class="seo-crumbs" aria-label="Breadcrumb">${items.map(([name, url], i) =>
   i === items.length - 1 ? `<span>${esc(name)}</span>` : `<a href="${url}">${esc(name)}</a> › `).join('')}</nav>`;
 const crumbLd = (items) => ({
@@ -155,6 +160,7 @@ const faqHtml = (faq) => `<section><h2>Frequently asked questions</h2>${faq.map(
 const ENTITY = JSON.parse(fs.readFileSync(new URL('../data/legal-entity.json', import.meta.url), 'utf8'));
 const ORG = { '@type': ENTITY.address ? ['Organization', 'TravelAgency'] : 'Organization', '@id': `${SITE}/#org`, name: 'Morocco AI Tour', url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: 'support@moroccoaitour.com',
   ...(ENTITY.address ? { legalName: ENTITY.companyName || undefined, address: { '@type': 'PostalAddress', streetAddress: ENTITY.address, addressCountry: 'MA' } } : {}),
+  ...(ACCOUNTS.length ? { sameAs: ACCOUNTS.map((a) => a.url) } : {}),
   areaServed: { '@type': 'Country', name: 'Morocco' }, knowsAbout: ['Morocco travel', 'Trip planning', 'Itineraries'] };
 // MSJ-443: a guide names its author only when data/guides.json carries a real one ("author": { name, bio }).
 const guideAuthor = (g) => g.author?.name ? { '@type': 'Person', name: g.author.name, ...(g.author.bio ? { description: g.author.bio } : {}) } : { '@type': 'Organization', name: `${BRAND} team`, url: SITE };
@@ -193,8 +199,10 @@ function fitDescription(text, suffix = '', max = 160) {
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…';
 }
 
-function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [], hero = '', lang = 'en', alternates = [], chrome = null }) {
+function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [], hero = '', lang = 'en', alternates = [], chrome = null, ogType = 'website' }) {
   const canonical = SITE + url;
+  // MSJ-203: one card per page (Open Graph + Twitter): the page's own photo, else data/social.json's.
+  const ogImage = commonsDirect(image ?? SOCIAL.pageImages?.[url] ?? SOCIAL.defaultImage);
   const head = `<!--seo:head-->
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
@@ -202,7 +210,12 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${canonical}" />${alternates.map((a) => `\n    <link rel="alternate" hreflang="${a.lang}" href="${SITE}${a.url}" />`).join('')}
-    <meta property="og:image" content="${esc(commonsDirect(image ?? 'https://commons.wikimedia.org/wiki/Special:FilePath/Koutoubia_Mosque,Marrakech,Morocco.jpg?width=1200'))}" />
+    <meta property="og:type" content="${ogType}" />
+    <meta property="og:image" content="${esc(ogImage)}" />
+    <meta property="og:image:alt" content="${esc(title)}" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(description)}" />
+    <meta name="twitter:image" content="${esc(ogImage)}" />
     <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORG, ...ld] }).replace(/</g, '\\u003c')}</script>
     <!--/seo:head-->`;
   const html = template
@@ -382,7 +395,7 @@ for (const g of guides) {
   const trail = [['Home', '/'], ['Travel guides', '/guides'], [g.title, `/guides/${g.slug}`]];
   const city = bySlug.get(g.city);
   out.push(page({
-    url: `/guides/${g.slug}`, title: g.metaTitle, description: g.description, image: g.image,
+    url: `/guides/${g.slug}`, title: g.metaTitle, description: g.description, image: g.image, ogType: 'article',
     ld: [crumbLd(trail), { '@type': 'Article', headline: g.title, description: g.description, image: [commonsDirect(g.image)], author: guideAuthor(g), publisher: { '@id': `${SITE}/#org` }, mainEntityOfPage: `${SITE}/guides/${g.slug}`, datePublished: g.datePublished, dateModified: g.dateModified }, faqLd(g.faq), tripLd(g)].filter(Boolean),
     body: `${crumbs(trail)}
 <h1>${esc(g.title)}</h1>
@@ -575,7 +588,7 @@ ${plannerFaq.map((f) => `<h2>${esc(f.q)}</h2><p>${esc(f.a)}</p>`).join('')}
 out.push(page({
   url: '/sahara',
   title: `Sahara Mode: Travel Offline | ${BRAND}`,
-  image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Merzouga_Dunes_2011.jpg?width=1200', // MSJ-286: a desert photo, already credited
+  // MSJ-286: a desert photo, already credited; MSJ-203: the file is in data/social.json pageImages (the app uses it too).
   description: 'Save your trip for the desert and mountains: offline itinerary, GPS nearest towns, emergency numbers and a packing list.',
   body: `${crumbs([['Home', '/'], ['Sahara mode', '/sahara']])}<h1>Sahara mode: your trip without signal</h1>
 <p>In the desert and the High Atlas, mobile coverage is patchy. Sahara mode keeps what you need on your phone: save your trip pack before you leave, and your destinations, your itinerary, the distance to the nearest towns, the emergency numbers and your packing checklist keep working with no connection. Install the app on your phone so it opens like any other app.</p>

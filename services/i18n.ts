@@ -718,6 +718,15 @@ const en = {
   'guides.read': 'Read the guide',
   'guides.breadcrumb': 'Breadcrumb',
   'dash.cancel.message': 'Your request for {item} will be cancelled. The provider has not confirmed it yet, so this is free.',
+  // MSJ-203: share links and the official accounts row.
+  'share.button': 'Share',
+  'share.route': 'Share this route',
+  'share.aria': '{label}: {title}',
+  'share.shared': 'Shared.',
+  'share.copied': 'Link copied. Paste it into a message or a post.',
+  'share.failed': 'This device could not share or copy the link. Copy it from the box below.',
+  'share.linkLabel': 'Link to share',
+  'social.follow': 'Follow us',
 } as const;
 
 export type Key = keyof typeof en;

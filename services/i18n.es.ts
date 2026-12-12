@@ -948,6 +948,15 @@ const es: Dict = {
   'guides.read': "Leer la guía",
   'guides.breadcrumb': "Ruta de navegación",
   'dash.cancel.message': "Tu solicitud para {item} se cancelará. El proveedor aún no la ha confirmado, así que es gratis.",
+  // MSJ-203: share links and the official accounts row.
+  'share.button': "Compartir",
+  'share.route': "Compartir esta ruta",
+  'share.aria': "{label}: {title}",
+  'share.shared': "Compartido.",
+  'share.copied': "Enlace copiado. Pégalo en un mensaje o una publicación.",
+  'share.failed': "Este dispositivo no pudo compartir ni copiar el enlace. Cópialo desde el cuadro de abajo.",
+  'share.linkLabel': "Enlace para compartir",
+  'social.follow': "Síguenos",
 };
 
 export default es;

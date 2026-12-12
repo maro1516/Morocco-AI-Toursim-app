@@ -9,6 +9,7 @@ import { SmartImage } from './SmartImage';
 import { PhotoCredit } from './atoms/PhotoCredit';
 import { RichText } from './atoms/RichText';
 import { useFlowI18n } from '../services/i18nFlow';
+import { ShareButton } from './molecules/ShareButton';
 
 export interface Guide {
   datePublished: string;
@@ -32,7 +33,7 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
   const { ft } = useFlowI18n();
   const g = GUIDES.find((x) => x.slug === slug);
   // A guide's own title stays in the guide's language (its text is English only); MSJ-482: the fallback follows the reader.
-  useDocumentMeta(g?.metaTitle ?? (lang === 'en' ? pageTitle('Travel guides') : localPageTitle(t('footer.guides'), lang)), g?.description ?? '', g ? `/guides/${g.slug}` : '/guides');
+  useDocumentMeta(g?.metaTitle ?? (lang === 'en' ? pageTitle('Travel guides') : localPageTitle(t('footer.guides'), lang)), g?.description ?? '', g ? `/guides/${g.slug}` : '/guides', true, { image: g?.image, type: g ? 'article' : 'website' });
   if (!g) return <GuidesIndex go={go} />;
   return (
     <article className="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-14 text-slate-700">
@@ -64,6 +65,8 @@ export const GuidePage: React.FC<{ slug: string; go: Go }> = ({ slug, go }) => {
           onClick={(e) => { e.preventDefault(); go('planner'); window.history.replaceState(null, '', `/planner?guide=${g.slug}`); }}
           className="inline-flex items-center min-h-[48px] px-5 py-3 rounded-2xl bg-gold text-white font-bold hover:bg-cedar">{ft('guide.load')}</a>
         <button type="button" onClick={() => go('destinations', { city: g.city })} className="min-h-[48px] px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold hover:bg-cedar">{ft('guide.seeDestination')}</button>
+        {/* MSJ-203: share the public guide page (share sheet or copied link). */}
+        <ShareButton path={`/guides/${g.slug}`} title={g.title} text={g.description} />
       </div>
       <section>
         <h2 className="text-2xl font-serif font-bold text-slate-900 mb-3">{t('guides.faq')}</h2>

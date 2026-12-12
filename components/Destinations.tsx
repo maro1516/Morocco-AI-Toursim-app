@@ -6,6 +6,7 @@ import { useCities, reloadCities } from '../services/cityService';
 import { buildCatalog, cityHasListings } from '../services/catalog';
 import { citySlug } from '../services/slug';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { ShareButton } from './molecules/ShareButton';
 import { localDestinationsMeta } from '../services/pageMeta';
 import { aiService } from '../services/aiService';
 import { dataService } from '../services/dataService';
@@ -142,6 +143,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
     localMeta?.description ?? metaCity?.description ?? `Explore ${cities.length} destinations in Morocco by region: imperial cities, the Sahara, the Atlas Mountains, the Atlantic coast and the north.`,
     metaCity ? `/destinations/${citySlug(metaCity)}` : '/destinations',
     standalone,
+    { image: metaCity?.image },
   );
   const [isSearching, setIsSearching] = useState(false);
 
@@ -436,6 +438,10 @@ export const Destinations: React.FC<DestinationsProps> = ({
                 </div>
               </div>
               <PhotoCredit src={selectedCity.image} className="px-6 md:px-10 pt-2" />
+              {/* MSJ-203: share the public destination page (share sheet or copied link). */}
+              <div className="px-6 md:px-10 pt-3">
+                <ShareButton path={`/destinations/${citySlug(selectedCity)}`} title={selectedCity.name} text={selectedCity.description} />
+              </div>
               {onPlanTrip && (
                 <div className="flex flex-col sm:flex-row gap-3 px-6 md:px-10 pt-4">
                   <button

@@ -249,7 +249,7 @@ const en = {
   'nav.flight': 'Flight status',
   'nav.profile': 'My profile',
   'nav.admin': 'Admin',
-  'nav.management': 'Management',
+  'nav.management': 'Management', 'nav.partner': 'Partner space',
   'nav.audit': 'Audit',
   'nav.groupTravel': 'Travel',
   'nav.groupBusiness': 'Business travel',

@@ -155,3 +155,15 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   `production` environment. Tested in `test/promoteProd.test.ts`.
 - **Needs (owner):** `PROMOTION_TOKEN`, Allow auto-merge, production history repair, `SUPABASE_DB_PASSWORD_PROD`.
 
+## ADR-017 Google Analytics 4 next to first-party analytics, behind the existing consent (MSJ-477) — accepted 2026-12-11
+- **Context:** the owner asked for Google Analytics. First-party analytics (`analytics_events`, MSJ-163) and the consent
+  banner already exist; visitors include EU travellers, so Google tags must respect consent (Consent Mode v2).
+- **Decision:** `services/googleAnalytics.ts`, driven by `services/telemetry.ts`. The measurement id comes from
+  `VITE_GA_MEASUREMENT_ID` (public, not a secret; unset = GA off). Nothing from Google loads before "Accept analytics";
+  then consent defaults to denied for all four signals and only `analytics_storage` is granted (ads signals, Google
+  signals and ad personalisation stay off). Page views are sent on route changes (`send_page_view: false`, no query
+  string). Product events are forwarded; key events are `trip_planned`, `booking_request_sent` and `login` (with
+  `method`). Withdrawing consent denies again, sets `ga-disable-<id>` and deletes `_ga` cookies. CSP allows the
+  googletagmanager.com / google-analytics.com hosts. Privacy policy (`data/legal.json`) lists Google Analytics.
+- **Consequences:** the GA property, data retention (14 months), key-event marking and the id are owner steps.
+  Set the id for production only so preprod tests stay out of the real statistics.

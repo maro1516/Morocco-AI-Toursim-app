@@ -5,7 +5,10 @@ import { RiadCollection } from '../components/organisms/RiadCollection';
 import { SaharaTreks } from '../components/organisms/SaharaTreks';
 import { CulturalEvents } from '../components/organisms/CulturalEvents';
 import { FoodExperiences } from '../components/organisms/FoodExperiences';
-import { RIADS, SAHARA_TREKS, CULTURAL_EVENTS, FOOD_EXPERIENCES } from '../constants';
+import { riads, treks, events, foodExperiences } from '../data/morocco';
+
+const RIADS = riads();
+const SAHARA_TREKS = treks();
 import { setRoadmapState } from '../hooks/useRoadmap';
 
 // MSJ-377 (epic MSJ-376, zéro cul-de-sac): every Explore card opens a detail with real content.
@@ -15,8 +18,8 @@ describe('Explore cards open a detail (MSJ-377)', () => {
   const cases: [string, React.FC<{ onOpenCity?: (s: string) => void }>, string[]][] = [
     ['riads', RiadCollection, RIADS.map((r) => r.name)],
     ['treks', SaharaTreks, SAHARA_TREKS.map((r) => r.title)],
-    ['events', CulturalEvents, CULTURAL_EVENTS.map((r) => r.name)],
-    ['food', FoodExperiences, FOOD_EXPERIENCES.map((r) => r.title)],
+    ['events', CulturalEvents, events().map((r) => r.name)],
+    ['food', FoodExperiences, foodExperiences().map((r) => r.title)],
   ];
 
   for (const [name, Comp, titles] of cases) {

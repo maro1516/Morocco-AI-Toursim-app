@@ -5,12 +5,23 @@
   "buildCommand": "node scripts/vercel-build.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": false,
   "git": {
     "deploymentEnabled": {
       "main": false
     }
   },
+  "redirects": [
+    {
+      "source": "/trip-planner",
+      "destination": "/planner",
+      "permanent": true
+    },
+    {
+      "source": "/tour-builder",
+      "destination": "/planner?mode=builder",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/fr/**",
@@ -38,14 +49,6 @@
     },
     {
       "source": "/experiences",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/trip-planner",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tour-builder",
       "destination": "/index.html"
     },
     {
@@ -95,11 +98,38 @@
       ]
     },
     {
+      "source": "/profile",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/my-bookings",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/partner/review",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",
@@ -138,7 +168,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co wss://enxrdrnxymkzmdregfly.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co wss://enxrdrnxymkzmdregfly.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         },
         {
           "key": "X-Robots-Tag",

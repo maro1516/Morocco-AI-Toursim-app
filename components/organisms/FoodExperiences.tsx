@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FOOD_EXPERIENCES } from '../../constants';
+import { foodExperiences } from '../../data/morocco';
 import { ExperienceGrid, ExperienceCard } from '../molecules/ExperienceGrid';
 import { ExperienceDetail, type ExperienceDetailItem } from '../molecules/ExperienceDetail';
 import { useI18n } from '../../services/i18n';
@@ -15,7 +15,7 @@ export const FoodExperiences: React.FC<{ onOpenCity?: (slug: string) => void }> 
         title="Explore Menus & Food"
         description="Savor the flavors of Morocco. From street food tours to traditional cooking classes and fine dining."
       >
-        {FOOD_EXPERIENCES.map((food) => (
+        {foodExperiences().map((food) => (
           <ExperienceCard
             key={food.id}
             title={food.title}

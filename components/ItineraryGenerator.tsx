@@ -13,7 +13,7 @@ import { findCity, useCities } from '../services/cityService';
 import { citySlug } from '../services/slug';
 import { useAuth } from '../hooks/useAuth';
 import { track } from '../services/telemetry';
-import { ItineraryResponse, ItineraryItem, Climate } from '../types';
+import { ItineraryResponse, ItineraryItem, Climate, TRAVEL_PARTIES, TRIP_REASONS } from '../types';
 import { CATEGORIES } from '../constants';
 import { calculateInitialBudget, BudgetResult, Currency, convertCurrency } from '../services/budgetUtils';
 import { loadRates, useFx } from '../services/fx';
@@ -110,6 +110,9 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   // Who is travelling and why: the plan's pace, day trips, evening spots and advice follow them.
   const [travellers, setTravellers] = useState<Travellers | undefined>(undefined);
   const [purpose, setPurpose] = useState<TripPurpose>('holiday');
+  // MSJ-488: once the visitor picks here, the saved profile no longer overrides it.
+  const pickedTravellers = useRef(false);
+  const pickedPurpose = useRef(false);
   const fx = useFx();
   const [splitOpen, setSplitOpen] = useState(false);
   useEffect(() => { void loadRates(); }, []);
@@ -220,10 +223,13 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
   useEffect(() => {
     if (profile?.travelStyle) setStyle(profile.travelStyle);
     if (profile?.budgetLevel) setBudget(profile.budgetLevel);
+    // MSJ-488: who travels and why, unless the visitor already picked them in the planner.
+    if (profile?.travelParty && !pickedTravellers.current) setTravellers(profile.travelParty);
+    if (profile?.tripReason && !pickedPurpose.current) setPurpose(profile.tripReason);
     // Saved interests that match the planner's categories, unless the traveller already picked some.
     const saved = (profile?.interests ?? []).filter((i) => CATEGORIES.some((c) => c.name === i));
     if (saved.length) setSelectedInterests((cur) => (cur.length ? cur : saved));
-  }, [profile?.travelStyle, profile?.budgetLevel, profile?.interests]);
+  }, [profile?.travelStyle, profile?.budgetLevel, profile?.interests, profile?.travelParty, profile?.tripReason]);
 
   /** MSJ-238: quick paths pass their choices directly (state updates arrive after this call). */
   type GenOverrides = { duration?: number; style?: Style; interests?: string[]; cities?: string[]; entry?: string };
@@ -484,10 +490,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">{t('planner.travellers')}</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(['solo', 'couple', 'family', 'friends'] as const).map((w) => (
+              {TRAVEL_PARTIES.map((w) => (
                 <button
                   key={w}
-                  onClick={() => setTravellers((cur) => (cur === w ? undefined : w))}
+                  onClick={() => { pickedTravellers.current = true; setTravellers((cur) => (cur === w ? undefined : w)); }}
                   aria-pressed={travellers === w}
                   className={`py-2 rounded-xl border text-sm transition-all ${
                     travellers === w ? 'bg-gold border-gold text-white shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:border-gold/40'
@@ -502,10 +508,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">{t('planner.purpose')}</label>
             <div className="flex flex-wrap gap-2">
-              {(['holiday', 'family_visit', 'spiritual'] as const).map((g) => (
+              {TRIP_REASONS.map((g) => (
                 <button
                   key={g}
-                  onClick={() => setPurpose(g)}
+                  onClick={() => { pickedPurpose.current = true; setPurpose(g); }}
                   aria-pressed={purpose === g}
                   className={`flex-1 py-2 px-3 rounded-xl border text-sm transition-all ${
                     purpose === g ? 'bg-gold border-gold text-white shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:border-gold/40'

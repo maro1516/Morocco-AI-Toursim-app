@@ -419,6 +419,7 @@ const fr: Dict = {
   'planner.purpose.holiday': 'Vacances',
   'planner.purpose.family_visit': 'Visite à la famille',
   'planner.purpose.spiritual': 'Voyage spirituel',
+  'profile.tripHint': 'Enregistrés ici, ils sont repris par le planificateur de voyage. Touchez à nouveau un choix pour l’effacer.',
   'planner.style': 'Style de voyage',
   'planner.interests': 'Centres d\'intérêt',
   'planner.style.culture': 'Culture avant tout',

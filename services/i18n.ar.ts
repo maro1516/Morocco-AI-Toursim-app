@@ -419,6 +419,7 @@ const ar: Dict = {
   'planner.purpose.holiday': 'عطلة',
   'planner.purpose.family_visit': 'زيارة العائلة',
   'planner.purpose.spiritual': 'رحلة روحية',
+  'profile.tripHint': 'يبدأ مخطط الرحلة بهذه الاختيارات المحفوظة هنا. المس الاختيار مرة أخرى لإلغائه.',
   'planner.style': 'أسلوب السفر',
   'planner.interests': 'الاهتمامات',
   'planner.style.culture': 'ثقافة بالدرجة الأولى',

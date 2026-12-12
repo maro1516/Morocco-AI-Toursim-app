@@ -134,6 +134,13 @@ export interface User {
   profile?: TravellerProfile;
 }
 
+/** Who travels: the trip planner's choice, also kept on the profile (profiles.travel_party, MSJ-488). */
+export const TRAVEL_PARTIES = ['solo', 'couple', 'family', 'friends'] as const;
+export type TravelParty = (typeof TRAVEL_PARTIES)[number];
+/** Why they travel: holiday, visiting family (Moroccans living abroad) or a spiritual trip (profiles.trip_reason, MSJ-488). */
+export const TRIP_REASONS = ['holiday', 'family_visit', 'spiritual'] as const;
+export type TripReason = (typeof TRIP_REASONS)[number];
+
 /** What a traveller tells us about themselves (profiles table, editable by the owner). */
 export interface TravellerProfile {
   homeCountry?: string;
@@ -142,6 +149,10 @@ export interface TravellerProfile {
   interests: string[];
   preferredLanguage: 'en' | 'fr' | 'ar';
   budgetLevel?: 'backpacker' | 'moderate' | 'luxury';
+  /** Prefills the planner's "Who's travelling" (MSJ-488). */
+  travelParty?: TravelParty;
+  /** Prefills the planner's "Reason for the trip" (MSJ-488). */
+  tripReason?: TripReason;
   memberSince?: string;
 }
 

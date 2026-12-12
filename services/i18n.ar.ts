@@ -243,6 +243,7 @@ const ar: Dict = {
   'nav.profile': 'ملفي الشخصي',
   'nav.admin': 'الإدارة',
   'nav.management': 'التسيير',
+  'nav.partner': 'فضاء الشريك',
   'nav.audit': 'التدقيق', 'nav.leads': 'طلبات التواصل',
   'nav.groupTravel': 'السفر',
   'nav.groupBusiness': 'سفر الأعمال',

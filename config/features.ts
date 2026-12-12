@@ -26,6 +26,8 @@ export const FEATURES: Feature[] = [
   { id: 'eco', label: 'Eco-tourism (sample data)', envs: ALL, permission: 'preview.features' },
   { id: 'carbon', label: 'Carbon offset (sample data)', envs: ALL, permission: 'preview.features' },
   { id: 'audit', label: 'Audit page', envs: ALL, permission: 'admin.audit' },
+  // MSJ-495: reads my_organisations() and domain_events (migration 20261212000100). Add 'production' once that migration is applied there.
+  { id: 'partner', label: 'Partner space (lifecycle, checks, recent activity)', envs: ['development', 'preprod'], note: 'Needs migration 20261212000100 in the target database' },
   { id: 'admin.iam', label: 'Admin console: IAM & environments', envs: ALL, permission: 'iam.read' },
   // MSJ-332: need migration 033 (applied in preprod only). Add 'production' once the owner applies it there.
   { id: 'contact_form', label: 'Contact form on /faq and in the help chat (submit_lead)', envs: ['development', 'preprod'], note: 'Needs migration 033' },

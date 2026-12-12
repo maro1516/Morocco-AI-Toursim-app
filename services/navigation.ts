@@ -2,7 +2,7 @@
 // Travellers see travel features only; company tools appear for company roles.
 import {
   MapPinned, BedDouble, Plane, ShoppingBag, CalendarDays, Sun, Leaf, Wallet, Briefcase,
-  Calculator, CreditCard, Users, Wind, FileText, PieChart, ShieldAlert, ClipboardCheck, UserRound, Eye, BookOpen, Syringe, Inbox,
+  Calculator, CreditCard, Users, Wind, FileText, PieChart, ShieldAlert, ClipboardCheck, UserRound, Eye, BookOpen, Syringe, Store, Inbox,
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from '../types';
@@ -60,6 +60,8 @@ const BUSINESS: NavItem[] = [
 // `npm run access:check` keeps the tabs listed there equal to the ones below.
 export const BUSINESS_ROLES = accessPolicy.screens.business.roles as UserRole[];
 export const MANAGEMENT_ROLES = accessPolicy.screens.management_console.roles as UserRole[];
+// MSJ-495: partner space (lifecycle, checks, recent activity of the partner's organisations).
+export const PARTNER_ROLES = accessPolicy.screens.partner_space.roles as UserRole[];
 export const BUSINESS_TABS: readonly string[] = BUSINESS.map((i) => i.id);
 
 /**
@@ -82,6 +84,7 @@ export function secondaryNav(role: UserRole | undefined, signedIn: boolean, real
     ];
     // Consoles show real data, so they follow the account's real role, never a demo profile.
     if (realRole && MANAGEMENT_ROLES.includes(realRole)) account.push({ id: 'admin', label: realRole === 'admin' ? 'Admin' : 'Management', key: realRole === 'admin' ? 'nav.admin' : 'nav.management', icon: ShieldAlert });
+    if (featureOn('partner') && realRole && PARTNER_ROLES.includes(realRole)) account.push({ id: 'partner', label: 'Partner space', key: 'nav.partner', icon: Store });
     if (featureAllowed('audit', permissions)) account.push({ id: 'audit', label: 'Audit', key: 'nav.audit', icon: ClipboardCheck });
     if (supportStaff && featureOn('leads')) account.push({ id: 'leads', label: 'Leads inbox', key: 'nav.leads', icon: Inbox });
     groups.push({ title: 'Account', titleKey: 'nav.groupAccount', items: account });
@@ -102,5 +105,6 @@ export function canOpen(tab: string, role: UserRole | undefined, signedIn: boole
     return signedIn && featureAllowed(tab, permissions);
   }
   if (tab === 'admin') return Boolean(signedIn && realRole && MANAGEMENT_ROLES.includes(realRole));
+  if (tab === 'partner') return Boolean(signedIn && realRole && PARTNER_ROLES.includes(realRole));
   return true;
 }

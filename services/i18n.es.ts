@@ -404,6 +404,7 @@ const es: Dict = {
   'nav.profile': "Mi perfil",
   'nav.admin': "Administración",
   'nav.management': "Gestión",
+  'nav.partner': "Espacio de socio",
   'nav.audit': "Auditoría", 'nav.leads': 'Solicitudes de contacto',
   'nav.groupTravel': "Viajes",
   'nav.groupBusiness': "Viajes de negocios",

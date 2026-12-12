@@ -36,6 +36,7 @@
   },
   "screens": {
     "$comment": "Role-gated screens (services/navigation.ts reads these lists). Permission-gated screens are in config/features.ts and must name a permission above.",
+    "partner_space": { "roles": ["admin", "artisan", "hotel_manager", "trip_planner", "agency_manager"], "tabs": ["partner"] },
     "business": { "roles": ["admin", "employee", "finance_manager", "travel_manager"], "tabs": ["spend", "events", "vat", "cards", "team", "policy", "wallet", "flight"] },
     "management_console": { "roles": ["admin", "artisan", "hotel_manager", "trip_planner", "agency_manager", "travel_manager", "chauffeur"], "tabs": ["admin"] }
   }

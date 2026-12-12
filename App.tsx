@@ -54,7 +54,7 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
 };
 
-type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
+type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'partner' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { RiadCollection } from './components/organisms/RiadCollection';
@@ -107,6 +107,7 @@ const PlannerWorkspace = lazy(() => import('./components/PlannerWorkspace').then
 const ExperiencesHub = lazy(() => import('./components/ExperiencesHub').then((m) => ({ default: m.ExperiencesHub })));
 const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const PartnerSpace = lazy(() => import('./components/PartnerSpace').then((m) => ({ default: m.PartnerSpace })));
 const LeadsInbox = lazy(() => import('./components/LeadsInbox').then((m) => ({ default: m.LeadsInbox })));
 const AuditManagement = lazy(() => import('./components/AuditManagement').then((m) => ({ default: m.AuditManagement })));
 const BrowseStalls = lazy(() => import('./components/BrowseStalls').then((m) => ({ default: m.BrowseStalls })));
@@ -567,6 +568,8 @@ const App: React.FC = () => {
         return <PlannerWorkspace key="planner-builder" roadmap={roadmap} onUpdateRoadmap={setRoadmap} onShowNotification={showNotification} />;
       case 'admin':
         return <AdminDashboard key="admin-content" user={currentUser} onShowNotification={showNotification} />;
+      case 'partner':
+        return <PartnerSpace key="partner-content" signedIn={Boolean(currentUser)} isAdmin={currentUser?.role === 'admin'} onSignIn={() => setIsAuthModalOpen(true)} onShowNotification={showNotification} />;
       case 'leads':
         return <LeadsInbox key="leads-content" user={currentUser} />;
       case 'audit':

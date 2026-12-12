@@ -243,7 +243,7 @@ const fr: Dict = {
   'nav.flight': 'Statut des vols',
   'nav.profile': 'Mon profil',
   'nav.admin': 'Administration',
-  'nav.management': 'Gestion',
+  'nav.management': 'Gestion', 'nav.partner': 'Espace partenaire',
   'nav.audit': 'Audit', 'nav.leads': 'Demandes de contact',
   'nav.groupTravel': 'Voyage',
   'nav.groupBusiness': 'Voyages d\'affaires',

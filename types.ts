@@ -128,6 +128,8 @@ export interface User {
   /** IAM permission keys from the database (public.my_permissions()); empty when signed out. */
   permissions?: string[];
   isSuperAdmin?: boolean; // may grant or remove admin (enforced in the database)
+  /** MSJ-332: active support assignment (support_agents, migration 033); not an app role. */
+  supportTeam?: 'commercial' | 'guide';
   avatar?: string;
   favorites?: string[]; // Array of product/stall/city IDs
   companyId?: string;

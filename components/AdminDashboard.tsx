@@ -19,13 +19,16 @@ import { AdminInsights } from './AdminInsights';
 import { AdminCompanies } from './AdminCompanies';
 import { AdminHiddenGem } from './AdminHiddenGem';
 import { AdminIam } from './AdminIam';
+import { featureAllowed, featureOn } from '../config/features';
+import { LeadsInbox } from './LeadsInbox';
+import { AdminSupportAgents } from './AdminSupportAgents';
+import { useSupportI18n } from '../services/i18nSupport';
 import { AdminChauffeurs } from './AdminChauffeurs';
 import { ChauffeurConsole } from './ChauffeurConsole';
 import { useChauffeurI18n } from '../services/i18nChauffeur';
-import { featureAllowed } from '../config/features';
 import { can } from '../services/iam';
 
-type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'chauffeur' | 'chauffeurs';
+type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'leads' | 'agents' | 'chauffeur' | 'chauffeurs';
 
 const ROLE_TAB_ACCESS: Record<string, AdminTab[]> = {
   admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images', 'chauffeurs'],
@@ -44,7 +47,15 @@ export const AdminDashboard: React.FC<{
 }> = ({ user: currentUser, onShowNotification }) => {
   const roleTabs: AdminTab[] = (currentUser && ROLE_TAB_ACCESS[currentUser.role]) || ['overview'];
   // MSJ-291: the IAM tab follows the account's IAM permission (admin only), not the role name.
-  const availableTabs: AdminTab[] = featureAllowed('admin.iam', currentUser?.permissions ?? []) ? [...roleTabs, 'iam'] : roleTabs;
+  const perms = currentUser?.permissions ?? [];
+  const availableTabs: AdminTab[] = [
+    ...roleTabs,
+    ...(featureAllowed('admin.iam', perms) ? ['iam' as const] : []),
+    // MSJ-332: leads inbox and support agents (migration 033), opened by IAM permissions.
+    ...(featureOn('leads') && can(currentUser, 'leads.read_all') ? ['leads' as const] : []),
+    ...(featureAllowed('admin.agents', perms) ? ['agents' as const] : []),
+  ];
+  const { st } = useSupportI18n();
   const [activeTab, setActiveTab] = useState<AdminTab>(availableTabs[0]);
   const [users, setUsers] = useState<User[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -157,7 +168,7 @@ export const AdminDashboard: React.FC<{
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {tab === 'iam' ? 'IAM & environments' : tab === 'chauffeur' ? ct('tab.chauffeur') : tab === 'chauffeurs' ? ct('tab.chauffeurs') : tab}
+            {tab === 'iam' ? 'IAM & environments' : tab === 'leads' ? st('tab.leads') : tab === 'agents' ? st('tab.agents') : tab === 'chauffeur' ? ct('tab.chauffeur') : tab === 'chauffeurs' ? ct('tab.chauffeurs') : tab}
           </button>
         ))}
       </div>
@@ -451,6 +462,18 @@ export const AdminDashboard: React.FC<{
         {activeTab === 'iam' && (
           <motion.div key="iam" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
             <AdminIam canManage={can(currentUser, 'iam.manage')} onNotify={onShowNotification} />
+          </motion.div>
+        )}
+
+        {activeTab === 'leads' && (
+          <motion.div key="leads" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <LeadsInbox user={currentUser} embedded />
+          </motion.div>
+        )}
+
+        {activeTab === 'agents' && (
+          <motion.div key="agents" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <AdminSupportAgents />
           </motion.div>
         )}
 

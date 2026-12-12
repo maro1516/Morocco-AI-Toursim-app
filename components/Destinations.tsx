@@ -6,6 +6,7 @@ import { useCities, reloadCities } from '../services/cityService';
 import { buildCatalog, cityHasListings } from '../services/catalog';
 import { citySlug } from '../services/slug';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { localDestinationsMeta } from '../services/pageMeta';
 import { aiService } from '../services/aiService';
 import { dataService } from '../services/dataService';
 import { nearestTo } from '../services/geo';
@@ -135,9 +136,10 @@ export const Destinations: React.FC<DestinationsProps> = ({
   }, [initialCitySlug, cities]);
 
   const metaCity = standalone ? selectedCity : null;
+  const localMeta = localDestinationsMeta(metaCity, cities.length, lang); // MSJ-482: null in English
   useDocumentMeta(
-    metaCity ? pageTitle(`${metaCity.name} Travel Guide: Things to Do & Best Time`) : pageTitle(`Morocco Destinations: ${cities.length} Places to Visit`),
-    metaCity?.description ?? `Explore ${cities.length} destinations in Morocco by region: imperial cities, the Sahara, the Atlas Mountains, the Atlantic coast and the north.`,
+    localMeta?.title ?? (metaCity ? pageTitle(`${metaCity.name} Travel Guide: Things to Do & Best Time`) : pageTitle(`Morocco Destinations: ${cities.length} Places to Visit`)),
+    localMeta?.description ?? metaCity?.description ?? `Explore ${cities.length} destinations in Morocco by region: imperial cities, the Sahara, the Atlas Mountains, the Atlantic coast and the north.`,
     metaCity ? `/destinations/${citySlug(metaCity)}` : '/destinations',
     standalone,
   );

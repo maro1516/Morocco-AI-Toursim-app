@@ -3,7 +3,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase, unwrap, getAuthProviders } from './supabaseClient';
 import { TravellerProfile, User, UserRole } from '../types';
-import { loadMyPermissions } from './iam';
+import { loadMyPermissions, mySupportTeam } from './iam';
 import { track } from './telemetry';
 
 // Sign-ins that leave the site and come back (Google, email magic link) are counted when the session
@@ -36,7 +36,7 @@ type Listener = (user: User | null) => void;
 // Highest privilege first: decides the default view after sign-in.
 const ROLE_PRIORITY: UserRole[] = [
   'super_admin', 'admin', 'agency_manager', 'finance_manager', 'travel_manager', 'hotel_manager',
-  'trip_planner', 'artisan', 'editor', 'employee', 'viewer', 'user',
+  'chauffeur', 'trip_planner', 'artisan', 'editor', 'employee', 'viewer', 'user',
 ];
 
 let currentUser: User | null = null;
@@ -48,15 +48,16 @@ function emit() {
 }
 
 const PROFILE_COLUMNS =
-  'id,email,name,avatar_url,favorites,company_id,home_country,bio,travel_style,interests,preferred_language,budget_level,created_at';
+  'id,email,name,avatar_url,favorites,company_id,home_country,bio,travel_style,interests,preferred_language,budget_level,travel_party,trip_reason,created_at';
 
 async function loadUser(session: Session | null): Promise<User | null> {
   if (!session) return null;
   const uid = session.user.id;
-  const [profile, roles, permissions] = await Promise.all([
+  const [profile, roles, permissions, supportTeam] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', uid).maybeSingle(),
     supabase.from('user_roles').select('role').eq('user_id', uid),
     loadMyPermissions(),
+    mySupportTeam(uid), // MSJ-332: undefined when not an agent or before migration 033
   ]);
   const p = profile.data;
   const owned = ((roles.data ?? []) as { role: UserRole }[]).map((r) => r.role);
@@ -78,12 +79,15 @@ async function loadUser(session: Session | null): Promise<User | null> {
       interests: p?.interests ?? [],
       preferredLanguage: p?.preferred_language ?? 'en',
       budgetLevel: p?.budget_level ?? undefined,
+      travelParty: p?.travel_party ?? undefined,
+      tripReason: p?.trip_reason ?? undefined,
       memberSince: p?.created_at ?? undefined,
     },
     role: primary,
     roles: sorted.length ? sorted : ['user'],
     isSuperAdmin,
     permissions,
+    ...(supportTeam ? { supportTeam } : {}),
   };
 }
 
@@ -188,6 +192,8 @@ export async function updateProfile(patch: { name: string } & Omit<TravellerProf
       interests: patch.interests.slice(0, 10),
       preferred_language: patch.preferredLanguage,
       budget_level: patch.budgetLevel ?? null,
+      travel_party: patch.travelParty ?? null,
+      trip_reason: patch.tripReason ?? null,
     }).eq('id', user.id).select('id').single(),
     'Could not save your profile',
   );

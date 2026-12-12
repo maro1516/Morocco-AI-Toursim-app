@@ -58,6 +58,8 @@ jobs:
           /usr/lib/postgresql/16/bin/initdb --version
       - name: Replay migrations and run SQL tests
         run: |
+          # pipefail: a psql error (exit 3) must fail the step, not be hidden by tee.
+          set -o pipefail
           bash supabase/tests/run-local.sh supabase/tests/access_policy_msj366_test.sql supabase/tests/iam_msj291_test.sql supabase/tests/doc_editor_msj292_test.sql \
             supabase/tests/partners_msj259_test.sql supabase/tests/booking_msj260_test.sql supabase/tests/hidden_gems_msj248_test.sql \
             supabase/tests/vat_msj34_test.sql supabase/tests/rls_isolation_test.sql supabase/tests/approvals_msj218_test.sql \

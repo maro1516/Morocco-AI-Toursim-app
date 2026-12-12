@@ -103,8 +103,10 @@ create or replace function private.emit_event(_type text, _subject_type text, _s
                                               _traveller uuid default null, _data jsonb default '{}')
 returns void language plpgsql security definer set search_path = '' as $$
 declare
-  _actor uuid := (select auth.uid());
+  _actor uuid;
 begin
+  -- A guest request runs as anon: a token whose subject is empty must not stop the request it journals.
+  begin _actor := (select auth.uid()); exception when invalid_text_representation then _actor := null; end;
   -- A cascade (organisation or account deletion) can emit for a row that is already gone:
   -- keep the event, drop the dangling reference.
   if _org is not null and not exists (select 1 from public.organisations o where o.id = _org) then _org := null; end if;

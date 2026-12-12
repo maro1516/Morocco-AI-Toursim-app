@@ -53,6 +53,8 @@ if (!existsSync(DIST)) {
 }
 
 const files = walk(DIST).filter((f) => !f.endsWith('404.html') && !f.includes('/assets/'));
+// MSJ-484: dist/app-shell.html is the neutral noindex page for app-only addresses, not a page to audit.
+files.splice(0, files.length, ...files.filter((f) => !f.endsWith('app-shell.html')));
 const known = new Set(files.map(pathOf));
 const pages = [];
 for (const file of files) {

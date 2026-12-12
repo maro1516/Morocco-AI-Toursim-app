@@ -17,4 +17,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: deno test (ai function)
-        run: deno test --allow-env --no-prompt supabase/functions/ai/
+        # The repo's package.json is the web app's: Deno must not read it (it would expect node_modules).
+        env:
+          DENO_NO_PACKAGE_JSON: '1'
+        run: deno test --allow-env --no-prompt --no-config supabase/functions/ai/

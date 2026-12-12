@@ -46,6 +46,13 @@ jobs:
       # --include-seed runs supabase/seed/morocco_seed.sql (config.toml [db.seed]); the seed upserts, so reruns are safe.
       - if: steps.secrets.outputs.ok == 'true'
         run: supabase db push --include-all --include-seed --password "$SUPABASE_DB_PASSWORD"
+      # MSJ-502: preprod had no Edge Functions at all (ai, account, mcp, spend-report, crypto-pay), so AI answers,
+      # account deletion and reports failed there. Deploy every function in supabase/functions/ on each push,
+      # without JWT verification, as in production. Secrets (GEMINI_API_KEY...) are set by the owner in the
+      # Supabase dashboard (docs/runbooks/environments-sync.md); a function without its secret falls back or errors.
+      - if: steps.secrets.outputs.ok == 'true'
+        name: Edge Functions (preprod)
+        run: supabase functions deploy --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
 
   deploy:
     needs: database

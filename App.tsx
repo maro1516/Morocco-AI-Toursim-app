@@ -1,7 +1,7 @@
 import { parseExploreParams } from './services/experienceTaxonomy';
 import { TripContextBanner } from './components/TripContextBanner';
 
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCities } from './services/cityService';
 import { installErrorReporting, track } from './services/telemetry';
@@ -64,7 +64,7 @@ import { FoodExperiences } from './components/organisms/FoodExperiences';
 import { PHOTOS } from './data/photos';
 
 // Screens load on demand (route-level code splitting).
-import { parsePath, pathFor, canonicalPathFor } from './services/route';
+import { parsePath, pathFor, canonicalPathFor, isSpacePath } from './services/route';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { PAGE_SHARE_IMAGES } from './config/social';
@@ -135,11 +135,13 @@ const App: React.FC = () => {
   const [routeCity, setRouteCity] = useState<string | undefined>('city' in initial ? initial.city : undefined);
   const [routeGuide, setRouteGuide] = useState<string | undefined>('guide' in initial ? initial.guide : undefined);
 
+  // Role spaces have their own address (/admin, /partner, /driver, /business); the console's follows the account's role.
+  const roleRef = useRef<string | undefined>(undefined);
   const go = useCallback((tab: string, opts: { city?: string; guide?: string } = {}) => {
     setTab(tab as Tab);
     setRouteCity(opts.city);
     setRouteGuide(opts.guide);
-    const path = pathFor(tab, opts);
+    const path = pathFor(tab, { ...opts, role: roleRef.current });
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
     window.scrollTo(0, 0);
   }, []);
@@ -202,7 +204,8 @@ const App: React.FC = () => {
   }, []);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions } = useAuth();
+  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions, isLoading: authLoading } = useAuth();
+  roleRef.current = currentUser?.role;
   const cities = useCities();
   // One bookable activity from each of the first cities that has one (real catalogue data).
   const featuredExperiences = cities
@@ -232,6 +235,16 @@ const App: React.FC = () => {
   };
 
   const renderContent = () => {
+    // A role-space address opened signed out (a partner's bookmark, a link in a mail): ask to sign in, not "page not found".
+    if (!currentUser && activeTab !== 'notfound' && isSpacePath(window.location.pathname)) {
+      if (authLoading) return null;
+      return (
+        <div key="space-signin" className="max-w-md mx-auto my-24 px-6 text-center">
+          <h1 className="text-2xl font-serif font-bold text-slate-900">{t('auth.welcome')}</h1>
+          <button type="button" onClick={() => setIsAuthModalOpen(true)} className="btn-primary mt-6 min-h-[48px] px-8">{t('auth.signIn')}</button>
+        </div>
+      );
+    }
     // Company tools and prototypes are role-gated here as well as in the menu (MSJ-157).
     if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions, isSupportStaff(currentUser))) return <NotFound key="notfound" go={go} />;
     const screen = renderScreen();

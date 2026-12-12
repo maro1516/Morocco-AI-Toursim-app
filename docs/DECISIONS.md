@@ -181,3 +181,16 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   `config/features.ts` `crypto_payments` (envs `[]`). ADR-005 still holds for card payments.
 - **Needs (owner):** legal advice first; then a CoinGate business account (KYB) and its API token in Supabase secrets.
   Steps: docs/runbooks/crypto-payments.md.
+
+## ADR-019 One address per role space, then one subdomain per role — accepted 2026-12-12 (step 1)
+- **Context:** the owner wants each role to have its own short entry, e.g. admin.moroccoaitour.com. Until now only public
+  pages had a URL; the admin console, partner space, chauffeur console and business-travel screens all lived at "/", and
+  Arabic had no address.
+- **Decision:** step 1 (this change): paths per space, no language prefix, served the noindex app shell:
+  `/admin` (+ `/admin/leads|audit|plan|profiles|eco|carbon`), `/partner` (+ `/partner/manage` for the partner roles'
+  console), `/driver` (chauffeur console), `/business` (+ `/business/<tool>`, `/business/manage`). The console's address
+  follows the account's real role (`spacePathFor`). `/ar/` joins `/fr/` and `/es/`; its canonical stays English until the
+  Arabic home is pre-rendered (then add hreflang `ar`). `/partner/review` keeps its overlay over the home.
+- **Step 2 (owner's go, after the Vercel cut-over of ADR-015):** admin., partner., driver., business.moroccoaitour.com
+  (and *.pp.) mapped by host onto these paths; Supabase session and consent moved to a cookie on .moroccoaitour.com
+  (today the session is per origin, in localStorage); DNS records at Spaceship; Supabase Auth and Google redirect URLs.

@@ -7,7 +7,75 @@ export type Route =
   | { tab: 'destinations'; city?: string }
   | { tab: 'guide'; guide: string }
   | { tab: 'guides' }
+  | { tab: SpaceTab }
   | { tab: 'notfound' };
+
+/**
+ * One address per role space (step 1 of the role-subdomain plan): /admin, /partner, /driver, /business.
+ * Later each space gets its own subdomain (admin.moroccoaitour.com…) pointing at the same path.
+ * These screens are private: the hosts serve them the noindex app shell, and they never carry a language prefix.
+ */
+export type Space = 'admin' | 'partner' | 'driver' | 'business';
+/** Admin-only tools, each at /admin/<tab>. */
+const ADMIN_TOOLS = ['leads', 'audit', 'plan', 'profiles', 'eco', 'carbon'] as const;
+/** Business-travel screens, each at /business/<tab>; /business opens the first one. */
+const BUSINESS_TOOLS = ['spend', 'events', 'vat', 'cards', 'team', 'policy', 'wallet', 'flight'] as const;
+type SpaceTab = 'admin' | 'partner' | (typeof ADMIN_TOOLS)[number] | (typeof BUSINESS_TOOLS)[number];
+// Keep in step with iac/access/policy.json (partner_space, business): who belongs to which space.
+const PARTNER_SPACE_ROLES = ['artisan', 'hotel_manager', 'trip_planner', 'agency_manager'];
+const BUSINESS_SPACE_ROLES = ['employee', 'finance_manager', 'travel_manager'];
+
+/** The space a role works in, or undefined for travellers. */
+export function spaceForRole(role: string | undefined): Space | undefined {
+  if (!role) return undefined;
+  if (role === 'admin' || role === 'super_admin') return 'admin';
+  if (role === 'chauffeur') return 'driver';
+  if (PARTNER_SPACE_ROLES.includes(role)) return 'partner';
+  if (BUSINESS_SPACE_ROLES.includes(role)) return 'business';
+  return undefined;
+}
+
+/**
+ * The address of a role-space screen, or undefined for public screens. The management console (tab 'admin')
+ * is drawn for several roles, so its address follows the account's role: /admin, /driver, /partner/manage
+ * or /business/manage.
+ */
+export function spacePathFor(tab: string, role?: string): string | undefined {
+  if (tab === 'partner') return '/partner';
+  if ((ADMIN_TOOLS as readonly string[]).includes(tab)) return `/admin/${tab}`;
+  if ((BUSINESS_TOOLS as readonly string[]).includes(tab)) return `/business/${tab}`;
+  if (tab !== 'admin') return undefined;
+  const space = spaceForRole(role);
+  if (space === 'driver') return '/driver';
+  if (space === 'partner') return '/partner/manage';
+  if (space === 'business') return '/business/manage';
+  return '/admin';
+}
+
+/** True for an address inside a role space (no language prefix, never indexed). */
+export function isSpacePath(pathname: string): boolean {
+  const first = pathname.split('/')[1];
+  if (first === 'partner') return pathname.split('/')[2] !== 'review';
+  return first === 'admin' || first === 'driver' || first === 'business';
+}
+
+function parseSpace(parts: string[]): Route | undefined {
+  const [space, sub, extra] = parts;
+  if (extra !== undefined) return space === 'admin' || space === 'driver' || space === 'business' ? { tab: 'notfound' } : undefined;
+  if (space === 'admin') {
+    if (!sub) return { tab: 'admin' };
+    return (ADMIN_TOOLS as readonly string[]).includes(sub) ? { tab: sub as SpaceTab } : { tab: 'notfound' };
+  }
+  if (space === 'driver') return sub ? { tab: 'notfound' } : { tab: 'admin' };
+  if (space === 'business') {
+    if (!sub) return { tab: 'spend' };
+    if (sub === 'manage') return { tab: 'admin' };
+    return (BUSINESS_TOOLS as readonly string[]).includes(sub) ? { tab: sub as SpaceTab } : { tab: 'notfound' };
+  }
+  if (space === 'partner' && !sub) return { tab: 'partner' };
+  if (space === 'partner' && sub === 'manage') return { tab: 'admin' };
+  return undefined;
+}
 
 const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner', 'map', 'experiences'] as const;
 
@@ -16,8 +84,10 @@ const PLANNER_ALIASES = ['trip-planner', 'tour-builder'];
 
 export function parsePath(pathname: string): Route {
   const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
-  // MSJ-444: /fr/... and /es/... show the same screens, in that language (the language is read in services/i18n.ts).
-  if (parts[0] === 'fr' || parts[0] === 'es') parts.shift();
+  // MSJ-444: /fr/..., /es/... and /ar/... show the same screens, in that language (the language is read in services/i18n.ts).
+  if (parts[0] === 'fr' || parts[0] === 'es' || parts[0] === 'ar') parts.shift();
+  const space = parseSpace(parts);
+  if (space) return space;
   if (parts[0] === 'destinations' && parts.length <= 2) return { tab: 'destinations', city: parts[1] };
   if (parts[0] === 'guides' && parts.length <= 2) return parts[1] ? { tab: 'guide', guide: parts[1] } : { tab: 'guides' };
   if (parts.length === 0) return { tab: 'home' };
@@ -31,13 +101,16 @@ export function parsePath(pathname: string): Route {
   return simple && parts.length === 1 ? { tab: simple } : { tab: 'notfound' };
 }
 
-/** MSJ-444: '/fr' or '/es' when the visitor is on a localised page, so in-app links keep the language. */
-export function localePrefix(pathname: string): '' | '/fr' | '/es' {
+/** MSJ-444: '/fr', '/es' or '/ar' when the visitor is on a localised page, so in-app links keep the language. */
+export function localePrefix(pathname: string): '' | '/fr' | '/es' | '/ar' {
   const first = pathname.split('/')[1];
-  return first === 'fr' || first === 'es' ? `/${first}` : '';
+  return first === 'fr' || first === 'es' || first === 'ar' ? `/${first}` : '';
 }
 
-export function pathFor(tab: string, opts: { city?: string; guide?: string } = {}): string {
+/** `role` is the account's real role; it picks the address of the management console (see spacePathFor). */
+export function pathFor(tab: string, opts: { city?: string; guide?: string; role?: string } = {}): string {
+  const space = spacePathFor(tab, opts.role);
+  if (space) return space;
   const prefix = typeof window !== 'undefined' ? localePrefix(window.location.pathname) : '';
   if (tab === 'destinations') return prefix + (opts.city ? `/destinations/${opts.city}` : '/destinations');
   if (tab === 'guide' && opts.guide) return `${prefix}/guides/${opts.guide}`;
@@ -51,7 +124,8 @@ export function pathFor(tab: string, opts: { city?: string; guide?: string } = {
  * pre-rendered (MSJ-206), so its canonical is the English URL. Keep in step with LOCAL_PAGES in scripts/prerender.mjs.
  */
 export function canonicalPathFor(tab: string): string {
-  if (tab === 'home') return pathFor('home');
+  // The Arabic home is not pre-rendered yet, so /ar/ points to the English home like any other /ar/... screen.
+  if (tab === 'home') return pathFor('home').replace(/^\/ar\/$/, '/');
   const path = pathFor(tab);
-  return path.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
+  return path.replace(/^\/(fr|es|ar)(?=\/|$)/, '') || '/';
 }

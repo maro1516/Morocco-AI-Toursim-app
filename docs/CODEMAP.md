@@ -157,7 +157,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/brand.ts` | BRAND, pageTitle(), HOME_TITLE | 9 |
 | `services/geo.ts` | Straight-line km and nearest places | 22 |
 | `services/route.ts` | Paths <-> tabs (pushState/popstate); MSJ-444: a leading /fr or /es is removed before matching; /planner?dest handled by the planner; MSJ-413/415: /experiences, /trip-planner and /tour-builder → planner; MSJ-411: /my-bookings → home (drawer); SEO-06: canonicalPathFor drops /fr or /es except on the home; ADR-019: /ar prefix (canonical always English), role-space addresses /admin(/leads|audit|plan|profiles|eco|carbon), /partner(/manage), /driver, /business(/<tool>|/manage) with no language prefix; spaceForRole, spacePathFor, isSpacePath | 150 |
-| `services/bookingRequest.ts` | MSJ-419/411: request form, validation, copy EN/FR/AR; `sendBookingRequest` → RPC `submit_booking_request` (ref + private token), e-mail fallback only if the function is not deployed; kind `chauffeur` ("Request this driver") | 285 |
+| `services/bookingRequest.ts` | MSJ-419/411: request form, validation, copy EN/FR/AR; `sendBookingRequest` → RPC `submit_booking_request` (ref + private token), e-mail fallback only if the function is not deployed; kind `chauffeur` ("Request this driver"); MSJ-110 `requestConfirmationEmail` → Edge Function booking-email (never blocks the request) | 285 |
 | `services/bookingLifecycle.ts` | MSJ-412: host answer (`host_respond_booking`, admin console, host link), traveller actions, Trip Pass (.ics, OSM pin, WhatsApp), cross-sells, post-trip rating; copy EN/FR/AR | 200 |
 | `components/HostReviewPage.tsx` | MSJ-421: /partner/review overlay (host link or admin list); MSJ-108: crypto payment link form under the admin list (off) | 165 |
 | `services/cryptoPayments.ts` | MSJ-108: crypto payments (off): `payments_by_tokens` RPC, admin `crypto-pay` call, form checks, copy EN/FR/AR | 107 |
@@ -348,6 +348,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/tests/mfa_msj226_test.sql` | 18 checks | 73 |
 | `supabase/tests/mcp_msj227_test.sql` | 11 checks | 66 |
 | `supabase/functions/spend-report/` | MSJ-222 scheduled CSV reports (cron secret, Resend); pure report.ts tested by test/spendReport.test.ts | - |
+| `supabase/functions/booking-email/` | MSJ-110 booking e-mails (browser call with ref+token, 10-min cron for status changes and founder alerts; Resend; booking_email_log); pure emails.ts tested by test/bookingEmailsMsj110.test.ts | - |
+| `supabase/functions/weekly-report/` | MSJ-121 Monday metrics e-mail from weekly_metrics (cron secret, Resend); pure report.ts tested by test/weeklyReportMsj121.test.ts | - |
 | `supabase/functions/ai/receipt.ts` | MSJ-224 receipt schema/prompt, normalizeReceipt, paid-tier gate (GEMINI_PAID_TIER) | 69 |
 | `supabase/functions/mcp/` | MSJ-227 read-only MCP server (caller token only); protocol in server.ts tested by test/mcpServer.test.ts | - |
 | `supabase/functions/crypto-pay/` | MSJ-108 CoinGate hosted checkout (off unless CRYPTO_PAYMENTS_ENABLED): admin create + webhook (token + API read-back); pure coingate.ts tested by test/cryptoPay.test.ts | - |
@@ -356,7 +358,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/preview/business.html` | Dev-only preview of the company tools with sample data (screenshots, audits); not built | 3 |
 | `docs/ux/2026-12-05-company-tools-norman-audit.md` | Norman audit of the company tools, 8.5/10 (corporate area was ~6/10) | 85 |
 | `docs/security/processing-register.md` | Draft register of processing for the CNDP filing (MSJ-185): P1-P7 from MSJ-217 | 26 |
-| `docs/runbooks/mileage-routing.md · spend-reports.md · receipt-ai.md · mfa-recovery.md · mcp-connector.md` | Owner set-up and recovery for MSJ-221/222/224/226/227 | - |
+| `docs/runbooks/mileage-routing.md · spend-reports.md · receipt-ai.md · mfa-recovery.md · mcp-connector.md · booking-emails.md · weekly-report.md` | Owner set-up and recovery for MSJ-221/222/224/226/227/110/121 | - |
 | `scripts/dead-buttons.mjs` | MSJ-386: lists every `<button>` in components/ and App.tsx with no onClick/submit/spread/disabled; `npm run lint:buttons`; also `cursor-pointer` elements without onClick (findDeadCards); run in CI by `test/deadButtons.test.ts` | 75 |
 | `scripts/click-every-button.mjs` | MSJ-386 (b): Playwright clicks every visible button on /, /destinations, a city, /planner; fails if nothing changes (URL, dialog, popup, DOM); CI step after e2e; `npm run e2e:buttons` | 95 |
 | `services/i18nFlow.ts` | Epics MSJ-409..412 strings (EN/FR/AR): header, handoff, planner tabs, catalogue, trip draft, requests, bookings, host console, trip pass; `useFlowI18n`; tests `test/flowEpic409.test.tsx` | 892 |

@@ -2,6 +2,7 @@ import { addTripCity, buildExploreUrl, readTripDraft, setTripStartDate, dayToDat
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { aiKey, useI18n, type Key } from '../services/i18n';
+import { pt, type PlannerKey } from '../services/plannerText';
 import { useFlowI18n } from '../services/i18nFlow';
 import { seasonOf } from '../services/mapItems';
 import { buildCatalog, cityHasListings } from '../services/catalog';
@@ -33,6 +34,7 @@ import { MapContainer } from 'react-leaflet';
 import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from './map/MapKit';
 import { DrawnRoute, StopPins, stopsFrom } from './map/RouteAnimation';
 import { QuickStart } from './QuickStart';
+import { StageCity, StagePlaces, cityForStage } from './molecules/StagePlaces';
 import { DarijaCard } from './DarijaCard';
 import { PassportStamps } from './PassportStamps';
 import { drawPostcard, sharePostcard } from '../services/postcard';
@@ -77,6 +79,8 @@ const STYLE_INTEREST: Record<string, string> = {
 
 export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap, onNavigateToSpend, onShowNotification, onPlanCities }) => {
   const { t, lang } = useI18n();
+  // MSJ-486: the plan's card labels, in the reader's language.
+  const ptx = (key: PlannerKey, vars?: Record<string, string | number>) => pt(key, vars, lang);
   const { ft } = useFlowI18n();
   const [duration, setDuration] = useState(7);
   const [startDate, setStartDate] = useState<string>(() => readTripDraft().startDate ?? '');
@@ -717,8 +721,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                   <p className="text-xs text-slate-500">{t('planner.budgetHint')}</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {fx.live
-                      ? <>Exchange rates: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-deep">Rates By Exchange Rate API</a>{fx.updated ? `, updated ${new Date(fx.updated).toLocaleDateString()}` : ''}</>
-                      : 'Exchange rates: approximate (live rates unavailable)'}
+                      ? <>{ptx('fx.live')} <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-deep">Rates By Exchange Rate API</a>{fx.updated ? ptx('fx.updated', { date: new Date(fx.updated).toLocaleDateString(lang) }) : ''}</>
+                      : ptx('fx.approx')}
                   </p>
                   <button type="button" onClick={() => setSplitOpen(true)} className="mt-1 inline-flex items-center min-h-[44px] text-xs font-bold text-gold-deep underline hover:no-underline">{t('planner.splitCosts')}</button>
                   <SplitCostsDialog open={splitOpen} onClose={() => setSplitOpen(false)} currency={currency} />
@@ -743,10 +747,10 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
-                { key: 'accommodation', label: 'Stay', icon: Bed, color: 'text-blue-500', bg: 'bg-blue-50' },
-                { key: 'food', label: 'Food', icon: Utensils, color: 'text-orange-500', bg: 'bg-orange-50' },
-                { key: 'activities', label: 'Activities', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-50' },
-                { key: 'transport', label: 'Transport', icon: Car, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+                { key: 'accommodation', label: ptx('budget.stay'), icon: Bed, color: 'text-blue-500', bg: 'bg-blue-50' },
+                { key: 'food', label: ptx('budget.food'), icon: Utensils, color: 'text-orange-500', bg: 'bg-orange-50' },
+                { key: 'activities', label: ptx('budget.activities'), icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-50' },
+                { key: 'transport', label: ptx('budget.transport'), icon: Car, color: 'text-emerald-500', bg: 'bg-emerald-50' },
               ].map((item) => (
                 <div key={item.key} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
                   <div className="flex items-center gap-2 mb-3">
@@ -876,6 +880,8 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                   {filteredItinerary.map((item: ItineraryItem) => {
                     const weather = getCityWeather(item.location);
                     const seasonWeather = weather ? weather[season] : null;
+                    // MSJ-384: the stage's city opens its page and offers its stays and restaurants.
+                    const stageCity = cityForStage(item.location, cities);
 
                     return (
                       <div key={item.day} className="flex gap-6">
@@ -888,7 +894,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                         <div className="pb-4 flex-1">
                           <div className="flex justify-between items-start mb-3">
                             <div className="flex items-center gap-3">
-                              <h4 className="text-lg font-bold text-slate-900">{item.location}</h4>
+                              <h4 className="text-lg font-bold text-slate-900">{stageCity ? <StageCity city={stageCity} label={item.location} /> : item.location}</h4>
                               <button 
                                 onClick={() => handleResearchLocation(item.location)}
                                 className="p-1.5 bg-slate-50 text-slate-400 hover:text-gold hover:bg-gold/10 rounded-lg transition-all"
@@ -927,7 +933,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                             {item.commuteTime && (
                               <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
                                 <Clock className="w-3.5 h-3.5 text-blue-500" />
-                                <span className="font-medium">Commute: {item.commuteTime}</span>
+                                <span className="font-medium">{ptx('card.commute', { time: item.commuteTime })}</span>
                               </div>
                             )}
                           </div>
@@ -940,13 +946,14 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               </li>
                             ))}
                           </ul>
+                          <StagePlaces city={stageCity} className="-mt-3 mb-6" />
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                             {item.hotel && (
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Hotel className="w-4 h-4 text-marrakech" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Stay</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">{ptx('card.stay')}</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.hotel.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.hotel.description}</p>
@@ -957,7 +964,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Landmark className="w-4 h-4 text-blue-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Visit</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">{ptx('card.visit')}</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.monument.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.monument.description}</p>
@@ -967,7 +974,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Coffee className="w-4 h-4 text-orange-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Evening</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">{ptx('card.evening')}</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.bar.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.bar.description}</p>
@@ -977,7 +984,7 @@ export const ItineraryGenerator: React.FC<ItineraryGeneratorProps> = ({ roadmap,
                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                 <div className="flex items-center gap-2 mb-2">
                                   <CalendarIcon className="w-4 h-4 text-emerald-500" />
-                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">Event</span>
+                                  <span className="text-xs font-bold uppercase tracking-widest text-slate-600">{ptx('card.event')}</span>
                                 </div>
                                 <h5 className="font-bold text-slate-900 text-sm">{item.event.name}</h5>
                                 <p className="text-[10px] text-slate-500 mt-1">{item.event.description}</p>

@@ -35,13 +35,21 @@ export function loadCities(): Promise<void> {
       console.warn('Using bundled destinations:', c.error?.message ?? p.error?.message ?? 'no rows');
       return;
     }
+    // One pass, no array copy per place (the old spread made grouping quadratic).
     const byCity = new Map<string, Place[]>();
     for (const row of p.data ?? []) {
-      byCity.set(row.city_id, [...(byCity.get(row.city_id) ?? []), toPlace(row)]);
+      const list = byCity.get(row.city_id);
+      if (list) list.push(toPlace(row));
+      else byCity.set(row.city_id, [toPlace(row)]);
     }
     cities = c.data.map((row) => toCity(row, byCity.get(row.id) ?? []));
     listeners.forEach((l) => l());
-  })();
+  })().catch((err) => {
+    // Offline or network error: keep the bundled copy and let the next screen try again,
+    // instead of keeping a failed request forever (and an unhandled rejection per screen).
+    console.warn('Using bundled destinations:', err instanceof Error ? err.message : err);
+    loading = null;
+  });
   return loading;
 }
 
@@ -63,11 +71,22 @@ export const getCities = () => cities;
 /** Lower-case and strip accents so "Fes", "Fès" and "FÈS" match. */
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 
+// findCity runs for every city mention (guide, AI answers, planner): normalise the names once
+// per city list instead of twice per city on every call.
+let index: { list: City[]; names: string[] } | null = null;
+const normalisedNames = () => {
+  if (index?.list !== cities) index = { list: cities, names: cities.map((c) => norm(c.name)) };
+  return index.names;
+};
+
 export const findCity = (nameOrId: string): City | undefined => {
   const key = norm(nameOrId);
   if (!key) return undefined;
-  return cities.find((c) => c.id === nameOrId || norm(c.name) === key)
-    ?? cities.find((c) => key.includes(norm(c.name)) || norm(c.name).startsWith(key));
+  const names = normalisedNames();
+  const exact = cities.findIndex((c, i) => c.id === nameOrId || names[i] === key);
+  if (exact >= 0) return cities[exact];
+  const loose = names.findIndex((n) => key.includes(n) || n.startsWith(key));
+  return loose >= 0 ? cities[loose] : undefined;
 };
 
 export function useCities(): City[] {

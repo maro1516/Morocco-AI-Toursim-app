@@ -38,6 +38,8 @@ export interface City {
   tags?: string[];
   climate?: Climate;
   places?: Place[];
+  /** MSJ-378: riads, treks, events and food on this city (bundled only; read them through data/morocco.ts). */
+  experiences?: CityExperience[];
 }
 
 export interface Product {
@@ -254,3 +256,10 @@ export interface FoodExperience {
   menuHighlights: string[];
   type: 'Tour' | 'Class' | 'Dining';
 }
+
+/** MSJ-378: how data/morocco.json stores the four lists on a city; the city comes from the parent. */
+export type CityExperience =
+  | ({ kind: 'riad' } & Omit<Riad, 'city'>)
+  | ({ kind: 'trek' } & SaharaTrek)
+  | ({ kind: 'event' } & Omit<CulturalEvent, 'city'>)
+  | ({ kind: 'food' } & Omit<FoodExperience, 'city'>);

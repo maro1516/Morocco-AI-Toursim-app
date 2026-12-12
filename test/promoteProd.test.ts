@@ -1,7 +1,7 @@
-// ADR-017: which PRs merged into preprod still have to reach production (scripts/promote-prod.mjs).
+// ADR-016: which PRs merged into preprod still have to reach production (scripts/promote-prod.mjs).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { classifyPulls } from '../scripts/promote-prod.mjs';
+import { classifyPulls, linesOnMaster } from '../scripts/promote-prod.mjs';
 
 const pr = (number: number, headRef: string, headSha: string, mergedAt = '2026-12-10T10:00:00Z') => ({
   number, title: `MSJ-${number}: feature`, headRef, headSha, mergedAt,
@@ -35,6 +35,12 @@ describe('classifyPulls', () => {
     expect(r.pending.map((p) => [p.number, p.openPr])).toEqual([[5, 20], [6, null]]);
   });
 
+  it('counts a cherry-picked PR as in production when its change is in master (2026-12-11: 31 listed, 2 real)', () => {
+    const r = classifyPulls([pr(12, 'feat/MSJ-12-l', 'lll'), pr(13, 'feat/MSJ-13-m', 'mmm')], [], () => false, (p) => p.number === 12);
+    expect(r.inProd.map((p) => [p.number, p.why])).toEqual([[12, 'change already in master files']]);
+    expect(r.pending.map((p) => p.number)).toEqual([13]);
+  });
+
   it('skips sync PRs from master, main and release branches', () => {
     const r = classifyPulls([pr(7, 'master', 'x'), pr(8, 'main', 'y'), pr(9, 'release/v1.0.1', 'z')], [], () => false);
     expect(r.skipped).toHaveLength(3);
@@ -42,7 +48,27 @@ describe('classifyPulls', () => {
   });
 });
 
-describe('workflows (ADR-017)', () => {
+describe('linesOnMaster', () => {
+  const files: Record<string, Record<string, string>> = {
+    'origin/preprod': { 'a.ts': 'one\ntwo\nthree', 'b.md': 'kept\nnew line', 'docs/content-gaps.md': 'Generated on 12-11' },
+    'origin/master': { 'a.ts': 'one\n  two\nthree', 'b.md': 'kept', 'docs/content-gaps.md': 'Generated on 12-08' },
+  };
+  const read = (ref: string, file: string) => files[ref][file] ?? null;
+
+  it('is true when every added line still in preprod is in master', () => {
+    expect(linesOnMaster(new Map([['a.ts', ['two', 'three']]]), read)).toBe(true);
+  });
+
+  it('is false when an added line is in preprod but not in master', () => {
+    expect(linesOnMaster(new Map([['b.md', ['new line']]]), read)).toBe(false);
+  });
+
+  it('ignores lines a later PR removed and generated files', () => {
+    expect(linesOnMaster(new Map([['a.ts', ['gone later']], ['docs/content-gaps.md', ['Generated on 12-11']]]), read)).toBe(true);
+  });
+});
+
+describe('workflows (ADR-016)', () => {
   it('promotes one feature at a time, never preprod -> master', () => {
     const s = readFileSync('scripts/promote-prod.mjs', 'utf8');
     expect(s).toMatch(/base: 'master'/);

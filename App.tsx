@@ -63,7 +63,7 @@ import { FoodExperiences } from './components/organisms/FoodExperiences';
 import { PHOTOS } from './data/photos';
 
 // Screens load on demand (route-level code splitting).
-import { parsePath, pathFor } from './services/route';
+import { parsePath, pathFor, canonicalPathFor } from './services/route';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import guideData from './data/guides.json';
@@ -164,7 +164,7 @@ const App: React.FC = () => {
   }, []);
 
   const meta = TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
-  useDocumentMeta(meta.title, meta.description, pathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab));
+  useDocumentMeta(meta.title, meta.description, canonicalPathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab));
 
   useEffect(installErrorReporting, []);
   useEffect(() => {

@@ -3,6 +3,7 @@
 // so chat, itineraries and maps always return something accurate.
 import { City, Expense, ItineraryItem, ItineraryResponse, Place } from '../types';
 import { findCity, getCities } from './cityService';
+import { cityNameVariants } from './cityNames';
 import { getDistance, optimizeRoute } from './routeUtils';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -72,7 +73,7 @@ export function guideSearch(query: string): City[] {
   const q = norm(query.trim());
   if (!q) return [];
   return getCities().filter((c) =>
-    [c.name, c.description ?? '', c.region ?? '', c.category ?? '', ...(c.tags ?? []), ...c.highlights]
+    [...cityNameVariants(c.name), c.description ?? '', c.region ?? '', c.category ?? '', ...(c.tags ?? []), ...c.highlights]
       .some((field) => norm(field).includes(q)),
   );
 }

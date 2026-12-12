@@ -109,7 +109,7 @@ describe('MSJ-357 ExplorerShare', () => {
       await screen.findByRole('img');
       const arg = draw.mock.calls.at(-1)![0];
       expect(arg.rtl).toBe(lang === 'ar');
-      expect(arg.stampsLine).toBe(lang === 'ar' ? '2 من 3 أختام' : '2 tampons sur 3');
+      expect(arg.stampsLine).toBe(lang === 'ar' ? '2 من 3 أختام' : '2 sur 3 tampons');
       expect(await axeViolations(container)).toEqual([]);
       unmount();
     }

@@ -37,6 +37,7 @@ import { MapContainer, Marker, Popup, Polyline } from 'react-leaflet';
 import { BaseTiles, FitToPoints, MOROCCO_CENTER, MOROCCO_ZOOM } from '../map/MapKit';
 import L from 'leaflet';
 import { useCities } from '../../services/cityService';
+import { useContentText } from '../../services/contentI18n';
 import { City, ReservationItem } from '../../types';
 
 
@@ -51,6 +52,7 @@ interface RoadmapVisualProps {
 export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservations, onOpenCity }) => {
   const { t } = useI18n();
   const cities = useCities();
+  const ct = useContentText(); // MSJ-485
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [view, setView] = useState<'split' | 'map' | 'calendar'>('split');
@@ -255,14 +257,14 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
                           </div>
                         </div>
                         <h4 className="font-bold text-slate-900 mb-1">{city.name}</h4>
-                        <p className="text-xs text-slate-500 line-clamp-2 mb-3">{city.description}</p>
+                        <p className="text-xs text-slate-500 line-clamp-2 mb-3">{ct(city.description)}</p>
                         
                         <div className="space-y-2">
                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('roadmap.highlights')}</p>
                           <div className="flex flex-wrap gap-1">
                             {city.highlights.slice(0, 2).map(h => (
                               <span key={h} className="px-2 py-1 bg-slate-50 rounded-lg text-[10px] text-slate-600 border border-slate-100">
-                                {h}
+                                {ct(h)}
                               </span>
                             ))}
                           </div>
@@ -371,7 +373,7 @@ export const RoadmapVisual: React.FC<RoadmapVisualProps> = ({ roadmap, reservati
               </div>
               <div className="p-6">
                 <h4 className="font-bold text-slate-900 mb-1">{city.name}</h4>
-                <p className="text-xs text-slate-500 line-clamp-2 mb-4">{city.description}</p>
+                <p className="text-xs text-slate-500 line-clamp-2 mb-4">{ct(city.description)}</p>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1 text-gold">
                     <MapPin className="w-3 h-3" />

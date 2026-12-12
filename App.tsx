@@ -65,7 +65,7 @@ import { PHOTOS } from './data/photos';
 
 // Screens load on demand (route-level code splitting).
 import { parsePath, pathFor, canonicalPathFor, isSpacePath, currentAppPath } from './services/route';
-import { toBrowserUrl } from './services/spaceHost';
+import { toBrowserUrl, hostSpace } from './services/spaceHost';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { PAGE_SHARE_IMAGES } from './config/social';
@@ -170,6 +170,15 @@ const App: React.FC = () => {
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // ADR-019 step 2: a role subdomain is never indexed, whichever host serves it (Vercel also sends X-Robots-Tag;
+  // Firebase cannot vary headers by host, so the page says it too).
+  useEffect(() => {
+    if (!hostSpace(window.location.hostname)) return;
+    let robots = document.querySelector('meta[name="robots"]');
+    if (!robots) { robots = document.createElement('meta'); robots.setAttribute('name', 'robots'); document.head.appendChild(robots); }
+    robots.setAttribute('content', 'noindex, nofollow');
   }, []);
 
   // MSJ-482: French, Spanish and Arabic pages keep a title in their language (English: TAB_META).

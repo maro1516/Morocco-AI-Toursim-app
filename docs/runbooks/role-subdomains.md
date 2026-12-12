@@ -25,6 +25,11 @@ Google Cloud needs no change: Google returns to Supabase, which then returns to 
 - `curl -sI https://admin.pp.moroccoaitour.com/` shows `X-Robots-Tag: noindex, nofollow`.
 - On a subdomain, the logo goes to the site; the console of another role goes to that role's subdomain.
 
+## If the site stays on Firebase instead of Vercel
+The code works on either host: the app maps the host onto the space. On Firebase, add the four names as custom domains
+of the same Hosting site (Firebase shows the records to set at Spaceship). Firebase cannot send headers per host, so
+the subdomains are kept out of search engines by the page's own robots meta and their canonical points to the site.
+
 ## Rollback
 Remove the CNAME records (or the domains in Vercel). The step-1 paths (/admin, /partner, /driver, /business) keep working.
 The session cookies are harmless on the apex alone.

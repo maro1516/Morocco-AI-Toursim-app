@@ -5,13 +5,13 @@ import React from 'react';
 import { setLang } from '../services/i18n';
 import { Destinations } from '../components/Destinations';
 import { ExperienceDetail } from '../components/molecules/ExperienceDetail';
-import { SAHARA_TREKS } from '../constants';
+import { treks } from '../data/morocco';
 
 vi.mock('../components/organisms/ExploreMap', () => ({ default: () => <div>map</div> }));
 
 afterEach(() => { cleanup(); act(() => setLang('en')); });
 
-const trek = SAHARA_TREKS[0];
+const trek = treks()[0];
 const detail = {
   title: trek.title, subtitle: trek.duration, image: trek.image, description: trek.description,
   tags: trek.highlights, itinerary: trek.itinerary,

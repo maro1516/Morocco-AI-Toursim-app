@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import cities from '../data/morocco.json';
 import fr from '../data/i18n/content.fr.json';
 import es from '../data/i18n/content.es.json';
-import { RIADS, SAHARA_TREKS, CULTURAL_EVENTS, FOOD_EXPERIENCES } from '../constants';
+import { riads, treks, events, foodExperiences } from '../data/morocco';
 import { contentText, loadContentText } from '../services/contentI18n';
 
 // Names that read the same in every language (no entry needed). A name that stays the same in one language only
@@ -18,13 +18,13 @@ for (const c of cities as { description: string; highlights: string[]; places?: 
   texts.push(c.description, ...c.highlights);
   for (const p of c.places ?? []) texts.push(p.name, p.description);
 }
-for (const r of RIADS) texts.push(r.description, ...r.amenities);
-for (const t of SAHARA_TREKS) {
+for (const r of riads()) texts.push(r.description, ...r.amenities);
+for (const t of treks()) {
   texts.push(t.title, t.description, t.duration, t.difficulty, ...t.highlights);
   for (const d of t.itinerary) texts.push(d.title, d.description);
 }
-for (const e of CULTURAL_EVENTS) texts.push(e.name, e.description);
-for (const f of FOOD_EXPERIENCES) texts.push(f.title, f.description, f.duration, ...f.menuHighlights);
+for (const e of events()) texts.push(e.name, e.description);
+for (const f of foodExperiences()) texts.push(f.title, f.description, f.duration, ...f.menuHighlights);
 
 describe('MSJ-485 content translations', () => {
   it.each([['fr', fr], ['es', es]] as const)('%s covers every bundled text', (_lang, dict) => {

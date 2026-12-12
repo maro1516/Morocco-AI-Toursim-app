@@ -239,8 +239,8 @@ await journey('13 decide fast: home → ready-made trip → itinerary with route
   await page.getByRole('button', { name: /7 days: the imperial cities/ }).click(); // tap 1
   await page.waitForURL((u) => u.pathname === '/planner' && u.searchParams.get('trip') === 'imperial-7', { timeout: 10_000 });
   await expectVisible(page.getByRole('button', { name: 'Share Plan' }), 'itinerary built without a second tap', 40_000);
-  // MSJ-384: the stage city is a link whose name adds ", city guide" for screen readers.
-  for (const city of ['Rabat', 'Meknès', 'Fès']) await expectVisible(page.getByRole('heading', { name: new RegExp(`^${city}(, city guide)?$`) }).first(), `itinerary visits ${city}`);
+  // MSJ-384: the stage city is a link whose name adds ", city guide" for screen readers (flex items may add a space).
+  for (const city of ['Rabat', 'Meknès', 'Fès']) await expectVisible(page.getByRole('heading', { name: new RegExp(`^${city}\\s*(,\\s*city guide)?$`) }).first(), `itinerary visits ${city}`);
   await expectVisible(page.locator('.day-pin').first(), 'numbered stop pins on the map');
   if (await page.locator('.leaflet-overlay-pane path').count() < 1) throw new Error('route line missing');
   const secs = (Date.now() - t0) / 1000;

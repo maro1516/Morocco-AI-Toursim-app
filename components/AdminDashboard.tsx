@@ -23,12 +23,17 @@ import { featureAllowed, featureOn } from '../config/features';
 import { LeadsInbox } from './LeadsInbox';
 import { AdminSupportAgents } from './AdminSupportAgents';
 import { useSupportI18n } from '../services/i18nSupport';
+import { AdminChauffeurs } from './AdminChauffeurs';
+import { ChauffeurConsole } from './ChauffeurConsole';
+import { useChauffeurI18n } from '../services/i18nChauffeur';
 import { can } from '../services/iam';
 
-type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'leads' | 'agents';
+type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'leads' | 'agents' | 'chauffeur' | 'chauffeurs';
 
 const ROLE_TAB_ACCESS: Record<string, AdminTab[]> = {
-  admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images'],
+  admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images', 'chauffeurs'],
+  // Car rental with a chauffeur: the driver manages only their own profile, offers and requests (RLS).
+  chauffeur: ['chauffeur'],
   artisan: ['bookings', 'images'],
   hotel_manager: ['bookings', 'images'],
   trip_planner: ['overview', 'images'],
@@ -58,6 +63,7 @@ export const AdminDashboard: React.FC<{
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [applications, setApplications] = useState<StallApplication[]>([]);
   const isAdmin = currentUser?.role === 'admin';
+  const { ct } = useChauffeurI18n();
 
   const load = async () => {
     const tasks: Promise<unknown>[] = [dataService.getBookings().then(setBookings)];
@@ -162,7 +168,7 @@ export const AdminDashboard: React.FC<{
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {tab === 'iam' ? 'IAM & environments' : tab === 'leads' ? st('tab.leads') : tab === 'agents' ? st('tab.agents') : tab}
+            {tab === 'iam' ? 'IAM & environments' : tab === 'leads' ? st('tab.leads') : tab === 'agents' ? st('tab.agents') : tab === 'chauffeur' ? ct('tab.chauffeur') : tab === 'chauffeurs' ? ct('tab.chauffeurs') : tab}
           </button>
         ))}
       </div>
@@ -468,6 +474,18 @@ export const AdminDashboard: React.FC<{
         {activeTab === 'agents' && (
           <motion.div key="agents" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
             <AdminSupportAgents />
+          </motion.div>
+        )}
+
+        {activeTab === 'chauffeur' && (
+          <motion.div key="chauffeur" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <ChauffeurConsole user={currentUser} onNotify={onShowNotification} />
+          </motion.div>
+        )}
+
+        {activeTab === 'chauffeurs' && isAdmin && (
+          <motion.div key="chauffeurs" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <AdminChauffeurs onNotify={onShowNotification} />
           </motion.div>
         )}
 

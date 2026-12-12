@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { commonsDirect, thingsToSee } from './content.mjs';
 import { listCommonsFiles } from './photo-files.mjs';
+import { APP_SHELL_FILE, appShellHtml } from './app-shell.mjs';
 
 const SITE = 'https://moroccoaitour.com';
 // MSJ-246: one sensory line per destination (data/senses.json).
@@ -87,6 +88,8 @@ const preloadHeroFont = (html) => {
   const font = fs.readdirSync(path.join(DIST, 'assets')).find((f) => /^playfair-display-latin-wght-normal-.*\.woff2$/.test(f));
   return !font || html.includes(`rel="preload" as="font"`) ? html : html.replace('<!--seo:head-->', `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${font}">\n    <!--seo:head-->`);
 };
+// MSJ-484: the Vite template as built (app module script, no boot delay), kept for dist/app-shell.html.
+const viteTemplate = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const template = preloadHeroFont(deferAppJs(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')));
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -598,6 +601,9 @@ out.push(page({
   body: `<h1>Page not found</h1><p>This link is broken or the page has moved. Here are the best places to continue:</p>
 <ul><li><a href="/destinations">All 40 destinations</a></li><li><a href="/guides">Travel guides</a></li><li><a href="/">Plan my trip</a></li></ul>`,
 }));
+
+// MSJ-484: neutral page for app-only addresses (firebase.json rewrites); not a page, so not in pages.json.
+fs.writeFileSync(path.join(DIST, APP_SHELL_FILE), appShellHtml(viteTemplate, BRAND));
 
 // Page list for scripts/build-sitemap.mjs (runs next in `npm run build`).
 // MSJ-181: the installed-app description follows the same AI flag.

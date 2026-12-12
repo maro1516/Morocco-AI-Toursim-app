@@ -82,6 +82,20 @@ describe('shared sign-in storage', () => {
 });
 
 describe('hosting', () => {
+  it('serves the app shell on Firebase for every screen address a role subdomain uses', () => {
+    // Firebase Hosting cannot rewrite by host, so admin.…/leads arrives as /leads: each such path loads the app shell.
+    const firebase = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+    const rewrites = firebase.hosting.rewrites as { source: string; destination: string }[];
+    const paths = ['leads', 'audit', 'plan', 'profiles', 'eco', 'carbon', 'manage',
+      'spend', 'events', 'vat', 'cards', 'team', 'policy', 'wallet', 'flight'];
+    for (const p of paths) expect(rewrites.find((r) => r.source === `/${p}`)?.destination, p).toBe('/app-shell.html');
+    // Each of them is a real screen in at least one space.
+    for (const p of paths) {
+      const ok = (['admin', 'partner', 'business'] as const).some((s) => parsePath(toAppPath(`/${p}`, `${s}.moroccoaitour.com`)).tab !== 'notfound');
+      expect(ok, p).toBe(true);
+    }
+  });
+
   it('serves the app shell on every role subdomain on Vercel', () => {
     const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
     const rule = vercel.rewrites[0];

@@ -204,3 +204,6 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   the localStorage they replace. The subdomains do not need the apex cut-over: each one is a new CNAME to Vercel.
   Outside the code (owner): DNS records at Spaceship, Supabase Auth redirect URLs for the new hosts (prod and preprod
   projects). Runbook: docs/runbooks/role-subdomains.md.
+  Hosting (owner's choice 2026-12-12, "Rester sur Firebase"): the subdomains are custom domains on Firebase Hosting, not
+  Vercel (Vercel Hobby forbids commercial use; Pro is over budget). Firebase cannot rewrite by host, so each space screen
+  address (/leads, /spend, /manage…) rewrites to the noindex app shell; the Vercel host rule stays, unused.

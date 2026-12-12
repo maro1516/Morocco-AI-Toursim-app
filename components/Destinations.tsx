@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { pageTitle, AI_ENABLED } from '../services/brand';
 import { useI18n, aiKey } from '../services/i18n';
 import { useCities, reloadCities } from '../services/cityService';
@@ -94,7 +94,10 @@ export const Destinations: React.FC<DestinationsProps> = ({
 }) => {
   const [selectedCity, setSelectedCityState] = useState<City | null>(null);
   const { t, lang } = useI18n();
-  const setSelectedCity = (city: City | null) => { setSelectedCityState(city); onCityChange?.(city); };
+  // MSJ-492: a city page opened from its link (the prerendered /destinations/<slug>) shows at once, without the
+  // opening animation, and its photo loads first: the faded-in, lazy photo was the slow LCP on phones.
+  const linkedSlug = useRef(initialCitySlug);
+  const setSelectedCity = (city: City | null) => { if (!city) linkedSlug.current = undefined; setSelectedCityState(city); onCityChange?.(city); };
   const [dynamicPlaces, setDynamicPlaces] = useState<Place[]>([]);
   const [dynamicCityDetails, setDynamicCityDetails] = useState<Partial<City> | null>(null);
   const [loadingPlaces, setLoadingPlaces] = useState(false);
@@ -388,23 +391,23 @@ export const Destinations: React.FC<DestinationsProps> = ({
       {standalone && !selectedCity && <TripBar count={roadmap.length} onSeeRoute={seeRoute} />}
 
       <AnimatePresence>
-        {selectedCity && (
+        {selectedCity && (() => { const fromLink = !!linkedSlug.current && citySlug(selectedCity) === linkedSlug.current; return (
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
             <motion.div 
-              initial={{ opacity: 0 }}
+              initial={fromLink ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedCity(null)}
               className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             />
             <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={fromLink ? false : { opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative bg-white md:rounded-[40px] shadow-2xl w-full max-w-4xl h-full md:h-auto md:max-h-[90vh] overflow-hidden flex flex-col"
             >
               <div className="relative h-64 md:h-72 shrink-0">
-                <SmartImage src={selectedCity.image} className="w-full h-full object-cover" alt={selectedCity.name} />
+                <SmartImage src={selectedCity.image} eager className="w-full h-full object-cover" alt={selectedCity.name} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
                 <button 
                   onClick={() => setSelectedCity(null)}
@@ -631,7 +634,7 @@ export const Destinations: React.FC<DestinationsProps> = ({
               })()}
             </motion.div>
           </div>
-        )}
+        ); })()}
       </AnimatePresence>
 
       <AnimatePresence>

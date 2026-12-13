@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { siteStorage } from './sharedStorage';
 
 // The URL and publishable key are public by design: access is enforced by
 // Row Level Security in the database, not by hiding these values.
@@ -19,7 +20,8 @@ export function getAuthProviders(): Promise<Record<string, boolean>> {
 }
 
 export const supabase = createClient(url ?? 'http://localhost:54321', key ?? 'not-configured', {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  // ADR-019 step 2: on moroccoaitour.com the session lives in cookies the role subdomains share (one sign-in for all).
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: siteStorage() },
 });
 
 /** Throws a readable error for a failed Supabase call, otherwise returns its data. */

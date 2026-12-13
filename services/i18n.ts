@@ -1,7 +1,7 @@
 // Lightweight i18n for the core journeys (S2-14): English, French, Spanish (MSJ-444), Arabic (RTL).
 // Strings are keyed by English source text's intent; missing keys fall back to English.
 import { useSyncExternalStore } from 'react';
-import { isSpacePath } from './route';
+import { isSpacePath, currentAppPath } from './route';
 
 export type Lang = 'en' | 'fr' | 'es' | 'ar';
 export const LANGS: { code: Lang; label: string }[] = [
@@ -796,7 +796,7 @@ export function setLang(next: Lang) {
   try { localStorage.setItem(KEY, next); } catch { /* storage blocked */ }
   // MSJ-444: the address shows the language of the page (/fr/..., /es/..., /ar/...), so a link copied from it keeps that
   // language. Role spaces (/admin, /partner, /driver, /business) are private and keep one address in every language.
-  if (typeof window !== 'undefined' && !isSpacePath(window.location.pathname)) {
+  if (typeof window !== 'undefined' && !isSpacePath(currentAppPath())) {
     const rest = window.location.pathname.replace(/^\/(fr|es|ar)(?=\/|$)/, '') || '/';
     const prefix = next === 'fr' || next === 'es' || next === 'ar' ? `/${next}` : '';
     const target = `${prefix}${rest}${window.location.search}${window.location.hash}`;

@@ -194,3 +194,16 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
 - **Step 2 (owner's go, after the Vercel cut-over of ADR-015):** admin., partner., driver., business.moroccoaitour.com
   (and *.pp.) mapped by host onto these paths; Supabase session and consent moved to a cookie on .moroccoaitour.com
   (today the session is per origin, in localStorage); DNS records at Spaceship; Supabase Auth and Google redirect URLs.
+- **Step 2 (accepted 2026-12-12, owner's go):** admin., partner., driver., business.moroccoaitour.com and the same under
+  pp.moroccoaitour.com. Vercel serves the app shell on these hosts (host rewrite in scripts/vercel-config.mjs; they are
+  not production hosts, so they get noindex). The app maps the host onto the step-1 paths (services/spaceHost.ts:
+  admin.…/leads = /admin/leads); a screen of another space or a public page opens on its own host. The apex keeps the
+  step-1 paths. The Supabase session and the privacy choice move from localStorage to cookies on .moroccoaitour.com
+  (.pp.moroccoaitour.com in preprod), split into ~3 KB parts, SameSite=Lax, Secure; an older localStorage copy is moved
+  once then deleted so a sign-out on one host holds everywhere. These cookies are readable by page scripts, exactly like
+  the localStorage they replace. The subdomains do not need the apex cut-over: each one is a new CNAME to Vercel.
+  Outside the code (owner): DNS records at Spaceship, Supabase Auth redirect URLs for the new hosts (prod and preprod
+  projects). Runbook: docs/runbooks/role-subdomains.md.
+  Hosting (owner's choice 2026-12-12, "Rester sur Firebase"): the subdomains are custom domains on Firebase Hosting, not
+  Vercel (Vercel Hobby forbids commercial use; Pro is over budget). Firebase cannot rewrite by host, so each space screen
+  address (/leads, /spend, /manage…) rewrites to the noindex app shell; the Vercel host rule stays, unused.

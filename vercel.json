@@ -24,6 +24,16 @@
   ],
   "rewrites": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(admin|partner|driver|business)\\.(pp\\.)?moroccoaitour\\.com$"
+        }
+      ],
+      "destination": "/app-shell.html"
+    },
+    {
       "source": "/fr/**",
       "destination": "/app-shell.html"
     },
@@ -89,6 +99,66 @@
     },
     {
       "source": "/partner/manage",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/leads",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/audit",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/plan",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/profiles",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/eco",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/carbon",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/manage",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/spend",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/events",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/vat",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/cards",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/team",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/policy",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/wallet",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/flight",
       "destination": "/app-shell.html"
     }
   ],

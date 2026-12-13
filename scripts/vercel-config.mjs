@@ -15,6 +15,9 @@ import fs from 'node:fs';
 const PROD_REF = 'bdketbmewlhnjbdzlkhb';
 const PREPROD_REF = 'enxrdrnxymkzmdregfly';
 const PROD_HOSTS = ['moroccoaitour.com', 'www.moroccoaitour.com', 'moroccoaitour.vercel.app'];
+// ADR-019 step 2: role subdomains (admin., partner., driver., business., and the same under pp.) all serve the app shell;
+// the app maps the host onto the space's paths (services/spaceHost.ts). Files (assets, manifest…) are still served as is.
+const SPACE_HOST = '^(admin|partner|driver|business)\\.(pp\\.)?moroccoaitour\\.com$';
 
 // Firebase glob -> Vercel path-to-regexp source. Unknown globs fail loudly instead of drifting.
 const GLOBS = {
@@ -64,7 +67,10 @@ export function buildVercelConfig(firebase) {
     git: { deploymentEnabled: { main: false } },
     // SEO-07: old addresses (Firebase type 301) are permanent redirects on Vercel too.
     ...(h.redirects?.length ? { redirects: h.redirects.map((r) => ({ source: r.source, destination: r.destination, permanent: r.type === 301 })) } : {}),
-    rewrites: h.rewrites.map((r) => ({ source: r.source, destination: r.destination })),
+    rewrites: [
+      { source: '/(.*)', has: [{ type: 'host', value: SPACE_HOST }], destination: '/app-shell.html' },
+      ...h.rewrites.map((r) => ({ source: r.source, destination: r.destination })),
+    ],
     headers,
   };
 }

@@ -60,6 +60,11 @@ export function isSpacePath(pathname: string): boolean {
   return first === 'admin' || first === 'driver' || first === 'business';
 }
 
+/** The role space an app path belongs to (/admin…, /driver, /partner…, /business…), or undefined for a public page. */
+export function spaceOfPath(pathname: string): Space | undefined {
+  return isSpacePath(pathname) ? (pathname.split('/')[1] as Space) : undefined;
+}
+
 function parseSpace(parts: string[]): Route | undefined {
   const [space, sub, extra] = parts;
   if (extra !== undefined) return space === 'admin' || space === 'driver' || space === 'business' ? { tab: 'notfound' } : undefined;

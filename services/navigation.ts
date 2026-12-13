@@ -6,6 +6,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from '../types';
+import type { Space } from './route';
 import type { Key } from './i18n';
 import { featureAllowed, featureOn } from '../config/features';
 import accessPolicy from '../iac/access/policy.json';
@@ -107,4 +108,44 @@ export function canOpen(tab: string, role: UserRole | undefined, signedIn: boole
   if (tab === 'admin') return Boolean(signedIn && realRole && MANAGEMENT_ROLES.includes(realRole));
   if (tab === 'partner') return Boolean(signedIn && realRole && PARTNER_ROLES.includes(realRole));
   return true;
+}
+
+/**
+ * ADR-019 step 3: each role subdomain shows only its own screens. The driver, partner and business subdomains keep
+ * their space's screens and the account's profile in the menu; the traveller links stay on the main site. The admin
+ * subdomain and the main site keep the full menu for now.
+ */
+const SPACE_MENU: Partial<Record<Space, readonly string[]>> = {
+  driver: ['admin', 'profile'],
+  partner: ['partner', 'admin', 'profile'],
+  business: [...BUSINESS.map((i) => i.id), 'admin', 'profile'],
+};
+
+/** The links of the top bar on a host: none on the driver, partner and business subdomains. */
+export function primaryNavFor(space: Space | undefined): NavItem[] {
+  return space && SPACE_MENU[space] ? [] : PRIMARY_NAV;
+}
+
+/** The menu groups narrowed to the screens of the subdomain's space (unchanged on the main site and admin.). */
+export function scopeNavToSpace(groups: NavGroup[], space: Space | undefined): NavGroup[] {
+  const keep = space && SPACE_MENU[space];
+  if (!keep) return groups;
+  return groups.map((g) => ({ ...g, items: g.items.filter((i) => keep.includes(i.id)) })).filter((g) => g.items.length > 0);
+}
+
+/**
+ * Which tabs of the management console each space shows (by address: /driver, /partner/manage, /business/manage, or
+ * their subdomains). The admin-only tabs (users, companies, applications, insights, IAM, leads, agents) stay in the
+ * admin space. A chauffeur sees only their own console; an admin opening the driver space sees the driver list.
+ */
+export const SPACE_CONSOLE_TABS: Partial<Record<Space, readonly string[]>> = {
+  driver: ['chauffeur', 'chauffeurs'],
+  partner: ['overview', 'bookings', 'images'],
+  business: ['overview', 'bookings', 'images'],
+};
+
+/** The console tabs to draw in a space: the account's tabs, narrowed to the space's (all of them in admin). */
+export function consoleTabsFor<T extends string>(space: Space | undefined, tabs: readonly T[]): T[] {
+  const keep = space && SPACE_CONSOLE_TABS[space];
+  return keep ? tabs.filter((t) => keep.includes(t)) : [...tabs];
 }

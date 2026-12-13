@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { Avatar } from './atoms/Avatar';
-import { PRIMARY_NAV, secondaryNav } from '../services/navigation';
+import { primaryNavFor, scopeNavToSpace, secondaryNav } from '../services/navigation';
+import { hostSpace } from '../services/spaceHost';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ClipboardList, Bookmark, Compass, CalendarDays, Plane, Map as MapIcon,
@@ -72,8 +73,10 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   const userMenuRef = useMenu('user', isUserMenuOpen, setIsUserMenuOpen);
   const [pendingRole, setPendingRole] = React.useState<User['role']>(activeRole);
 
-  const visibleItems = PRIMARY_NAV;
-  const moreGroups = useMemo(() => secondaryNav(activeRole, !!currentUser, currentUser?.role, currentUser?.permissions ?? [], isSupportStaff(currentUser)), [activeRole, currentUser]);
+  // ADR-019 step 3: on driver., partner. and business. the menu holds that space's screens only.
+  const space = typeof window === 'undefined' ? undefined : hostSpace(window.location.hostname)?.space;
+  const visibleItems = primaryNavFor(space);
+  const moreGroups = useMemo(() => scopeNavToSpace(secondaryNav(activeRole, !!currentUser, currentUser?.role, currentUser?.permissions ?? [], isSupportStaff(currentUser)), space), [activeRole, currentUser, space]);
 
   const handleValidateRole = () => {
     setActiveRole(pendingRole);

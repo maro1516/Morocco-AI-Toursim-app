@@ -27,6 +27,9 @@ import { AdminChauffeurs } from './AdminChauffeurs';
 import { ChauffeurConsole } from './ChauffeurConsole';
 import { useChauffeurI18n } from '../services/i18nChauffeur';
 import { can } from '../services/iam';
+import { consoleTabsFor } from '../services/navigation';
+import { currentAppPath, spaceOfPath, spacePathFor } from '../services/route';
+import { toBrowserUrl } from '../services/spaceHost';
 
 type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'leads' | 'agents' | 'chauffeur' | 'chauffeurs';
 
@@ -48,13 +51,15 @@ export const AdminDashboard: React.FC<{
   const roleTabs: AdminTab[] = (currentUser && ROLE_TAB_ACCESS[currentUser.role]) || ['overview'];
   // MSJ-291: the IAM tab follows the account's IAM permission (admin only), not the role name.
   const perms = currentUser?.permissions ?? [];
-  const availableTabs: AdminTab[] = [
+  // ADR-019 step 3: the driver, partner and business spaces show only their own tabs (see SPACE_CONSOLE_TABS).
+  const space = spaceOfPath(currentAppPath());
+  const availableTabs: AdminTab[] = consoleTabsFor(space, [
     ...roleTabs,
     ...(featureAllowed('admin.iam', perms) ? ['iam' as const] : []),
     // MSJ-332: leads inbox and support agents (migration 033), opened by IAM permissions.
     ...(featureOn('leads') && can(currentUser, 'leads.read_all') ? ['leads' as const] : []),
     ...(featureAllowed('admin.agents', perms) ? ['agents' as const] : []),
-  ];
+  ]);
   const { st } = useSupportI18n();
   const [activeTab, setActiveTab] = useState<AdminTab>(availableTabs[0]);
   const [users, setUsers] = useState<User[]>([]);
@@ -140,6 +145,17 @@ export const AdminDashboard: React.FC<{
   ];
   const series = monthlySeries(bookings);
   const mix = bookingMix(bookings);
+
+  // The account opened another role's space (a chauffeur on partner.…): point to its own space instead of an empty console.
+  if (availableTabs.length === 0) {
+    const own = typeof window === 'undefined' ? null : toBrowserUrl(spacePathFor('admin', currentUser?.role) ?? '/', window.location.hostname);
+    return (
+      <div className="max-w-md mx-auto my-24 px-6 text-center" data-testid="console-other-space">
+        <h2 className="text-2xl font-serif font-bold text-slate-900">This space is for another kind of account</h2>
+        {own && <a href={own.url} className="btn-primary inline-flex mt-6 min-h-[48px] px-8 items-center">Open your space</a>}
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">

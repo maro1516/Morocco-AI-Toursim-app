@@ -12,9 +12,14 @@ describe('map tile source', () => {
   });
 
   it('adds the key to the CARTO URL when one is set', () => {
-    const src = tileSource('abc 123');
+    const src = tileSource('abc_123');
     expect(src.url.startsWith('https://basemaps.cartocdn.com/rastertiles/voyager/')).toBe(true);
-    expect(src.url.endsWith('?key=abc%20123')).toBe(true);
+    expect(src.url.endsWith('?key=abc_123')).toBe(true);
     expect(src.attribution).toContain('CARTO');
+  });
+
+  it('drops spaces pasted into the key, which CARTO would reject', () => {
+    expect(tileSource(' abc 1 23\n').url.endsWith('?key=abc123')).toBe(true);
+    expect(tileSource('   ').url).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
   });
 });

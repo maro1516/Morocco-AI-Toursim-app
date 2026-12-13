@@ -304,8 +304,8 @@ const App: React.FC = () => {
               {featureOn('youth') && <YouthSection onMood={(m) => openPlanner(`mood=${m.id}`)} />}
               <WhereToCard onOpen={openMap} />
               <HiddenGemCard />
-              <div className="grid gap-3 sm:grid-cols-2 items-start">
-                <DarijaCard />
+              <div className="grid gap-3 sm:grid-cols-2 items-stretch">
+                <DarijaCard className="h-full" />
                 <div className="card grid gap-2">
                   <MoroccoClock />
                   <PassportStamps compact />
@@ -372,7 +372,7 @@ const App: React.FC = () => {
                 {/* Travel guides: internal links to the indexable guide pages (SEO-4) */}
                 <section className="max-w-7xl mx-auto px-4 md:px-6 pb-4">
                   <h2 className="text-2xl md:text-3xl font-serif font-bold text-slate-900 mb-4">{t('home.guides')}</h2>
-                  <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {GUIDE_LINKS.map((g) => (
                       <a key={g.slug} href={`/guides/${g.slug}`} onClick={(e) => { e.preventDefault(); go('guide', { guide: g.slug }); }}
                         className="block p-4 rounded-2xl bg-white border border-slate-100 hover:border-gold hover:shadow-md transition-all">
@@ -395,7 +395,7 @@ const App: React.FC = () => {
                     </div>
                     <button 
                       onClick={() => setExploreTab('cities')}
-                      className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2 min-h-[44px]"
+                      className="text-xs md:text-sm font-bold text-slate-600 hover:text-gold transition-colors flex items-center gap-2 min-h-[44px]"
                     >
                       {t('home.allDestinations')} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </button>
@@ -406,13 +406,17 @@ const App: React.FC = () => {
                       <motion.div 
                         key={i}
                         whileHover={{ y: -10 }}
-                        className="group cursor-pointer"
+                        className="group cursor-pointer rounded-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                        role="link"
+                        tabIndex={0}
+                        aria-label={`${rec.title}, ${rec.city}`}
                         onClick={() => setExploreTab('cities')}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExploreTab('cities'); } }}
                       >
                         <div className="relative h-80 rounded-[40px] overflow-hidden mb-6 shadow-lg">
                           <SmartImage src={rec.image} alt={rec.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                          <div className="absolute top-6 left-6 px-4 py-2 bg-white/20 backdrop-blur-md rounded-2xl text-white text-[10px] font-bold uppercase tracking-widest">
+                          <div className="absolute top-6 start-6 px-4 py-2 bg-black/45 backdrop-blur-md rounded-2xl text-white text-[10px] font-bold uppercase tracking-widest">
                             {rec.category}
                           </div>
                         </div>

@@ -13,5 +13,10 @@ describe('CSP and service worker', () => {
     const sw = fs.readFileSync('public/service-worker.js', 'utf8');
     expect(sw).toMatch(/basemaps\\\.cartocdn\\\.com/);
     expect(connect).toContain('https://*.basemaps.cartocdn.com');
+    // MSJ-505: OpenStreetMap tiles are the fallback when no CARTO key is set.
+    expect(sw).toMatch(/tile\\\.openstreetmap\\\.org/);
+    expect(connect).toContain('https://tile.openstreetmap.org');
+    const img = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src'))!;
+    expect(img).toContain('https://tile.openstreetmap.org');
   });
 });

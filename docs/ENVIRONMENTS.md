@@ -44,6 +44,8 @@ rules in `services/navigation.ts`.
 | Admin → IAM & environments | `iam.read` / `iam.manage` | RLS on the IAM tables |
 
 ## Secrets (GitHub → Settings → Environments)
+Full checklist with where each value comes from, Firebase domains and DNS: docs/runbooks/environments-sync.md (MSJ-502).
+
 | Environment | Secret | Used by |
 |---|---|---|
 | `preprod` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD_PREPROD` | `deploy-preprod.yml` database job |

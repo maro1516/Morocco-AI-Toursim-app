@@ -13,7 +13,7 @@ describe('map tile source', () => {
 
   it('adds the key to the CARTO URL when one is set', () => {
     const src = tileSource('abc 123');
-    expect(src.url).toContain('basemaps.cartocdn.com/light_all/');
+    expect(src.url.startsWith('https://basemaps.cartocdn.com/rastertiles/voyager/')).toBe(true);
     expect(src.url.endsWith('?key=abc%20123')).toBe(true);
     expect(src.attribution).toContain('CARTO');
   });

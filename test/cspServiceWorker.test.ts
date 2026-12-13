@@ -11,12 +11,15 @@ describe('CSP and service worker', () => {
       .find((x: { key: string }) => x.key === 'Content-Security-Policy').value;
     const connect = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('connect-src'))!;
     const sw = fs.readFileSync('public/service-worker.js', 'utf8');
+    const img = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src'))!;
     expect(sw).toMatch(/basemaps\\\.cartocdn\\\.com/);
     expect(connect).toContain('https://*.basemaps.cartocdn.com');
     // MSJ-505: OpenStreetMap tiles are the fallback when no CARTO key is set.
     expect(sw).toMatch(/tile\\\.openstreetmap\\\.org/);
     expect(connect).toContain('https://tile.openstreetmap.org');
-    const img = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('img-src'))!;
+    // The keyed CARTO URL uses the bare host, which *.basemaps.cartocdn.com does not cover.
+    expect(connect).toMatch(/(^| )https:\/\/basemaps\.cartocdn\.com( |$)/);
+    expect(img).toMatch(/(^| )https:\/\/basemaps\.cartocdn\.com( |$)/);
     expect(img).toContain('https://tile.openstreetmap.org');
   });
 });

@@ -13,3 +13,11 @@ sql_paths = ["./seed/morocco_seed.sql"]
 # itself for order creation, and a per-payment token + an API read-back for callbacks.
 [functions.crypto-pay]
 verify_jwt = false
+
+# MSJ-110: called by the browser right after a booking request (checks the private token itself) and by pg_cron
+# with x-cron-secret. MSJ-121: called by pg_cron only, with x-cron-secret.
+[functions.booking-email]
+verify_jwt = false
+
+[functions.weekly-report]
+verify_jwt = false

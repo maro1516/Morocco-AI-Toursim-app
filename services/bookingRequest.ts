@@ -169,6 +169,15 @@ export const saveBookingRecord = (record: BookingRequestRecord): void => {
   if (typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('mat_booking_requests_changed'));
 };
 
+// MSJ-110: ask the server to e-mail the traveller their reference and private link. The link is already on screen,
+// so this never blocks or fails the request: if the e-mail cannot go (no provider yet), the screen is unchanged.
+export const requestConfirmationEmail = (ref: string, token: string): void => {
+  if (!isSupabaseConfigured) return;
+  try {
+    void Promise.resolve(supabase.functions.invoke('booking-email', { body: { ref, token } })).catch(() => undefined);
+  } catch { /* no functions client: nothing to send */ }
+};
+
 export async function sendBookingRequest(
   source: BookingRequestSource, form: BookingRequestForm, lang: RequestLang,
 ): Promise<{ record: BookingRequestRecord; channel: SendChannel }> {
@@ -188,6 +197,7 @@ export async function sendBookingRequest(
         id: row.ref, token: row.token, createdAt: new Date().toISOString(), status: 'requested', lang, source, items, form: clean,
       };
       saveBookingRecord(record);
+      requestConfirmationEmail(row.ref, row.token);
       return { record, channel: 'server' };
     }
     if (!isMissingFunction(error)) throw new Error(error.message);

@@ -200,6 +200,7 @@ const ar: Dict = {
   'strip.next': 'اعرض المزيد', 'strip.prev': 'اعرض السابق', 'explore.sections': 'أقسام الاستكشاف',
   'chat.guideNote': 'إجابات الدليل المدمج باللغة الإنجليزية.',
   'auth.welcome': 'مرحبًا بعودتك', 'auth.join': 'انضم إلينا', 'auth.signInSub': 'سجّل الدخول للوصول إلى رحلاتك المحفوظة',
+  'space.otherAccount': 'هذا الفضاء مخصص لنوع آخر من الحسابات', 'space.openOwn': 'افتح فضاءك',
   'auth.signUpSub': 'أنشئ حسابًا لتبدأ التخطيط', 'auth.name': 'الاسم الكامل', 'auth.email': 'البريد الإلكتروني',
   'auth.password': 'كلمة المرور', 'auth.passwordNew': 'كلمة المرور (8 أحرف على الأقل)', 'auth.signIn': 'تسجيل الدخول',
   'auth.create': 'إنشاء حساب', 'auth.or': 'أو تابع باستخدام', 'auth.google': 'تسجيل الدخول عبر غوغل',

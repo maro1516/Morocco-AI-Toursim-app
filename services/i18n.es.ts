@@ -320,6 +320,7 @@ const es: Dict = {
   'chat.open': "Abrir el asistente de viajes",
   'chat.guideNote': "Las respuestas de nuestra guía integrada están en inglés.",
   'auth.welcome': "Bienvenido de nuevo",
+  'space.otherAccount': 'Este espacio es para otro tipo de cuenta', 'space.openOwn': 'Abrir tu espacio',
   'auth.join': "Únete a Tour",
   'auth.signInSub': "Inicia sesión para acceder a tus viajes guardados",
   'auth.signUpSub': "Crea una cuenta para empezar a planear",

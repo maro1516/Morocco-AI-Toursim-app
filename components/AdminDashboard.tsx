@@ -30,6 +30,7 @@ import { can } from '../services/iam';
 import { consoleTabsFor } from '../services/navigation';
 import { currentAppPath, spaceOfPath, spacePathFor } from '../services/route';
 import { toBrowserUrl } from '../services/spaceHost';
+import { useI18n } from '../services/i18n';
 
 type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'leads' | 'agents' | 'chauffeur' | 'chauffeurs';
 
@@ -69,6 +70,7 @@ export const AdminDashboard: React.FC<{
   const [applications, setApplications] = useState<StallApplication[]>([]);
   const isAdmin = currentUser?.role === 'admin';
   const { ct } = useChauffeurI18n();
+  const { t } = useI18n();
 
   const load = async () => {
     const tasks: Promise<unknown>[] = [dataService.getBookings().then(setBookings)];
@@ -151,8 +153,8 @@ export const AdminDashboard: React.FC<{
     const own = typeof window === 'undefined' ? null : toBrowserUrl(spacePathFor('admin', currentUser?.role) ?? '/', window.location.hostname);
     return (
       <div className="max-w-md mx-auto my-24 px-6 text-center" data-testid="console-other-space">
-        <h2 className="text-2xl font-serif font-bold text-slate-900">This space is for another kind of account</h2>
-        {own && <a href={own.url} className="btn-primary inline-flex mt-6 min-h-[48px] px-8 items-center">Open your space</a>}
+        <h2 className="text-2xl font-serif font-bold text-slate-900">{t('space.otherAccount')}</h2>
+        {own && <a href={own.url} className="btn-primary inline-flex mt-6 min-h-[48px] px-8 items-center">{t('space.openOwn')}</a>}
       </div>
     );
   }

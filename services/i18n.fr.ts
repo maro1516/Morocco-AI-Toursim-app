@@ -201,6 +201,7 @@ const fr: Dict = {
   'strip.next': 'Voir la suite', 'strip.prev': 'Voir le début', 'explore.sections': 'Rubriques Explorer',
   'chat.guideNote': 'Les réponses de notre guide intégré sont en anglais.',
   'auth.welcome': 'Bon retour', 'auth.join': 'Rejoignez-nous', 'auth.signInSub': 'Connectez-vous pour retrouver vos voyages enregistrés',
+  'space.otherAccount': 'Cet espace est réservé à un autre type de compte', 'space.openOwn': 'Ouvrir votre espace',
   'auth.signUpSub': 'Créez un compte pour commencer à planifier', 'auth.name': 'Nom complet', 'auth.email': 'Adresse e-mail',
   'auth.password': 'Mot de passe', 'auth.passwordNew': 'Mot de passe (8 caractères minimum)', 'auth.signIn': 'Se connecter',
   'auth.create': 'Créer un compte', 'auth.or': 'Ou continuer avec', 'auth.google': 'Se connecter avec Google',

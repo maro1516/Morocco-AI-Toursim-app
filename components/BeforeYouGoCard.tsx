@@ -39,7 +39,7 @@ export function BeforeYouGoCard({ city, placeIds, hasSaharaPack }: { city: City;
             </span>
           </div>
         )}
-        <a href={`/destinations/${citySlug(city.name)}`} className="text-xs font-medium text-amber-700 hover:underline">
+        <a href={`/destinations/${citySlug(city)}`} className="text-xs font-medium text-amber-700 hover:underline">
           Explore {city.name}
         </a>
       </div>

@@ -51,7 +51,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/atoms/ConfirmModal.tsx` | ConfirmModal UI | 80 |
 | `components/atoms/Notification.tsx` | NotificationType UI | 46 |
 | `components/atoms/RichText.tsx` | Safe renderer for Markdown subset (bold, bullets, `/destinations/` links only, MSJ-285) | 37 |
-| `components/map/MapKit.tsx` | Shared Leaflet setup: icons, tiles, FitToPoints, Morocco view | 46 |
+| `components/map/MapKit.tsx` | Shared Leaflet setup: icons, tiles (source from services/mapTiles.ts), FitToPoints, Morocco view | 46 |
+| `services/mapTiles.ts` | Basemap choice: CARTO Voyager with VITE_CARTO_BASEMAP_KEY, else OpenStreetMap (MSJ-505) | 0 |
 | `components/molecules/ExpenseRow.tsx` | ExpenseRow UI | 60 |
 | `components/molecules/ExperienceGrid.tsx` | ExperienceCard UI; clickable (role=button, Enter/Space) only when given onClick, arrow shown only then (MSJ-377) | 205 |
 | `components/molecules/ExperienceDetail.tsx` | MSJ-377: detail sheet for riad/trek/event/food cards: description, highlights, trek itinerary, add city to trip, open city guide; no price/rating; tests `test/experienceDetail.test.tsx` | 125 |

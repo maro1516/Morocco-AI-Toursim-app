@@ -74,7 +74,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
   };
 
   return (
-    <footer className="bg-slate-50 border-t border-slate-200 py-12 md:py-16 px-6 mt-20 relative z-40 pb-[calc(3rem+env(safe-area-inset-bottom))] md:pb-16">
+    <footer className="bg-slate-50 border-t border-slate-200 py-12 md:py-16 px-6 mt-20 relative z-40 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-16">
       <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 md:gap-12">
         <div className="col-span-2 md:col-span-2">
           <div className="flex items-center gap-3 mb-6">
@@ -118,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab, setExploreTab }) =
         {/* MSJ-203: official accounts; nothing renders until the owner gives the handles (data/social.json). */}
         <OfficialAccounts className="mt-2" />
         </div>
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+        <div className="flex flex-wrap justify-center md:justify-end lg:flex-nowrap gap-x-4 gap-y-1">
           <a href="/credits" onClick={(e) => { e.preventDefault(); setActiveTab('credits'); window.scrollTo(0, 0); }} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.credits')}</a>
           <a href={`mailto:${LEGAL.supportEmail}`} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.contact')}</a>
           <a href={`mailto:${LEGAL.privacyEmail}`} className="inline-flex items-center min-h-[44px] px-1 hover:text-gold transition-colors">{t('footer.privacyRequests')}</a>

@@ -9,6 +9,7 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import { useI18n } from '../../services/i18n';
 import { mapLabels } from '../../services/categoryLabels';
+import { tileSource } from '../../services/mapTiles';
 
 export const markerIconDefault = L.icon({
   iconUrl: markerIcon,
@@ -73,17 +74,15 @@ const MapBehaviour: React.FC = () => {
   return null;
 };
 
-export const BaseTiles: React.FC = () => (
-  <>
-    <TileLayer
-      url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-      subdomains="abcd"
-      maxZoom={19}
-    />
-    <MapBehaviour />
-  </>
-);
+export const BaseTiles: React.FC = () => {
+  const src = tileSource();
+  return (
+    <>
+      <TileLayer url={src.url} attribution={src.attribution} subdomains={src.subdomains} maxZoom={19} />
+      <MapBehaviour />
+    </>
+  );
+};
 
 /** Fits the map to the given points whenever they change (single point: centres on it). */
 export const FitToPoints: React.FC<{ points: [number, number][]; maxZoom?: number }> = ({ points, maxZoom = 12 }) => {

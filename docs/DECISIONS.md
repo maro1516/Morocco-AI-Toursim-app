@@ -207,3 +207,16 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   Hosting (owner's choice 2026-12-12, "Rester sur Firebase"): the subdomains are custom domains on Firebase Hosting, not
   Vercel (Vercel Hobby forbids commercial use; Pro is over budget). Firebase cannot rewrite by host, so each space screen
   address (/leads, /spend, /manage…) rewrites to the noindex app shell; the Vercel host rule stays, unused.
+- **Step 3 (owner's ask 2026-12-13, driver, partner and business first; admin later):** each role space shows only its
+  own screens. The management console keeps, per address (/driver, /partner/manage, /business/manage or their
+  subdomains), only that space's tabs (services/navigation.ts SPACE_CONSOLE_TABS): driver = the chauffeur's own console
+  (an admin sees the driver list there); partner and business = overview, bookings, images. Users, companies,
+  applications, insights, IAM, leads and agents stay in the admin space. On driver., partner. and business. the top bar
+  has no traveller links and the menu keeps the space's screens and the profile (SPACE_MENU); an account that opens
+  another role's space gets a link to its own. The main site and admin. are unchanged for now. This narrows what is
+  drawn; access is still enforced by canOpen and RLS.
+  business. as a separate product (owner's ask 2026-12-14, "totally separated from users experience"): its top bar
+  holds Expenses, Company events, Team and Travel policy, with a Business badge; the menu holds VAT, cards, wallet,
+  flight status, the console and the profile; the logo and sign-out lead to the business home. No destination search,
+  requests list, trip draft, booking drawers, travel assistant, install banner, Sahara shortcut or traveller dashboard;
+  a short footer with the legal pages (components/business/BusinessFooter.tsx). Switch: travellerFeaturesOn(space).

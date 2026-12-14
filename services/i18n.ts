@@ -208,6 +208,7 @@ const en = {
   'chat.error': 'I couldn\'t answer that just now. Please ask again in a moment.', 'chat.open': 'Open the travel assistant',
   'chat.guideNote': 'Answers from our built-in guide are in English.',
   'auth.welcome': 'Welcome Back', 'auth.join': 'Join the Tour', 'auth.signInSub': 'Sign in to access your saved trips',
+  'space.otherAccount': 'This space is for another kind of account', 'space.openOwn': 'Open your space',
   'auth.signUpSub': 'Create an account to start planning', 'auth.name': 'Full Name', 'auth.email': 'Email Address',
   'auth.password': 'Password', 'auth.passwordNew': 'Password (8+ characters)', 'auth.signIn': 'Sign In',
   'auth.create': 'Create Account', 'auth.or': 'Or continue with', 'auth.google': 'Sign in with Google',

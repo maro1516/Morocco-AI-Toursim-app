@@ -66,6 +66,8 @@ import { PHOTOS } from './data/photos';
 // Screens load on demand (route-level code splitting).
 import { parsePath, pathFor, canonicalPathFor, isSpacePath, currentAppPath } from './services/route';
 import { toBrowserUrl, hostSpace } from './services/spaceHost';
+import { travellerFeaturesOn } from './services/navigation';
+import { BusinessFooter } from './components/business/BusinessFooter';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { PAGE_SHARE_IMAGES } from './config/social';
@@ -217,6 +219,8 @@ const App: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions, isLoading: authLoading } = useAuth();
+  // business.moroccoaitour.com is kept apart from the traveller experience (owner's ask 2026-12-14).
+  const traveller = travellerFeaturesOn(typeof window === 'undefined' ? undefined : hostSpace(window.location.hostname)?.space);
   roleRef.current = currentUser?.role;
   const cities = useCities();
   // One bookable activity from each of the first cities that has one (real catalogue data).
@@ -236,7 +240,7 @@ const App: React.FC = () => {
   const handleLogout = async () => {
     await logout();
     setIsUserMenuOpen(false);
-    setActiveTab('home');
+    setActiveTab(traveller ? 'home' : 'spend');
   };
 
 
@@ -641,13 +645,17 @@ const App: React.FC = () => {
       </Suspense>
 
       <EnvBanner />
-      <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
-      <Suspense fallback={null}>
-        <BookingRequestDrawer />
-        <MyBookingsDrawer />
-        <HostReviewPage />
-      </Suspense>
-      <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
+      {traveller && (
+        <>
+          <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
+          <Suspense fallback={null}>
+            <BookingRequestDrawer />
+            <MyBookingsDrawer />
+            <HostReviewPage />
+          </Suspense>
+          <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
+        </>
+      )}
 
       <Navbar 
         activeTab={activeTab}
@@ -693,17 +701,17 @@ const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} />
+      {traveller ? <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} /> : <BusinessFooter setActiveTab={setActiveTab} />}
 
-      <TravelAssistant />
+      {traveller && <TravelAssistant />}
       <ConsentBanner onOpenPrivacy={() => setActiveTab('privacy')} />
-      <InstallAppBanner />
-      {activeTab === 'home' && <OnboardingTips onStart={() => setActiveTab('planner')} />}
+      {traveller && <InstallAppBanner />}
+      {traveller && activeTab === 'home' && <OnboardingTips onStart={() => setActiveTab('planner')} />}
       <NewPasswordModal />
 
       {/* Sahara mode shortcut: always visible, turns amber when the phone is offline. */}
       {/* Offline shortcut: only shown when the phone loses signal (Sahara mode is in the menu otherwise). */}
-      {!online && activeTab !== 'sahara' && (
+      {traveller && !online && activeTab !== 'sahara' && (
         <button
           type="button"
           onClick={() => { setActiveTab('sahara'); window.scrollTo(0, 0); }}

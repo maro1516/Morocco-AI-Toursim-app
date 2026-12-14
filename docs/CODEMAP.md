@@ -4,7 +4,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 
 | File | Purpose | Lines |
 | --- | --- | --- |
-| `App.tsx` | Root: routing between sections, global state, layout; tab title/description from TAB_META (EN) or `localTabMeta` (FR/ES/AR, MSJ-482); home: hero, then SampleItineraryPreview (MSJ-440), then QuickStart | 543 |
+| `App.tsx` | Root: routing between sections, global state, layout; tab title/description from TAB_META (EN) or `localTabMeta` (FR/ES/AR, MSJ-482); home: hero, then SampleItineraryPreview (MSJ-440), then QuickStart; business. hides the traveller widgets and uses BusinessFooter (travellerFeaturesOn) | 728 |
 | `components/AITooltip.tsx` | AITooltip UI; uses useMenu (MSJ-326) | 94 |
 | `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export; Chauffeurs tab (admin) and chauffeur console tab (role `chauffeur`); MSJ-332 tabs Leads (`leads.read_all`) and Support agents (feature `admin.agents`, `support.manage`); ADR-019 step 3: tabs narrowed to the space of the address (consoleTabsFor), link to the account's own space when none fit | 567 |
 | `components/AuditManagement.tsx` | Audit log viewer (audit_logs only); invented audits/rates/playbooks and fake "Clear Logs" removed (MSJ-386) | 73 |
@@ -31,7 +31,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/ImageEditor.tsx` | ImageEditor UI | 345 |
 | `components/ItineraryGenerator.tsx` | Itinerary builder: QuickStart on top (moods, ready trips, Surprise, Build now), ?trip/?mood/?go auto-build, form folded under "Customise every detail" (opened by ?edit=1, MSJ-440), animated route, save; strings in EN/FR/AR; route estimate is read-only and labelled (straight-line, 80 km/h); business-trip hours set stops per day (MSJ-205); AI hotel price never shown, "Price on request" (MSJ-297); who's travelling (solo/couple/family/friends) and reason (holiday, visiting family, spiritual) feed the plan; saved profile interests prefill; MSJ-384: each day's city links to its city page with its stays/restaurants (`StagePlaces`); saved profile who/why (`travelParty`/`tripReason`, MSJ-488) prefill with style and budget unless the visitor already picked them here; choices from types.ts TRAVEL_PARTIES/TRIP_REASONS | 1069 |
 | `components/MultiCurrencyWallet.tsx` | Currency wallet UI (mock) | 307 |
-| `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326); ADR-019 step 3: on driver./partner./business. no traveller links, menu narrowed to the space | 401 |
+| `components/Navbar.tsx` | Header: main links first then "More" (MSJ-309), language, search, notifications, "Requests" button with visible label and count (MSJ-308), account menu; more and user menus use useMenu (MSJ-326); ADR-019 step 3: on driver./partner./business. no traveller links, menu narrowed to the space; business.: business top bar and badge, no search, requests, trip draft or traveller dashboard | 410 |
 | `components/NewExpenseModal.tsx` | New expense: receipt attach (AI read only when AI on, MSJ-224), receipt date, cost centre (MSJ-222), duplicate warning (MSJ-223) | 222 |
 | `components/NotificationProvider.tsx` | Notification context + WebSocket client; toasts leave after 5 s via their own timers (MSJ-326, test/NotificationToast.test.tsx); bell menu uses useMenu | 270 |
 | `hooks/useMenu.ts` | MSJ-326: shared open-menu coordinator (one open menu at a time), outside-click and Escape close (tested by test/menuCoordinator.test.tsx) | 83 |
@@ -175,7 +175,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/app-shell.mjs` | MSJ-484: appShellHtml(template, brand): neutral page for app-only addresses (brand splash, no hero, no lang, noindex, no canonical, app module script loaded at once); tests `test/appShell.test.ts` | 27 |
 | `test/roleSpaces.test.ts` | ADR-019: role-space addresses, /ar prefix and canonical, shell rewrites on Firebase and Vercel | 100 |
 | `test/roleSubdomains.test.ts` | ADR-019 step 2: host ⇄ space mapping, shared cookie storage, Firebase screen-address rewrites, Vercel host rewrite | 115 |
-| `test/roleSpaceSplit.test.ts` | ADR-019 step 3: console tabs and menu narrowed per role space (driver, partner, business); main site and admin. unchanged | 57 |
+| `test/roleSpaceSplit.test.ts` | ADR-019 step 3: console tabs and menu narrowed per role space (driver, partner, business); business. top bar and no traveller features; main site and admin. unchanged | 65 |
 | `test/appShell.test.ts` | MSJ-484: shell rewrites in firebase.json and vercel.json, generator output, built dist/app-shell.html (skipped without dist/) | 66 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166; SEO-03: prerender.mjs counts only for pages whose copy it holds, COPY_IN_SCRIPT); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
@@ -316,6 +316,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 
 ## Company tools (Perk benchmark, epic MSJ-217, 2026-12-05)
 | `components/business/BusinessHub.tsx` | MSJ-217 "Company tools" hub: a card per tool (audience chip only for restricted tools), open/back with focus move; lazy-loaded from SpendManagement | 85 |
+| `components/business/BusinessFooter.tsx` | Footer of business.moroccoaitour.com: brand, privacy and terms only (no traveller links) | 21 |
 | `components/business/tools.ts` | Tool registry and who sees each (everyone / managers / finance); the database still decides every right | 48 |
 | `components/business/ui.tsx` | Shared bits: live StatusLine, Section, labelled Field/SelectField (min-w-0), inline ConfirmRemove, ReadOnlyNote | 82 |
 | `components/business/PolicyGroupsPanel.tsx` | MSJ-219 policy groups, member assignment (name labels the select), blocked places | 177 |

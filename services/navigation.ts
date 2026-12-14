@@ -115,15 +115,27 @@ export function canOpen(tab: string, role: UserRole | undefined, signedIn: boole
  * their space's screens and the account's profile in the menu; the traveller links stay on the main site. The admin
  * subdomain and the main site keep the full menu for now.
  */
+/** business. is a separate product for company travel: its own top bar holds its four main screens. */
+const BUSINESS_PRIMARY = ['spend', 'events', 'team', 'policy'];
 const SPACE_MENU: Partial<Record<Space, readonly string[]>> = {
   driver: ['admin', 'profile'],
   partner: ['partner', 'admin', 'profile'],
-  business: [...BUSINESS.map((i) => i.id), 'admin', 'profile'],
+  business: [...BUSINESS.map((i) => i.id).filter((id) => !BUSINESS_PRIMARY.includes(id)), 'admin', 'profile'],
 };
 
-/** The links of the top bar on a host: none on the driver, partner and business subdomains. */
+/** The links of the top bar on a host: business. has its own; none on driver. and partner. (the menu holds them). */
 export function primaryNavFor(space: Space | undefined): NavItem[] {
+  if (space === 'business') return BUSINESS.filter((i) => BUSINESS_PRIMARY.includes(i.id));
   return space && SPACE_MENU[space] ? [] : PRIMARY_NAV;
+}
+
+/**
+ * Whether a host shows the traveller features around the screens (trip draft, requests list, booking drawers, travel
+ * assistant, destination search, install banner, Sahara shortcut, the site footer). business. is kept apart from the
+ * traveller experience (owner's ask 2026-12-14).
+ */
+export function travellerFeaturesOn(space: Space | undefined): boolean {
+  return space !== 'business';
 }
 
 /** The menu groups narrowed to the screens of the subdomain's space (unchanged on the main site and admin.). */

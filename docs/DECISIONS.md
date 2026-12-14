@@ -215,3 +215,8 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   has no traveller links and the menu keeps the space's screens and the profile (SPACE_MENU); an account that opens
   another role's space gets a link to its own. The main site and admin. are unchanged for now. This narrows what is
   drawn; access is still enforced by canOpen and RLS.
+  business. as a separate product (owner's ask 2026-12-14, "totally separated from users experience"): its top bar
+  holds Expenses, Company events, Team and Travel policy, with a Business badge; the menu holds VAT, cards, wallet,
+  flight status, the console and the profile; the logo and sign-out lead to the business home. No destination search,
+  requests list, trip draft, booking drawers, travel assistant, install banner, Sahara shortcut or traveller dashboard;
+  a short footer with the legal pages (components/business/BusinessFooter.tsx). Switch: travellerFeaturesOn(space).

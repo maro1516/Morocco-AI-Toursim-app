@@ -51,7 +51,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `components/atoms/ConfirmModal.tsx` | ConfirmModal UI | 80 |
 | `components/atoms/Notification.tsx` | NotificationType UI | 46 |
 | `components/atoms/RichText.tsx` | Safe renderer for Markdown subset (bold, bullets, `/destinations/` links only, MSJ-285) | 37 |
-| `components/map/MapKit.tsx` | Shared Leaflet setup: icons, tiles (source from services/mapTiles.ts), FitToPoints, Morocco view | 46 |
+| `components/map/MapKit.tsx` | Shared Leaflet setup: icons, tiles (source from services/mapTiles.ts), FitToPoints (first fit without animation, MSJ-505), Morocco view | 104 |
 | `services/mapTiles.ts` | Basemap choice: CARTO Voyager with VITE_CARTO_BASEMAP_KEY, else OpenStreetMap (MSJ-505) | 0 |
 | `components/molecules/ExpenseRow.tsx` | ExpenseRow UI | 60 |
 | `components/molecules/ExperienceGrid.tsx` | ExperienceCard UI; clickable (role=button, Enter/Space) only when given onClick, arrow shown only then (MSJ-377) | 205 |
@@ -276,6 +276,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `test/inventedNumbers.test.ts` | MSJ-305: every pattern has a failing case; false positives kept as passing cases | 60 |
 | `test/aiRateLimit.test.ts` | MSJ-266: forged X-Forwarded-For, limits, fail closed | 41 |
 | `test/ExploreMapMarkers.test.tsx` | MSJ-267: one marker per city after the live city list replaces the bundled one | 33 |
+| `test/fitToPoints.test.tsx` | MSJ-505: first fit jumps, later fits animate (no zoom animation left on a removed map) | 29 |
 | `test/TripFlyover.test.tsx` | MSJ-330: flyover order, done callback, cancel on unmount, reduced-motion path | 74 |
 | `config/environment.ts` | `APP_ENV` from `VITE_APP_ENV` (development / preprod / production), labels (ADR-013) | 25 |
 | `config/features.ts` | Feature matrix: screen → environments + IAM permission; `featureOn`, `featureAllowed` (MSJ-291); `crypto_payments` off everywhere (MSJ-108); MSJ-332 `contact_form`, `leads`, `admin.agents` in development + preprod only (need migration 033) | 54 |

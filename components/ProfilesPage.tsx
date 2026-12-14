@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Briefcase, Building2, Calculator, Compass, Eye, FileText, Hotel, Map as MapIcon, ShieldCheck, Store, type LucideIcon } from 'lucide-react';
+import { BookOpen, Briefcase, Building2, Calculator, Car, Compass, Eye, FileText, Hotel, Map as MapIcon, ShieldCheck, Store, type LucideIcon } from 'lucide-react';
 import { useI18n, aiKey, type Key } from '../services/i18n';
 import { AI_ENABLED } from '../services/brand';
 import type { UserRole } from '../types';
@@ -22,6 +22,7 @@ export const ADMIN_ONLY_PROFILES: Profile[] = [
   { role: 'hotel_manager', icon: Hotel, title: 'profiles.hotel', text: 'profiles.hotel.text', start: 'admin' },
   { role: 'trip_planner', icon: MapIcon, title: 'profiles.planner', text: 'profiles.planner.text', start: 'admin' },
   { role: 'agency_manager', icon: Building2, title: 'profiles.agency', text: 'profiles.agency.text', start: 'admin' },
+  { role: 'chauffeur', icon: Car, title: 'profiles.chauffeur', text: 'profiles.chauffeur.text', start: 'admin' },
   { role: 'editor', icon: BookOpen, title: 'profiles.editor', text: 'profiles.editor.text', start: 'home' },
   { role: 'viewer', icon: Eye, title: 'profiles.viewer', text: 'profiles.viewer.text', start: 'home' },
 ];

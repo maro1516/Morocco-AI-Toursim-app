@@ -28,11 +28,12 @@ begin
   return coalesce(err, res, 'ok');
 end $$;
 
--- Grants: only the guest functions stay callable by anon (submit_lead: migration 033, public lead form).
+-- Grants: only the guest functions stay callable by anon (submit_lead: migration 033, public lead form;
+-- payments_by_tokens: migration 056, token holders only).
 select pg_temp.check('anon can execute only the token/guest SECURITY DEFINER functions',
   (select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')),
-  'booking_requests_by_tokens,host_booking_request,host_respond_booking,rate_booking,submit_booking_request,submit_lead,traveler_respond_booking');
+  'booking_requests_by_tokens,host_booking_request,host_respond_booking,payments_by_tokens,rate_booking,submit_booking_request,submit_lead,traveler_respond_booking');
 select pg_temp.check('anon cannot call admin_pending_booking_requests',
   pg_temp.as_anon($q$select count(*)::text from public.admin_pending_booking_requests()$q$), 'ERR:%permission denied%');
 select pg_temp.check('anon cannot call issue_host_review_token',
@@ -41,7 +42,7 @@ select pg_temp.check('A signed-in non-admin is still refused by the function its
   pg_temp.as_user('00000000-0000-4000-8000-0000000000bb', $q$select count(*)::text from public.admin_pending_booking_requests()$q$), 'ERR:%admins only%');
 select pg_temp.check('Signed-in users keep EXECUTE on every SECURITY DEFINER RPC the screens call',
   (select count(*)::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and p.prosecdef and p.proname not in ('rls_auto_enable', 'due_report_schedules')
+    where n.nspname = 'public' and p.prosecdef and p.proname not in ('rls_auto_enable', 'due_report_schedules', 'record_payment_event')
       and not has_function_privilege('authenticated', p.oid, 'execute')), '0');
 select pg_temp.check('Guest booking is still open to anon',
   pg_temp.as_anon($q$select ref from public.submit_booking_request('trip', '[{"id":"x"}]', current_date + 3, null, 2, null, 'Sara Guest', 'sara371@example.com', '+212600000000')$q$), 'MAT-%');

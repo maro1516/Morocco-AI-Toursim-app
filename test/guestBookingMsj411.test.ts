@@ -2,7 +2,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // MSJ-411: requests go to the server (anonymous RPC), with an honest e-mail fallback while migration 053 is not live.
 const rpc = vi.fn();
-vi.mock('../services/supabaseClient', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) }, isSupabaseConfigured: true }));
+const invoke = vi.fn();
+vi.mock('../services/supabaseClient', () => ({
+  supabase: { rpc: (...a: unknown[]) => rpc(...a), functions: { invoke: (...a: unknown[]) => invoke(...a) } }, isSupabaseConfigured: true,
+}));
 
 import { emptyForm, readBookingRequests, sendBookingRequest, BookingRequestRecord } from '../services/bookingRequest';
 import {
@@ -15,6 +18,8 @@ const riad = { kind: 'riad' as const, id: 'r1', name: 'Riad Dar', city: 'Fes' };
 
 beforeEach(() => {
   rpc.mockReset();
+  invoke.mockReset();
+  invoke.mockResolvedValue({ data: { sent: false }, error: null });
   const store: Record<string, string> = {};
   (globalThis as any).window = { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } };
 });
@@ -29,6 +34,15 @@ describe('sendBookingRequest', () => {
     }));
     expect(record).toMatchObject({ id: 'MAT-ABCD1234', token: 'tok123', status: 'requested' });
     expect(readBookingRequests()[0].id).toBe('MAT-ABCD1234');
+    // MSJ-110: the confirmation e-mail is requested with the reference and the private token.
+    expect(invoke).toHaveBeenCalledWith('booking-email', { body: { ref: 'MAT-ABCD1234', token: 'tok123' } });
+  });
+
+  it('keeps the request when the confirmation e-mail call fails', async () => {
+    rpc.mockResolvedValue({ data: [{ ref: 'MAT-ABCD1234', token: 'tok123' }], error: null });
+    invoke.mockRejectedValue(new Error('network'));
+    const { channel } = await sendBookingRequest(riad, good(), 'en');
+    expect(channel).toBe('server');
   });
 
   it('falls back to the e-mail hand-off when the server function is not deployed', async () => {

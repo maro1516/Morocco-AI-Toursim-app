@@ -11,7 +11,8 @@ const MAX_TILES = 600;
 // Pages saved for offline use, besides the shell ('/', '/sahara'): the most recent ones only.
 const MAX_PAGES = 40;
 const PINNED = ['/', '/sahara'];
-const TILE_HOST = /(^|\.)basemaps\.cartocdn\.com$/;
+// CARTO with a key, or the OpenStreetMap fallback (MSJ-505).
+const TILE_HOST = /(^|\.)basemaps\.cartocdn\.com$|^tile\.openstreetmap\.org$/;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -88,6 +88,7 @@ TLS and security headers; SLOs defined with monitoring and alerting; load test m
 support channel live; runbooks written.
 
 - [ ] **S3-01** Payments per ADR-005: hosted payment page, `orders`/`payments` tables with RLS, webhook Edge Function with signature check and idempotency — owner: backend-engineer · deps: none (sandbox adapter; real provider plugs in after H7) · accept: sandbox payment + refund recorded correctly
+  - 2026-12-11: first adapter built, **off** (ADR-018): CoinGate crypto checkout, `payments`/`payment_events` (migration 056), `crypto-pay` webhook (token + API read-back, idempotent). Card provider and sandbox adapter still to do.
 - [ ] **S3-02** Pricing page, checkout, receipts or invoices — owner: frontend-engineer + cfo · deps: S3-01 · accept: a customer can pay and gets a receipt
 - [ ] **S3-03** Legal pages, cookie consent, account data export and deletion — owner: cco-dpo + frontend-engineer · deps: H9 for filing reference (draft without it) · accept: deletion removes the user's rows and files; export downloads their data
 - [ ] **S3-04** Transactional email: custom SMTP for auth emails; booking and payment confirmations — owner: backend-engineer · deps: H11 (Supabase built-in email until then) · accept: emails arrive from the domain, pass SPF/DKIM

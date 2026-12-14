@@ -1,6 +1,6 @@
 // Shared Leaflet setup for every map: bundled marker icons (no CDN), one tile
 // layer with the required attribution, and auto-fitting to the shown points.
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { TileLayer, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -9,6 +9,7 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import { useI18n } from '../../services/i18n';
 import { mapLabels } from '../../services/categoryLabels';
+import { tileSource } from '../../services/mapTiles';
 
 export const markerIconDefault = L.icon({
   iconUrl: markerIcon,
@@ -73,26 +74,30 @@ const MapBehaviour: React.FC = () => {
   return null;
 };
 
-export const BaseTiles: React.FC = () => (
-  <>
-    <TileLayer
-      url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-      subdomains="abcd"
-      maxZoom={19}
-    />
-    <MapBehaviour />
-  </>
-);
+export const BaseTiles: React.FC = () => {
+  const src = tileSource();
+  return (
+    <>
+      <TileLayer url={src.url} attribution={src.attribution} subdomains={src.subdomains} maxZoom={19} />
+      <MapBehaviour />
+    </>
+  );
+};
 
-/** Fits the map to the given points whenever they change (single point: centres on it). */
+/** Fits the map to the given points whenever they change (single point: centres on it).
+ * The first fit jumps without animation: a zoom animation still running when the page changes (a tap on
+ * "Plan a trip to …" right after a destination opens) makes Leaflet read the removed map pane and throw
+ * "Cannot read properties of undefined (reading '_leaflet_pos')". Later fits keep the animation. */
 export const FitToPoints: React.FC<{ points: [number, number][]; maxZoom?: number }> = ({ points, maxZoom = 12 }) => {
   const map = useMap();
+  const first = useRef(true);
   const key = points.map((p) => p.join(',')).join(';');
   useEffect(() => {
-    if (points.length === 1) map.setView(points[0], Math.min(maxZoom, 11));
-    else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom });
-    else map.setView(MOROCCO_CENTER, MOROCCO_ZOOM);
+    const animate = !first.current;
+    first.current = false;
+    if (points.length === 1) map.setView(points[0], Math.min(maxZoom, 11), { animate });
+    else if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom, animate });
+    else map.setView(MOROCCO_CENTER, MOROCCO_ZOOM, { animate });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, map, maxZoom]);
   return null;

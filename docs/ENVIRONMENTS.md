@@ -44,6 +44,8 @@ rules in `services/navigation.ts`.
 | Admin → IAM & environments | `iam.read` / `iam.manage` | RLS on the IAM tables |
 
 ## Secrets (GitHub → Settings → Environments)
+Full checklist with where each value comes from, Firebase domains and DNS: docs/runbooks/environments-sync.md (MSJ-502).
+
 | Environment | Secret | Used by |
 |---|---|---|
 | `preprod` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD_PREPROD` | `deploy-preprod.yml` database job |
@@ -51,3 +53,14 @@ rules in `services/navigation.ts`.
 | `production` | `SUPABASE_ACCESS_TOKEN` (database read on prod), `SUPABASE_DB_PASSWORD_PROD` | `deploy-prod.yml` database steps (ADR-016) |
 | repository | `PROMOTION_TOKEN` (Contents + Pull requests read/write) | `promote-prod.yml` opens the promotion PRs |
 `production` should require the owner's approval (Environment protection rule).
+
+## Edge Function secrets (Supabase → Edge Functions → Secrets), crypto payments (off, MSJ-108)
+Set by the owner only, per project; never in `VITE_*`. Steps: docs/runbooks/crypto-payments.md.
+| Secret | Value |
+|---|---|
+| `CRYPTO_PAYMENTS_ENABLED` | `true` to accept new payments; anything else = off |
+| `COINGATE_API_TOKEN` | CoinGate API app token (sandbox or live account) |
+| `COINGATE_ENV` | `sandbox` (default) or `live` |
+| `COINGATE_RECEIVE_CURRENCY` | settlement currency, default `EUR` |
+| `PUBLIC_SITE_URL` | where CoinGate sends the traveller back, default `https://moroccoaitour.com` |
+| `CRYPTO_PAY_FUNCTION_URL` | optional; default `$SUPABASE_URL/functions/v1/crypto-pay` |

@@ -357,7 +357,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/tests/mfa_msj226_test.sql` | 18 checks | 73 |
 | `supabase/tests/mcp_msj227_test.sql` | 11 checks | 66 |
 | `supabase/functions/spend-report/` | MSJ-222 scheduled CSV reports (cron secret, Resend); pure report.ts tested by test/spendReport.test.ts | - |
-| `supabase/functions/booking-email/` | MSJ-110 booking e-mails (browser call with ref+token, 10-min cron for status changes and founder alerts; Resend; booking_email_log); pure emails.ts tested by test/bookingEmailsMsj110.test.ts | - |
+| `supabase/functions/booking-email/` | MSJ-110 booking e-mails (browser call with ref+token, 10-min cron for status changes and founder alerts; Resend; booking_email_log); MSJ-513: day-before reminder for confirmed trips (from 8:00 Morocco time, meeting point + host WhatsApp, event `reminder`); pure emails.ts tested by test/bookingEmailsMsj110.test.ts and test/bookingReminderMsj513.test.ts | - |
 | `supabase/functions/weekly-report/` | MSJ-121 Monday metrics e-mail from weekly_metrics (cron secret, Resend); pure report.ts tested by test/weeklyReportMsj121.test.ts | - |
 | `supabase/functions/ai/receipt.ts` | MSJ-224 receipt schema/prompt, normalizeReceipt, paid-tier gate (GEMINI_PAID_TIER) | 69 |
 | `supabase/functions/mcp/` | MSJ-227 read-only MCP server (caller token only); protocol in server.ts tested by test/mcpServer.test.ts | - |
@@ -415,3 +415,4 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/offerTerms.ts` | MSJ-511/512 (Viator benchmark): cancellation policies and practical facts of a partner offer (`toOfferFacts`, `offerFactsColumns`, `cancellationText` EN/FR/ES/AR, `durationText`, `minutesFromHours`); never a default policy | 130 |
 | `supabase/migrations/20261219000100_offer_terms_facts.sql` | MSJ-511/512: nullable `listings` columns cancellation_policy, duration_minutes, included, not_included, group_type, accessibility (checks only). NOT applied in production; rollback in `supabase/rollback/` | 30 |
 | `test/offerTermsMsj511.test.tsx` | MSJ-511/512/514: facts parsing, no invented policy, terms kept on the request and shown on the Trip Pass, review texts, card rendering, strings in 4 languages | 125 |
+| `supabase/migrations/20261219000200_booking_reminder_email.sql` | MSJ-513: booking_email_log accepts the event `reminder`. NOT applied in production; rollback in `supabase/rollback/` | 10 |

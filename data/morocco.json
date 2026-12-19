@@ -10,7 +10,6 @@
       "lat": 31.6295,
       "lng": -7.9811
     },
-    "budget": "$$",
     "unesco": true,
     "tags": [
       "Culture",
@@ -206,7 +205,6 @@
       "lat": 34.0181,
       "lng": -5.0078
     },
-    "budget": "$",
     "unesco": true,
     "tags": [
       "History",
@@ -244,7 +242,7 @@
       {
         "id": "p-fes-01",
         "name": "Medina Food Tour",
-        "description": "A guided culinary journey through the hidden gems of Fes el-Bali.",
+        "description": "A guided culinary journey through the hidden gems of Fès el-Bali.",
         "price": 65,
         "category": "Activity"
       },
@@ -308,7 +306,7 @@
       {
         "kind": "event",
         "id": "event-03",
-        "name": "Fes Festival of World Sacred Music",
+        "name": "Fès Festival of World Sacred Music",
         "date": "May 2024",
         "description": "A spiritual and musical journey featuring artists from around the globe in the historic city of Fès.",
         "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Bou_Jeloud_(Fes,_Marocco).jpg?width=960",
@@ -342,7 +340,6 @@
       "lat": 35.1713,
       "lng": -5.2699
     },
-    "budget": "$",
     "unesco": false,
     "tags": [
       "Photography",
@@ -422,7 +419,6 @@
       "lat": 31.0992,
       "lng": -3.9986
     },
-    "budget": "$$$",
     "unesco": false,
     "tags": [
       "Adventure",
@@ -524,7 +520,6 @@
       "lat": 31.5085,
       "lng": -9.7595
     },
-    "budget": "$$",
     "unesco": true,
     "tags": [
       "Surf",
@@ -619,7 +614,6 @@
       "lat": 34.0209,
       "lng": -6.8416
     },
-    "budget": "$$",
     "unesco": true,
     "tags": [
       "Politics",
@@ -727,7 +721,6 @@
       "lat": 33.5731,
       "lng": -7.5898
     },
-    "budget": "$$",
     "unesco": false,
     "tags": [
       "Business",
@@ -809,7 +802,6 @@
       "lat": 35.7595,
       "lng": -5.834
     },
-    "budget": "$$",
     "unesco": false,
     "tags": [
       "Literature",
@@ -915,7 +907,6 @@
       "lat": 30.4278,
       "lng": -9.5981
     },
-    "budget": "$$",
     "unesco": false,
     "tags": [
       "Resort",
@@ -997,7 +988,6 @@
       "lat": 30.9335,
       "lng": -6.937
     },
-    "budget": "$$",
     "unesco": false,
     "tags": [
       "Cinema",

@@ -253,7 +253,7 @@ const sampleHtml = `<h2>Sample itinerary: 3 days from Marrakech to the Merzouga 
 
 const homeFaq = [
   { q: 'Is Morocco AI Tour free to use?', a: 'Yes. Exploring destinations, planning itineraries, the maps, Sahara mode and the assistant are free. Bookings are requests to local providers, who confirm and tell you how to pay.' },
-  { q: 'How does the AI trip planner work?', a: 'Choose how many days you have, your interests, budget and season, or add cities to your roadmap. The planner proposes a day-by-day itinerary with a route map, which you can save and share.' },
+  { q: `How does the ${AI_ON ? 'AI ' : ''}trip planner work?`, a: 'Choose how many days you have, your interests, budget and season, or add cities to your roadmap. The planner proposes a day-by-day itinerary with a route map, which you can save and share.' },
   { q: 'Does the app work without internet in the desert?', a: 'Yes. Save a trip pack in Sahara mode before you leave. Your destinations, itinerary, emergency numbers, packing list and a GPS nearest-town finder then work offline.' },
   { q: 'Can I install it on my phone?', a: 'Yes. On Android tap Install app; on iPhone open the site in Safari and choose Share, then Add to Home Screen.' },
   { q: 'How many destinations are covered?', a: `${cities.length} destinations across all 12 regions of Morocco, from Tangier and Chefchaouen in the north to Merzouga, Agadir and Dakhla in the south.` },
@@ -328,7 +328,6 @@ for (const c of cities) {
   const season = bestTime(c);
   const guide = note?.guide ? guides.find((g) => g.slug === note.guide) : guides.find((g) => g.city === slug);
   const faq = [
-    ...(season ? [{ q: `When is the best time to visit ${c.name}?`, a: season }] : []),
     { q: `What are the main things to see in ${c.name}?`, a: `${thingsToSee(c).join(', ')}.` },
     { q: isNear ? `What is near ${c.name}?` : `What are the closest destinations to ${c.name}?`, a: `${isNear ? 'The closest destinations are' : `${c.name} is remote: the closest other destinations are`} ${near.slice(0, 3).map(({ o, d }) => `${o.name} (about ${d} km in a straight line)`).join(', ')}.` },
     // MSJ-182: name the inscribed property and year (UNESCO World Heritage List); no answer without them.
@@ -372,7 +371,6 @@ ${note ? `<h2>Why visit ${esc(c.name)}</h2><p>${esc(note.whyGo)}</p>` : ''}
 ${landmarks.length ? `<h2>Landmarks to see</h2>${landmarks.map((l) => `<h3>${esc(l.name)}</h3><p>${esc(l.description)}</p>`).join('')}` : ''}
 ${others.length ? `<h2>${othersHeading(others)}</h2><ul>${others.map((p) => `<li><strong>${esc(p.name)}</strong> (${esc(p.category)}): ${esc(p.description)}</li>`).join('')}</ul>` : ''}
 ${season ? `<h2>Best time to visit</h2><p>${esc(season)}</p>` : ''}
-${planCta}
 ${note?.tips ? `<h2>Practical tips</h2><ul>${note.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
 <h2>${nearHeading}</h2><ul>${near.map(({ o, d }) => `<li><a href="/destinations/${citySlug(o)}">${esc(o.name)}</a>, about ${d} km away in a straight line: ${esc(o.description)}</li>`).join('')}</ul>
 ${guide ? `<p>Read our guide: <a href="/guides/${guide.slug}">${esc(guide.title)}</a></p>` : ''}

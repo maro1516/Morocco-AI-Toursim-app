@@ -678,7 +678,9 @@ const App: React.FC = () => {
         isVisible={isNavbarVisible}
       />
 
-      <main className="pt-20">
+      {/* SEO-04b: the main area fills the screen, so the footer stays below the fold while a screen's code loads
+          ("Loading…") and does not jump when the screen appears (layout shift 0.47 on guides, planner, Sahara, FAQ). */}
+      <main className="pt-20 min-h-screen">
         {demoRole && (
           <DemoBanner
             profile={t(DEMO_PROFILES.find((p) => p.role === demoRole)?.title ?? 'profiles.admin')}

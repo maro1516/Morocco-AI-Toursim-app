@@ -199,10 +199,23 @@ function fitDescription(text, suffix = '', max = 160) {
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…';
 }
 
+// SEO-10: og:locale from the page language; the home set also lists its other languages.
+const OG_LOCALE = { en: 'en_US', fr: 'fr_FR', es: 'es_ES', ar: 'ar_MA' };
+// SEO-11: the share image's size, when `npm run photo-credits` has recorded the original's size (Commons thumbnails are
+// 1280 wide unless the original is narrower). Without a recorded size the tags are left out rather than guessed.
+const PHOTO_SIZES = read('data/photo-credits.json');
+function ogImageSize(src, width = 1280) {
+  const m = src?.match(/Special:FilePath\/([^?]+)/);
+  const info = m && PHOTO_SIZES[decodeURIComponent(m[1]).replace(/ /g, '_')];
+  if (!info?.width || !info?.height) return '';
+  const w = Math.min(width, info.width);
+  return `\n    <meta property="og:image:width" content="${w}" />\n    <meta property="og:image:height" content="${Math.round((info.height * w) / info.width)}" />`;
+}
 function page({ url, title, description, image, body, ld = [], noindex = false, file: fileName, sources = [], hero = '', lang = 'en', alternates = [], chrome = null, ogType = 'website' }) {
   const canonical = SITE + url;
   // MSJ-203: one card per page (Open Graph + Twitter): the page's own photo, else data/social.json's.
-  const ogImage = commonsDirect(image ?? SOCIAL.pageImages?.[url] ?? SOCIAL.defaultImage);
+  const ogSource = image ?? SOCIAL.pageImages?.[url] ?? SOCIAL.defaultImage;
+  const ogImage = commonsDirect(ogSource);
   const head = `<!--seo:head-->
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
@@ -212,7 +225,8 @@ function page({ url, title, description, image, body, ld = [], noindex = false, 
     <meta property="og:url" content="${canonical}" />${alternates.map((a) => `\n    <link rel="alternate" hreflang="${a.lang}" href="${SITE}${a.url}" />`).join('')}
     <meta property="og:type" content="${ogType}" />
     <meta property="og:image" content="${esc(ogImage)}" />
-    <meta property="og:image:alt" content="${esc(title)}" />
+    <meta property="og:image:alt" content="${esc(title)}" />${ogImageSize(ogSource)}
+    <meta property="og:locale" content="${OG_LOCALE[lang] ?? 'en_US'}" />${alternates.filter((a) => a.lang !== lang && OG_LOCALE[a.lang]).map((a) => `\n    <meta property="og:locale:alternate" content="${OG_LOCALE[a.lang]}" />`).join('')}
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
     <meta name="twitter:image" content="${esc(ogImage)}" />

@@ -23,12 +23,21 @@ import { featureAllowed, featureOn } from '../config/features';
 import { LeadsInbox } from './LeadsInbox';
 import { AdminSupportAgents } from './AdminSupportAgents';
 import { useSupportI18n } from '../services/i18nSupport';
+import { AdminChauffeurs } from './AdminChauffeurs';
+import { ChauffeurConsole } from './ChauffeurConsole';
+import { useChauffeurI18n } from '../services/i18nChauffeur';
 import { can } from '../services/iam';
+import { consoleTabsFor } from '../services/navigation';
+import { currentAppPath, spaceOfPath, spacePathFor } from '../services/route';
+import { toBrowserUrl } from '../services/spaceHost';
+import { useI18n } from '../services/i18n';
 
-type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'leads' | 'agents';
+type AdminTab = 'overview' | 'insights' | 'users' | 'companies' | 'bookings' | 'applications' | 'images' | 'iam' | 'leads' | 'agents' | 'chauffeur' | 'chauffeurs';
 
 const ROLE_TAB_ACCESS: Record<string, AdminTab[]> = {
-  admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images'],
+  admin: ['overview', 'insights', 'users', 'companies', 'bookings', 'applications', 'images', 'chauffeurs'],
+  // Car rental with a chauffeur: the driver manages only their own profile, offers and requests (RLS).
+  chauffeur: ['chauffeur'],
   artisan: ['bookings', 'images'],
   hotel_manager: ['bookings', 'images'],
   trip_planner: ['overview', 'images'],
@@ -43,13 +52,15 @@ export const AdminDashboard: React.FC<{
   const roleTabs: AdminTab[] = (currentUser && ROLE_TAB_ACCESS[currentUser.role]) || ['overview'];
   // MSJ-291: the IAM tab follows the account's IAM permission (admin only), not the role name.
   const perms = currentUser?.permissions ?? [];
-  const availableTabs: AdminTab[] = [
+  // ADR-019 step 3: the driver, partner and business spaces show only their own tabs (see SPACE_CONSOLE_TABS).
+  const space = spaceOfPath(currentAppPath());
+  const availableTabs: AdminTab[] = consoleTabsFor(space, [
     ...roleTabs,
     ...(featureAllowed('admin.iam', perms) ? ['iam' as const] : []),
     // MSJ-332: leads inbox and support agents (migration 033), opened by IAM permissions.
     ...(featureOn('leads') && can(currentUser, 'leads.read_all') ? ['leads' as const] : []),
     ...(featureAllowed('admin.agents', perms) ? ['agents' as const] : []),
-  ];
+  ]);
   const { st } = useSupportI18n();
   const [activeTab, setActiveTab] = useState<AdminTab>(availableTabs[0]);
   const [users, setUsers] = useState<User[]>([]);
@@ -58,6 +69,8 @@ export const AdminDashboard: React.FC<{
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [applications, setApplications] = useState<StallApplication[]>([]);
   const isAdmin = currentUser?.role === 'admin';
+  const { ct } = useChauffeurI18n();
+  const { t } = useI18n();
 
   const load = async () => {
     const tasks: Promise<unknown>[] = [dataService.getBookings().then(setBookings)];
@@ -135,6 +148,17 @@ export const AdminDashboard: React.FC<{
   const series = monthlySeries(bookings);
   const mix = bookingMix(bookings);
 
+  // The account opened another role's space (a chauffeur on partner.…): point to its own space instead of an empty console.
+  if (availableTabs.length === 0) {
+    const own = typeof window === 'undefined' ? null : toBrowserUrl(spacePathFor('admin', currentUser?.role) ?? '/', window.location.hostname);
+    return (
+      <div className="max-w-md mx-auto my-24 px-6 text-center" data-testid="console-other-space">
+        <h2 className="text-2xl font-serif font-bold text-slate-900">{t('space.otherAccount')}</h2>
+        {own && <a href={own.url} className="btn-primary inline-flex mt-6 min-h-[48px] px-8 items-center">{t('space.openOwn')}</a>}
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
@@ -162,7 +186,7 @@ export const AdminDashboard: React.FC<{
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {tab === 'iam' ? 'IAM & environments' : tab === 'leads' ? st('tab.leads') : tab === 'agents' ? st('tab.agents') : tab}
+            {tab === 'iam' ? 'IAM & environments' : tab === 'leads' ? st('tab.leads') : tab === 'agents' ? st('tab.agents') : tab === 'chauffeur' ? ct('tab.chauffeur') : tab === 'chauffeurs' ? ct('tab.chauffeurs') : tab}
           </button>
         ))}
       </div>
@@ -468,6 +492,18 @@ export const AdminDashboard: React.FC<{
         {activeTab === 'agents' && (
           <motion.div key="agents" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
             <AdminSupportAgents />
+          </motion.div>
+        )}
+
+        {activeTab === 'chauffeur' && (
+          <motion.div key="chauffeur" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <ChauffeurConsole user={currentUser} onNotify={onShowNotification} />
+          </motion.div>
+        )}
+
+        {activeTab === 'chauffeurs' && isAdmin && (
+          <motion.div key="chauffeurs" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <AdminChauffeurs onNotify={onShowNotification} />
           </motion.div>
         )}
 

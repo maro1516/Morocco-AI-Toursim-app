@@ -1,7 +1,7 @@
 import { parseExploreParams } from './services/experienceTaxonomy';
 import { TripContextBanner } from './components/TripContextBanner';
 
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCities } from './services/cityService';
 import { installErrorReporting, track } from './services/telemetry';
@@ -10,6 +10,7 @@ import { CityCard } from './components/CityCard';
 import { HeroCarousel } from './components/HeroCarousel';
 import { TravelAssistant } from './components/TravelAssistant';
 import { QuickStart } from './components/QuickStart';
+import { SampleItineraryPreview, sampleTripQuery } from './components/SampleItineraryPreview';
 import { TrustStrip } from './components/TrustStrip';
 import { YouthSection } from './components/YouthSection';
 import { featureOn } from './config/features';
@@ -53,7 +54,7 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
 };
 
-type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
+type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'partner' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { RiadCollection } from './components/organisms/RiadCollection';
@@ -63,9 +64,13 @@ import { FoodExperiences } from './components/organisms/FoodExperiences';
 import { PHOTOS } from './data/photos';
 
 // Screens load on demand (route-level code splitting).
-import { parsePath, pathFor, canonicalPathFor } from './services/route';
+import { parsePath, pathFor, canonicalPathFor, isSpacePath, currentAppPath } from './services/route';
+import { toBrowserUrl, hostSpace } from './services/spaceHost';
+import { travellerFeaturesOn } from './services/navigation';
+import { BusinessFooter } from './components/business/BusinessFooter';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
+import { PAGE_SHARE_IMAGES } from './config/social';
 import { localTabMeta } from './services/pageMeta';
 import guideData from './data/guides.json';
 const GUIDE_LINKS = guideData.map(({ slug, title, description }) => ({ slug, title, description }));
@@ -105,6 +110,7 @@ const PlannerWorkspace = lazy(() => import('./components/PlannerWorkspace').then
 const ExperiencesHub = lazy(() => import('./components/ExperiencesHub').then((m) => ({ default: m.ExperiencesHub })));
 const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const PartnerSpace = lazy(() => import('./components/PartnerSpace').then((m) => ({ default: m.PartnerSpace })));
 const LeadsInbox = lazy(() => import('./components/LeadsInbox').then((m) => ({ default: m.LeadsInbox })));
 const AuditManagement = lazy(() => import('./components/AuditManagement').then((m) => ({ default: m.AuditManagement })));
 const BrowseStalls = lazy(() => import('./components/BrowseStalls').then((m) => ({ default: m.BrowseStalls })));
@@ -127,17 +133,21 @@ const App: React.FC = () => {
   const { addNotification } = useNotifications();
   // Public pages have real URLs (/destinations/<slug>, /guides/<slug>, /privacy…) that match
   // the pre-rendered HTML; app tools live at "/". Back/forward buttons work.
-  const initial = parsePath(window.location.pathname);
+  const initial = parsePath(currentAppPath());
   const [activeTab, setTab] = useState<Tab>(initial.tab as Tab);
   const [routeCity, setRouteCity] = useState<string | undefined>('city' in initial ? initial.city : undefined);
   const [routeGuide, setRouteGuide] = useState<string | undefined>('guide' in initial ? initial.guide : undefined);
 
+  // Role spaces have their own address (/admin, /partner, /driver, /business); the console's follows the account's role.
+  const roleRef = useRef<string | undefined>(undefined);
   const go = useCallback((tab: string, opts: { city?: string; guide?: string } = {}) => {
+    // ADR-019 step 2: on a role subdomain its own screens stay there; other spaces and public pages open on their host.
+    const { url, external } = toBrowserUrl(pathFor(tab, { ...opts, role: roleRef.current }), window.location.hostname);
+    if (external) { window.location.assign(url); return; }
     setTab(tab as Tab);
     setRouteCity(opts.city);
     setRouteGuide(opts.guide);
-    const path = pathFor(tab, opts);
-    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    if (window.location.pathname !== url) window.history.pushState(null, '', url);
     window.scrollTo(0, 0);
   }, []);
   const setActiveTab = useCallback((tab: Tab) => go(tab), [go]);
@@ -155,7 +165,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const onPop = () => {
-      const r = parsePath(window.location.pathname);
+      const r = parsePath(currentAppPath());
       setTab(r.tab as Tab);
       setRouteCity('city' in r ? r.city : undefined);
       setRouteGuide('guide' in r ? r.guide : undefined);
@@ -164,9 +174,18 @@ const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // ADR-019 step 2: a role subdomain is never indexed, whichever host serves it (Vercel also sends X-Robots-Tag;
+  // Firebase cannot vary headers by host, so the page says it too).
+  useEffect(() => {
+    if (!hostSpace(window.location.hostname)) return;
+    let robots = document.querySelector('meta[name="robots"]');
+    if (!robots) { robots = document.createElement('meta'); robots.setAttribute('name', 'robots'); document.head.appendChild(robots); }
+    robots.setAttribute('content', 'noindex, nofollow');
+  }, []);
+
   // MSJ-482: French, Spanish and Arabic pages keep a title in their language (English: TAB_META).
   const meta = localTabMeta(activeTab, lang) ?? TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
-  useDocumentMeta(meta.title, meta.description, canonicalPathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab));
+  useDocumentMeta(meta.title, meta.description, canonicalPathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab), { image: PAGE_SHARE_IMAGES[`/${activeTab}`] });
 
   useEffect(installErrorReporting, []);
   useEffect(() => {
@@ -199,7 +218,10 @@ const App: React.FC = () => {
   }, []);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions } = useAuth();
+  const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions, isLoading: authLoading } = useAuth();
+  // business.moroccoaitour.com is kept apart from the traveller experience (owner's ask 2026-12-14).
+  const traveller = travellerFeaturesOn(typeof window === 'undefined' ? undefined : hostSpace(window.location.hostname)?.space);
+  roleRef.current = currentUser?.role;
   const cities = useCities();
   // One bookable activity from each of the first cities that has one (real catalogue data).
   const featuredExperiences = cities
@@ -218,7 +240,7 @@ const App: React.FC = () => {
   const handleLogout = async () => {
     await logout();
     setIsUserMenuOpen(false);
-    setActiveTab('home');
+    setActiveTab(traveller ? 'home' : 'spend');
   };
 
 
@@ -229,6 +251,16 @@ const App: React.FC = () => {
   };
 
   const renderContent = () => {
+    // A role-space address opened signed out (a partner's bookmark, a link in a mail): ask to sign in, not "page not found".
+    if (!currentUser && activeTab !== 'notfound' && isSpacePath(currentAppPath())) {
+      if (authLoading) return null;
+      return (
+        <div key="space-signin" className="max-w-md mx-auto my-24 px-6 text-center">
+          <h1 className="text-2xl font-serif font-bold text-slate-900">{t('auth.welcome')}</h1>
+          <button type="button" onClick={() => setIsAuthModalOpen(true)} className="btn-primary mt-6 min-h-[48px] px-8">{t('auth.signIn')}</button>
+        </div>
+      );
+    }
     // Company tools and prototypes are role-gated here as well as in the menu (MSJ-157).
     if (!canOpen(activeTab, activeRole, Boolean(currentUser), currentUser?.role, permissions, isSupportStaff(currentUser))) return <NotFound key="notfound" go={go} />;
     const screen = renderScreen();
@@ -265,6 +297,8 @@ const App: React.FC = () => {
             <HeroCarousel setActiveTab={setActiveTab} onMood={(m) => openPlanner(`mood=${m.id}`)} />
             {/* MSJ-238/239/241: decide fast. One tap from home to a built trip. */}
             <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12 grid gap-4">
+              {/* MSJ-440: what the planner gives, before any tap; "Customize this trip" pre-fills the planner. */}
+              <SampleItineraryPreview onCustomize={(trip) => openPlanner(sampleTripQuery(trip))} />
               <QuickStart
                 onMood={(m) => openPlanner(`mood=${m.id}`)}
                 onTrip={(trip) => openPlanner(`trip=${trip.id}`)}
@@ -274,8 +308,8 @@ const App: React.FC = () => {
               {featureOn('youth') && <YouthSection onMood={(m) => openPlanner(`mood=${m.id}`)} />}
               <WhereToCard onOpen={openMap} />
               <HiddenGemCard />
-              <div className="grid gap-3 sm:grid-cols-2 items-start">
-                <DarijaCard />
+              <div className="grid gap-3 sm:grid-cols-2 items-stretch">
+                <DarijaCard className="h-full" />
                 <div className="card grid gap-2">
                   <MoroccoClock />
                   <PassportStamps compact />
@@ -342,7 +376,7 @@ const App: React.FC = () => {
                 {/* Travel guides: internal links to the indexable guide pages (SEO-4) */}
                 <section className="max-w-7xl mx-auto px-4 md:px-6 pb-4">
                   <h2 className="text-2xl md:text-3xl font-serif font-bold text-slate-900 mb-4">{t('home.guides')}</h2>
-                  <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {GUIDE_LINKS.map((g) => (
                       <a key={g.slug} href={`/guides/${g.slug}`} onClick={(e) => { e.preventDefault(); go('guide', { guide: g.slug }); }}
                         className="block p-4 rounded-2xl bg-white border border-slate-100 hover:border-gold hover:shadow-md transition-all">
@@ -365,7 +399,7 @@ const App: React.FC = () => {
                     </div>
                     <button 
                       onClick={() => setExploreTab('cities')}
-                      className="text-xs md:text-sm font-bold text-slate-400 hover:text-gold transition-colors flex items-center gap-2 min-h-[44px]"
+                      className="text-xs md:text-sm font-bold text-slate-600 hover:text-gold transition-colors flex items-center gap-2 min-h-[44px]"
                     >
                       {t('home.allDestinations')} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                     </button>
@@ -376,13 +410,17 @@ const App: React.FC = () => {
                       <motion.div 
                         key={i}
                         whileHover={{ y: -10 }}
-                        className="group cursor-pointer"
+                        className="group cursor-pointer rounded-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                        role="link"
+                        tabIndex={0}
+                        aria-label={`${rec.title}, ${rec.city}`}
                         onClick={() => setExploreTab('cities')}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExploreTab('cities'); } }}
                       >
                         <div className="relative h-80 rounded-[40px] overflow-hidden mb-6 shadow-lg">
                           <SmartImage src={rec.image} alt={rec.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                          <div className="absolute top-6 left-6 px-4 py-2 bg-white/20 backdrop-blur-md rounded-2xl text-white text-[10px] font-bold uppercase tracking-widest">
+                          <div className="absolute top-6 start-6 px-4 py-2 bg-black/45 backdrop-blur-md rounded-2xl text-white text-[10px] font-bold uppercase tracking-widest">
                             {rec.category}
                           </div>
                         </div>
@@ -563,6 +601,8 @@ const App: React.FC = () => {
         return <PlannerWorkspace key="planner-builder" roadmap={roadmap} onUpdateRoadmap={setRoadmap} onShowNotification={showNotification} />;
       case 'admin':
         return <AdminDashboard key="admin-content" user={currentUser} onShowNotification={showNotification} />;
+      case 'partner':
+        return <PartnerSpace key="partner-content" signedIn={Boolean(currentUser)} isAdmin={currentUser?.role === 'admin'} onSignIn={() => setIsAuthModalOpen(true)} onShowNotification={showNotification} />;
       case 'leads':
         return <LeadsInbox key="leads-content" user={currentUser} />;
       case 'audit':
@@ -605,13 +645,17 @@ const App: React.FC = () => {
       </Suspense>
 
       <EnvBanner />
-      <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
-      <Suspense fallback={null}>
-        <BookingRequestDrawer />
-        <MyBookingsDrawer />
-        <HostReviewPage />
-      </Suspense>
-      <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
+      {traveller && (
+        <>
+          <TripDraftDrawer isOpen={isTripDraftOpen} onClose={() => setIsTripDraftOpen(false)} />
+          <Suspense fallback={null}>
+            <BookingRequestDrawer />
+            <MyBookingsDrawer />
+            <HostReviewPage />
+          </Suspense>
+          <TripDraftMobileBar hidden={isTripDraftOpen} onOpen={() => setIsTripDraftOpen(true)} />
+        </>
+      )}
 
       <Navbar 
         activeTab={activeTab}
@@ -657,17 +701,17 @@ const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} />
+      {traveller ? <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} /> : <BusinessFooter setActiveTab={setActiveTab} />}
 
-      <TravelAssistant />
+      {traveller && <TravelAssistant />}
       <ConsentBanner onOpenPrivacy={() => setActiveTab('privacy')} />
-      <InstallAppBanner />
-      {activeTab === 'home' && <OnboardingTips onStart={() => setActiveTab('planner')} />}
+      {traveller && <InstallAppBanner />}
+      {traveller && activeTab === 'home' && <OnboardingTips onStart={() => setActiveTab('planner')} />}
       <NewPasswordModal />
 
       {/* Sahara mode shortcut: always visible, turns amber when the phone is offline. */}
       {/* Offline shortcut: only shown when the phone loses signal (Sahara mode is in the menu otherwise). */}
-      {!online && activeTab !== 'sahara' && (
+      {traveller && !online && activeTab !== 'sahara' && (
         <button
           type="button"
           onClick={() => { setActiveTab('sahara'); window.scrollTo(0, 0); }}

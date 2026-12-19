@@ -1,6 +1,7 @@
 // Lightweight i18n for the core journeys (S2-14): English, French, Spanish (MSJ-444), Arabic (RTL).
 // Strings are keyed by English source text's intent; missing keys fall back to English.
 import { useSyncExternalStore } from 'react';
+import { isSpacePath, currentAppPath } from './route';
 
 export type Lang = 'en' | 'fr' | 'es' | 'ar';
 export const LANGS: { code: Lang; label: string }[] = [
@@ -207,6 +208,7 @@ const en = {
   'chat.error': 'I couldn\'t answer that just now. Please ask again in a moment.', 'chat.open': 'Open the travel assistant',
   'chat.guideNote': 'Answers from our built-in guide are in English.',
   'auth.welcome': 'Welcome Back', 'auth.join': 'Join the Tour', 'auth.signInSub': 'Sign in to access your saved trips',
+  'space.otherAccount': 'This space is for another kind of account', 'space.openOwn': 'Open your space',
   'auth.signUpSub': 'Create an account to start planning', 'auth.name': 'Full Name', 'auth.email': 'Email Address',
   'auth.password': 'Password', 'auth.passwordNew': 'Password (8+ characters)', 'auth.signIn': 'Sign In',
   'auth.create': 'Create Account', 'auth.or': 'Or continue with', 'auth.google': 'Sign in with Google',
@@ -249,7 +251,7 @@ const en = {
   'nav.flight': 'Flight status',
   'nav.profile': 'My profile',
   'nav.admin': 'Admin',
-  'nav.management': 'Management',
+  'nav.management': 'Management', 'nav.partner': 'Partner space',
   'nav.audit': 'Audit', 'nav.leads': 'Leads inbox',
   'nav.groupTravel': 'Travel',
   'nav.groupBusiness': 'Business travel',
@@ -366,6 +368,15 @@ const en = {
   'surprise.planIt': 'Plan it', 'surprise.best': 'Best in {season}',
   'season.spring': 'spring', 'season.summer': 'summer', 'season.autumn': 'autumn', 'season.winter': 'winter',
   'quick.day': 'Day',
+  // MSJ-440: sample itinerary under the home hero (components/SampleItineraryPreview.tsx).
+  'sample.label': 'Sample itinerary', 'sample.label.off': 'Sample route from our travel guide',
+  'sample.title': '3 days: Marrakech to the Merzouga dunes',
+  'sample.pitch': 'The medina of Marrakech, the kasbahs of Aït Ben Haddou, then a night by the Sahara dunes.',
+  'sample.days': 'Days of the sample trip', 'sample.dayTab': 'Day {n}: {place}',
+  'sample.note': 'An example of what the planner builds, with no prices: those depend on your dates. Customize it and the AI plans the days around you.',
+  'sample.note.off': 'An example built from our travel guide, not by AI, with no prices: those depend on your dates. Customize it and the planner rebuilds the days around you.',
+  'sample.pace': 'The road to the desert is long: add days in the planner for a slower pace.',
+  'sample.customize': 'Customize this trip',
   'gem.label': 'Hidden gem of the week', 'gem.suggested': 'Suggested by {name}', 'gem.sponsored': 'Sponsored',
   'gem.admin.title': 'Hidden gem of the week', 'gem.admin.intro': 'Pick one place a week. It shows on the home page from its week start; nothing is published until you tick Published.',
   'gem.admin.saved': 'Gem scheduled.',
@@ -430,6 +441,7 @@ const en = {
   'planner.purpose.holiday': 'Holiday',
   'planner.purpose.family_visit': 'Visiting family',
   'planner.purpose.spiritual': 'Spiritual trip',
+  'profile.tripHint': 'Saved here, the trip planner starts with these. Tap a choice again to clear it.',
   'planner.style': 'Travel Style',
   'planner.interests': 'Interests',
   'planner.style.culture': 'Culture Heavy',
@@ -577,6 +589,7 @@ const en = {
   'role.travel_manager': 'Travel manager',
   'role.trip_planner': 'Trip planner',
   'role.agency_manager': 'Agency manager',
+  'role.chauffeur': 'Chauffeur (driver)',
   'role.editor': 'Editor',
   'role.viewer': 'Viewer',
   'role.demo': 'Demo',
@@ -623,6 +636,8 @@ const en = {
   'profiles.planner.text': 'Itineraries and trips built for clients.',
   'profiles.agency': 'Travel agency',
   'profiles.agency.text': 'Agency tours, requests and partner tools.',
+  'profiles.chauffeur': 'Chauffeur',
+  'profiles.chauffeur.text': 'Your car with driver offers, profile and requests.',
   'profiles.editor': 'Editor',
   'profiles.editor.text': 'Destinations and guides content.',
   'profiles.viewer': 'Viewer',
@@ -705,6 +720,15 @@ const en = {
   'guides.read': 'Read the guide',
   'guides.breadcrumb': 'Breadcrumb',
   'dash.cancel.message': 'Your request for {item} will be cancelled. The provider has not confirmed it yet, so this is free.',
+  // MSJ-203: share links and the official accounts row.
+  'share.button': 'Share',
+  'share.route': 'Share this route',
+  'share.aria': '{label}: {title}',
+  'share.shared': 'Shared.',
+  'share.copied': 'Link copied. Paste it into a message or a post.',
+  'share.failed': 'This device could not share or copy the link. Copy it from the box below.',
+  'share.linkLabel': 'Link to share',
+  'social.follow': 'Follow us',
 } as const;
 
 export type Key = keyof typeof en;
@@ -732,7 +756,7 @@ function initial(): Lang {
     if (saved && LANG_CODES.includes(saved)) return saved;
   } catch { /* storage blocked */ }
   const prefix = typeof window !== 'undefined' ? window.location.pathname.split('/')[1] : '';
-  if (prefix === 'fr' || prefix === 'es') return prefix;
+  if (prefix === 'fr' || prefix === 'es' || prefix === 'ar') return prefix;
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').slice(0, 2);
   return nav === 'fr' || nav === 'ar' ? nav : 'en';
 }
@@ -771,10 +795,11 @@ export const getLang = () => lang;
 export function setLang(next: Lang) {
   lang = next;
   try { localStorage.setItem(KEY, next); } catch { /* storage blocked */ }
-  // MSJ-444: the address shows the language of the page (/fr/..., /es/...), so a link copied from it keeps that language.
-  if (typeof window !== 'undefined') {
-    const rest = window.location.pathname.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
-    const prefix = next === 'fr' || next === 'es' ? `/${next}` : '';
+  // MSJ-444: the address shows the language of the page (/fr/..., /es/..., /ar/...), so a link copied from it keeps that
+  // language. Role spaces (/admin, /partner, /driver, /business) are private and keep one address in every language.
+  if (typeof window !== 'undefined' && !isSpacePath(currentAppPath())) {
+    const rest = window.location.pathname.replace(/^\/(fr|es|ar)(?=\/|$)/, '') || '/';
+    const prefix = next === 'fr' || next === 'es' || next === 'ar' ? `/${next}` : '';
     const target = `${prefix}${rest}${window.location.search}${window.location.hash}`;
     if (target !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
       window.history.replaceState(window.history.state, '', target);

@@ -24,11 +24,25 @@
   ],
   "rewrites": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(admin|partner|driver|business)\\.(pp\\.)?moroccoaitour\\.com$"
+        }
+      ],
+      "destination": "/app-shell.html"
+    },
+    {
       "source": "/fr/**",
       "destination": "/app-shell.html"
     },
     {
       "source": "/es/**",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/ar/**",
       "destination": "/app-shell.html"
     },
     {
@@ -58,6 +72,94 @@
     {
       "source": "/partner/review",
       "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/admin/**",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/driver",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/business",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/business/**",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/partner",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/partner/manage",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/leads",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/audit",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/plan",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/profiles",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/eco",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/carbon",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/manage",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/spend",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/events",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/vat",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/cards",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/team",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/policy",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/wallet",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/flight",
+      "destination": "/app-shell.html"
     }
   ],
   "headers": [
@@ -129,7 +231,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://open.er-api.com https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",
@@ -168,7 +270,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co wss://enxrdrnxymkzmdregfly.supabase.co https://open.er-api.com https://*.basemaps.cartocdn.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co https://commons.wikimedia.org https://upload.wikimedia.org https://images.unsplash.com https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://bdketbmewlhnjbdzlkhb.supabase.co wss://bdketbmewlhnjbdzlkhb.supabase.co https://enxrdrnxymkzmdregfly.supabase.co wss://enxrdrnxymkzmdregfly.supabase.co https://open.er-api.com https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
         },
         {
           "key": "X-Robots-Tag",

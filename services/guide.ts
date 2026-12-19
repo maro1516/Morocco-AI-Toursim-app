@@ -1,7 +1,7 @@
 // Offline Morocco guide: deterministic answers built from the destination
 // dataset. Used when the AI is unavailable (no key, offline, rate limited),
 // so chat, itineraries and maps always return something accurate.
-import { City, Expense, ItineraryItem, ItineraryResponse, Place } from '../types';
+import { City, Expense, ItineraryItem, ItineraryResponse, Place, type TravelParty, type TripReason } from '../types';
 import { findCity, getCities } from './cityService';
 import { cityNameVariants } from './cityNames';
 import { getDistance, optimizeRoute } from './routeUtils';
@@ -87,10 +87,10 @@ const STYLE_TAGS: Record<string, string[]> = {
   culinary: ['Food', 'Culture', 'Shopping'], business: ['Culture', 'Shopping'],
 };
 
-/** Who is travelling. Changes pace, day-trip range and what fits a day. */
-export type Travellers = 'solo' | 'couple' | 'family' | 'friends';
-/** Why they travel, besides a holiday: visiting family (Moroccans living abroad) or a spiritual trip (ziyara). */
-export type TripPurpose = 'holiday' | 'family_visit' | 'spiritual';
+/** Who is travelling. Changes pace, day-trip range and what fits a day. Values: types.ts TRAVEL_PARTIES. */
+export type Travellers = TravelParty;
+/** Why they travel, besides a holiday: visiting family (Moroccans living abroad) or a spiritual trip (ziyara). Values: types.ts TRIP_REASONS. */
+export type TripPurpose = TripReason;
 
 export interface ItineraryParams {
   duration: number; interests: string[]; budget: string; season: string;

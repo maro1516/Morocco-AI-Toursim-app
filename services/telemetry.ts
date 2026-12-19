@@ -7,6 +7,7 @@
 import { useSyncExternalStore } from 'react';
 import { supabase } from './supabaseClient';
 import { gaEvent, gaGrant, gaRevoke } from './googleAnalytics';
+import { siteStorage } from './sharedStorage';
 
 export type AnalyticsEvent =
   | 'page_view' | 'sign_up' | 'sign_in' | 'chat_question' | 'itinerary_generated' | 'itinerary_saved'
@@ -21,8 +22,10 @@ const CONSENT_KEY = 'mat_consent_v1';
 const RELEASE = (import.meta.env.VITE_RELEASE as string | undefined) ?? 'dev';
 const MAX_ERRORS_PER_PAGE = 5;
 
-const safeGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
-const safeSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
+// ADR-019 step 2: on moroccoaitour.com the privacy choice is shared with the role subdomains, so the banner asks once.
+const shared = siteStorage();
+const safeGet = (k: string) => { try { return shared ? shared.getItem(k) : localStorage.getItem(k); } catch { return null; } };
+const safeSet = (k: string, v: string) => { try { if (shared) shared.setItem(k, v); else localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
 let consent: Consent = (safeGet(CONSENT_KEY) as Consent) ?? null;
 const listeners = new Set<() => void>();
@@ -39,7 +42,7 @@ export function setConsent(value: 'granted' | 'denied') {
 /** Re-opens the consent banner (footer "Privacy choices"). */
 export function resetConsent() {
   consent = null;
-  try { localStorage.removeItem(CONSENT_KEY); } catch { /* storage blocked */ }
+  try { if (shared) shared.removeItem(CONSENT_KEY); else localStorage.removeItem(CONSENT_KEY); } catch { /* storage blocked */ }
   gaRevoke(); // no collection while the choice is open again
   listeners.forEach((l) => l());
 }

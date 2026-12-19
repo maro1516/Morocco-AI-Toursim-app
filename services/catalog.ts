@@ -5,9 +5,10 @@ import { riads, treks, events, foodExperiences } from '../data/morocco';
 import type { City } from '../types';
 import { slugify } from './slug';
 
-export type CatalogCategory = 'riads' | 'treks' | 'food' | 'activities' | 'events';
+export type CatalogCategory = 'riads' | 'treks' | 'food' | 'activities' | 'events' | 'chauffeurs';
 /** Display order of the filter pills (after "All"). */
-export const CATALOG_CATEGORIES: CatalogCategory[] = ['riads', 'treks', 'food', 'activities', 'events'];
+// 'chauffeurs' (car rental with a driver) comes from the database, not from constants: services/chauffeurs.ts.
+export const CATALOG_CATEGORIES: CatalogCategory[] = ['riads', 'treks', 'food', 'activities', 'events', 'chauffeurs'];
 
 export interface CatalogItem {
   id: string;

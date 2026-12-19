@@ -3,6 +3,7 @@ import { X, Link as LinkIcon } from 'lucide-react';
 import { getStoredLang, LANGS, setStoredLang, RequestLang, copyLang } from '../services/bookingRequest';
 import type { Lang } from '../services/experienceTaxonomy';
 import { MY_BOOKINGS_COPY } from '../services/myBookings';
+import { CryptoPaymentAdminPanel } from './CryptoPaymentAdminPanel';
 import {
   HostAction, HostAnswer, HostView, LIFECYCLE_COPY, PendingRow, hostRespond, hostReviewLink, issueHostToken, loadHostView, loadPending,
   parseHostReviewParams, validateHostAnswer,
@@ -110,6 +111,7 @@ export const HostReviewPage: React.FC = () => {
             </ul>
           )
         )}
+        {state === 'ready' && !view && pending && <CryptoPaymentAdminPanel lang={copyLang(lang)} />}
 
         {state === 'ready' && view && (
           <>

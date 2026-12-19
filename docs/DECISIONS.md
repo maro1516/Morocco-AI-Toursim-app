@@ -132,7 +132,6 @@ step (finance approves), and nothing in the app could approve or reject it.
   `apply.sql` puts the policy back. Running `apply.sql` in production is an owner step (MSJ-368 process).
   PR #71's code is not ported.
 
-
 ## ADR-015 Hosting moves from Firebase Hosting to Vercel, Git-linked to GitHub (MSJ-451) — accepted 2026-12-08
 Supersedes the hosting half of ADR-009. Owner's decision (2026-12-08): GitHub keeps the code, PRs and reviews; Vercel builds
 and deploys every push on its own builders, so deploys no longer depend on GitHub Actions minutes (billing block of 2026-12-07).
@@ -167,3 +166,57 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   googletagmanager.com / google-analytics.com hosts. Privacy policy (`data/legal.json`) lists Google Analytics.
 - **Consequences:** the GA property, data retention (14 months), key-event marking and the id are owner steps.
   Set the id for production only so preprod tests stay out of the real statistics.
+
+## ADR-018 Crypto payments: CoinGate hosted checkout, built and switched off (MSJ-108 adapter) — proposed 2026-12-11
+- **Context:** the owner asked for crypto as a payment method. Legal check (2026-12-11): for a Moroccan business, operations
+  in virtual currencies are still an exchange-control offence (Office des Changes, Nov. 2017). Draft law 42-25 on
+  crypto-assets (Nov. 2025) is not adopted (target 2027) and treats crypto as financial assets, not a means of payment.
+- **Decision:** build the adapter now, off everywhere, so it is ready when the law or a foreign entity allows it.
+  Provider: **CoinGate** (MiCA crypto-asset service provider licensed by the Bank of Lithuania, Morocco on its supported
+  list, 1% fee, settlement in EUR/USD/GBP or stablecoin). Coinbase Commerce closed on 2026-03-31 (Coinbase Business: US
+  and Singapore entities only); BitPay settles to bank accounts in a few currencies, not MAD; NOWPayments has no MiCA licence.
+- **How:** migration 056 (`payments`, `payment_events`, `record_payment_event`, `payments_by_tokens`), Edge Function
+  `crypto-pay` (admin creates the hosted page; webhook checks a per-payment token and reads the order back from the API,
+  because CoinGate callbacks are not signed). Double switch: server env `CRYPTO_PAYMENTS_ENABLED=true` and
+  `config/features.ts` `crypto_payments` (envs `[]`). ADR-005 still holds for card payments.
+- **Needs (owner):** legal advice first; then a CoinGate business account (KYB) and its API token in Supabase secrets.
+  Steps: docs/runbooks/crypto-payments.md.
+
+## ADR-019 One address per role space, then one subdomain per role — accepted 2026-12-12 (step 1)
+- **Context:** the owner wants each role to have its own short entry, e.g. admin.moroccoaitour.com. Until now only public
+  pages had a URL; the admin console, partner space, chauffeur console and business-travel screens all lived at "/", and
+  Arabic had no address.
+- **Decision:** step 1 (this change): paths per space, no language prefix, served the noindex app shell:
+  `/admin` (+ `/admin/leads|audit|plan|profiles|eco|carbon`), `/partner` (+ `/partner/manage` for the partner roles'
+  console), `/driver` (chauffeur console), `/business` (+ `/business/<tool>`, `/business/manage`). The console's address
+  follows the account's real role (`spacePathFor`). `/ar/` joins `/fr/` and `/es/`; its canonical stays English until the
+  Arabic home is pre-rendered (then add hreflang `ar`). `/partner/review` keeps its overlay over the home.
+- **Step 2 (owner's go, after the Vercel cut-over of ADR-015):** admin., partner., driver., business.moroccoaitour.com
+  (and *.pp.) mapped by host onto these paths; Supabase session and consent moved to a cookie on .moroccoaitour.com
+  (today the session is per origin, in localStorage); DNS records at Spaceship; Supabase Auth and Google redirect URLs.
+- **Step 2 (accepted 2026-12-12, owner's go):** admin., partner., driver., business.moroccoaitour.com and the same under
+  pp.moroccoaitour.com. Vercel serves the app shell on these hosts (host rewrite in scripts/vercel-config.mjs; they are
+  not production hosts, so they get noindex). The app maps the host onto the step-1 paths (services/spaceHost.ts:
+  admin.…/leads = /admin/leads); a screen of another space or a public page opens on its own host. The apex keeps the
+  step-1 paths. The Supabase session and the privacy choice move from localStorage to cookies on .moroccoaitour.com
+  (.pp.moroccoaitour.com in preprod), split into ~3 KB parts, SameSite=Lax, Secure; an older localStorage copy is moved
+  once then deleted so a sign-out on one host holds everywhere. These cookies are readable by page scripts, exactly like
+  the localStorage they replace. The subdomains do not need the apex cut-over: each one is a new CNAME to Vercel.
+  Outside the code (owner): DNS records at Spaceship, Supabase Auth redirect URLs for the new hosts (prod and preprod
+  projects). Runbook: docs/runbooks/role-subdomains.md.
+  Hosting (owner's choice 2026-12-12, "Rester sur Firebase"): the subdomains are custom domains on Firebase Hosting, not
+  Vercel (Vercel Hobby forbids commercial use; Pro is over budget). Firebase cannot rewrite by host, so each space screen
+  address (/leads, /spend, /manage…) rewrites to the noindex app shell; the Vercel host rule stays, unused.
+- **Step 3 (owner's ask 2026-12-13, driver, partner and business first; admin later):** each role space shows only its
+  own screens. The management console keeps, per address (/driver, /partner/manage, /business/manage or their
+  subdomains), only that space's tabs (services/navigation.ts SPACE_CONSOLE_TABS): driver = the chauffeur's own console
+  (an admin sees the driver list there); partner and business = overview, bookings, images. Users, companies,
+  applications, insights, IAM, leads and agents stay in the admin space. On driver., partner. and business. the top bar
+  has no traveller links and the menu keeps the space's screens and the profile (SPACE_MENU); an account that opens
+  another role's space gets a link to its own. The main site and admin. are unchanged for now. This narrows what is
+  drawn; access is still enforced by canOpen and RLS.
+  business. as a separate product (owner's ask 2026-12-14, "totally separated from users experience"): its top bar
+  holds Expenses, Company events, Team and Travel policy, with a Business badge; the menu holds VAT, cards, wallet,
+  flight status, the console and the profile; the logo and sign-out lead to the business home. No destination search,
+  requests list, trip draft, booking drawers, travel assistant, install banner, Sahara shortcut or traveller dashboard;
+  a short footer with the legal pages (components/business/BusinessFooter.tsx). Switch: travellerFeaturesOn(space).

@@ -245,6 +245,8 @@ const fr: Dict = {
   'nav.profile': 'Mon profil',
   'nav.admin': 'Administration',
   'nav.management': 'Gestion', 'nav.partner': 'Espace partenaire',
+  'nav.partnerFile': 'Mon dossier et conditions', 'nav.partnerBookings': 'Réservations et photos',
+  'console.partnerIntro': 'Les demandes de réservation sur vos offres, leur statut, et les photos que voient les voyageurs.', 'console.offerPhotos': 'Photos des offres',
   'nav.audit': 'Audit', 'nav.leads': 'Demandes de contact',
   'nav.groupTravel': 'Voyage',
   'nav.groupBusiness': 'Voyages d\'affaires',

@@ -4,11 +4,15 @@
 //      hash, then the traveller gets the "request received" e-mail with their private link. Once per request.
 //   2. pg_cron every 10 minutes, with the header `x-cron-secret`: for requests whose status moved (approved,
 //      time_proposed, declined, confirmed) the traveller gets one e-mail per status, and the founders get one
-//      e-mail per new request.
+//      e-mail per new request. MSJ-513: the same run sends one reminder the day before a confirmed trip (from 8:00,
+//      Morocco time) with the meeting point and the host's WhatsApp.
 // booking_email_log makes every e-mail go out at most once. Without RESEND_API_KEY nothing is sent and nothing is
 // logged (the response says so), so the e-mails go out on the first run after the key is set: no silent success.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { adminNewRequestEmail, sameHex, travellerEmail, TRAVELLER_EVENTS, type BookingRow, type Email, type TravellerEvent } from './emails.ts';
+import {
+  adminNewRequestEmail, reminderDue, reminderEmail, reminderStartDate, sameHex, travellerEmail, TRAVELLER_EVENTS,
+  type BookingRow, type Email, type ReminderRow, type TravellerEvent,
+} from './emails.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -89,8 +93,26 @@ Deno.serve(async (req) => {
       results.push({ ref: row.ref, event: row.status, ...r });
     }
   }
+  // MSJ-513: day-before reminders. Confirmed requests starting tomorrow, whenever they were confirmed (not only the
+  // last 14 days). booking_email_log keeps it to one reminder per request.
+  const now = new Date();
+  const { data: soon, error: soonError } = await db.from('guest_booking_requests').select(`${COLUMNS},host_whatsapp`)
+    .eq('status', 'confirmed').eq('start_date', reminderStartDate(now));
+  if (soonError) results.push({ ref: '-', event: 'reminder', sent: false, reason: soonError.message });
+  const soonRows = (soon ?? []) as ReminderRow[];
+  const { data: sentReminders } = soonRows.length
+    ? await db.from('booking_email_log').select('ref').eq('event', 'reminder').in('ref', soonRows.map((r) => r.ref))
+    : { data: [] as { ref: string }[] };
+  const reminded = new Set((sentReminders ?? []).map((l) => l.ref));
+  for (const row of soonRows) {
+    if (reminded.has(row.ref) || !reminderDue(row, now)) continue;
+    const r = await send(row.ref, 'reminder', reminderEmail(row));
+    results.push({ ref: row.ref, event: 'reminder', ...r });
+  }
+
   return json(200, {
     checked: (rows ?? []).length,
+    reminders_checked: soonRows.length,
     sent: results.filter((r) => r.sent).length,
     admin_email_set: !!adminTo,
     results,

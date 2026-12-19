@@ -355,7 +355,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/tests/mfa_msj226_test.sql` | 18 checks | 73 |
 | `supabase/tests/mcp_msj227_test.sql` | 11 checks | 66 |
 | `supabase/functions/spend-report/` | MSJ-222 scheduled CSV reports (cron secret, Resend); pure report.ts tested by test/spendReport.test.ts | - |
-| `supabase/functions/booking-email/` | MSJ-110 booking e-mails (browser call with ref+token, 10-min cron for status changes and founder alerts; Resend; booking_email_log); pure emails.ts tested by test/bookingEmailsMsj110.test.ts | - |
+| `supabase/functions/booking-email/` | MSJ-110 booking e-mails (browser call with ref+token, 10-min cron for status changes and founder alerts; Resend; booking_email_log); MSJ-513: day-before reminder for confirmed trips (from 8:00 Morocco time, meeting point + host WhatsApp, event `reminder`); pure emails.ts tested by test/bookingEmailsMsj110.test.ts and test/bookingReminderMsj513.test.ts | - |
 | `supabase/functions/weekly-report/` | MSJ-121 Monday metrics e-mail from weekly_metrics (cron secret, Resend); pure report.ts tested by test/weeklyReportMsj121.test.ts | - |
 | `supabase/functions/ai/receipt.ts` | MSJ-224 receipt schema/prompt, normalizeReceipt, paid-tier gate (GEMINI_PAID_TIER) | 69 |
 | `supabase/functions/mcp/` | MSJ-227 read-only MCP server (caller token only); protocol in server.ts tested by test/mcpServer.test.ts | - |
@@ -410,3 +410,4 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/billing.ts` | MSJ-500: `defaultBillingModel` mirrored from SQL, rate/amount parsing (`percentToBps`, `parseMonthlyFee`), `loadCurrentTerms`, `setBillingTerms` | 83 |
 | `components/BillingTerms.tsx` | MSJ-500: `BillingSummary` (partner card: fees in force, what comes after the pilot, planned change) and `BillingEditor` (admin queue row: model, rate or monthly amount, start date) | 123 |
 | `test/billingTerms.test.tsx` | MSJ-500: defaults by kind, parsing, EN/FR/AR strings, summary states, editor sends basis points or monthly amount and shows database refusals | 111 |
+| `supabase/migrations/20261219000200_booking_reminder_email.sql` | MSJ-513: booking_email_log accepts the event `reminder`. NOT applied in production; rollback in `supabase/rollback/` | 10 |

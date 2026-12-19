@@ -406,6 +406,8 @@ const es: Dict = {
   'nav.admin': "Administración",
   'nav.management': "Gestión",
   'nav.partner': "Espacio de socio",
+  'nav.partnerFile': "Mi expediente y condiciones", 'nav.partnerBookings': "Reservas y fotos",
+  'console.partnerIntro': "Las solicitudes de reserva de sus ofertas, su estado y las fotos que ven los viajeros.", 'console.offerPhotos': "Fotos de las ofertas",
   'nav.audit': "Auditoría", 'nav.leads': 'Solicitudes de contacto',
   'nav.groupTravel': "Viajes",
   'nav.groupBusiness': "Viajes de negocios",

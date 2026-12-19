@@ -4,9 +4,9 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 
 | File | Purpose | Lines |
 | --- | --- | --- |
-| `App.tsx` | Root: routing between sections, global state, layout; tab title/description from TAB_META (EN) or `localTabMeta` (FR/ES/AR, MSJ-482); home: hero, then SampleItineraryPreview (MSJ-440), then QuickStart; business. hides the traveller widgets and uses BusinessFooter (travellerFeaturesOn), and keeps the title "Business travel | Morocco AI Tour" on every screen | 731 |
+| `App.tsx` | Root: routing between sections, global state, layout; tab title/description from TAB_META (EN) or `localTabMeta` (FR/ES/AR, MSJ-482); home: hero, then SampleItineraryPreview (MSJ-440), then QuickStart; business. and partner. hide the traveller widgets and use BusinessFooter (travellerFeaturesOn, ownProduct), and keep their space title ("Business travel" / "Partner space" | Morocco AI Tour) on every screen | 731 |
 | `components/AITooltip.tsx` | AITooltip UI; uses useMenu (MSJ-326) | 94 |
-| `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export; Chauffeurs tab (admin) and chauffeur console tab (role `chauffeur`); MSJ-332 tabs Leads (`leads.read_all`) and Support agents (feature `admin.agents`, `support.manage`); ADR-019 step 3: tabs narrowed to the space of the address (consoleTabsFor), link to the account's own space when none fit | 567 |
+| `components/AdminDashboard.tsx` | Admin console: real stats, users/roles, bookings, seller applications, CSV export; Chauffeurs tab (admin) and chauffeur console tab (role `chauffeur`); MSJ-332 tabs Leads (`leads.read_all`) and Support agents (feature `admin.agents`, `support.manage`); ADR-019 step 3: tabs narrowed to the space of the address (consoleTabsFor), link to the account's own space when none fit; on partner. titled "Bookings & photos" with an "Offer photos" tab | 568 |
 | `components/AuditManagement.tsx` | Audit log viewer (audit_logs only); invented audits/rates/playbooks and fake "Clear Logs" removed (MSJ-386) | 73 |
 | `components/AuthModal.tsx` | Email/password + Google sign-in via Supabase Auth | 190 |
 | `components/BookingModal.tsx` | Bazaar booking request (4 steps, 18+): brand tokens, request wording, "Price" via pricing.ts (no "$" total), total and policy price check only on a confirmed price (MSJ-297), no promised reply time, EN/FR/AR (MSJ-328) | 225 |
@@ -84,7 +84,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `index.tsx` | Entry: mounts App after the first frame and once the visitor's language chunk is in (`i18nReady`, MSJ-232), registers service worker | 58 |
 | `postcss.config.js` | postcss | 3 |
 | `public/service-worker.js` | Offline shell + bounded map-tile cache; never caches data/AI | 72 |
-| `public/space-boot.js` | MSJ-501: in `<head>` before paint, on business. (and business.pp.) adds `html.business-host` (index.css hides the pre-rendered traveller page until the app mounts) and the business title | 9 |
+| `public/space-boot.js` | MSJ-501: in `<head>` before paint, on business. and partner. (and their pp. hosts) adds `html.space-host` + `html.<space>-host` (index.css hides the pre-rendered traveller page until the app mounts) and the space title | 10 |
 | `scripts/gen-morocco-seed.mjs` | Generates supabase/seed/morocco_seed.sql from data/*.json; city `experiences` not seeded (no table fits, MSJ-378) | 39 |
 | `services/aiClient.ts` | Transport to the `ai` Edge Function, typed AiError codes; no request at all while the AI switch is off (MSJ-288 finding) | 69 |
 | `services/aiService.ts` | Every AI feature, with automatic fallback to the offline guide; `mapQuery` (MSJ-255) keeps only dataset names | 136 |
@@ -176,8 +176,8 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `scripts/app-shell.mjs` | MSJ-484: appShellHtml(template, brand): neutral page for app-only addresses (brand splash, no hero, no lang, noindex, no canonical, app module script loaded at once); tests `test/appShell.test.ts` | 27 |
 | `test/roleSpaces.test.ts` | ADR-019: role-space addresses, /ar prefix and canonical, shell rewrites on Firebase and Vercel | 100 |
 | `test/roleSubdomains.test.ts` | ADR-019 step 2: host ⇄ space mapping, shared cookie storage, Firebase screen-address rewrites, Vercel host rewrite | 115 |
-| `test/roleSpaceSplit.test.ts` | ADR-019 step 3: console tabs and menu narrowed per role space (driver, partner, business); business. top bar and no traveller features; main site and admin. unchanged | 65 |
-| `test/businessHostBoot.test.ts` | MSJ-501: space-boot.js marks only business./business.pp. and sets the business title; loaded in `<head>`; #root hidden there until mounted | 37 |
+| `test/roleSpaceSplit.test.ts` | ADR-019 step 3: console tabs and menu narrowed per role space (driver, partner, business); business. and partner. top bars, badge/home (ownProduct) and no traveller features; main site and admin. unchanged | 71 |
+| `test/spaceHostBoot.test.ts` | MSJ-501: space-boot.js marks only business. and partner. (and pp.) and sets their title; loaded in `<head>`; #root hidden there until mounted | 46 |
 | `test/appShell.test.ts` | MSJ-484: shell rewrites in firebase.json and vercel.json, generator output, built dist/app-shell.html (skipped without dist/) | 66 |
 | `scripts/build-sitemap.mjs` | Sitemap from dist/pages.json, lastmod from git (MSJ-166; SEO-03: prerender.mjs counts only for pages whose copy it holds, COPY_IN_SCRIPT); MSJ-444: xhtml:link hreflang alternates for /fr/ and /es/ | 35 |
 | `scripts/check-sitemap.mjs` | Checks every sitemap URL returns 200 (NODE_USE_ENV_PROXY=1) | 19 |
@@ -319,7 +319,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 
 ## Company tools (Perk benchmark, epic MSJ-217, 2026-12-05)
 | `components/business/BusinessHub.tsx` | MSJ-217 "Company tools" hub: a card per tool (audience chip only for restricted tools), open/back with focus move; lazy-loaded from SpendManagement | 85 |
-| `components/business/BusinessFooter.tsx` | Footer of business.moroccoaitour.com: brand, privacy and terms only (no traveller links) | 21 |
+| `components/business/BusinessFooter.tsx` | Footer of business. and partner.moroccoaitour.com: brand, space name (nameKey), privacy and terms only (no traveller links) | 23 |
 | `components/business/tools.ts` | Tool registry and who sees each (everyone / managers / finance); the database still decides every right | 48 |
 | `components/business/ui.tsx` | Shared bits: live StatusLine, Section, labelled Field/SelectField (min-w-0), inline ConfirmRemove, ReadOnlyNote | 82 |
 | `components/business/PolicyGroupsPanel.tsx` | MSJ-219 policy groups, member assignment (name labels the select), blocked places | 177 |

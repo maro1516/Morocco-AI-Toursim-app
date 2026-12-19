@@ -252,6 +252,8 @@ const en = {
   'nav.profile': 'My profile',
   'nav.admin': 'Admin',
   'nav.management': 'Management', 'nav.partner': 'Partner space',
+  'nav.partnerFile': 'My file & terms', 'nav.partnerBookings': 'Bookings & photos',
+  'console.partnerIntro': 'The booking requests for your offers, their status, and the photos travellers see.', 'console.offerPhotos': 'Offer photos',
   'nav.audit': 'Audit', 'nav.leads': 'Leads inbox',
   'nav.groupTravel': 'Travel',
   'nav.groupBusiness': 'Business travel',

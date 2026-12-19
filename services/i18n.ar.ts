@@ -245,6 +245,8 @@ const ar: Dict = {
   'nav.admin': 'الإدارة',
   'nav.management': 'التسيير',
   'nav.partner': 'فضاء الشريك',
+  'nav.partnerFile': 'ملفي والشروط', 'nav.partnerBookings': 'الحجوزات والصور',
+  'console.partnerIntro': 'طلبات الحجز على عروضك وحالتها والصور التي يراها المسافرون.', 'console.offerPhotos': 'صور العروض',
   'nav.audit': 'التدقيق', 'nav.leads': 'طلبات التواصل',
   'nav.groupTravel': 'السفر',
   'nav.groupBusiness': 'سفر الأعمال',

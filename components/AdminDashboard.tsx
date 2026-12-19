@@ -163,10 +163,11 @@ export const AdminDashboard: React.FC<{
     <div className="max-w-7xl mx-auto px-6 py-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
         <div>
+          {/* partner. is its own product (owner's ask 2026-12-19): the console reads as the partner's bookings, not the platform's. */}
           <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">
-            {currentUser?.role === 'admin' ? 'Admin Command Center' : 'Management Center'}
+            {space === 'partner' ? t('nav.partnerBookings') : currentUser?.role === 'admin' ? 'Admin Command Center' : 'Management Center'}
           </h2>
-          <p className="text-slate-600">Oversee the Morocco AI Tour ecosystem and manage platform growth.</p>
+          <p className="text-slate-600">{space === 'partner' ? t('console.partnerIntro') : 'Oversee the Morocco AI Tour ecosystem and manage platform growth.'}</p>
         </div>
         <div className="flex gap-3">
           <button onClick={handleExport} disabled={!bookings.length} className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all disabled:opacity-50">
@@ -186,7 +187,7 @@ export const AdminDashboard: React.FC<{
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {tab === 'iam' ? 'IAM & environments' : tab === 'leads' ? st('tab.leads') : tab === 'agents' ? st('tab.agents') : tab === 'chauffeur' ? ct('tab.chauffeur') : tab === 'chauffeurs' ? ct('tab.chauffeurs') : tab}
+            {tab === 'iam' ? 'IAM & environments' : tab === 'leads' ? st('tab.leads') : tab === 'agents' ? st('tab.agents') : tab === 'chauffeur' ? ct('tab.chauffeur') : tab === 'chauffeurs' ? ct('tab.chauffeurs') : tab === 'images' && space === 'partner' ? t('console.offerPhotos') : tab}
           </button>
         ))}
       </div>

@@ -5,6 +5,9 @@ The Edge Function `booking-email` sends, with Resend, plain-text e-mails in the 
   function right after `submit_booking_request`; the function checks the token against the stored hash first.
 - **Host answered** (traveller): approved, other dates proposed, declined, confirmed. One e-mail per status, sent by
   the 10-minute cron run. No link in these (the server never stores the token): they point to the first e-mail.
+- **Day-before reminder** (traveller, MSJ-513): the 10-minute cron run sends one e-mail the day before a confirmed
+  trip, from 8:00 Morocco time, with the dates, the meeting point and the host's WhatsApp (no private link).
+  Needs migration `20261219000200_booking_reminder_email.sql` (adds the `reminder` event to the log).
 - **New request** (founders): one e-mail per new request to `BOOKING_ADMIN_EMAIL`, without the traveller's e-mail or phone.
 
 `public.booking_email_log` (migration 20261213000100) records each e-mail sent, so none goes twice.

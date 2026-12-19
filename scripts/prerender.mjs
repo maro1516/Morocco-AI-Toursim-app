@@ -73,6 +73,9 @@ const deferAppJs = (html) => {
     // window load event (which waits for the hero photo), or at once on a first tap, key or scroll, or after 8 s at most.
     // Lighthouse's simulated LCP then no longer counts the ~530 KB of JavaScript: home 5.2 s -> 1.7 s on the same build.
     `function go(){var d=0;function run(){if(d)return;d=1;requestAnimationFrame(function(){setTimeout(add,0);});}` +
+    // MSJ-501: business. hides the pre-rendered traveller page (public/space-boot.js), so nothing waits to be read there:
+    // load the app at once.
+    `if(document.documentElement.classList.contains('business-host')){run();return;}` +
     `['pointerdown','keydown','touchstart','scroll'].forEach(function(e){addEventListener(e,run,{once:true,passive:true});});` +
     `function after(){setTimeout(run,600);}if(document.readyState==='complete')after();else addEventListener('load',after);setTimeout(run,8000);}` +
     `if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();\n`;

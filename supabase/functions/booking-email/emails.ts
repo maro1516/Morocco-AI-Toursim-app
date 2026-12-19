@@ -13,6 +13,9 @@ export interface BookingRow {
 
 export interface Email { to: string; subject: string; text: string }
 
+/** MSJ-513: a confirmed request read for the day-before reminder (the host's WhatsApp is set when they accept). */
+export interface ReminderRow extends BookingRow { host_whatsapp?: string | null }
+
 export const TRAVELLER_EVENTS: TravellerEvent[] = ['approved', 'time_proposed', 'declined', 'confirmed'];
 
 export const langOf = (l: string | null | undefined): EmailLang => (l === 'fr' || l === 'ar' ? l : 'en');
@@ -123,6 +126,84 @@ export function travellerEmail(row: BookingRow, event: TravellerEvent, privateLi
   if (event !== 'declined') lines.push('', c.noCharge);
   lines.push('', c.sign);
   return { to: row.email, subject: c.subject[event](row.ref), text: lines.join('\n') };
+}
+
+// ---------- MSJ-513: day-before reminder (Viator benchmark) ----------
+
+export const REMINDER_TZ = 'Africa/Casablanca';
+/** Local hour from which the reminder may go out, so nobody gets it at midnight. */
+export const REMINDER_FROM_HOUR = 8;
+
+/** Date (YYYY-MM-DD) and hour at `now` in the given time zone. */
+export function localDateHour(now: Date, timeZone = REMINDER_TZ): { date: string; hour: number } {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
+  }).formatToParts(now).map((p) => [p.type, p.value]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) % 24 };
+}
+
+/** ISO date plus n days (calendar arithmetic, no time zone involved). */
+export function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The date whose trips get their reminder today (tomorrow, in Morocco). */
+export const reminderStartDate = (now: Date) => addDays(localDateHour(now).date, 1);
+
+/** True when this request gets its reminder now: confirmed, starts tomorrow (Morocco time), and it is 8:00 or later. */
+export function reminderDue(row: Pick<BookingRow, 'status' | 'start_date'>, now: Date): boolean {
+  if (row.status !== 'confirmed') return false;
+  const { hour } = localDateHour(now);
+  return row.start_date === reminderStartDate(now) && hour >= REMINDER_FROM_HOUR;
+}
+
+/** wa.me link from a stored number (digits only), or null when the number is not usable. */
+export function whatsappLink(phone: string | null | undefined): string | null {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15 ? `https://wa.me/${digits}` : null;
+}
+
+const REMINDER_COPY: Record<EmailLang, { subject: (r: string) => string; lead: string; whatsapp: string; noMeeting: string; pass: string }> = {
+  en: {
+    subject: (r) => `Your trip starts tomorrow (${r})`,
+    lead: 'A reminder for tomorrow. Here is what you need on the day.',
+    whatsapp: 'Message your host on WhatsApp',
+    noMeeting: 'The host has not given a meeting point: message them before you leave.',
+    pass: 'Your Digital Trip Pass is in My Bookings, through the private link from our first e-mail.',
+  },
+  fr: {
+    subject: (r) => `Votre voyage commence demain (${r})`,
+    lead: 'Un rappel pour demain. Voici ce dont vous avez besoin le jour même.',
+    whatsapp: 'Écrire à votre hôte sur WhatsApp',
+    noMeeting: "L'hôte n'a pas donné de point de rendez-vous : écrivez-lui avant de partir.",
+    pass: 'Votre billet de voyage est dans Mes réservations, par le lien privé de notre premier e-mail.',
+  },
+  ar: {
+    subject: (r) => `رحلتك تبدأ غداً (${r})`,
+    lead: 'تذكير بموعد الغد. إليك ما تحتاجه في ذلك اليوم.',
+    whatsapp: 'راسل مضيفك على واتساب',
+    noMeeting: 'لم يحدد المضيف نقطة اللقاء: راسله قبل أن تنطلق.',
+    pass: 'بطاقة رحلتك في صفحة حجوزاتي، عبر الرابط الخاص من رسالتنا الأولى.',
+  },
+};
+
+/** The day-before reminder: dates, meeting point and the host's WhatsApp, in the request's language. No private link. */
+export function reminderEmail(row: ReminderRow): Email {
+  const lang = langOf(row.lang);
+  const c = COPY[lang];
+  const r = REMINDER_COPY[lang];
+  const names = itemNames(row.items);
+  const lines = [c.hello(firstName(row.full_name)), '', r.lead, '', `${c.ref}: ${row.ref}`];
+  if (names.length) lines.push(`${c.what}: ${names.join(', ')}`);
+  lines.push(`${c.when}: ${dates(row.start_date, row.end_date)}`, `${c.guests}: ${row.guests}`);
+  lines.push(row.meeting_point ? `${c.meeting}: ${row.meeting_point}` : r.noMeeting);
+  const wa = whatsappLink(row.host_whatsapp);
+  if (wa) lines.push(`${r.whatsapp}: ${wa}`);
+  if (row.host_note) lines.push(`${c.hostNote}: ${row.host_note}`);
+  lines.push('', r.pass, '', c.noCharge, '', c.sign);
+  return { to: row.email, subject: r.subject(row.ref), text: lines.join('\n') };
 }
 
 /** The e-mail to the founders when a new request arrives. No traveller phone or e-mail in it: the console has them. */

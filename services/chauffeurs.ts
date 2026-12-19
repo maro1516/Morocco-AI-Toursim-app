@@ -7,6 +7,7 @@ import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { slugify } from './slug';
 import type { CatalogItem } from './catalog';
 import { PHOTOS } from '../data/photos';
+import { NO_FACTS, offerFactsColumns, toOfferFacts, type OfferFacts } from './offerTerms';
 
 export const EXTERNAL_PLATFORMS = ['trustpilot', 'google', 'tripadvisor', 'getyourguide', 'viator', 'other'] as const;
 export type ExternalPlatform = (typeof EXTERNAL_PLATFORMS)[number];
@@ -49,7 +50,12 @@ export interface ChauffeurOffer {
   capacity: number;
   priceMad: number | null;
   published: boolean;
+  /** MSJ-511/512: cancellation terms and practical facts, as the driver entered them. */
+  facts: OfferFacts;
 }
+
+/** A published review as the card shows it (first name and trip month only, like the database keeps it). */
+export interface CardReview { rating: number; comment: string | null; reviewerName: string; tripMonth: string }
 
 /** What a catalogue card needs on top of the generic item. */
 export interface ChauffeurCardInfo {
@@ -64,7 +70,11 @@ export interface ChauffeurCardInfo {
   licenceChecked: boolean;
   insuranceChecked: boolean;
   reviews: { average: number; count: number } | null;
+  /** MSJ-514: the latest published reviews, newest first (max 3). */
+  latestReviews?: CardReview[];
   external: ExternalRating[];
+  /** MSJ-511/512: the offer's cancellation terms and practical facts. */
+  facts?: OfferFacts;
 }
 
 type Row = Record<string, unknown>;
@@ -82,6 +92,19 @@ export function reviewSummary(ratings: number[]): { average: number; count: numb
   const valid = ratings.filter((r) => Number.isInteger(r) && r >= 1 && r <= 5);
   if (!valid.length) return null;
   return { average: Math.round((valid.reduce((a, b) => a + b, 0) / valid.length) * 10) / 10, count: valid.length };
+}
+
+/** MSJ-514: the newest published reviews with a comment or a rating, newest first, at most `max`. */
+export function latestReviews(rows: Row[], max = 3): CardReview[] {
+  return rows
+    .map((x) => ({
+      rating: Number(x.rating), comment: str(x.comment), reviewerName: str(x.reviewer_name) ?? '',
+      tripMonth: str(x.trip_month) ?? '', publishedAt: str(x.published_at) ?? '',
+    }))
+    .filter((x) => Number.isInteger(x.rating) && x.rating >= 1 && x.rating <= 5 && x.reviewerName)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, max)
+    .map(({ publishedAt: _p, ...r }) => r);
 }
 
 /** A rating is shown only when it is complete and its link is https (the database checks the same). */
@@ -138,7 +161,8 @@ export function toChauffeurItems(rows: Row[], cities: { id: string; name: string
     if (!partner || partner.kind !== 'chauffeur') continue;
     const profile = one(partner.chauffeur_profiles as Row | Row[] | null);
     const p = profile ? toProfile(profile) : null;
-    const reviews = ((partner.partner_reviews as Row[] | null) ?? []).map((x) => Number(x.rating));
+    const reviewRows = (partner.partner_reviews as Row[] | null) ?? [];
+    const reviews = reviewRows.map((x) => Number(x.rating));
     const external = ((partner.external_ratings as Row[] | null) ?? []).map(toExternalRating).filter((r) => isShowableExternal(r));
     const city = cityName.get(String(partner.city_id ?? '')) ?? undefined;
     const priceMad = num(r.price_mad);
@@ -157,24 +181,31 @@ export function toChauffeurItems(rows: Row[], cities: { id: string; name: string
         partnerId: String(partner.id), partnerName: String(partner.name), listingId: String(r.id), seats, priceMad,
         languages: p?.languages ?? [], vehicle, airConditioning: p?.airConditioning ?? true,
         licenceChecked: !!p?.licenceCheckedAt, insuranceChecked: !!p?.insuranceCheckedAt,
-        reviews: reviewSummary(reviews), external,
+        reviews: reviewSummary(reviews), latestReviews: latestReviews(reviewRows), external, facts: toOfferFacts(r),
       },
     });
   }
   return out;
 }
 
+// MSJ-511/512/514: the offer's terms and facts, and the review texts. Kept apart so the catalogue still loads (with the
+// older columns) on a database where migration 20261219000100 is not applied yet.
+const FACT_COLUMNS = 'cancellation_policy, duration_minutes, included, not_included, group_type, accessibility';
 const CATALOG_SELECT =
+  `id, name, capacity, price_mad, ${FACT_COLUMNS}, partner:partners!inner(id, name, kind, city_id, chauffeur_profiles(*), external_ratings(*), partner_reviews(rating, comment, reviewer_name, trip_month, published_at))`;
+const CATALOG_SELECT_BASE =
   'id, name, capacity, price_mad, partner:partners!inner(id, name, kind, city_id, chauffeur_profiles(*), external_ratings(*), partner_reviews(rating))';
 
 /** Published car-with-driver offers. Empty (never throws) when the migration is not live or nothing is published. */
 export async function fetchChauffeurRows(): Promise<Row[]> {
   if (!isSupabaseConfigured) return [];
+  const load = (select: string) => supabase.from('listings').select(select)
+    .eq('kind', 'car_with_driver').eq('published', true).eq('partner.kind', 'chauffeur').limit(200);
   try {
-    const { data, error } = await supabase.from('listings').select(CATALOG_SELECT)
-      .eq('kind', 'car_with_driver').eq('published', true).eq('partner.kind', 'chauffeur').limit(200);
+    let { data, error } = await load(CATALOG_SELECT);
+    if (error) ({ data, error } = await load(CATALOG_SELECT_BASE));
     if (error || !data) return [];
-    return data as Row[];
+    return data as unknown as Row[];
   } catch {
     return [];
   }
@@ -243,20 +274,26 @@ export async function saveProfile(p: ProfileInput): Promise<void> {
 }
 
 export async function listOffers(partnerId: string): Promise<ChauffeurOffer[]> {
-  const { data, error } = await supabase.from('listings').select('id, partner_id, name, capacity, price_mad, published')
+  const load = (select: string) => supabase.from('listings').select(select)
     .eq('partner_id', partnerId).eq('kind', 'car_with_driver').order('created_at');
+  let { data, error } = await load(`id, partner_id, name, capacity, price_mad, published, ${FACT_COLUMNS}`);
+  if (error) ({ data, error } = await load('id, partner_id, name, capacity, price_mad, published'));
   fail(error);
-  return ((data ?? []) as Row[]).map((r) => ({
+  return ((data ?? []) as unknown as Row[]).map((r) => ({
     id: String(r.id), partnerId: String(r.partner_id), name: String(r.name), capacity: Number(r.capacity),
-    priceMad: num(r.price_mad), published: !!r.published,
+    priceMad: num(r.price_mad), published: !!r.published, facts: toOfferFacts(r),
   }));
 }
 
 export async function saveOffer(o: Omit<ChauffeurOffer, 'id'> & { id?: string }): Promise<void> {
-  const row = { partner_id: o.partnerId, kind: 'car_with_driver', name: o.name.trim(), capacity: o.capacity, price_mad: o.priceMad, published: o.published };
-  const { error } = o.id
-    ? await supabase.from('listings').update({ name: row.name, capacity: row.capacity, price_mad: row.price_mad, published: row.published }).eq('id', o.id)
-    : await supabase.from('listings').insert(row);
+  const base = { name: o.name.trim(), capacity: o.capacity, price_mad: o.priceMad, published: o.published };
+  const facts = offerFactsColumns(o.facts ?? NO_FACTS);
+  const write = (fields: Record<string, unknown>) => (o.id
+    ? supabase.from('listings').update(fields).eq('id', o.id)
+    : supabase.from('listings').insert({ partner_id: o.partnerId, kind: 'car_with_driver', ...fields }));
+  let { error } = await write({ ...base, ...facts });
+  // Database without migration 20261219000100: an offer with no terms or facts still saves; one with them shows the error.
+  if (error && Object.values(facts).every((v) => v === null)) ({ error } = await write(base));
   fail(error);
 }
 

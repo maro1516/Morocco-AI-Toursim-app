@@ -184,7 +184,10 @@ const App: React.FC = () => {
   }, []);
 
   // MSJ-482: French, Spanish and Arabic pages keep a title in their language (English: TAB_META).
-  const meta = localTabMeta(activeTab, lang) ?? TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
+  const tabMeta = localTabMeta(activeTab, lang) ?? TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
+  // business. keeps its own title on every screen, never the traveller one (owner's ask 2026-12-19).
+  const onBusinessHost = typeof window !== 'undefined' && hostSpace(window.location.hostname)?.space === 'business';
+  const meta = onBusinessHost ? { ...tabMeta, title: pageTitle(t('nav.groupBusiness')) } : tabMeta;
   useDocumentMeta(meta.title, meta.description, canonicalPathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab), { image: PAGE_SHARE_IMAGES[`/${activeTab}`] });
 
   useEffect(installErrorReporting, []);

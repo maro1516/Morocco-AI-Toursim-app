@@ -24,6 +24,7 @@ import { openBookingRequest, requestButtonLabel } from '../services/bookingReque
 import { parseExploreParams } from '../services/experienceTaxonomy';
 import { TripContextBanner } from './TripContextBanner';
 import { ChauffeurCardFacts } from './molecules/ChauffeurCardFacts';
+import { CarRentalLinks } from './CarRentalLinks';
 import { toChauffeurItems, useChauffeurRows, type ChauffeurCardInfo } from '../services/chauffeurs';
 import { useChauffeurI18n } from '../services/i18nChauffeur';
 
@@ -166,6 +167,7 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
           );
         })}
       </ul>
+      <CarRentalLinks />
       <ExperienceDetail item={open} onClose={() => setOpen(null)} onOpenCity={onOpenCity} />
     </div>
   );

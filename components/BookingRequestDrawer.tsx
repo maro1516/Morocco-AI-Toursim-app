@@ -7,6 +7,7 @@ import {
 import { Lang } from '../services/experienceTaxonomy';
 import { readTripDraft } from '../services/tripDraft';
 import { buildMagicLink, openMyBookings } from '../services/myBookings';
+import { cancellationText } from '../services/offerTerms';
 
 // Zero-payment request slide-over (MSJ-419). Only dates, guests, notes and contact details: no account, no card.
 export const BookingRequestDrawer: React.FC = () => {
@@ -128,6 +129,9 @@ export const BookingRequestDrawer: React.FC = () => {
                       <ul className="text-sm text-slate-800 list-disc ps-5">{items.map(i => <li key={i.id}>{i.name}</li>)}</ul>
                     ) : (
                       <p className="text-sm font-bold text-slate-900">{source.name}{source.city ? ` \u00b7 ${source.city}` : ''}</p>
+                    )}
+                    {source.cancellation !== undefined && (
+                      <p className="mt-1 text-xs font-semibold text-slate-600" data-request-cancellation>{cancellationText(source.cancellation, lang)}</p>
                     )}
                   </section>
 

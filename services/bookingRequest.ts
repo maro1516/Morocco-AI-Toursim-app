@@ -6,12 +6,14 @@ export const copyLang = (l: RequestLang): Lang => (l === 'es' ? 'en' : l);
 import { readTripDraft } from './tripDraft';
 import { SUPPORT_EMAIL } from './support';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+import { isCancellationPolicy, type CancellationPolicy } from './offerTerms';
 
 // Zero-payment booking request (MSJ-419). No account, password or card is ever collected.
 // 'chauffeur': a car with driver offer (item id chauffeur-<listing id>), linked to the driver server-side.
 export type BookingRequestKind = 'experience' | 'riad' | 'trip' | 'chauffeur';
 
-export type RequestItem = { id: string; name: string; type: string; city?: string };
+/** `cancellation` (MSJ-511): the partner's terms as the traveller saw them when sending (null = confirmed by the partner). */
+export type RequestItem = { id: string; name: string; type: string; city?: string; cancellation?: CancellationPolicy | null };
 
 export interface BookingRequestSource {
   kind: BookingRequestKind;
@@ -21,6 +23,8 @@ export interface BookingRequestSource {
   price?: number;
   /** MSJ-297: true only when a partner confirmed the price (services/pricing.ts). */
   priceVerified?: boolean;
+  /** MSJ-511: a partner offer's cancellation terms (null = not set, the partner confirms them). Absent for guide places. */
+  cancellation?: CancellationPolicy | null;
 }
 
 export interface BookingRequestForm {
@@ -55,7 +59,7 @@ export interface BookingRequestRecord {
   rated?: boolean;
   lang: RequestLang;
   source: BookingRequestSource;
-  items: { id: string; name: string; type: string; city?: string }[];
+  items: RequestItem[];
   form: BookingRequestForm;
 }
 
@@ -126,7 +130,16 @@ export const requestItems = (source: BookingRequestSource): BookingRequestRecord
   if (source.kind === 'trip') {
     return readTripDraft().items.map(i => ({ id: i.id, name: i.name, type: i.type, city: i.city }));
   }
-  return [{ id: source.id ?? 'unknown', name: source.name ?? 'Request', type: source.kind, city: source.city }];
+  const item: RequestItem = { id: source.id ?? 'unknown', name: source.name ?? 'Request', type: source.kind, city: source.city };
+  if (source.cancellation !== undefined) item.cancellation = isCancellationPolicy(source.cancellation) ? source.cancellation : null;
+  return [item];
+};
+
+/** MSJ-511: the cancellation terms kept on a request, if one of its items is a partner offer that has them. */
+export const requestCancellation = (items: RequestItem[]): { known: boolean; policy: CancellationPolicy | null } => {
+  const it = items.find((i) => i && typeof i === 'object' && 'cancellation' in i);
+  if (!it) return { known: false, policy: null };
+  return { known: true, policy: isCancellationPolicy(it.cancellation) ? it.cancellation : null };
 };
 
 export const submitBookingRequest = (

@@ -220,3 +220,4 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   flight status, the console and the profile; the logo and sign-out lead to the business home. No destination search,
   requests list, trip draft, booking drawers, travel assistant, install banner, Sahara shortcut or traveller dashboard;
   a short footer with the legal pages (components/business/BusinessFooter.tsx). Switch: travellerFeaturesOn(space).
+  - **No traveller page on business. (owner's ask 2026-12-19):** the pre-rendered home is the traveller page and Firebase Hosting serves the same files on every host, so `public/space-boot.js` (a plain same-origin script, the CSP forbids inline ones) runs in `<head>` before paint: on business. it adds `html.business-host`, which hides `#root` until the app has mounted, sets the business title, and the boot loader then loads the app at once. App keeps that title on every business. screen.

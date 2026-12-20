@@ -43,17 +43,31 @@ Deno.serve(async (req) => {
     const { data } = await db.from('booking_email_log').select('ref').eq('ref', ref).eq('event', event).maybeSingle();
     return !!data;
   };
-  const send = async (ref: string, event: string, email: Email): Promise<{ sent: boolean; reason?: string }> => {
+  const deliver = async (email: Email): Promise<{ sent: boolean; reason?: string }> => {
     if (!resendKey) return { sent: false, reason: 'RESEND_API_KEY not set' };
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from, to: [email.to], subject: email.subject, text: email.text }),
     });
-    if (!res.ok) return { sent: false, reason: `resend ${res.status}` };
+    return res.ok ? { sent: true } : { sent: false, reason: `resend ${res.status}` };
+  };
+  const send = async (ref: string, event: string, email: Email): Promise<{ sent: boolean; reason?: string }> => {
+    const r = await deliver(email);
+    if (!r.sent) return r;
     // A duplicate key here means a parallel run sent it too; the log keeps one row either way.
     await db.from('booking_email_log').insert({ ref, event });
     return { sent: true };
+  };
+  // MSJ-513: the reminder is logged BEFORE it is sent, and not sent when the log refuses the row (for example a
+  // database without migration 20261219000200). Otherwise every 10-minute run would send it again that day.
+  const sendOnce = async (ref: string, event: string, email: Email): Promise<{ sent: boolean; reason?: string }> => {
+    if (!resendKey) return { sent: false, reason: 'RESEND_API_KEY not set' };
+    const { error: logError } = await db.from('booking_email_log').insert({ ref, event });
+    if (logError) return { sent: false, reason: `not logged, not sent: ${logError.message}` };
+    const r = await deliver(email);
+    if (!r.sent) await db.from('booking_email_log').delete().eq('ref', ref).eq('event', event);
+    return r;
   };
 
   const cronSecret = Deno.env.get('CRON_SECRET') ?? '';
@@ -106,7 +120,7 @@ Deno.serve(async (req) => {
   const reminded = new Set((sentReminders ?? []).map((l) => l.ref));
   for (const row of soonRows) {
     if (reminded.has(row.ref) || !reminderDue(row, now)) continue;
-    const r = await send(row.ref, 'reminder', reminderEmail(row));
+    const r = await sendOnce(row.ref, 'reminder', reminderEmail(row));
     results.push({ ref: row.ref, event: 'reminder', ...r });
   }
 

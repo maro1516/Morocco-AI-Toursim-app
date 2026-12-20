@@ -118,5 +118,5 @@ html { background-color: #F6F3ED; color-scheme: light; }
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-move-right):not([class*="rtl:"]) { scale: -1 1; }
 [dir="rtl"] .rtl-flip { display: inline-block; scale: -1 1; }
 
-/* MSJ-501: business. and partner. never show the pre-rendered traveller page; the app appears once mounted (public/space-boot.js). */
-html.space-host:not([data-app="mounted"]) #root { visibility: hidden; }
+/* MSJ-501: business. never shows the pre-rendered traveller page; the app appears once mounted (public/space-boot.js). */
+html.business-host:not([data-app="mounted"]) #root { visibility: hidden; }

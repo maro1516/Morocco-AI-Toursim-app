@@ -67,7 +67,7 @@ import { PHOTOS } from './data/photos';
 // Screens load on demand (route-level code splitting).
 import { parsePath, pathFor, canonicalPathFor, isSpacePath, currentAppPath } from './services/route';
 import { toBrowserUrl, hostSpace } from './services/spaceHost';
-import { ownProduct, travellerFeaturesOn } from './services/navigation';
+import { travellerFeaturesOn } from './services/navigation';
 import { BusinessFooter } from './components/business/BusinessFooter';
 import { canOpen } from './services/navigation';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
@@ -187,9 +187,9 @@ const App: React.FC = () => {
 
   // MSJ-482: French, Spanish and Arabic pages keep a title in their language (English: TAB_META).
   const tabMeta = localTabMeta(activeTab, lang) ?? TAB_META[activeTab] ?? { title: HOME_TITLE, description: TAB_META.home.description };
-  // business. and partner. keep their own title on every screen, never the traveller one (owner's asks 2026-12-19).
-  const hostProduct = ownProduct(typeof window === 'undefined' ? undefined : hostSpace(window.location.hostname)?.space);
-  const meta = hostProduct ? { ...tabMeta, title: pageTitle(t(hostProduct.nameKey)) } : tabMeta;
+  // business. keeps its own title on every screen, never the traveller one (owner's ask 2026-12-19).
+  const onBusinessHost = typeof window !== 'undefined' && hostSpace(window.location.hostname)?.space === 'business';
+  const meta = onBusinessHost ? { ...tabMeta, title: pageTitle(t('nav.groupBusiness')) } : tabMeta;
   useDocumentMeta(meta.title, meta.description, canonicalPathFor(activeTab), !['destinations', 'guide', 'guides', 'notfound'].includes(activeTab), { image: PAGE_SHARE_IMAGES[`/${activeTab}`] });
 
   useEffect(installErrorReporting, []);
@@ -224,7 +224,7 @@ const App: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const { currentUser, activeRole, setActiveRole, demoRole, exitDemo, logout, permissions, isLoading: authLoading } = useAuth();
-  // business. (owner's ask 2026-12-14) and partner. (2026-12-19) are kept apart from the traveller experience.
+  // business.moroccoaitour.com is kept apart from the traveller experience (owner's ask 2026-12-14).
   const traveller = travellerFeaturesOn(typeof window === 'undefined' ? undefined : hostSpace(window.location.hostname)?.space);
   roleRef.current = currentUser?.role;
   const cities = useCities();
@@ -245,7 +245,7 @@ const App: React.FC = () => {
   const handleLogout = async () => {
     await logout();
     setIsUserMenuOpen(false);
-    setActiveTab((hostProduct?.home ?? 'home') as Tab);
+    setActiveTab(traveller ? 'home' : 'spend');
   };
 
 
@@ -685,9 +685,7 @@ const App: React.FC = () => {
         isVisible={isNavbarVisible}
       />
 
-      {/* SEO-04b: the main area fills the screen, so the footer stays below the fold while a screen's code loads
-          ("Loading…") and does not jump when the screen appears (layout shift 0.47 on guides, planner, Sahara, FAQ). */}
-      <main className="pt-20 min-h-screen">
+      <main className="pt-20">
         {demoRole && (
           <DemoBanner
             profile={t(DEMO_PROFILES.find((p) => p.role === demoRole)?.title ?? 'profiles.admin')}
@@ -710,7 +708,7 @@ const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      {hostProduct ? <BusinessFooter setActiveTab={setActiveTab} nameKey={hostProduct.nameKey} /> : <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} />}
+      {traveller ? <Footer setActiveTab={setActiveTab} setExploreTab={setExploreTab} /> : <BusinessFooter setActiveTab={setActiveTab} />}
 
       {traveller && <TravelAssistant />}
       <ConsentBanner onOpenPrivacy={() => setActiveTab('privacy')} />

@@ -135,7 +135,7 @@ export const TripReview: React.FC<{ trip: SavedItinerary; cities: City[]; onNavi
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-gold-deep">{why(a)}</p>
                 <p className="truncate text-sm font-bold text-slate-900">{a.stall.name}</p>
-                <button type="button" onClick={goBazaar} className="mt-2 min-h-[36px] rounded-full bg-cedar px-3 text-xs font-bold text-white hover:bg-slate-900">
+                <button type="button" onClick={goBazaar} className="mt-2 min-h-[44px] rounded-full bg-cedar px-3 text-xs font-bold text-white hover:bg-slate-900">
                   {ft('tr.stallOpen')}
                 </button>
               </div>
@@ -151,12 +151,12 @@ export const TripReview: React.FC<{ trip: SavedItinerary; cities: City[]; onNavi
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" aria-pressed={savedIds.has(a.item.id)}
                     onClick={() => toggleTripItem({ id: a.item.id, type: a.item.category === 'riads' ? 'riad' : 'experience', name: a.item.title, city: a.item.city })}
-                    className={`min-h-[36px] rounded-full border px-3 text-xs font-bold ${savedIds.has(a.item.id) ? 'border-gold-deep bg-gold-deep text-white' : 'border-gold-deep/50 text-cedar hover:border-gold-deep'}`}>
+                    className={`min-h-[44px] rounded-full border px-3 text-xs font-bold ${savedIds.has(a.item.id) ? 'border-gold-deep bg-gold-deep text-white' : 'border-gold-deep/50 text-cedar hover:border-gold-deep'}`}>
                     {savedIds.has(a.item.id) ? t('trip.saved') : t('trip.save')}
                   </button>
                   <button type="button"
                     onClick={() => openBookingRequest({ kind: kindFor(a.item), id: a.item.id, name: a.item.title, city: a.item.city })}
-                    className="min-h-[36px] rounded-full bg-cedar px-3 text-xs font-bold text-white hover:bg-slate-900">
+                    className="min-h-[44px] rounded-full bg-cedar px-3 text-xs font-bold text-white hover:bg-slate-900">
                     {requestButtonLabel(kindFor(a.item))}
                   </button>
                 </div>
@@ -170,7 +170,7 @@ export const TripReview: React.FC<{ trip: SavedItinerary; cities: City[]; onNavi
             <div>
               <p className="text-sm font-bold text-slate-900">{ft('xs.bazaar')}</p>
               <p className="text-xs text-slate-600">{ft('xs.bazaarText')}</p>
-              <button type="button" onClick={goBazaar} className="mt-2 min-h-[36px] rounded-full border border-cedar px-3 text-xs font-bold text-cedar hover:bg-cedar hover:text-white">
+              <button type="button" onClick={goBazaar} className="mt-2 min-h-[44px] rounded-full border border-cedar px-3 text-xs font-bold text-cedar hover:bg-cedar hover:text-white">
                 {ft('xs.bazaarOpen')}
               </button>
             </div>

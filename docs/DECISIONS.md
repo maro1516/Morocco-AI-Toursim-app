@@ -181,6 +181,10 @@ and deploys every push on its own builders, so deploys no longer depend on GitHu
   `config/features.ts` `crypto_payments` (envs `[]`). ADR-005 still holds for card payments.
 - **Needs (owner):** legal advice first; then a CoinGate business account (KYB) and its API token in Supabase secrets.
   Steps: docs/runbooks/crypto-payments.md.
+- **2026-12-20 (owner ask: crypto as a payment option):** the traveller picks crypto in My Bookings. The host sets an
+  online price on an accepted request (migration 20261220000100, `host_quote_booking`); the browser sends only the
+  request token and `crypto-pay` (action `checkout`) opens or reuses one CoinGate order for that price. One open
+  payment per request (unique index). Still off everywhere until the legal advice and the CoinGate account.
 
 ## ADR-019 One address per role space, then one subdomain per role — accepted 2026-12-12 (step 1)
 - **Context:** the owner wants each role to have its own short entry, e.g. admin.moroccoaitour.com. Until now only public

@@ -75,7 +75,7 @@ export const BookingRequestDrawer: React.FC = () => {
   return (
     <AnimatePresence>
       {source && (
-        <div className="fixed inset-0 z-[110] flex justify-end" role="dialog" aria-label={c.title} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <div className="fixed inset-0 z-[140] flex justify-end" role="dialog" aria-label={c.title} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
           <motion.div
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}

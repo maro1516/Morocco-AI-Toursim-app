@@ -33,9 +33,13 @@ Migration `20261211000056_crypto_payments.sql` is applied by the normal preprod 
 In `config/features.ts`, change `crypto_payments` to `envs: ['development', 'preprod']`, open a PR into `preprod`.
 
 ## 4. Test on preprod
-1. Send a booking request, accept it as host (/partner/review), confirm it as traveller.
-2. As admin on /partner/review: "Crypto payment link" → reference, amount the host confirmed, currency → create.
-3. Open My Bookings with the traveller link: the status and "Pay in crypto" show. Pay with a sandbox wallet.
+How it works for users (2026-12-20): the host accepts a request, then sets an **online price** (EUR or USD) on the
+same host link page. The traveller then sees "Pay {amount} in crypto" in My Bookings next to "pay on site". The
+server opens the CoinGate order for exactly that price (the browser only sends the request token).
+1. Send a booking request, accept it as host (/partner/review?token=…).
+2. On the same page, under "Online price (crypto)", enter an amount and EUR/USD → Save price.
+3. Open My Bookings with the traveller link: press "Pay … in crypto", you land on CoinGate. Pay with a sandbox wallet.
+   (Admin fallback: on /partner/review without a token, "Crypto payment link" creates a page for any accepted request.)
 4. Check `public.payments` (status `paid`, `paid_at`) and `public.payment_events` (one row per status).
 5. Re-send the callback from CoinGate (Dashboard → API → Callback testing): a second row must NOT appear (`duplicate`).
 

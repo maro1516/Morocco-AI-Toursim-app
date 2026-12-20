@@ -123,7 +123,7 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `src/game/weatherLogic.ts` | Time-of-day presets, climate zones, forecast points and best-moment assessment | 455 |
 
 Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
-| components/SavedTripModal.tsx | Saved trip view: days (stage city closes the modal then opens the city page, MSJ-384), share, offline (tripPack), delete (dataService.deleteItinerary) | done |
+| components/SavedTripModal.tsx | Saved trip view: days (stage city closes the modal then opens the city page, MSJ-384), MSJ-515 TripReview under the days, share, offline (tripPack), delete (dataService.deleteItinerary) | done |
 | components/molecules/ItineraryDays.tsx | Day-by-day list of an itinerary; MSJ-384: a stage whose city is ours links to /destinations/<slug> (optional `onOpenCity`, `cities`) and shows `StagePlaces` | done |
 | `components/molecules/StagePlaces.tsx` | MSJ-384: `cityForStage`, `stagePlaces` (≤3 Hotel/Camp stays, ≤3 restaurants from the city's `places`), `openCityPage`, `StageCity` link, `StagePlaces` "Where to stay"/"Where to eat" rows with Save to trip (tripDraft) + request (bookingRequest drawer); no price unless pricing.ts allows; nothing for an empty kind; tests `test/itineraryStages.test.tsx` | 111 |
 | components/FaqPage.tsx | /faq page from data/faq.json, current language | done |
@@ -416,3 +416,5 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/migrations/20261219000100_offer_terms_facts.sql` | MSJ-511/512: nullable `listings` columns cancellation_policy, duration_minutes, included, not_included, group_type, accessibility (checks only). NOT applied in production; rollback in `supabase/rollback/` | 30 |
 | `test/offerTermsMsj511.test.tsx` | MSJ-511/512/514: facts parsing, no invented policy, terms kept on the request and shown on the Trip Pass, review texts, card rendering, strings in 4 languages | 125 |
 | `supabase/migrations/20261219000200_booking_reminder_email.sql` | MSJ-513: booking_email_log accepts the event `reminder`. NOT applied in production; rollback in `supabase/rollback/` | 10 |
+| `services/tripReview.ts` | MSJ-515: pure review of a saved trip: stops (consecutive days per city), pace, straight-line long legs (≥250 km), empty days, cities with no saved stay, no dates; add-ons ranked by style (catalogue + chauffeurs where a long leg starts + Bazaar stalls by `cityId`), max 6, 2 per kind; tests `test/tripReview.test.tsx` | new |
+| `components/molecules/TripReview.tsx` | MSJ-515: "Trip review" section in SavedTripModal: figures, route, pace, checks, add-ons with Save to trip / Request (no unconfirmed price), stall → /bazaar, plain Bazaar link when no stall in the trip cities; strings `tr.*` in services/i18nFlow.ts | new |

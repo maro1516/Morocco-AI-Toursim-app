@@ -51,10 +51,11 @@ const TAB_META: Record<string, { title: string; description: string }> = {
   sahara: { title: pageTitle('Sahara Mode: Travel Offline'), description: 'Save your trip for the desert and mountains: offline itinerary, GPS nearest towns, emergency numbers and a packing list.' },
   experiences: { title: pageTitle('Experiences & Riads in Morocco'), description: 'Riads, Sahara treks, food and souk walks, activities and festivals across Morocco, filtered by city.' },
   map: { title: pageTitle('Morocco Map: Cities, Sights and Places'), description: 'A map of Morocco with every destination and place in our guide listed beside it: filter by type and region, pick a place and add its city to your trip.' },
+  game: { title: pageTitle('World Explorer Game'), description: 'Walk across Morocco in a browser game: unlock landmarks, earn stamps and learn a Darija phrase at each one.' },
   bazaar: { title: pageTitle('Grand Bazaar: Moroccan Artisans'), description: 'Meet Moroccan potters, weavers and artisans, and apply to host a stall.' },
 };
 
-type Tab = 'experiences' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'partner' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
+type Tab = 'experiences' | 'game' | 'map' | 'profiles' | 'plan' | 'privacy' | 'terms' | 'faq' | 'notfound' | 'credits' | 'sahara' | 'kit' | 'profile' | 'destinations' | 'guide' | 'guides' | 'home' | 'roadmap' | 'planner' | 'bazaar' | 'dashboard' | 'admin' | 'partner' | 'leads' | 'audit' | 'builder' | 'spend' | 'eco' | 'events' | 'vat' | 'cards' | 'team' | 'carbon' | 'policy' | 'wallet' | 'flight';
 type ExploreTab = 'overview' | 'cities' | 'riads' | 'treks' | 'events' | 'food';
 
 import { RiadCollection } from './components/organisms/RiadCollection';
@@ -103,6 +104,7 @@ const GuidePage = lazy(() => import('./components/GuidePage').then((m) => ({ def
 const GuidesIndex = lazy(() => import('./components/GuidePage').then((m) => ({ default: m.GuidesIndex })));
 const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
 const CreditsPage = lazy(() => import('./components/CreditsPage').then((m) => ({ default: m.CreditsPage })));
+const WorldExplorer = lazy(() => import('./components/WorldExplorer').then((m) => ({ default: m.WorldExplorer })));
 const ExploreMapPage = lazy(() => import('./components/ExploreMapPage').then((m) => ({ default: m.ExploreMapPage })));
 const FaqPage = lazy(() => import('./components/FaqPage').then((m) => ({ default: m.FaqPage })));
 const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.LegalPage })));
@@ -292,6 +294,8 @@ const App: React.FC = () => {
         return <CreditsPage key="credits" />;
       case 'faq':
         return <FaqPage key="faq" />;
+      case 'game':
+        return <WorldExplorer key="game" />;
       case 'map':
         return <ExploreMapPage key="map" go={go} />;
       case 'home':

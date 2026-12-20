@@ -121,6 +121,8 @@ One row per source file. Use this instead of exploring the repo. Update a row wh
 | `src/game/explorerLogic.ts` | Explorer game rules: screen states, passport, expedition snapshot, landmark approach | 501 |
 | `src/game/explorerLogic.test.ts` | Unit tests for explorerLogic | 210 |
 | `src/game/weatherLogic.ts` | Time-of-day presets, climate zones, forecast points and best-moment assessment | 455 |
+| `components/WorldExplorer.tsx` | GAME-2: playable Morocco explorer at /game: walk (arrows/WASD or buttons), landmark discoveries (Space/E/Q), passport stamps and XP via `src/game/explorerLogic`; progress in memory only (GAME-3 saves it); no AI call | 274 |
+| `test/worldExplorer.test.tsx` | /game route and explorer: start, steps, pause, discovery unlocks a stamp | 50 |
 
 Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabase/functions/ai/tasks_test.ts` (Deno), `supabase/tests/rls_isolation_test.sql`.
 | components/SavedTripModal.tsx | Saved trip view: days (stage city closes the modal then opens the city page, MSJ-384), share, offline (tripPack), delete (dataService.deleteItinerary) | done |

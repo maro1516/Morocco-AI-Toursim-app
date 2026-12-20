@@ -6,6 +6,8 @@ import {
   LIFECYCLE_COPY, TravelerAction, buildIcs, canRate, crossSells, mapUrl, rateBooking, travelerActions, travelerRespond, whatsappUrl,
 } from '../services/bookingLifecycle';
 import { slugify } from '../services/slug';
+import { requestCancellation } from '../services/bookingRequest';
+import { cancellationText } from '../services/offerTerms';
 
 // MSJ-412: traveller answers (confirm, accept new dates, cancel), Digital Trip Pass, cross-sells and post-trip rating,
 // shown inside a My Bookings card. Every action goes to the server; onChanged reloads the statuses.
@@ -34,6 +36,7 @@ export const BookingLifecycleCard: React.FC<{ record: BookingRequestRecord; lang
 
   const sells = r.status === 'confirmed' ? crossSells(r) : [];
   const city = r.items.find(i => i.city)?.city;
+  const terms = requestCancellation(r.items);
 
   return (
     <div className="mt-3 space-y-3">
@@ -55,6 +58,7 @@ export const BookingLifecycleCard: React.FC<{ record: BookingRequestRecord; lang
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-white"><BadgeCheck className="w-3.5 h-3.5" />{c.confirmedBadge}</span>
           </div>
           {r.meetingPoint && <p className="mt-1 text-xs text-slate-800">{c.meetingPoint}: {r.meetingPoint}</p>}
+          {terms.known && <p className="mt-1 text-xs text-slate-800" data-pass-cancellation>{cancellationText(terms.policy, lang)}</p>}
           <p className="mt-1 text-[11px] text-slate-500">{c.payOnSite}</p>
           <div className="mt-2 flex flex-wrap gap-3 text-xs font-bold text-gold">
             <a href={mapUrl(r)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline"><MapPin className="w-3.5 h-3.5" />{c.map}</a>

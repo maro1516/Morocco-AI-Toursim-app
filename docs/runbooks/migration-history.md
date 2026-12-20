@@ -4,8 +4,10 @@
 `supabase_migrations.schema_migrations` with the file names in `supabase/migrations/`.
 If they differ, it replays migrations that are already applied, or refuses to run.
 
-Check any database, read-only: `SUPABASE_ACCESS_TOKEN=… npm run check:migrations -- --project <ref> --pending 33,34`
-(workflow `Migration history` runs it daily on production and preprod).
+Check any database, read-only: `SUPABASE_ACCESS_TOKEN=… npm run check:migrations -- --project <ref>`
+(workflow `Migration history` runs it daily: production against the files on `master`, preprod against the
+files on `preprod`, since each branch deploys to its own database; add `--pending 56,230000` for files the owner
+has not approved yet).
 
 ## What was wrong (checked 2026-12-05/06, read-only)
 

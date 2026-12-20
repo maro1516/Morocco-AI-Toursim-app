@@ -134,7 +134,7 @@ measured against revenue per user. The sprint starts the clock; the gate closes 
 ## Gamified explorer port (from gamified- repo)
 
 - [x] GAME-1 Port game logic (`src/game`: destinations, explorerLogic, weatherLogic + tests) — PR #102, pending CI (tsc, tests, build)
-- [ ] GAME-2 Port the game UI (`App.tsx` screens, components) to React inside `src/`; no Express server
+- [~] GAME-2 Port the game UI to React inside the app: playable explorer at /game (`components/WorldExplorer.tsx`, offline, keyboard + on-screen buttons, EN/FR/ES/AR strings `game.*`); not yet ported: title/pause screens' art and the Genie world view (needs GAME-4) · test/worldExplorer.test.tsx
 - [ ] GAME-3 Save player progress in Supabase with RLS, not localStorage
 - [ ] GAME-4 Route any AI prompt (`buildGenieWorldPrompt`) through the `ai` Edge Function, never from the browser
 

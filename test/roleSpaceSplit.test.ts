@@ -1,7 +1,7 @@
 // ADR-019 step 3: the driver, partner and business subdomains show only their own screens; the admin subdomain and
 // the main site keep the full menu and console for now.
 import { describe, it, expect } from 'vitest';
-import { consoleTabsFor, primaryNavFor, scopeNavToSpace, secondaryNav, travellerFeaturesOn, PRIMARY_NAV } from '../services/navigation';
+import { consoleTabsFor, ownProduct, primaryNavFor, scopeNavToSpace, secondaryNav, travellerFeaturesOn, PRIMARY_NAV } from '../services/navigation';
 import { spaceOfPath } from '../services/route';
 import { toAppPath } from '../services/spaceHost';
 
@@ -37,14 +37,13 @@ describe('role spaces show their own screens', () => {
   it('narrows the menu to the space on its subdomain', () => {
     expect(primaryNavFor(undefined)).toBe(PRIMARY_NAV);
     expect(primaryNavFor('admin')).toBe(PRIMARY_NAV);
-    for (const s of ['driver', 'partner'] as const) expect(primaryNavFor(s)).toEqual([]);
+    expect(primaryNavFor('driver')).toEqual([]);
+    expect(primaryNavFor('partner').map((i) => i.id)).toEqual(['partner', 'admin']);
     expect(primaryNavFor('business').map((i) => i.id)).toEqual(['spend', 'events', 'team', 'policy']);
 
     expect(ids(scopeNavToSpace(secondaryNav('chauffeur', true, 'chauffeur'), 'driver'))).toEqual(['profile', 'admin']);
-    const partner = ids(scopeNavToSpace(secondaryNav('hotel_manager', true, 'hotel_manager'), 'partner'));
-    expect(partner).toContain('admin');
-    expect(partner).not.toContain('roadmap');
-    expect(partner).not.toContain('dashboard');
+    // partner. holds its two jobs in the top bar; the menu keeps the profile.
+    expect(ids(scopeNavToSpace(secondaryNav('hotel_manager', true, 'hotel_manager'), 'partner'))).toEqual(['profile']);
     const business = ids(scopeNavToSpace(secondaryNav('travel_manager', true, 'travel_manager'), 'business'));
     expect(business).toEqual(['vat', 'cards', 'wallet', 'flight', 'profile', 'admin']);
     expect(business).not.toContain('sahara');
@@ -56,10 +55,18 @@ describe('role spaces show their own screens', () => {
     expect(scopeNavToSpace(groups, 'admin')).toBe(groups);
   });
 
-  it('keeps business. apart from the traveller experience', () => {
-    expect(travellerFeaturesOn('business')).toBe(false);
-    for (const s of [undefined, 'admin', 'partner', 'driver'] as const) expect(travellerFeaturesOn(s)).toBe(true);
+  it('keeps business. and partner. apart from the traveller experience', () => {
+    for (const s of ['business', 'partner'] as const) expect(travellerFeaturesOn(s)).toBe(false);
+    for (const s of [undefined, 'admin', 'driver'] as const) expect(travellerFeaturesOn(s)).toBe(true);
     const business = [...primaryNavFor('business'), ...scopeNavToSpace(secondaryNav('employee', true, 'employee'), 'business').flatMap((g) => g.items)].map((i) => i.id);
     for (const id of PRIMARY_NAV.map((i) => i.id).concat(['roadmap', 'sahara', 'kit', 'dashboard'])) expect(business).not.toContain(id);
+  });
+
+  it('gives partner. its own top bar, badge, home and title, without the traveller links', () => {
+    const partner = [...primaryNavFor('partner'), ...scopeNavToSpace(secondaryNav('agency_manager', true, 'agency_manager'), 'partner').flatMap((g) => g.items)].map((i) => i.id);
+    for (const id of PRIMARY_NAV.map((i) => i.id).concat(['roadmap', 'sahara', 'kit', 'dashboard', 'spend'])) expect(partner).not.toContain(id);
+    expect(ownProduct('partner')).toEqual({ nameKey: 'nav.partner', home: 'partner' });
+    expect(ownProduct('business')).toEqual({ nameKey: 'nav.groupBusiness', home: 'spend' });
+    for (const s of [undefined, 'admin', 'driver'] as const) expect(ownProduct(s)).toBeUndefined();
   });
 });

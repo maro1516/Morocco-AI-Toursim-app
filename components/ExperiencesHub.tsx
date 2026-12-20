@@ -157,7 +157,7 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
                     {saved ? t('trip.saved') : t('trip.save')}
                   </button>
                   <button type="button"
-                    onClick={() => openBookingRequest({ kind, id: item.id, name: item.title, city: item.city })}
+                    onClick={() => openBookingRequest({ kind, id: item.id, name: item.title, city: item.city, ...(chauffeur ? { cancellation: chauffeur.facts?.cancellation ?? null } : {}) })}
                     className="min-h-[44px] rounded-full bg-cedar px-4 text-xs font-bold text-white hover:bg-slate-900">
                     {requestButtonLabel(kind)}
                   </button>

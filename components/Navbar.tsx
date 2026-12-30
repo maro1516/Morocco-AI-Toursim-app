@@ -1,6 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { Avatar } from './atoms/Avatar';
-import { primaryNavFor, scopeNavToSpace, secondaryNav, travellerFeaturesOn } from '../services/navigation';
+import { ownProduct, primaryNavFor, scopeNavToSpace, secondaryNav, travellerFeaturesOn } from '../services/navigation';
 import { hostSpace } from '../services/spaceHost';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -76,8 +76,10 @@ export const Navbar: React.FC<NavbarProps> = memo(({
   // ADR-019 step 3: on driver., partner. and business. the menu holds that space's screens only.
   const space = typeof window === 'undefined' ? undefined : hostSpace(window.location.hostname)?.space;
   const visibleItems = primaryNavFor(space);
-  // business. is kept apart from the traveller experience: no destination search, requests list, trip draft or bookings.
+  // business. and partner. are kept apart from the traveller experience: no destination search, requests list, trip
+  // draft or bookings; their badge names the space and the logo leads to the space's home.
   const traveller = travellerFeaturesOn(space);
+  const product = ownProduct(space);
   const moreGroups = useMemo(() => scopeNavToSpace(secondaryNav(activeRole, !!currentUser, currentUser?.role, currentUser?.permissions ?? [], isSupportStaff(currentUser)), space), [activeRole, currentUser, space]);
 
   const handleValidateRole = () => {
@@ -100,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
       className="fixed top-0 left-0 w-full z-50 glass-effect border-b border-slate-200/50 shadow-lg h-16 md:h-20"
     >
       <div className="w-full h-full px-4 md:px-8 flex items-center justify-between">
-        <a href="/" aria-label={`${BRAND}, home`} className="flex-shrink-0 flex items-center gap-2 md:gap-3 min-h-[44px] cursor-pointer group" onClick={(e) => { e.preventDefault(); setActiveTab(traveller ? 'home' : 'spend'); }}>
+        <a href="/" aria-label={`${BRAND}, home`} className="flex-shrink-0 flex items-center gap-2 md:gap-3 min-h-[44px] cursor-pointer group" onClick={(e) => { e.preventDefault(); setActiveTab(product?.home ?? 'home'); }}>
           <Logo />
           <div className="hidden sm:flex w-10 h-10 md:w-12 md:h-12 items-center justify-center bg-gold/10 rounded-2xl shadow-inner border border-gold/30 group-hover:scale-110 transition-transform relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-gold/20 to-transparent" />
@@ -125,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({
             </svg>
           </div>
         </a>
-        {!traveller && <span className="hidden sm:inline-flex ms-2 px-3 py-1 rounded-full bg-cedar text-white text-[11px] font-bold whitespace-nowrap">{t('nav.groupBusiness')}</span>}
+        {product && <span data-testid="space-badge" className="hidden sm:inline-flex ms-2 px-3 py-1 rounded-full bg-cedar text-white text-[11px] font-bold whitespace-nowrap">{t(product.nameKey)}</span>}
         
         <div className="hidden md:flex flex-1 justify-center px-4 items-center">
           <div className="flex items-center gap-1">

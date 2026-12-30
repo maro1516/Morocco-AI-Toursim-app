@@ -24,6 +24,7 @@ import { openBookingRequest, requestButtonLabel } from '../services/bookingReque
 import { parseExploreParams } from '../services/experienceTaxonomy';
 import { TripContextBanner } from './TripContextBanner';
 import { ChauffeurCardFacts } from './molecules/ChauffeurCardFacts';
+import { CarRentalLinks } from './CarRentalLinks';
 import { toChauffeurItems, useChauffeurRows, type ChauffeurCardInfo } from '../services/chauffeurs';
 import { useChauffeurI18n } from '../services/i18nChauffeur';
 
@@ -156,7 +157,7 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
                     {saved ? t('trip.saved') : t('trip.save')}
                   </button>
                   <button type="button"
-                    onClick={() => openBookingRequest({ kind, id: item.id, name: item.title, city: item.city })}
+                    onClick={() => openBookingRequest({ kind, id: item.id, name: item.title, city: item.city, ...(chauffeur ? { cancellation: chauffeur.facts?.cancellation ?? null } : {}) })}
                     className="min-h-[44px] rounded-full bg-cedar px-4 text-xs font-bold text-white hover:bg-slate-900">
                     {requestButtonLabel(kind)}
                   </button>
@@ -166,6 +167,7 @@ export const ExperiencesHub: React.FC<Props> = ({ onOpenCity }) => {
           );
         })}
       </ul>
+      <CarRentalLinks />
       <ExperienceDetail item={open} onClose={() => setOpen(null)} onOpenCity={onOpenCity} />
     </div>
   );

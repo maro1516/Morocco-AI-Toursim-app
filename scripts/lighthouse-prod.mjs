@@ -56,8 +56,11 @@ for (const path of PAGES) {
       .sort((x, y) => y.details.overallSavingsMs - x.details.overallSavingsMs).slice(0, 4)
       .map((x) => `${x.id} ${Math.round(x.details.overallSavingsMs)}ms`);
     const blocking = (a['render-blocking-resources']?.details?.items ?? []).map((i) => i.url.replace(ORIGIN, '')).slice(0, 5);
+    // SEO-04b: which elements moved, and by how much (Lighthouse 12 'layout-shifts'; older 'layout-shift-elements').
+    const shifts = (a['layout-shifts']?.details?.items ?? a['layout-shift-elements']?.details?.items ?? [])
+      .slice(0, 4).map((i) => `${Number(i.score ?? 0).toFixed(3)} ${(i.node?.selector ?? '?').slice(0, 80)} ${(i.node?.snippet ?? '').slice(0, 120)}`);
     const bigImages = (a['network-requests']?.details?.items ?? []).filter((i) => i.resourceType === 'Image').sort((x, y) => y.transferSize - x.transferSize).slice(0, 2).map((i) => `${i.url.slice(0, 90)} ${Math.round(i.transferSize / 1024)}KB`);
-    console.log(`DIAG ${path}\n  LCP node: ${node?.snippet ?? '?'} (${node?.selector ?? ''})\n  LCP phases: ${phases}\n  SEO failed: ${failed('seo').join(', ') || '-'}\n  BP failed: ${failed('best-practices').join(', ') || '-'}\n  A11y failed: ${failed('accessibility').join(', ') || '-'}\n  Opportunities: ${opps.join(', ') || '-'}\n  Render-blocking: ${blocking.join(', ') || '-'}\n  Largest images: ${bigImages.join(' | ') || '-'}`);
+    console.log(`DIAG ${path}\n  LCP node: ${node?.snippet ?? '?'} (${node?.selector ?? ''})\n  LCP phases: ${phases}\n  SEO failed: ${failed('seo').join(', ') || '-'}\n  BP failed: ${failed('best-practices').join(', ') || '-'}\n  A11y failed: ${failed('accessibility').join(', ') || '-'}\n  Opportunities: ${opps.join(', ') || '-'}\n  Render-blocking: ${blocking.join(', ') || '-'}\n  Largest images: ${bigImages.join(' | ') || '-'}\n  Layout shifts: ${shifts.join(' | ') || '-'}`);
   } catch (e) {
     rows.push({ path, error: String(e.message).slice(0, 200) });
   }

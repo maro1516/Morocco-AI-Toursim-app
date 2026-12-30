@@ -117,25 +117,49 @@ export function canOpen(tab: string, role: UserRole | undefined, signedIn: boole
  */
 /** business. is a separate product for company travel: its own top bar holds its four main screens. */
 const BUSINESS_PRIMARY = ['spend', 'events', 'team', 'policy'];
+/**
+ * partner. is a separate product for riads, agencies, guides and shops (owner's ask 2026-12-19): its top bar holds the
+ * partner's two jobs, the file with its offers, commission and terms (tab 'partner') and the bookings with the offer
+ * photos (the console, /partner/manage); the menu keeps the profile.
+ */
+const PARTNER_PRIMARY: NavItem[] = [
+  { id: 'partner', label: 'My file & terms', key: 'nav.partnerFile', icon: Store },
+  { id: 'admin', label: 'Bookings & photos', key: 'nav.partnerBookings', icon: CalendarDays },
+];
 const SPACE_MENU: Partial<Record<Space, readonly string[]>> = {
   driver: ['admin', 'profile'],
-  partner: ['partner', 'admin', 'profile'],
+  partner: ['profile'],
   business: [...BUSINESS.map((i) => i.id).filter((id) => !BUSINESS_PRIMARY.includes(id)), 'admin', 'profile'],
 };
 
-/** The links of the top bar on a host: business. has its own; none on driver. and partner. (the menu holds them). */
+/** The links of the top bar on a host: business. and partner. have their own; none on driver. (the menu holds them). */
 export function primaryNavFor(space: Space | undefined): NavItem[] {
   if (space === 'business') return BUSINESS.filter((i) => BUSINESS_PRIMARY.includes(i.id));
+  if (space === 'partner') return PARTNER_PRIMARY;
   return space && SPACE_MENU[space] ? [] : PRIMARY_NAV;
 }
 
 /**
+ * The spaces that are their own product, apart from the traveller site: their badge (the space's name), the screen
+ * the logo and sign-out lead to, and the tab title. business. since 2026-12-14, partner. since 2026-12-19.
+ */
+export const OWN_PRODUCT_SPACES = {
+  business: { nameKey: 'nav.groupBusiness', home: 'spend' },
+  partner: { nameKey: 'nav.partner', home: 'partner' },
+} as const satisfies Partial<Record<Space, { nameKey: Key; home: string }>>;
+
+/** The own-product space a host serves (business or partner), or undefined on the traveller site, admin. and driver. */
+export function ownProduct(space: Space | undefined): (typeof OWN_PRODUCT_SPACES)[keyof typeof OWN_PRODUCT_SPACES] | undefined {
+  return space === 'business' || space === 'partner' ? OWN_PRODUCT_SPACES[space] : undefined;
+}
+
+/**
  * Whether a host shows the traveller features around the screens (trip draft, requests list, booking drawers, travel
- * assistant, destination search, install banner, Sahara shortcut, the site footer). business. is kept apart from the
- * traveller experience (owner's ask 2026-12-14).
+ * assistant, destination search, install banner, Sahara shortcut, the site footer). business. (owner's ask 2026-12-14)
+ * and partner. (2026-12-19) are kept apart from the traveller experience.
  */
 export function travellerFeaturesOn(space: Space | undefined): boolean {
-  return space !== 'business';
+  return !ownProduct(space);
 }
 
 /** The menu groups narrowed to the screens of the subdomain's space (unchanged on the main site and admin.). */

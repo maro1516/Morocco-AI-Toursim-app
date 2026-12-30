@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '../types';
 import { useCities } from '../services/cityService';
 import { useChauffeurI18n } from '../services/i18nChauffeur';
+import { CANCELLATION_POLICIES, GROUP_TYPES, NO_FACTS, cancellationText, isCancellationPolicy, isGroupType, minutesFromHours, type OfferFacts } from '../services/offerTerms';
 import {
   answerProblem, chauffeurRequests, deleteOffer, listOffers, loadProfile, myChauffeurPartners, parseLanguages,
   publishedReviews, respondToRequest, saveOffer, saveProfile,
@@ -133,11 +134,12 @@ const ProfileForm: React.FC<{ partnerId: string; onNotify?: Notify }> = ({ partn
 };
 
 const Offers: React.FC<{ partnerId: string; onNotify?: Notify }> = ({ partnerId, onNotify: rawNotify }) => {
-  const { ct } = useChauffeurI18n();
+  const { ct, lang } = useChauffeurI18n();
   const onNotify = useNotify(rawNotify);
   const [offers, setOffers] = useState<ChauffeurOffer[]>([]);
-  const blank = { partnerId, name: '', capacity: 4, priceMad: null as number | null, published: true };
+  const blank = { partnerId, name: '', capacity: 4, priceMad: null as number | null, published: true, facts: NO_FACTS };
   const [draft, setDraft] = useState(blank);
+  const [draftKey, setDraftKey] = useState(0);
   const reload = useCallback(() => listOffers(partnerId).then(setOffers).catch((e: Error) => onNotify(e.message, 'error')), [partnerId, onNotify]);
   useEffect(() => { reload(); }, [reload]);
 
@@ -162,8 +164,42 @@ const Offers: React.FC<{ partnerId: string; onNotify?: Notify }> = ({ partnerId,
       <label className="flex items-center gap-2 min-h-[44px] text-sm font-semibold text-slate-700">
         <input type="checkbox" checked={o.published} onChange={(e) => onChange({ ...o, published: e.target.checked })} />{ct('con.published')}
       </label>
+      {offerFactsFields(o.facts ?? NO_FACTS, (facts) => onChange({ ...o, facts }))}
     </div>
   );
+  // MSJ-511/512: the driver's own terms and facts; each one is optional and shown to travellers only when set.
+  // Called as a function (not as a component) so the inputs keep focus while the driver types.
+  function offerFactsFields(f: OfferFacts, set: (f: OfferFacts) => void) {
+    return (
+      <div className="grid gap-2 sm:grid-cols-3 sm:col-span-4" data-offer-facts-form>
+        <label className={label}>{ct('con.cancel')}
+          <select value={f.cancellation ?? ''} onChange={(e) => set({ ...f, cancellation: isCancellationPolicy(e.target.value) ? e.target.value : null })} className={input}>
+            <option value="">{ct('con.cancelNone')}</option>
+            {CANCELLATION_POLICIES.map((p) => <option key={p} value={p}>{cancellationText(p, lang)}</option>)}
+          </select>
+        </label>
+        <label className={label}>{ct('con.durationHours')}
+          <input type="number" min={0.25} max={336} step={0.5} defaultValue={f.durationMinutes !== null ? String(f.durationMinutes / 60) : ''}
+            onChange={(e) => set({ ...f, durationMinutes: minutesFromHours(e.target.value) })} className={input} />
+        </label>
+        <label className={label}>{ct('con.group')}
+          <select value={f.groupType ?? ''} onChange={(e) => set({ ...f, groupType: isGroupType(e.target.value) ? e.target.value : null })} className={input}>
+            <option value="">{ct('con.groupNone')}</option>
+            {GROUP_TYPES.map((g) => <option key={g} value={g}>{ct(`card.group.${g}`)}</option>)}
+          </select>
+        </label>
+        <label className={label}>{ct('con.included')}
+          <input maxLength={500} value={f.included ?? ''} onChange={(e) => set({ ...f, included: e.target.value || null })} className={input} />
+        </label>
+        <label className={label}>{ct('con.notIncluded')}
+          <input maxLength={500} value={f.notIncluded ?? ''} onChange={(e) => set({ ...f, notIncluded: e.target.value || null })} className={input} />
+        </label>
+        <label className={label}>{ct('con.access')}
+          <input maxLength={300} value={f.accessibility ?? ''} onChange={(e) => set({ ...f, accessibility: e.target.value || null })} className={input} />
+        </label>
+      </div>
+    );
+  }
   return (
     <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
       <h4 className="text-lg font-bold text-slate-900">{ct('con.offers')}</h4>
@@ -171,7 +207,7 @@ const Offers: React.FC<{ partnerId: string; onNotify?: Notify }> = ({ partnerId,
       {offers.map((o) => (
         <OfferRow key={o.id} offer={o} render={row} onSave={save} onDelete={() => remove(o.id)} />
       ))}
-      <form onSubmit={async (e) => { e.preventDefault(); if (await save(draft)) setDraft(blank); }} className="space-y-2 border-t border-slate-100 pt-4">
+      <form key={draftKey} onSubmit={async (e) => { e.preventDefault(); if (await save(draft)) { setDraft(blank); setDraftKey((k) => k + 1); } }} className="space-y-2 border-t border-slate-100 pt-4">
         {row(draft, (o) => setDraft({ ...blank, ...o }))}
         <button type="submit" className={`${btn} bg-cedar text-white`}>{ct('con.addOffer')}</button>
       </form>

@@ -4,6 +4,7 @@ import { getStoredLang, LANGS, setStoredLang, RequestLang, copyLang } from '../s
 import type { Lang } from '../services/experienceTaxonomy';
 import { MY_BOOKINGS_COPY } from '../services/myBookings';
 import { CryptoPaymentAdminPanel } from './CryptoPaymentAdminPanel';
+import { CryptoQuotePanel } from './CryptoQuotePanel';
 import {
   HostAction, HostAnswer, HostView, LIFECYCLE_COPY, PendingRow, hostRespond, hostReviewLink, issueHostToken, loadHostView, loadPending,
   parseHostReviewParams, validateHostAnswer,
@@ -123,7 +124,10 @@ export const HostReviewPage: React.FC = () => {
               {view.notes && <p className="mt-1 text-slate-700">{c.notes}: {view.notes}</p>}
             </section>
             {!['requested', 'time_proposed'].includes(view.status) ? (
-              <p className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{c.alreadyAnswered.replace('{status}', statusLabel[view.status] ?? view.status)}</p>
+              <>
+                <p className="mt-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{c.alreadyAnswered.replace('{status}', statusLabel[view.status] ?? view.status)}</p>
+                {['approved', 'confirmed'].includes(view.status) && <CryptoQuotePanel by={by} lang={copyLang(lang)} />}
+              </>
             ) : (
               <form onSubmit={send} noValidate className="mt-4 space-y-3">
                 <div role="radiogroup" className="grid grid-cols-3 gap-2">

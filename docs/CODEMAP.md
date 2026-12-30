@@ -163,10 +163,11 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `services/route.ts` | Paths <-> tabs (pushState/popstate); MSJ-444: a leading /fr or /es is removed before matching; /planner?dest handled by the planner; MSJ-413/415: /experiences, /trip-planner and /tour-builder → planner; MSJ-411: /my-bookings → home (drawer); SEO-06: canonicalPathFor drops /fr or /es except on the home; ADR-019: /ar prefix (canonical always English), role-space addresses /admin(/leads|audit|plan|profiles|eco|carbon), /partner(/manage), /driver, /business(/<tool>|/manage) with no language prefix; spaceForRole, spacePathFor, isSpacePath, spaceOfPath; currentAppPath (maps a role subdomain onto its space) | 142 |
 | `services/bookingRequest.ts` | MSJ-419/411: request form, validation, copy EN/FR/AR; `sendBookingRequest` → RPC `submit_booking_request` (ref + private token), e-mail fallback only if the function is not deployed; kind `chauffeur` ("Request this driver"); MSJ-110 `requestConfirmationEmail` → Edge Function booking-email (never blocks the request) | 285 |
 | `services/bookingLifecycle.ts` | MSJ-412: host answer (`host_respond_booking`, admin console, host link), traveller actions, Trip Pass (.ics, OSM pin, WhatsApp), cross-sells, post-trip rating; copy EN/FR/AR | 200 |
-| `components/HostReviewPage.tsx` | MSJ-421: /partner/review overlay (host link or admin list); MSJ-108: crypto payment link form under the admin list (off) | 165 |
-| `services/cryptoPayments.ts` | MSJ-108: crypto payments (off): `payments_by_tokens` RPC, admin `crypto-pay` call, form checks, copy EN/FR/AR | 107 |
-| `components/CryptoPayButton.tsx` | MSJ-108: payment status + "Pay in crypto" link in a My Bookings card; renders nothing while off | 35 |
+| `components/HostReviewPage.tsx` | MSJ-421: /partner/review overlay (host link or admin list); MSJ-108: crypto payment link form under the admin list (off) | 169 |
+| `services/cryptoPayments.ts` | MSJ-108: crypto payments (off): `payments_by_tokens` + `crypto_quotes_by_tokens` RPCs, traveller checkout + host price + admin `crypto-pay` calls, form checks, copy EN/FR/AR | 204 |
+| `components/CryptoPayButton.tsx` | MSJ-108: "Pay {amount} in crypto" (host price) or payment status in a My Bookings card; renders nothing while off | 73 |
 | `components/CryptoPaymentAdminPanel.tsx` | MSJ-108: admin form to create a CoinGate payment page for an accepted request; hidden while off | 62 |
+| `components/CryptoQuotePanel.tsx` | MSJ-108: host link page, online price (EUR/USD) of an accepted request for crypto payment; hidden while off | 82 |
 | `components/BookingLifecycleCard.tsx` | MSJ-422/423: actions, Trip Pass, cross-sells and rating inside a My Bookings card | 110 |
 | `services/myBookings.ts` | MSJ-420/411: My Bookings stepper, private link `/my-bookings?token=`, `fetchServerStatuses` (RPC `booking_requests_by_tokens`, sha256 match), copy EN/FR/AR; on-site estimate only from a partner-confirmed price (MSJ-297) | 220 |
 | `hooks/useInView.ts` | True once an element nears the viewport (lazy blocks) | 15 |
@@ -361,7 +362,7 @@ Tests: `test/` (Vitest, offline Supabase mock in test/supabaseMock.ts), `supabas
 | `supabase/functions/weekly-report/` | MSJ-121 Monday metrics e-mail from weekly_metrics (cron secret, Resend); pure report.ts tested by test/weeklyReportMsj121.test.ts | - |
 | `supabase/functions/ai/receipt.ts` | MSJ-224 receipt schema/prompt, normalizeReceipt, paid-tier gate (GEMINI_PAID_TIER) | 69 |
 | `supabase/functions/mcp/` | MSJ-227 read-only MCP server (caller token only); protocol in server.ts tested by test/mcpServer.test.ts | - |
-| `supabase/functions/crypto-pay/` | MSJ-108 CoinGate hosted checkout (off unless CRYPTO_PAYMENTS_ENABLED): admin create + webhook (token + API read-back); pure coingate.ts tested by test/cryptoPay.test.ts | - |
+| `supabase/functions/crypto-pay/` | MSJ-108 CoinGate hosted checkout (off unless CRYPTO_PAYMENTS_ENABLED): admin create + traveller checkout (host price) + webhook (token + API read-back); pure coingate.ts tested by test/cryptoPay.test.ts | - |
 | `data/advisories.json` | MSJ-225 official travel advice links (GOV.UK, US State Dept, France Diplomatie), checked 2026-12-05 | 9 |
 | `scripts/receipt-accuracy.mjs` | MSJ-224 accuracy check (20+ receipts, thresholds) before switching receipt reading on | 51 |
 | `scripts/preview/business.html` | Dev-only preview of the company tools with sample data (screenshots, audits); not built | 3 |

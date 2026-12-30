@@ -84,6 +84,42 @@ export function buildOrderBody(c: CryptoPayConfig, p: { paymentId: string; token
   };
 }
 
+export const STALE_OPEN_SECONDS = 120;
+
+/** Traveller checkout: the body only carries the private request token (64 hex). The amount never comes from it. */
+export function validateCheckout(body: unknown): { ok: true; token: string } | { ok: false; error: string } {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const token = typeof b.token === 'string' ? b.token.trim().toLowerCase() : '';
+  return /^[0-9a-f]{64}$/.test(token) ? { ok: true, token } : { ok: false, error: 'bad_token' };
+}
+
+/** Row of public.crypto_checkout_target. */
+export interface CheckoutTarget {
+  request_id: string; ref: string; status: string; amount: number | string | null; currency: string | null;
+  open_payment_id: string | null; open_payment_url: string | null; open_payment_age_s: number | null; paid: boolean;
+}
+
+/** What to do with a traveller's press on "Pay in crypto". */
+export function decideCheckout(t: CheckoutTarget | null):
+  | { kind: 'reuse'; url: string; ref: string }
+  | { kind: 'replace'; stalePaymentId: string }
+  | { kind: 'create'; requestId: string; ref: string; amount: number; currency: Currency }
+  | { kind: 'refuse'; status: number; error: string } {
+  if (!t) return { kind: 'refuse', status: 404, error: 'request_not_found' };
+  if (!['approved', 'confirmed'].includes(t.status)) return { kind: 'refuse', status: 409, error: 'request_not_accepted' };
+  if (t.paid) return { kind: 'refuse', status: 409, error: 'already_paid' };
+  if (t.open_payment_id) {
+    if (t.open_payment_url?.startsWith('https://')) return { kind: 'reuse', url: t.open_payment_url, ref: t.ref };
+    // An order left half-open (no page after 2 minutes) is marked failed so the traveller can try again.
+    if ((t.open_payment_age_s ?? 0) > STALE_OPEN_SECONDS) return { kind: 'replace', stalePaymentId: t.open_payment_id };
+    return { kind: 'refuse', status: 409, error: 'payment_in_progress' };
+  }
+  const amount = Number(t.amount);
+  if (t.amount == null || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT) return { kind: 'refuse', status: 409, error: 'no_price_yet' };
+  if (!(CURRENCIES as readonly string[]).includes(t.currency ?? '')) return { kind: 'refuse', status: 409, error: 'no_price_yet' };
+  return { kind: 'create', requestId: t.request_id, ref: t.ref, amount, currency: t.currency as Currency };
+}
+
 export function isCoinGateStatus(s: unknown): s is CoinGateStatus {
   return typeof s === 'string' && (COINGATE_STATUSES as readonly string[]).includes(s);
 }

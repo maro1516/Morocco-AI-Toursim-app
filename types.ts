@@ -58,6 +58,8 @@ export interface Stall {
   image: string;
   products: Product[];
   rating: number;
+  /** MSJ-515: city of the stall (stalls.city_id, migration 20261206000051), when known. */
+  cityId?: string;
 }
 
 export interface Booking {

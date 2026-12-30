@@ -28,6 +28,7 @@ export interface StallApplication {
 const toStall = (r: Row): Stall => ({
   id: r.id, name: r.name, owner: r.owner_name, description: r.description,
   image: r.image_url ?? '', products: r.products ?? [], rating: Number(r.rating),
+  ...(r.city_id ? { cityId: String(r.city_id) } : {}),
 });
 const toBooking = (r: Row): Booking => ({
   id: r.id, userId: r.user_id, type: r.type, itemName: r.item_name, date: r.booking_date,

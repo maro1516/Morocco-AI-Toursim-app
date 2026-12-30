@@ -4,7 +4,7 @@ import { toAppPath } from './spaceHost';
 
 export type Route =
   | { tab: 'home' }
-  | { tab: 'privacy' | 'terms' | 'sahara' | 'profile' | 'faq' | 'credits' | 'planner' | 'map' | 'experiences' }
+  | { tab: 'privacy' | 'terms' | 'sahara' | 'profile' | 'faq' | 'credits' | 'planner' | 'map' | 'experiences' | 'game' }
   | { tab: 'destinations'; city?: string }
   | { tab: 'guide'; guide: string }
   | { tab: 'guides' }
@@ -83,7 +83,7 @@ function parseSpace(parts: string[]): Route | undefined {
   return undefined;
 }
 
-const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner', 'map', 'experiences'] as const;
+const SIMPLE = ['privacy', 'terms', 'sahara', 'profile', 'faq', 'credits', 'planner', 'map', 'experiences', 'game'] as const;
 
 /** MSJ-415: the planner, tour builder and advisor are one workspace; old and spoken addresses land there. */
 const PLANNER_ALIASES = ['trip-planner', 'tour-builder'];
